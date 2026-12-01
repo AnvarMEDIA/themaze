@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { ContactForm } from '@/components/contact/ContactForm'
 import { getSettings } from '@/lib/settings'
-import { telegramHref, telegramDisplay } from '@/lib/utils'
+import { telegramHref, telegramDisplay, whatsappDisplay, whatsappHref } from '@/lib/utils'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, contactPageJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/seo'
@@ -40,10 +40,14 @@ export default async function ContactPage({ params: { locale }, searchParams }: 
   const telegram = settings.telegram || '@mazestudio'
   const address  = settings.address  || 'Tashkent, Uzbekistan'
 
+  // WhatsApp only when there is a number: no made-up fallback for a chat.
+  const whatsapp = settings.whatsapp
+
   const info = [
     { key: 'emailLabel',    value: email,                      href: `mailto:${email}` },
     { key: 'phoneLabel',    value: phone,                      href: `tel:${phone.replace(/\s/g, '')}` },
     { key: 'telegramLabel', value: telegramDisplay(telegram),  href: telegramHref(telegram) },
+    ...(whatsapp ? [{ key: 'whatsappLabel', value: whatsappDisplay(whatsapp), href: whatsappHref(whatsapp) }] : []),
     { key: 'locationLabel', value: address,                    href: null },
   ]
 

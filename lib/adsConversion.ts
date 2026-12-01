@@ -2,7 +2,7 @@ import { dataLayer } from '@/lib/dataLayer'
 
 /**
  * The Google Ads conversion "Контакт", reported straight to the Google tag,
- * for a click on the studio's e-mail, phone or Telegram link
+ * for a click on the studio's e-mail, phone, Telegram or WhatsApp link
  * (components/ContactClickTracker).
  *
  * Google hands this conversion over as an "event snippet", in a page-load
@@ -24,8 +24,8 @@ import { dataLayer } from '@/lib/dataLayer'
  * its `event_callback` navigates to the link once Google has answered, and its
  * `return false` stops the link until then. With an ad blocker the answer
  * never comes and the link would stay dead. Nothing here needs it anyway: an
- * e-mail or phone link hands over to an app, and Telegram opens in a new tab,
- * so no click leaves the page.
+ * e-mail or phone link hands over to an app, and Telegram and WhatsApp open in
+ * a new tab, so no click leaves the page.
  *
  * The Google tag that picks the call up is the one in
  * components/GoogleTagManager (SecondaryGoogleTagManager), which shares this

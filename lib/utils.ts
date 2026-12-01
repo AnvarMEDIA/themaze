@@ -54,6 +54,23 @@ export function telegramHref(val: string): string {
   return `https://t.me/${val.replace('@', '')}`
 }
 
+/**
+ * A WhatsApp chat for a number written any way people write it
+ * ("+998 99 722 70 70" → https://wa.me/998997227070: digits only, country
+ * code first, as wa.me wants), or the link itself when one was given.
+ */
+export function whatsappHref(val: string): string {
+  if (!val) return '#'
+  if (/^https?:\/\//i.test(val)) return val
+  return `https://wa.me/${val.replace(/\D/g, '')}`
+}
+
+/** The number to show for a WhatsApp setting: as written, or out of a wa.me link. */
+export function whatsappDisplay(val: string): string {
+  const fromLink = val.match(/wa\.me\/(\d+)/i)
+  return fromLink ? `+${fromLink[1]}` : val
+}
+
 export function telegramDisplay(val: string): string {
   if (!val) return '@mazestudio'
   if (val.startsWith('http')) return `@${val.split('/').pop() ?? ''}`

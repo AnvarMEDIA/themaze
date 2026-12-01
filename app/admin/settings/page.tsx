@@ -7,7 +7,7 @@ import { MfaSection } from '@/components/admin/MfaSection'
 import { NotificationsSection } from '@/components/admin/NotificationsSection'
 
 const DEFAULT: SiteSettings = {
-  email: '', phone: '', telegram: '',
+  email: '', phone: '', telegram: '', whatsapp: '',
   address: '', addressDetail: '',
   instagram: '', behance: '', linkedin: '', twitter: '',
   favicon: '',
@@ -132,6 +132,8 @@ export default function AdminSettingsPage() {
         { key: 'email',    label: 'Email',    placeholder: 'go@themaze.uz', type: 'email' },
         { key: 'phone',    label: 'Phone',    placeholder: '+998 71 123 45 67' },
         { key: 'telegram', label: 'Telegram', placeholder: '@mazestudio' },
+        // Empty: no WhatsApp on the site. A number becomes a wa.me link.
+        { key: 'whatsapp', label: 'WhatsApp', placeholder: '+998 99 722 70 70' },
       ],
     },
     {

@@ -8,8 +8,8 @@ import { blockTrackers } from './trackers'
  *    data layer (lib/leadEvent.ts), which a tag in the Tag Manager container
  *    counts as the Google Ads conversion "Контакт". It is not also reported to
  *    Google directly: that would count it twice.
- *  - A click on the studio's e-mail, phone or Telegram link calls the Google
- *    tag directly (lib/adsConversion.ts).
+ *  - A click on the studio's e-mail, phone, Telegram or WhatsApp link calls
+ *    the Google tag directly (lib/adsConversion.ts).
  *
  * The visitor's cookie choice is not decided by the site: the container's
  * Consent Mode is, so both are reported whatever the banner says.
@@ -162,16 +162,30 @@ test.describe('Lead events for Google Tag Manager', () => {
 })
 
 test.describe('Click conversion for Google Ads', () => {
-  test('a click on the e-mail, phone or Telegram link is a contact', async ({ page }) => {
+  test('a click on the e-mail, phone, Telegram or WhatsApp link is a contact', async ({ page }) => {
     await visitor(page)
     await page.goto('/contact')
     await readyToClick(page)
 
-    for (const link of ['mailto:', 'tel:', 'https://t.me/']) {
+    const links = ['mailto:', 'tel:', 'https://t.me/', 'https://wa.me/']
+    for (const link of links) {
       await page.locator(`main a[href^="${link}"]`).first().click()
     }
 
-    expect(await conversions(page)).toEqual([{ send_to: SEND_TO }, { send_to: SEND_TO }, { send_to: SEND_TO }])
+    expect(await conversions(page)).toEqual(links.map(() => ({ send_to: SEND_TO })))
+  })
+
+  test('WhatsApp is a wa.me chat with the number in digits, on the contact page and in the footer', async ({ page }) => {
+    await visitor(page)
+    await page.goto('/ru/contact')
+
+    const listed = page.locator('main a[href^="https://wa.me/"]')
+    await expect(listed).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{10,15}$/)
+    await expect(listed).toContainText('WhatsApp')
+    await expect(listed).toHaveAttribute('target', '_blank')
+    const footer = page.locator('footer a[href^="https://wa.me/"]')
+    await expect(footer).toHaveAttribute('href', (await listed.getAttribute('href'))!)
+    await expect(footer).toContainText('WhatsApp')
   })
 
   test('a click on any other link is not', async ({ page }) => {

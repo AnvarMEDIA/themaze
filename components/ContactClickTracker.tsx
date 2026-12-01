@@ -3,14 +3,15 @@
 import { useEffect } from 'react'
 import { reportContactConversion } from '@/lib/adsConversion'
 
-/** A way to reach the studio: an e-mail address, a phone number or Telegram. */
+/** A way to reach the studio: an e-mail address, a phone number, Telegram or WhatsApp. */
 function isContactLink(href: string): boolean {
-  return /^(mailto:|tel:)/i.test(href) || /^https?:\/\/(t\.me|telegram\.me)\//i.test(href)
+  return /^(mailto:|tel:)/i.test(href)
+    || /^https?:\/\/(t\.me|telegram\.me|wa\.me|api\.whatsapp\.com|(www\.)?whatsapp\.com)\//i.test(href)
 }
 
 /**
  * The "Click" side of the Google Ads conversion "Контакт" (lib/adsConversion.ts):
- * a click on the studio's e-mail, phone or Telegram link, wherever it sits
+ * a click on the studio's e-mail, phone, Telegram or WhatsApp link, wherever it sits
  * (the footer, the contact page, the mobile menu, the closing call to action).
  *
  * One listener on the document, the way components/layout/CustomCursor finds

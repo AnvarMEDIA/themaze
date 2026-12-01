@@ -13,7 +13,7 @@
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
 import { SITE_URL } from './seo'
-import { telegramHref } from './utils'
+import { telegramHref, whatsappHref } from './utils'
 import type { Partner } from './partners'
 import type { SiteSettings } from './settings'
 import type { Project } from './types'
@@ -95,6 +95,7 @@ export function contactSection(settings: SiteSettings | null): string {
     settings.email     && `- Email: ${settings.email}`,
     settings.phone     && `- Phone: ${settings.phone}`,
     settings.telegram  && `- Telegram: ${telegramHref(settings.telegram)}`,
+    settings.whatsapp  && `- WhatsApp: ${whatsappHref(settings.whatsapp)}`,
     address            && `- Address: ${address}`,
     settings.instagram && `- Instagram: ${settings.instagram}`,
     settings.behance   && `- Behance: ${settings.behance}`,
