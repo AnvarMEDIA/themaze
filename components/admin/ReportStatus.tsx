@@ -31,6 +31,9 @@ function why(reason: string | undefined): string {
   if (reason === 'telegram_not_configured') return 'бот не настроен'
   if (reason === 'already_sent') return 'уже был отправлен'
   if (reason.startsWith('build_failed')) return `отчёт не собрался: ${reason.replace(/^build_failed:\s*/, '')}`
+  // lib/notify adds "(attempts: N)" when it tried more than once.
+  const attempts = reason.match(/\(attempts: (\d+)\)$/)?.[1]
+  if (reason.startsWith('timeout')) return `Telegram не ответил вовремя${attempts ? `, попыток: ${attempts}` : ''}`
   return reason
 }
 
@@ -160,7 +163,10 @@ export function ReportStatus() {
             </p>
           )}
           {runs?.telegramConfigured && (
-            <p>Каждый день в 00:05 по Ташкенту — за прошедшие сутки, в тот же чат Telegram, что и заявки.</p>
+            <p>
+              Каждый день в 00:05 по Ташкенту — за прошедшие сутки, в тот же чат Telegram, что и заявки.
+              Если Telegram не отвечает, сайт пробует ещё трижды, а в 02:05 — ещё раз, если отчёт за день так и не ушёл.
+            </p>
           )}
           {runs?.telegramConfigured && !runs.cronSecretConfigured && (
             <p className="text-[#FFD447]">

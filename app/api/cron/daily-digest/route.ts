@@ -9,6 +9,12 @@ import { claimOnce, releaseOnce } from '@/lib/stats/store'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
+// Room for four attempts at Telegram (REPORT_ATTEMPTS): 4 × 6 s waiting and
+// 1 + 3 + 6 s between them, with the report built before.
+export const maxDuration = 60
+
+/** How many times the report is tried when Telegram does not answer (lib/notify). */
+const REPORT_ATTEMPTS = 4
 
 /**
  * Take the day's report: true when nobody has sent it yet. Vercel can deliver
@@ -41,6 +47,13 @@ function safeEqual(a: string, b: string): boolean {
  * Tashkent (UTC+5 all year, so no seasonal correction). Running just after
  * local midnight rather than just before it is what makes the day complete:
  * at 23:55 the last five minutes were always missing from the numbers.
+ *
+ * And again at 21:05 UTC, 02:05 in Tashkent, for the same day: that call
+ * sends only if the first did not (the day is taken only by a delivered
+ * report, see below), so a Telegram that was down at midnight gets a second
+ * chance two hours later without anyone pressing the button. On 5 December
+ * the only attempt timed out and nothing came; each call now also tries
+ * Telegram up to four times before giving up.
  *
  * Which also means the report is for YESTERDAY. By the time the cron fires,
  * the local day has already turned over, so "the day that just ended" is the
@@ -121,7 +134,7 @@ export async function GET(req: NextRequest) {
     console.error('[daily-digest] could not build the report —', reason)
     await recordRun({ at: new Date().toISOString(), date: target, sent: false, via, reason: `build_failed: ${reason}` })
     if (fromCron && telegramConfigured()) {
-      await sendTelegram(`⚠️ <b>Отчёт за день не собрался.</b>\nПричина: ${reason}`)
+      await sendTelegram(`⚠️ <b>Отчёт за день не собрался.</b>\nПричина: ${reason}`, { attempts: REPORT_ATTEMPTS })
     }
     return NextResponse.json({ ok: false, date: target, sent: false, reason: `build_failed: ${reason}` })
   }
@@ -148,7 +161,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, date: target, sent: false, reason: 'already_sent' })
   }
 
-  const result = await sendTelegram(text)
+  const result = await sendTelegram(text, { attempts: REPORT_ATTEMPTS })
   await recordRun({
     at: new Date().toISOString(), date: target, sent: result.ok, via, counts,
     ...(result.ok ? {} : { reason: result.error }),

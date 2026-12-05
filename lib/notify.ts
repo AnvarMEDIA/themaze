@@ -26,7 +26,16 @@ import { displayUrl, telegramUsername } from './internship'
 // Read at each send, not once on load: a test sets it after other tests in
 // the same process may already have loaded this module.
 const api = () => process.env.TELEGRAM_API_BASE || 'https://api.telegram.org'
-const TIMEOUT_MS = 6000
+// How long one attempt may wait for Telegram, and the unit of the pauses
+// between attempts. Overridable for the same reason as the API base: a test
+// can have Telegram "not answer" without waiting real seconds.
+const timeoutMs = () => Number(process.env.TELEGRAM_TIMEOUT_MS) || 6000
+const pauseMs = () => Number(process.env.TELEGRAM_RETRY_PAUSE_MS) || 1000
+/** Pauses before the 2nd, 3rd and 4th attempt, in pause units: 1 s, 3 s, 6 s. */
+const BACKOFF = [1, 3, 6]
+/** A 429 asking for a longer wait than this is reported, not waited out. */
+const MAX_RETRY_AFTER_MS = 10_000
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
  * Where a migrated chat id is remembered.
@@ -87,12 +96,18 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/** One attempt at one chat id. */
+/**
+ * One attempt at one chat id. `transient` marks a failure worth trying again:
+ * no answer in time, no connection, Telegram's own 5xx, or 429 (with how long
+ * it asked to wait). A refusal — bad token, chat not found, bot removed — is
+ * not: the same message would be refused again.
+ */
 async function postMessage(token: string, chatId: string, html: string): Promise<
-  { ok: true } | { ok: false; reason: string; migrateTo?: string }
+  { ok: true }
+  | { ok: false; reason: string; migrateTo?: string; transient?: boolean; retryAfterMs?: number }
 > {
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs())
   try {
     const res = await fetch(`${api()}/bot${token}/sendMessage`, {
       method: 'POST',
@@ -113,27 +128,42 @@ async function postMessage(token: string, chatId: string, html: string): Promise
     const body = (await res.text().catch(() => '')).slice(0, 300)
     let reason = `${res.status}`
     let migrateTo: string | undefined
+    let retryAfterMs: number | undefined
     try {
       const j = JSON.parse(body) as {
         description?: string
-        parameters?: { migrate_to_chat_id?: number | string }
+        parameters?: { migrate_to_chat_id?: number | string; retry_after?: number }
       }
       if (j.description) reason = `${res.status}: ${j.description}`
       const moved = j.parameters?.migrate_to_chat_id
       if (moved !== undefined && moved !== null) migrateTo = String(moved)
+      if (typeof j.parameters?.retry_after === 'number') retryAfterMs = j.parameters.retry_after * 1000
     } catch { if (body) reason = `${res.status}: ${body}` }
-    return { ok: false, reason, migrateTo }
+    const transient = res.status >= 500 || res.status === 429
+    return { ok: false, reason, migrateTo, transient, ...(retryAfterMs !== undefined ? { retryAfterMs } : {}) }
   } catch (err) {
+    // No answer in time (the abort above) or no connection at all.
     const reason = err instanceof Error
       ? (err.name === 'AbortError' ? 'timeout' : err.message)
       : 'unknown error'
-    return { ok: false, reason: reason.slice(0, 200) }
+    return { ok: false, reason: reason.slice(0, 200), transient: true }
   } finally {
     clearTimeout(timer)
   }
 }
 
-export async function sendTelegram(html: string): Promise<NotifyResult> {
+/**
+ * Send a message to the studio's chat.
+ *
+ * `attempts` is how many times a failure worth retrying (see postMessage) is
+ * tried, with 1 s, 3 s and 6 s between, or as long as a 429 asks. One, the
+ * default, for the form alerts, whose sender is waiting for the page to
+ * answer; the daily report asks for four, since the report for 5 December
+ * had one attempt, it timed out, and the day went unreported. A timed-out attempt may still have
+ * reached the chat, so a retry can, rarely, deliver a message twice: for a
+ * report that is the better failure.
+ */
+export async function sendTelegram(html: string, { attempts = 1 }: { attempts?: number } = {}): Promise<NotifyResult> {
   const token = process.env.TELEGRAM_BOT_TOKEN
   const configured = process.env.TELEGRAM_CHAT_ID
   if (!token || !configured) {
@@ -141,8 +171,20 @@ export async function sendTelegram(html: string): Promise<NotifyResult> {
   }
 
   const chatId = await resolveChatId(configured)
-  const first = await postMessage(token, chatId, html)
-  if (first.ok) return { ok: true, configured: true }
+  let first = await postMessage(token, chatId, html)
+  let tried = 1
+  while (!first.ok && first.transient && tried < attempts) {
+    const wait = first.retryAfterMs ?? BACKOFF[Math.min(tried - 1, BACKOFF.length - 1)] * pauseMs()
+    if (wait > MAX_RETRY_AFTER_MS) break
+    console.warn(`[notify] Telegram attempt ${tried} of ${attempts} failed — ${first.reason}; trying again in ${wait} ms`)
+    await sleep(wait)
+    first = await postMessage(token, chatId, html)
+    tried++
+  }
+  if (first.ok) {
+    if (tried > 1) console.info(`[notify] Telegram delivered on attempt ${tried}`)
+    return { ok: true, configured: true }
+  }
 
   // A group that became a supergroup keeps working under a new id, and
   // Telegram hands that id back with the refusal. Follow it once, remember it,
@@ -172,8 +214,11 @@ export async function sendTelegram(html: string): Promise<NotifyResult> {
     return { ok: false, configured: true, error: retry.reason }
   }
 
-  console.error('[notify] Telegram send failed —', first.reason)
-  return { ok: false, configured: true, error: first.reason }
+  // How many times it was tried goes with the reason, so "timeout" alone does
+  // not read as a single slow moment when it was four.
+  const reason = tried > 1 ? `${first.reason} (attempts: ${tried})` : first.reason
+  console.error('[notify] Telegram send failed —', reason)
+  return { ok: false, configured: true, error: reason }
 }
 
 export interface InquiryLike {
