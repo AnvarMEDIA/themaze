@@ -49,6 +49,8 @@ export interface Project {
   metaDescription?: string
   metaDescriptionRu?: string
   metaDescriptionUz?: string
+  /** When the project's Uzbek was last saved in the admin; until then content/portfolio-uz.json wins. */
+  uzEditedAt?: string
   createdAt: string
   updatedAt: string
 }

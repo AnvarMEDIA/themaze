@@ -2,6 +2,7 @@ import { readStore, readStoreStrict, writeStore } from './store'
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
 import uz from '@/messages/uz.json'
+import teamUz from '@/content/team-uz.json'
 
 export interface TeamMember {
   id:     string
@@ -61,7 +62,18 @@ const DEFAULT: TeamMember[] = [
  * rewritten keeps their Russian (shown on Uzbek pages until roleUz/bioUz are
  * written), so the Uzbek never describes an older version of them.
  */
+// Uzbek for the Russian role and bio texts the team had when the Uzbek
+// version shipped (December 2026), keyed by the Russian. A text rewritten
+// since has no entry and shows in Russian until its Uzbek is written.
+const TEAM_UZ = teamUz as Record<string, string>
+
 function withUzbek(m: TeamMember): TeamMember {
+  const byRu = (ruText: string) => TEAM_UZ[ruText?.trim() ?? '']
+  m = {
+    ...m,
+    roleUz: m.roleUz?.trim() ? m.roleUz : byRu(m.roleRu) ?? m.roleUz,
+    bioUz:  m.bioUz?.trim()  ? m.bioUz  : byRu(m.bioRu)  ?? m.bioUz,
+  }
   const i = en.aboutPage.team.findIndex((t) => t.name === m.name)
   if (i < 0) return m
   const e = en.aboutPage.team[i], r = ru.aboutPage.team[i], u = uz.aboutPage.team[i]

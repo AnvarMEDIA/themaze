@@ -6,23 +6,39 @@ import type { Project, PortfolioData, CreateProjectInput, UpdateProjectInput, Pr
 
 type StoredProject = Omit<Project, 'categories'> & { category?: ProjectCategory; categories?: ProjectCategory[] }
 
-// The first Uzbek texts of the projects published before the site had an
-// Uzbek version (December 2026), keyed by slug. A field saved in the admin
-// wins over this; the file only fills what is still empty.
+// The Uzbek texts of the projects published before the site had an Uzbek
+// version (December 2026), keyed by slug.
+//
+// The store already holds Uzbek fields for many of them, left by an attempt
+// in May that never shipped: machine Uzbek with Russian words and Cyrillic
+// letters inside ("uy товarlari", "brendи"). Nobody could edit those — the
+// admin had no Uzbek fields until now — so until a project's Uzbek is saved
+// in the admin (`uzEditedAt`), this file wins over what is stored. After
+// that the admin's text wins, and the file only fills a field left empty.
 const UZ_SEED = uzSeed as Record<string, Partial<{ title: string; shortDescription: string; description: string; services: string[]; results: string }>>
 
 function withUzbek(p: Project): Project {
   const seed = UZ_SEED[p.slug]
   if (!seed) return p
+  const own = Boolean(p.uzEditedAt)
+  const text = (mine: string | undefined, fallback: string | undefined) => (own && mine?.trim() ? mine : fallback ?? mine)
   return {
     ...p,
-    titleUz:            p.titleUz?.trim() ? p.titleUz : seed.title,
-    shortDescriptionUz: p.shortDescriptionUz?.trim() ? p.shortDescriptionUz : seed.shortDescription,
-    descriptionUz:      p.descriptionUz?.trim() ? p.descriptionUz : seed.description,
-    servicesUz:         p.servicesUz?.length ? p.servicesUz : seed.services,
-    resultsUz:          p.resultsUz?.trim() ? p.resultsUz : seed.results,
+    titleUz:            text(p.titleUz, seed.title),
+    shortDescriptionUz: text(p.shortDescriptionUz, seed.shortDescription),
+    descriptionUz:      text(p.descriptionUz, seed.description),
+    servicesUz:         own && p.servicesUz?.length ? p.servicesUz : seed.services ?? p.servicesUz,
+    resultsUz:          text(p.resultsUz, seed.results),
+    // May's meta texts are the same machine Uzbek; the page composes its own.
+    metaTitleUz:        own ? p.metaTitleUz : '',
+    metaDescriptionUz:  own ? p.metaDescriptionUz : '',
   }
 }
+
+const UZ_KEYS = ['titleUz', 'shortDescriptionUz', 'descriptionUz', 'servicesUz', 'resultsUz', 'metaTitleUz', 'metaDescriptionUz'] as const
+/** A save that carries Uzbek fields is the admin's Uzbek from now on. */
+const uzStamp = (input: object, now: string): { uzEditedAt?: string } =>
+  UZ_KEYS.some((k) => k in input && (input as Record<string, unknown>)[k] !== undefined) ? { uzEditedAt: now } : {}
 
 function normalize(p: StoredProject): Project {
   const categories = p.categories?.length ? p.categories
@@ -193,7 +209,7 @@ export async function createProject(input: CreateProjectInput): Promise<Project>
   const now = new Date().toISOString()
   const places = data.projects.map((p) => p.sortOrder).filter((n): n is number => typeof n === 'number')
   const sortOrder = places.length ? Math.min(...places) - 1 : 0
-  const project: Project = { ...input, sortOrder, id: uuidv4(), createdAt: now, updatedAt: now }
+  const project: Project = { ...input, ...uzStamp(input, now), sortOrder, id: uuidv4(), createdAt: now, updatedAt: now }
   data.projects.push(project)
   await writeData(data)
   return project
@@ -203,7 +219,8 @@ export async function updateProject(id: string, input: UpdateProjectInput): Prom
   const data = await readData()
   const idx = data.projects.findIndex((p) => p.id === id)
   if (idx === -1) return null
-  data.projects[idx] = { ...data.projects[idx], ...input, updatedAt: new Date().toISOString() }
+  const now = new Date().toISOString()
+  data.projects[idx] = { ...data.projects[idx], ...input, ...uzStamp(input, now), updatedAt: now }
   await writeData(data)
   return data.projects[idx]
 }

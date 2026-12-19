@@ -7,6 +7,10 @@ import uzCases from '../../content/portfolio-uz.json'
 import { projectText } from '../../lib/projectText'
 import { pick, localized, formatBrowserDate } from '../../lib/locale'
 import type { Project } from '../../lib/types'
+import { getAllProjects, updateProject } from '../../lib/portfolio'
+import { mkdtempSync, mkdirSync } from 'node:fs'
+import { writeStore } from '../../lib/store'
+import { tmpdir } from 'node:os'
 
 /**
  * The Uzbek version: /uz pages in Uzbek (Latin script), every language
@@ -69,6 +73,34 @@ test('a project reads in Uzbek, falling back to Russian, then English, field by 
   expect(localized('uz', 'en', 'ru', '  ')).toBe('ru')
   expect(pick('uz', { en: 1, ru: 2, uz: 3 })).toBe(3)
   expect(pick('xx', { en: 1, ru: 2, uz: 3 })).toBe(1)
+})
+
+test('the reviewed Uzbek of a case wins over the old stored one until the admin saves its own', async () => {
+  // May left machine Uzbek in the store ("uy товarlari"); it must not show.
+  const home = process.cwd()
+  const dir = mkdtempSync(path.join(tmpdir(), 'maze-uz-'))
+  mkdirSync(path.join(dir, 'data'))
+  const seed = (uzCases as Record<string, { shortDescription: string }>)['aaa-ice-cream']
+  process.chdir(dir)
+  // Through the store, not only the file: the store serves what this worker
+  // last wrote for a few seconds, and another file may just have written.
+  await writeStore('portfolio', { projects: [{
+    id: 'p1', slug: 'aaa-ice-cream', title: 'AAA Ice Cream', client: 'AAA', categories: ['branding'], year: 2024,
+    description: '', shortDescription: '', coverImage: '', images: [], tags: [], services: [], featured: false,
+    accentColor: '#000000', createdAt: '2026-05-01T00:00:00.000Z', updatedAt: '2026-05-01T00:00:00.000Z',
+    shortDescriptionUz: 'muzqaymoq товarlari', metaTitleUz: 'eski',
+  }] })
+  try {
+    const [before] = await getAllProjects()
+    expect(before.shortDescriptionUz).toBe(seed.shortDescription)
+    expect(before.metaTitleUz).toBe('')
+    await updateProject('p1', { shortDescriptionUz: 'Admin yozgan matn' } as never)
+    const [after] = await getAllProjects()
+    expect(after.uzEditedAt).toBeTruthy()
+    expect(after.shortDescriptionUz).toBe('Admin yozgan matn')
+  } finally {
+    process.chdir(home)
+  }
 })
 
 test('/uz pages are Uzbek: lang, title, headings, and no Russian or English left in the page text', async ({ page }) => {
