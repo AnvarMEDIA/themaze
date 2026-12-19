@@ -5,6 +5,8 @@ import { getPublishedProjects } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
 import { localeHref } from '@/lib/seo'
 import { VALID_CATEGORIES } from '@/lib/utils'
+import { SITE_LOCALES } from '@/lib/locale'
+import { INSIGHTS_ENABLED } from '@/lib/features'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,14 +34,19 @@ export async function POST(req: NextRequest) {
   if (custom?.length) {
     urls = custom
   } else {
-    const [projects, posts] = await Promise.all([getPublishedProjects(), getPublishedPosts()])
+    const [projects, posts] = await Promise.all([
+      getPublishedProjects(),
+      INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
+    ])
     const used = new Set<string>(projects.flatMap((p) => p.categories))
-    const both = (path: string) => [localeHref('en', path), localeHref('ru', path)]
+    // Every language the site has: the Uzbek pages were missing from this list.
+    const both = (path: string) => SITE_LOCALES.map((l) => localeHref(l, path))
     urls = [
       ...both(''),
       ...both('portfolio'),
       ...both('services'),
-      ...both('insights'),
+      // The journal is switched off: its pages answer 404, nothing to submit.
+      ...(INSIGHTS_ENABLED ? both('insights') : []),
       ...both('about'),
       ...both('contact'),
       ...VALID_CATEGORIES.flatMap((c) => both(`services/${c}`)),
