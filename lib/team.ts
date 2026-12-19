@@ -1,4 +1,4 @@
-import { readStore, writeStore } from './store'
+import { readStore, readStoreStrict, writeStore } from './store'
 
 export interface TeamMember {
   id:     string
@@ -50,8 +50,10 @@ const DEFAULT: TeamMember[] = [
   },
 ]
 
-export async function getTeam(): Promise<TeamMember[]> {
-  const members = await readStore<TeamMember[]>('team', DEFAULT)
+export async function getTeam(opts: { strict?: boolean } = {}): Promise<TeamMember[]> {
+  // strict: throw StoreReadError when the store cannot be read, instead of
+  // falling back to the seed file (sample data) — for the Markdown pages.
+  const members = await (opts.strict ? readStoreStrict : readStore)<TeamMember[]>('team', DEFAULT)
   return [...members].sort((a, b) => a.order - b.order)
 }
 

@@ -1,4 +1,4 @@
-import { readStore, writeStore } from './store'
+import { readStore, readStoreStrict, writeStore } from './store'
 
 export interface SiteSettings {
   email:         string
@@ -25,8 +25,10 @@ const DEFAULT: SiteSettings = {
   favicon: '',
 }
 
-export async function getSettings(): Promise<SiteSettings> {
-  const stored = await readStore<Partial<SiteSettings>>('settings', DEFAULT)
+export async function getSettings(opts: { strict?: boolean } = {}): Promise<SiteSettings> {
+  // strict: throw StoreReadError when the store cannot be read, instead of
+  // falling back to the seed file (sample data) — for the Markdown pages.
+  const stored = await (opts.strict ? readStoreStrict : readStore)<Partial<SiteSettings>>('settings', DEFAULT)
   return { ...DEFAULT, ...stored }
 }
 

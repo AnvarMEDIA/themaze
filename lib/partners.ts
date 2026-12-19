@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto'
-import { readStore, updateStore } from './store'
+import { readStore, readStoreStrict, updateStore } from './store'
 
 export interface Partner {
   id:    string
@@ -9,8 +9,10 @@ export interface Partner {
   order: number
 }
 
-export async function getPartners(): Promise<Partner[]> {
-  const all = await readStore<Partner[]>('partners', [])
+export async function getPartners(opts: { strict?: boolean } = {}): Promise<Partner[]> {
+  // strict: throw StoreReadError when the store cannot be read, instead of
+  // falling back to the seed file (sample data) — for the Markdown pages.
+  const all = await (opts.strict ? readStoreStrict : readStore)<Partner[]>('partners', [])
   return [...all].sort((a, b) => a.order - b.order)
 }
 

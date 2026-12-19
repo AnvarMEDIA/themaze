@@ -1,6 +1,6 @@
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
-import { readStore, writeStore } from './store'
+import { readStore, readStoreStrict, writeStore } from './store'
 import { HomeStatsSchema } from './validation'
 import { STAT_IDS, type HomeStat, type HomeStats, type StatId } from './homeStats'
 
@@ -26,8 +26,10 @@ function complete(data: HomeStats): HomeStats {
   return { stats: STAT_IDS.map((id) => data.stats.find((s) => s.id === id) ?? DEFAULTS[id]) }
 }
 
-export async function getHomeStats(): Promise<HomeStats> {
-  const stored = await readStore<unknown>(KEY, DEFAULT_HOME_STATS)
+export async function getHomeStats(opts: { strict?: boolean } = {}): Promise<HomeStats> {
+  // strict: throw StoreReadError when the store cannot be read, instead of
+  // falling back to the seed file (sample data) — for the Markdown pages.
+  const stored = await (opts.strict ? readStoreStrict : readStore)<unknown>(KEY, DEFAULT_HOME_STATS)
   const parsed = HomeStatsSchema.safeParse(stored)
   if (parsed.success) return complete(parsed.data)
   console.warn('[homeStats] stored numbers are invalid, using the defaults', parsed.error.issues.slice(0, 3))

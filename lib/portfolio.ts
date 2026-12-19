@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import { readStore, writeStore } from './store'
+import { readStore, readStoreStrict, writeStore } from './store'
 import { slugify } from './utils'
 import type { Project, PortfolioData, CreateProjectInput, UpdateProjectInput, ProjectCategory } from './types'
 
@@ -12,8 +12,10 @@ function normalize(p: StoredProject): Project {
   return { ...rest, categories } as Project
 }
 
-async function readData(): Promise<PortfolioData> {
-  const raw = await readStore<{ projects: StoredProject[] }>('portfolio', { projects: [] })
+async function readData(strict = false): Promise<PortfolioData> {
+  // strict: throw StoreReadError when the store cannot be read, instead of
+  // falling back to the seed file (sample data) — for the Markdown pages.
+  const raw = await (strict ? readStoreStrict : readStore)<{ projects: StoredProject[] }>('portfolio', { projects: [] })
   return { projects: raw.projects.map(normalize) }
 }
 
@@ -21,8 +23,8 @@ async function writeData(data: PortfolioData): Promise<void> {
   return writeStore('portfolio', data)
 }
 
-export async function getAllProjects(opts: { includeDeleted?: boolean } = {}): Promise<Project[]> {
-  const data = await readData()
+export async function getAllProjects(opts: { includeDeleted?: boolean; strict?: boolean } = {}): Promise<Project[]> {
+  const data = await readData(opts.strict)
   const rows = opts.includeDeleted ? data.projects : data.projects.filter((p) => !p.deletedAt)
   return rows.sort((a, b) => {
     const aHas = typeof a.sortOrder === 'number'
@@ -35,8 +37,8 @@ export async function getAllProjects(opts: { includeDeleted?: boolean } = {}): P
 }
 
 /** Public listings: hide drafts and deleted. */
-export async function getPublishedProjects(): Promise<Project[]> {
-  const all = await getAllProjects()
+export async function getPublishedProjects(opts: { strict?: boolean } = {}): Promise<Project[]> {
+  const all = await getAllProjects(opts)
   return all.filter((p) => p.status !== 'draft')
 }
 
@@ -86,11 +88,10 @@ export async function getFeaturedProjects(): Promise<Project[]> {
  */
 export const MIN_PROJECTS_TO_INDEX = 2
 
-/** Unique client slugs across published projects. */
-export async function getClientSlugs(): Promise<Array<{ slug: string; name: string; count: number }>> {
-  const all = await getPublishedProjects()
+/** Unique client slugs in a list of projects, with how many each has. */
+export function clientSlugsOf(projects: Project[]): Array<{ slug: string; name: string; count: number }> {
   const map = new Map<string, { name: string; count: number }>()
-  for (const p of all) {
+  for (const p of projects) {
     const slug = slugify(p.client)
     if (!slug) continue
     const existing = map.get(slug)
@@ -100,11 +101,10 @@ export async function getClientSlugs(): Promise<Array<{ slug: string; name: stri
   return Array.from(map.entries()).map(([slug, v]) => ({ slug, ...v }))
 }
 
-/** Unique tag slugs across published projects (only tags used on ≥2 projects, to avoid orphan pages). */
-export async function getTagSlugs(minCount = MIN_PROJECTS_TO_INDEX): Promise<Array<{ slug: string; tag: string; count: number }>> {
-  const all = await getPublishedProjects()
+/** Tag slugs in a list of projects used on at least `minCount` of them. */
+export function tagSlugsOf(projects: Project[], minCount = MIN_PROJECTS_TO_INDEX): Array<{ slug: string; tag: string; count: number }> {
   const map = new Map<string, { tag: string; count: number }>()
-  for (const p of all) {
+  for (const p of projects) {
     for (const tag of p.tags ?? []) {
       const slug = slugify(tag)
       if (!slug) continue
@@ -116,6 +116,16 @@ export async function getTagSlugs(minCount = MIN_PROJECTS_TO_INDEX): Promise<Arr
   return Array.from(map.entries())
     .filter(([, v]) => v.count >= minCount)
     .map(([slug, v]) => ({ slug, ...v }))
+}
+
+/** Unique client slugs across published projects. */
+export async function getClientSlugs(): Promise<Array<{ slug: string; name: string; count: number }>> {
+  return clientSlugsOf(await getPublishedProjects())
+}
+
+/** Unique tag slugs across published projects (only tags used on ≥2 projects, to avoid orphan pages). */
+export async function getTagSlugs(minCount = MIN_PROJECTS_TO_INDEX): Promise<Array<{ slug: string; tag: string; count: number }>> {
+  return tagSlugsOf(await getPublishedProjects(), minCount)
 }
 
 export async function getProjectsByClientSlug(clientSlug: string): Promise<{ projects: Project[]; clientName: string } | null> {

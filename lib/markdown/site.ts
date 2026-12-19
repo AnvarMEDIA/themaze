@@ -24,10 +24,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { SITE_URL, localeHref } from '@/lib/seo'
 import { SERVICE_SLUGS } from '@/lib/services'
-import {
-  getPublishedProjects, getClientSlugs, getTagSlugs, getProjectsByClientSlug,
-  getProjectsByTagSlug, getProjectBySlug, MIN_PROJECTS_TO_INDEX,
-} from '@/lib/portfolio'
+import { getPublishedProjects, clientSlugsOf, tagSlugsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getSettings } from '@/lib/settings'
 import { getTeam } from '@/lib/team'
 import { getPartners } from '@/lib/partners'
@@ -143,6 +140,32 @@ function footer(locale: MdLocale, extra: string[] = []): string {
 
 const doc = (...parts: string[]) => parts.filter((p) => p && p.trim()).join('\n\n') + '\n'
 
+/* ── reading the data ──────────────────────────────────────────────────── */
+
+// Strict reads: when the store cannot be read these throw StoreReadError
+// (the route answers 503) instead of falling back to the seed file, whose
+// sample projects and phone number would otherwise be published as fact.
+// Each value is read once per instance per minute: an assistant fetching
+// the 200 documents one after another must not turn into 1,000 store reads
+// (a burst of those was refused by the store on 19 December).
+const MEMO_MS = 60_000
+const memo = new Map<string, { at: number; value: Promise<unknown> }>()
+function once<T>(key: string, read: () => Promise<T>): Promise<T> {
+  const hit = memo.get(key)
+  if (hit && Date.now() - hit.at < MEMO_MS) return hit.value as Promise<T>
+  const value = read()
+  memo.set(key, { at: Date.now(), value })
+  // A failure is not remembered: the next request tries again.
+  value.catch(() => { if (memo.get(key)?.value === value) memo.delete(key) })
+  return value
+}
+const projectsOf = () => once('projects', () => getPublishedProjects({ strict: true }))
+const settingsOf = () => once('settings', () => getSettings({ strict: true }))
+const teamOf     = () => once('team', () => getTeam({ strict: true }))
+const partnersOf = () => once('partners', () => getPartners({ strict: true }))
+const statsOf    = () => once('stats', () => getHomeStats({ strict: true }))
+const internshipOf = () => once('internship', () => getInternshipSettings().catch(() => null))
+
 /* ── projects ──────────────────────────────────────────────────────────── */
 
 const pTitle = (p: Project, l: MdLocale) => ((l === 'ru' ? p.titleRu : '') || p.title).trim()
@@ -164,12 +187,9 @@ function projectLine(p: Project, l: MdLocale): string {
 
 /** Every page that has a `.md` twin, in both languages. */
 export async function inventory(): Promise<MdPage[]> {
-  const [projects, clients, tags, internship] = await Promise.all([
-    getPublishedProjects(),
-    getClientSlugs(),
-    getTagSlugs(MIN_PROJECTS_TO_INDEX),
-    getInternshipSettings().catch(() => null),
-  ])
+  const [projects, internship] = await Promise.all([projectsOf(), internshipOf()])
+  const clients = clientSlugsOf(projects)
+  const tags = tagSlugsOf(projects, MIN_PROJECTS_TO_INDEX)
   const usedCategories = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
   const pages: MdPage[] = []
   for (const l of LOCALES) {
@@ -204,9 +224,7 @@ export async function inventory(): Promise<MdPage[]> {
 
 async function home(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l), w = W[l]
-  const [projects, stats, partners] = await Promise.all([
-    getPublishedProjects(), getHomeStats().catch(() => null), getPartners().catch(() => []),
-  ])
+  const [projects, stats, partners] = await Promise.all([projectsOf(), statsOf(), partnersOf()])
   const featured = projects.filter((p) => p.featured)
   const numbers = (stats?.stats ?? []).filter((s) => s.visible !== false && s.value > 0)
     .map((s) => `${s.value}${s.suffix ?? ''} — ${(l === 'ru' ? s.labelRu : s.labelEn).toLowerCase()}`)
@@ -227,9 +245,7 @@ async function home(page: MdPage): Promise<string> {
 
 async function about(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l).aboutPage, w = W[l]
-  const [team, partners, stats] = await Promise.all([
-    getTeam().catch(() => []), getPartners().catch(() => []), getHomeStats().catch(() => null),
-  ])
+  const [team, partners, stats] = await Promise.all([teamOf(), partnersOf(), statsOf()])
   const numbers = (stats?.stats ?? []).filter((s) => s.visible !== false && s.value > 0)
     .map((s) => `${s.value}${s.suffix ?? ''} — ${(l === 'ru' ? s.labelRu : s.labelEn).toLowerCase()}`)
   return doc(
@@ -246,7 +262,7 @@ async function about(page: MdPage): Promise<string> {
 
 async function contact(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l).contactPage, w = W[l]
-  const s = await getSettings().catch(() => null)
+  const s = await settingsOf()
   const rows = s ? [
     s.email && `${m.emailLabel}: ${s.email}`,
     s.phone && `${m.phoneLabel}: ${s.phone}`,
@@ -279,7 +295,7 @@ async function brief(page: MdPage): Promise<string> {
 
 async function internship(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l).internship, w = W[l]
-  const settings = await getInternshipSettings().catch(() => null)
+  const settings = await internshipOf()
   const open = !!settings?.open
   return doc(
     header(page),
@@ -309,7 +325,7 @@ async function servicesIndex(page: MdPage): Promise<string> {
 
 async function service(page: MdPage, slug: string): Promise<string> {
   const l = page.locale, w = W[l], c = msg(l).servicesPage.cluster[slug]
-  const projects = (await getPublishedProjects()).filter((p) => (p.categories as string[]).includes(slug))
+  const projects = (await projectsOf()).filter((p) => (p.categories as string[]).includes(slug))
   return doc(
     header(page),
     `**${line(c.tagline)}**\n\n${t(c.intro)}`,
@@ -325,7 +341,7 @@ async function service(page: MdPage, slug: string): Promise<string> {
 
 async function portfolio(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l).portfolio, w = W[l]
-  const projects = await getPublishedProjects()
+  const projects = await projectsOf()
   const used = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
   return doc(
     header(page),
@@ -338,7 +354,7 @@ async function portfolio(page: MdPage): Promise<string> {
 
 async function category(page: MdPage, cat: string): Promise<string> {
   const l = page.locale, m = msg(l).portfolio, w = W[l]
-  const projects = (await getPublishedProjects()).filter((p) => (p.categories as string[]).includes(cat))
+  const projects = (await projectsOf()).filter((p) => (p.categories as string[]).includes(cat))
   const serviceLink = (SERVICE_SLUGS as readonly string[]).includes(cat)
     ? [link(msg(l).servicesPage.cluster[cat].metaTitle, mdUrl(l, `services/${cat}`))] : []
   return doc(
@@ -370,7 +386,7 @@ function whoMadeIt(p: Project, l: MdLocale): string {
 
 async function project(page: MdPage, p: Project): Promise<string> {
   const l = page.locale, w = W[l]
-  const clients = await getClientSlugs()
+  const clients = clientSlugsOf(await projectsOf())
   const clientSlug = slugify(p.client)
   const clientPage = clients.find((c) => c.slug === clientSlug && c.count >= MIN_PROJECTS_TO_INDEX)
   const results = (l === 'ru' ? p.resultsRu : '') || p.results
@@ -453,7 +469,7 @@ async function servicesMap(): Promise<string> {
 }
 
 async function portfolioMap(): Promise<string> {
-  const projects = await getPublishedProjects()
+  const projects = await projectsOf()
   const used = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
   return doc(
     '# MAZE Studio — portfolio map',
@@ -510,10 +526,10 @@ export async function markdownFor(address: string): Promise<MdDocument | null> {
   else if (parts[0] === 'services') body = await service(page, parts[1])
   else if (p === 'portfolio') body = await portfolio(page)
   else if (parts[1] === 'category') body = await category(page, parts[2])
-  else if (parts[1] === 'tag') body = await listing(page, (await getProjectsByTagSlug(parts[2]))?.projects ?? [])
-  else if (parts[1] === 'client') body = await listing(page, (await getProjectsByClientSlug(parts[2]))?.projects ?? [])
+  else if (parts[1] === 'tag') body = await listing(page, (await projectsOf()).filter((x) => (x.tags ?? []).some((tg) => slugify(tg) === parts[2])))
+  else if (parts[1] === 'client') body = await listing(page, (await projectsOf()).filter((x) => slugify(x.client) === parts[2]))
   else if (parts[0] === 'portfolio') {
-    const proj = await getProjectBySlug(parts[1])
+    const proj = (await projectsOf()).find((x) => x.slug === parts[1])
     body = proj ? await project(page, proj) : null
   } else if (parts[0] === 'legal') body = await legal(page, parts[1])
 

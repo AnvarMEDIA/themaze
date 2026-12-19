@@ -28,11 +28,14 @@ test('language alternates use the same codes as the XML sitemap: en, ru, x-defau
 
 test('a client or tag page with one project is noindex and out of the sitemap; with two it is in', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
-  const single = (await getClientSlugs()).find((c) => c.count < MIN_PROJECTS_TO_INDEX)
-  if (single) {
-    const html = await (await request.get(`/portfolio/client/${single.slug}`)).text()
-    expect(html).toMatch(/<meta name="robots" content="noindex, follow"\/>/)
+  // Other files create and delete projects while this runs: take a client
+  // whose page is there now.
+  for (const single of (await getClientSlugs()).filter((c) => c.count < MIN_PROJECTS_TO_INDEX)) {
+    const res = await request.get(`/portfolio/client/${single.slug}`)
+    if (res.status() !== 200) continue
+    expect(await res.text()).toMatch(/<meta name="robots" content="noindex, follow"\/>/)
     expect(sitemap).not.toContain(`/portfolio/client/${single.slug}<`)
+    break
   }
   const tag = (await getTagSlugs(MIN_PROJECTS_TO_INDEX))[0]
   if (tag) {
