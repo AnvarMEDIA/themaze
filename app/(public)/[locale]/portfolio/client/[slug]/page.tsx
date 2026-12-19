@@ -7,6 +7,7 @@ import { getClientSlugs, getProjectsByClientSlug, MIN_PROJECTS_TO_INDEX } from '
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb, clientWorkJsonLd } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -24,13 +25,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getProjectsByClientSlug(params.slug)
   if (!data) return notFoundMetadata
-  const isRu = params.locale === 'ru'
-  const title = isRu
-    ? `Работы для ${data.clientName}`
-    : `Work for ${data.clientName}`
-  const description = isRu
-    ? `Все проекты MAZE Studio для бренда ${data.clientName}: брендинг, айдентика, упаковка и цифровой дизайн из Ташкента.`
-    : `Every MAZE Studio project for ${data.clientName} — branding, identity, packaging and digital design, made in Tashkent.`
+  const title = pick(params.locale, {
+    en: `Work for ${data.clientName}`,
+    ru: `Работы для ${data.clientName}`,
+    uz: `${data.clientName} uchun ishlar`,
+  })
+  const description = pick(params.locale, {
+    en: `Every MAZE Studio project for ${data.clientName} — branding, identity, packaging and digital design, made in Tashkent.`,
+    ru: `Все проекты MAZE Studio для бренда ${data.clientName}: брендинг, айдентика, упаковка и цифровой дизайн из Ташкента.`,
+    uz: `MAZE Studio ${data.clientName} brendi uchun qilgan barcha loyihalar: brending, firma uslubi, qadoq va raqamli dizayn. Toshkent.`,
+  })
   return pageMeta({
     locale: params.locale,
     path: `portfolio/client/${params.slug}`,
@@ -48,10 +52,9 @@ export default async function PortfolioClientPage({ params }: Props) {
 
   const t = await getTranslations({ locale: params.locale, namespace: 'portfolio' })
 
-  const isRu = params.locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(params.locale, isRu ? 'Главная' : 'Home'),
-    portfolioCrumb(params.locale, isRu ? 'Портфолио' : 'Portfolio'),
+    homeCrumb(params.locale, pick(params.locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    portfolioCrumb(params.locale, pick(params.locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
     {
       name: data.clientName,
       url:  `${SITE_URL}${params.locale === 'en' ? '' : '/' + params.locale}/portfolio/client/${params.slug}`,
@@ -73,10 +76,10 @@ export default async function PortfolioClientPage({ params }: Props) {
 
       <section className="pt-28 pb-16 px-6 md:px-10 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-lime mb-5">{isRu ? 'Клиент' : 'Client'}</p>
+          <p className="label-sm text-maze-lime mb-5">{pick(params.locale, { en: 'Client', ru: 'Клиент', uz: 'Mijoz' })}</p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <h1 className="display-md text-maze-cream max-w-xl">
-              {isRu ? `Работы для ${data.clientName}` : `Work for ${data.clientName}`}
+              {pick(params.locale, { en: `Work for ${data.clientName}`, ru: `Работы для ${data.clientName}`, uz: `${data.clientName} uchun ishlar` })}
             </h1>
             <p className="body-lg text-maze-muted max-w-sm md:text-right">
               {data.projects.length} {data.projects.length === 1 ? t('projectSingular') : t('projectPlural')}
@@ -89,7 +92,7 @@ export default async function PortfolioClientPage({ params }: Props) {
         <div className="max-w-[1440px] mx-auto">
           {/* The one heading between the client's name and a wall of images. */}
           <h2 className="sr-only">
-            {params.locale === 'ru' ? `Работы для ${data.clientName}` : `Work for ${data.clientName}`}
+            {pick(params.locale, { en: `Work for ${data.clientName}`, ru: `Работы для ${data.clientName}`, uz: `${data.clientName} uchun ishlar` })}
           </h2>
           <PortfolioGrid projects={data.projects} />
         </div>

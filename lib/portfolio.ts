@@ -1,15 +1,34 @@
 import { v4 as uuidv4 } from 'uuid'
 import { readStore, readStoreStrict, writeStore } from './store'
 import { slugify } from './utils'
+import uzSeed from '@/content/portfolio-uz.json'
 import type { Project, PortfolioData, CreateProjectInput, UpdateProjectInput, ProjectCategory } from './types'
 
 type StoredProject = Omit<Project, 'categories'> & { category?: ProjectCategory; categories?: ProjectCategory[] }
+
+// The first Uzbek texts of the projects published before the site had an
+// Uzbek version (December 2026), keyed by slug. A field saved in the admin
+// wins over this; the file only fills what is still empty.
+const UZ_SEED = uzSeed as Record<string, Partial<{ title: string; shortDescription: string; description: string; services: string[]; results: string }>>
+
+function withUzbek(p: Project): Project {
+  const seed = UZ_SEED[p.slug]
+  if (!seed) return p
+  return {
+    ...p,
+    titleUz:            p.titleUz?.trim() ? p.titleUz : seed.title,
+    shortDescriptionUz: p.shortDescriptionUz?.trim() ? p.shortDescriptionUz : seed.shortDescription,
+    descriptionUz:      p.descriptionUz?.trim() ? p.descriptionUz : seed.description,
+    servicesUz:         p.servicesUz?.length ? p.servicesUz : seed.services,
+    resultsUz:          p.resultsUz?.trim() ? p.resultsUz : seed.results,
+  }
+}
 
 function normalize(p: StoredProject): Project {
   const categories = p.categories?.length ? p.categories
     : p.category ? [p.category] : ['branding' as ProjectCategory]
   const { category: _c, ...rest } = p as StoredProject & { category?: ProjectCategory }
-  return { ...rest, categories } as Project
+  return withUzbek({ ...rest, categories } as Project)
 }
 
 async function readData(strict = false): Promise<PortfolioData> {

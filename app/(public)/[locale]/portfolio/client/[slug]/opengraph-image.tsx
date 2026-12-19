@@ -1,5 +1,6 @@
 import { renderOg, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/og'
 import { getProjectsByClientSlug } from '@/lib/portfolio'
+import { pick } from '@/lib/locale'
 
 export const runtime     = 'nodejs'
 export const alt         = 'MAZE Studio — Client work'
@@ -12,13 +13,12 @@ export default async function Image({
   params: { locale: string; slug: string }
 }) {
   const { locale, slug } = params
-  const isRu = locale === 'ru'
   const data = await getProjectsByClientSlug(slug).catch(() => null)
   const name = data?.clientName ?? slug
   return renderOg({
-    eyebrow:  isRu ? 'Клиент' : 'Client',
+    eyebrow:  pick(locale, { en: 'Client', ru: 'Клиент', uz: 'Mijoz' }),
     title:    name,
-    subtitle: isRu ? 'Работы MAZE Studio' : 'Work by MAZE Studio',
+    subtitle: pick(locale, { en: 'Work by MAZE Studio', ru: 'Работы MAZE Studio', uz: 'MAZE Studio ishlari' }),
     footer:   'PORTFOLIO · MAZE.UZ',
   })
 }

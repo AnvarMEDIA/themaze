@@ -6,7 +6,7 @@ import { HeroStats } from '@/components/home/HeroStats'
 import { AboutStats } from '@/components/about/AboutStats'
 import { PreviewSwitches, SitePreview, type PreviewLang, type PreviewTheme } from '@/components/admin/SitePreview'
 import {
-  ABOUT_PAGE_STAT_IDS, HOME_STAT_IDS, isShown, localizeStats,
+  ABOUT_PAGE_STAT_IDS, HOME_STAT_IDS, isShown, localizeStats, statLabel,
   type HomeStat, type HomeStats, type StatId,
 } from '@/lib/homeStats'
 import { pluralRu } from '@/lib/utils'
@@ -319,6 +319,18 @@ function StatCard({
           maxLength={40}
           placeholder={PLACE[s.id].en}
           className={`${inputClass} ${missing ? '!border-red-500/60' : ''}`}
+        />
+      </label>
+      {/* Empty, the site shows the placeholder: the default Uzbek caption,
+          or the Russian one once that was rewritten. */}
+      <label className="block mt-3">
+        <span className="text-xs font-medium text-[#555] block mb-1.5">Подпись по-узбекски</span>
+        <input
+          value={s.labelUz ?? ''}
+          onChange={(e) => onEdit({ labelUz: e.target.value || undefined })}
+          maxLength={40}
+          placeholder={statLabel({ ...s, labelUz: '' }, 'uz')}
+          className={inputClass}
         />
       </label>
       </div>

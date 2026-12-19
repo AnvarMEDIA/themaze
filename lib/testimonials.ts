@@ -7,6 +7,8 @@ export interface Testimonial {
   roleRu:     string
   quote:      string
   quoteRu:    string
+  roleUz?:    string
+  quoteUz?:   string
   avatar:     string     // url
   rating?:    number     // 1-5, optional
   featured?:  boolean    // highlight

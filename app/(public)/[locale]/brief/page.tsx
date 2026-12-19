@@ -7,6 +7,7 @@ import { getBriefContent, localizeBrief } from '@/lib/briefContent'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { pageMeta, SITE_URL } from '@/lib/seo'
+import { pick, siteLocale } from '@/lib/locale'
 
 interface Props {
   params: { locale: string }
@@ -33,8 +34,8 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 export default async function BriefPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
-  const brief = localizeBrief(await getBriefContent(), locale === 'ru' ? 'ru' : 'en')
-  const homeLabel = locale === 'ru' ? 'Главная' : locale === 'uz' ? 'Bosh sahifa' : 'Home'
+  const brief = localizeBrief(await getBriefContent(), siteLocale(locale))
+  const homeLabel = pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })
 
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, homeLabel),

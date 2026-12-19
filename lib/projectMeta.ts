@@ -1,6 +1,20 @@
 import type { Project } from './types'
 import { categoryLabel } from './utils'
 import { clampDescription } from './seo'
+import { siteLocale } from './locale'
+import { projectText } from './projectText'
+
+/**
+ * "{discipline} for {client}" in each language. Uzbek puts the client first
+ * ("Chocolato uchun brending"), so the phrase is built whole, not from a
+ * translated "for".
+ */
+function forClient(locale: string, discipline: string, client: string, withWord = false): string {
+  const l = siteLocale(locale)
+  if (l === 'uz') return `${client} uchun ${discipline}${withWord ? ' loyihasi' : ''}`
+  if (l === 'ru') return `${discipline}${withWord ? ' проект' : ''} для ${client}`
+  return `${discipline}${withWord ? ' project' : ''} for ${client}`
+}
 
 /**
  * Resolve the alt text for a project image:
@@ -14,15 +28,12 @@ export function imageAlt(project: Project, url: string, locale = 'en'): string {
   const custom = project.imageAlts?.[url]?.trim()
   if (custom) return custom
 
-  const isRu      = locale === 'ru'
-  const title     = isRu ? (project.titleRu || project.title) : project.title
+  const title     = projectText(project, locale).title
   const first     = project.categories[0]
   const catLabel  = first ? categoryLabel(first, locale) : ''
-  const for_      = isRu ? 'для' : 'for'
-  const projWord  = isRu ? 'проект' : 'project'
 
   return catLabel
-    ? `${title} — ${catLabel} ${projWord} ${for_} ${project.client}`
+    ? `${title} — ${forClient(locale, catLabel, project.client, true)}`
     : `${title} — ${project.client}`
 }
 
@@ -45,20 +56,18 @@ const TITLE_BUDGET = 60
  * fits and keeps the client, the Samarkand one does not and loses it.
  */
 export function projectMetaTitle(project: Project, locale = 'en'): string {
-  const isRu     = locale === 'ru'
-  const override = isRu ? project.metaTitleRu : project.metaTitle
-  if (override?.trim()) return override.trim()
+  const text     = projectText(project, locale)
+  if (text.metaTitle) return text.metaTitle
 
-  const title    = isRu ? (project.titleRu || project.title) : project.title
+  const title    = text.title
   const first    = project.categories[0]
   const catLabel = first ? categoryLabel(first, locale) : ''
-  const for_     = isRu ? 'для' : 'for'
   const client   = project.client?.trim() ?? ''
   // A client that only restates the title adds nothing at any length.
   const sameName = Boolean(client) && key(client) === key(title)
 
   const candidates = [
-    catLabel && client && !sameName ? `${title} — ${catLabel} ${for_} ${client}` : '',
+    catLabel && client && !sameName ? `${title} — ${forClient(locale, catLabel, client)}` : '',
     catLabel ? `${title} — ${catLabel}` : '',
     client && !sameName ? `${title} — ${client}` : '',
     title,
@@ -80,17 +89,21 @@ export function projectMetaTitle(project: Project, locale = 'en'): string {
  * done, which is the part search engines and answer engines quote.
  */
 export function projectMetaDescription(project: Project, locale = 'en'): string {
-  const isRu     = locale === 'ru'
-  const override = isRu ? project.metaDescriptionRu : project.metaDescription
-  if (override?.trim()) return clampDescription(override.trim())
+  const l        = siteLocale(locale)
+  const text     = projectText(project, l)
+  if (text.metaDescription) return clampDescription(text.metaDescription)
 
-  const short = (isRu ? project.shortDescriptionRu : project.shortDescription)?.trim() ?? ''
-  // On a Russian page, English fallback copy is worse than no copy: it
-  // reads as a mistake in the result. Cyrillic is the test.
-  const usable = short && (!isRu || /[а-яё]/i.test(short))
+  // Only the language's own field counts here: projectText() falls back
+  // across languages, and a snippet in the wrong language reads as a
+  // mistake in the result.
+  const own = (l === 'uz' ? project.shortDescriptionUz : l === 'ru' ? project.shortDescriptionRu : project.shortDescription)?.trim() ?? ''
+  // Cyrillic is the test on a Russian page, Latin on an Uzbek one.
+  const usable = own && (l === 'ru' ? /[а-яё]/i.test(own) : l === 'uz' ? !/[а-яё]/i.test(own) : true)
 
-  const lead  = (usable ? short : projectMetaTitle(project, locale)).replace(/[.\s]+$/, '')
-  const frame = isRu
+  const lead  = (usable ? own : projectMetaTitle(project, l)).replace(/[.\s]+$/, '')
+  const frame = l === 'uz'
+    ? 'MAZE Studio keysi — Toshkentdagi brending va dizayn studiyasi.'
+    : l === 'ru'
     ? 'Кейс MAZE Studio — брендинговой и дизайн-студии из Ташкента.'
     : 'A MAZE Studio case study — branding and design from Tashkent, Uzbekistan.'
 

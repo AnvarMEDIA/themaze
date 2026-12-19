@@ -9,6 +9,7 @@ import { INSIGHTS_ENABLED } from '@/lib/features'
 import { SITE_URL, localeHref } from '@/lib/seo'
 import { VALID_CATEGORIES, slugify } from '@/lib/utils'
 import { getInternshipSettings } from '@/lib/internshipStore'
+import { SITE_LOCALES } from '@/lib/locale'
 
 /**
  * The sitemap, written out here rather than returned from app/sitemap.ts.
@@ -69,12 +70,13 @@ function localized(
     'x-default': localeHref('en', path),
     en: localeHref('en', path),
     ru: localeHref('ru', path),
+    uz: localeHref('uz', path),
   }
   // A cover is often repeated as the first gallery image.
   const imageUrls = Array.from(new Set(
     images.filter((src): src is string => Boolean(src)).map(absoluteUrl),
   ))
-  return (['en', 'ru'] as const).map((locale) => ({
+  return SITE_LOCALES.map((locale) => ({
     url: localeHref(locale, path),
     lastModified,
     changeFrequency,

@@ -74,11 +74,17 @@ ${faqSection('ru', '####')}
 ### Услуги
 ${servicesDetail('ru')}
 ${creditsRu ? `\n### Кто разработал эти бренды\n${creditsRu}\n` : ''}
-## O'zbekcha
+## Oʻzbekcha
 
 > ${SUMMARY_UZ}
 
-Sayt ingliz va rus tillarida: ${SITE_URL} va ${SITE_URL}/ru.
+Har bir sahifaning oʻzbekcha versiyasi /uz prefiksi bilan ochiladi — masalan, ${SITE_URL}/uz/services.
+
+### Koʻp beriladigan savollar
+${faqSection('uz', '####')}
+
+### Xizmatlar
+${servicesDetail('uz')}
 ${creditsUz ? `\n### Bu brendlarni kim ishlab chiqqan\n${creditsUz}\n` : ''}
 ## Using this content
 ${citationSection()}

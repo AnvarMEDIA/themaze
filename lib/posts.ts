@@ -11,6 +11,10 @@ export interface Post {
   excerptRu:     string
   body:          string   // Markdown
   bodyRu:        string   // Markdown
+  /** Uzbek copy; empty falls back to Russian, then English. */
+  titleUz?:      string
+  excerptUz?:    string
+  bodyUz?:       string   // Markdown
   coverImage:    string
   author:        string
   tags:          string[]

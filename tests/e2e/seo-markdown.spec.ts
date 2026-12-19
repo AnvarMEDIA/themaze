@@ -20,10 +20,10 @@ test('a word-by-word heading reads as words, not "Brandinganddesignforbusiness."
   }
 })
 
-test('language alternates use the same codes as the XML sitemap: en, ru, x-default', async ({ request }) => {
+test('language alternates use the same codes as the XML sitemap: en, ru, uz, x-default', async ({ request }) => {
   const html = await (await request.get('/ru/services/print')).text()
   const codes = [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)"/g)].map((m) => m[1]).sort()
-  expect(codes).toEqual(['en', 'ru', 'x-default'])
+  expect(codes).toEqual(['en', 'ru', 'uz', 'x-default'])
 })
 
 test('a client or tag page with one project is noindex and out of the sitemap; with two it is in', async ({ request }) => {
@@ -48,8 +48,13 @@ test('a client or tag page with one project is noindex and out of the sitemap; w
 test('every indexable page has a Markdown twin: text/markdown, its canonical page in a Link header', async ({ request }) => {
   const pages = await inventory()
   expect(pages.length).toBeGreaterThan(20)
+  // The server's own list. Another file's fixture projects (written in this
+  // worker's process) can reach the inventory read here without ever
+  // reaching the server; a page the server does not list either is one.
+  const served = await (await request.get('/sitemap.md')).text()
   for (const p of pages) {
     const res = await request.get(mdPath(p.locale, p.path))
+    if (res.status() === 404 && !served.includes(`${SITE}${mdPath(p.locale, p.path)})`)) continue
     expect(res.status(), mdPath(p.locale, p.path)).toBe(200)
     expect(res.headers()['content-type']).toBe('text/markdown; charset=utf-8')
     expect(res.headers()['link']).toBe(`<${htmlUrl(p.locale, p.path)}>; rel="canonical"`)

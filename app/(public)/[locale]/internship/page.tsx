@@ -12,6 +12,7 @@ import { breadcrumbJsonLd, homeCrumb, internshipJsonLd } from '@/lib/jsonLd'
 import { pageMeta, SITE_URL } from '@/lib/seo'
 import { getInternshipSettings } from '@/lib/internshipStore'
 import { getSettings } from '@/lib/settings'
+import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string }
@@ -54,7 +55,7 @@ export default async function InternshipPage({ params: { locale } }: Props) {
   const look  = t.raw('look') as string[]
   const steps = t.raw('steps') as Item[]
 
-  const homeLabel = locale === 'ru' ? 'Главная' : 'Home'
+  const homeLabel = pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, homeLabel),
     { name: t('label'), url: `${SITE_URL}${locale === 'en' ? '' : '/' + locale}/internship` },

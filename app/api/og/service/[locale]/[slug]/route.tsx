@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { renderOg } from '@/lib/og'
 import { isServiceSlug } from '@/lib/services'
+import { pick, siteLocale } from '@/lib/locale'
 
 export const runtime = 'nodejs'
 
@@ -13,17 +14,16 @@ export const runtime = 'nodejs'
  */
 export async function GET(_req: Request, { params }: { params: { locale: string; slug: string } }) {
   const { locale, slug } = params
-  const isRu = locale === 'ru'
   const title = isServiceSlug(slug)
-    ? await getTranslations({ locale: isRu ? 'ru' : 'en', namespace: `servicesPage.cluster.${slug}` })
+    ? await getTranslations({ locale: siteLocale(locale), namespace: `servicesPage.cluster.${slug}` })
       .then((t) => t('title'))
-      .catch(() => (isRu ? 'Услуги' : 'Services'))
-    : (isRu ? 'Услуги' : 'Services')
+      .catch(() => (pick(locale, { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar' })))
+    : (pick(locale, { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar' }))
 
   const card = await renderOg({
-    eyebrow:  isRu ? 'Услуга' : 'Service',
+    eyebrow:  pick(locale, { en: 'Service', ru: 'Услуга', uz: 'Xizmat' }),
     title,
-    subtitle: isRu ? 'Ташкент · Центральная Азия' : 'Tashkent · Central Asia',
+    subtitle: pick(locale, { en: 'Tashkent · Central Asia', ru: 'Ташкент · Центральная Азия', uz: 'Toshkent · Markaziy Osiyo' }),
     footer:   `${slug.toUpperCase()} · MAZE.UZ`,
   })
   // A day at the edge: a renamed service shows within it.

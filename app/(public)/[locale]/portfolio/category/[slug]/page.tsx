@@ -10,6 +10,7 @@ import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, 
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
 import { VALID_CATEGORIES, categoryLabel } from '@/lib/utils'
 import type { ProjectCategory } from '@/lib/types'
+import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -29,14 +30,17 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isCategory(params.slug)) return notFoundMetadata
-  const isRu  = params.locale === 'ru'
   const label = categoryLabel(params.slug, params.locale)
-  const title = isRu
-    ? `${label} — портфолио студии в Ташкенте`
-    : `${label} — Portfolio Work in Tashkent`
-  const description = isRu
-    ? `Кейсы MAZE Studio в категории «${label}». Брендинговая студия в Ташкенте, проекты для компаний Узбекистана и Центральной Азии.`
-    : `MAZE Studio ${label.toLowerCase()} case studies. A Tashkent-based branding studio working with brands across Uzbekistan and Central Asia.`
+  const title = pick(params.locale, {
+    en: `${label} — Portfolio Work in Tashkent`,
+    ru: `${label} — портфолио студии в Ташкенте`,
+    uz: `${label} — Toshkentdagi studiya portfoliosi`,
+  })
+  const description = pick(params.locale, {
+    en: `MAZE Studio ${label.toLowerCase()} case studies. A Tashkent-based branding studio working with brands across Uzbekistan and Central Asia.`,
+    ru: `Кейсы MAZE Studio в категории «${label}». Брендинговая студия в Ташкенте, проекты для компаний Узбекистана и Центральной Азии.`,
+    uz: `MAZE Studio keyslari: «${label}» yoʻnalishi. Toshkentdagi brending studiyasi Oʻzbekiston va Markaziy Osiyo kompaniyalari bilan ishlaydi.`,
+  })
   return pageMeta({
     locale: params.locale,
     path: `portfolio/category/${params.slug}`,
@@ -56,7 +60,6 @@ export default async function PortfolioCategoryPage({ params }: Props) {
   const matching = allProjects.filter((p) => p.categories.includes(params.slug as ProjectCategory))
   if (matching.length === 0) notFound()
 
-  const isRu  = params.locale === 'ru'
   const label = categoryLabel(params.slug, params.locale)
 
   // Every category slug has a service page of the same name; if that ever
@@ -67,8 +70,8 @@ export default async function PortfolioCategoryPage({ params }: Props) {
   }).then((tc) => tc('title')).catch(() => '')
 
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(params.locale, isRu ? 'Главная' : 'Home'),
-    portfolioCrumb(params.locale, isRu ? 'Портфолио' : 'Portfolio'),
+    homeCrumb(params.locale, pick(params.locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    portfolioCrumb(params.locale, pick(params.locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
     {
       name: label,
       url: `${SITE_URL}${params.locale === 'en' ? '' : '/' + params.locale}/portfolio/category/${params.slug}`,
@@ -81,7 +84,7 @@ export default async function PortfolioCategoryPage({ params }: Props) {
         crumbs,
         collectionPageJsonLd({
           path: `/portfolio/category/${params.slug}`,
-          name: isRu ? `${label} — наши работы` : `${label} — our work`,
+          name: pick(params.locale, { en: `${label} — our work`, ru: `${label} — наши работы`, uz: `${label} — bizning ishlarimiz` }),
           locale: params.locale,
           dateModified: freshest(matching),
           numberOfItems: matching.length,
@@ -92,11 +95,11 @@ export default async function PortfolioCategoryPage({ params }: Props) {
       <section className="pt-28 pb-12 px-6 md:px-10 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto">
           <p className="label-sm text-maze-lime mb-5">
-            {isRu ? 'Категория' : 'Category'}
+            {pick(params.locale, { en: 'Category', ru: 'Категория', uz: 'Kategoriya' })}
           </p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
             <h1 className="display-md text-maze-cream max-w-xl">
-              {isRu ? `${label} — наши работы` : `${label} — our work`}
+              {pick(params.locale, { en: `${label} — our work`, ru: `${label} — наши работы`, uz: `${label} — bizning ishlarimiz` })}
             </h1>
             <p className="body-lg text-maze-muted max-w-sm md:text-right">
               {matching.length} {matching.length === 1 ? t('projectSingular') : t('projectPlural')}
@@ -123,7 +126,7 @@ export default async function PortfolioCategoryPage({ params }: Props) {
               href={`/services/${params.slug}`}
               className="inline-flex items-center gap-2 mt-8 label-sm px-5 py-3 border border-maze-lime/40 rounded-full text-maze-lime transition-colors duration-200 hover:bg-maze-lime hover:text-maze-ink active:scale-[0.97]"
             >
-              {isRu ? `Услуга: ${serviceName}` : `Service: ${serviceName}`} →
+              {pick(params.locale, { en: `Service: ${serviceName}`, ru: `Услуга: ${serviceName}`, uz: `Xizmat: ${serviceName}` })} →
             </Link>
           )}
         </div>
@@ -134,7 +137,7 @@ export default async function PortfolioCategoryPage({ params }: Props) {
           {/* Names the region the grid lives in — the page had an h1 and then
               nothing else for a parser to hang an answer on. */}
           <h2 className="sr-only">
-            {isRu ? `Проекты: ${label}` : `${label} projects`}
+            {pick(params.locale, { en: `${label} projects`, ru: `Проекты: ${label}`, uz: `Loyihalar: ${label}` })}
           </h2>
           <PortfolioGrid projects={allProjects} activeCategory={params.slug as ProjectCategory} />
         </div>

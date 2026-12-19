@@ -20,6 +20,7 @@
  */
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { SITE_URL, localeHref } from '@/lib/seo'
@@ -32,10 +33,13 @@ import { getHomeStats } from '@/lib/homeStatsStore'
 import { getInternshipSettings } from '@/lib/internshipStore'
 import { categoryLabel, telegramHref, whatsappHref, whatsappDisplay, slugify, VALID_CATEGORIES } from '@/lib/utils'
 import { imageAlt } from '@/lib/projectMeta'
-import { SUMMARY_EN, SUMMARY_RU, creditBlock, madeFor } from '@/lib/llms'
+import { SUMMARY_EN, SUMMARY_RU, SUMMARY_UZ, creditBlock, madeFor } from '@/lib/llms'
+import { SITE_LOCALES, LANGUAGE_NAME, localized, pick, type SiteLocale } from '@/lib/locale'
+import { projectText } from '@/lib/projectText'
+import { statLabel } from '@/lib/homeStats'
 import type { Project } from '@/lib/types'
 
-export type MdLocale = 'en' | 'ru'
+export type MdLocale = SiteLocale
 export type Topic = 'studio' | 'services' | 'portfolio' | 'legal'
 
 export interface MdPage {
@@ -47,15 +51,15 @@ export interface MdPage {
   description: string
 }
 
-const LOCALES: MdLocale[] = ['en', 'ru']
+const LOCALES: readonly MdLocale[] = SITE_LOCALES
 const LEGAL = ['privacy', 'terms', 'cookies'] as const
-const M = { en, ru } as const
+const M = { en, ru, uz } as const
 // Loose views of the message files: they are JSON, read as data here.
 const msg = (l: MdLocale): any => M[l]
 
 /* ── addresses ─────────────────────────────────────────────────────────── */
 
-/** The `.md` address of a page: /index.md and /ru/index.md for home. */
+/** The `.md` address of a page: /index.md, /ru/index.md and /uz/index.md for home. */
 export function mdPath(locale: MdLocale, p: string): string {
   const prefix = locale === 'en' ? '' : `/${locale}`
   return `${prefix}/${p || 'index'}.md`
@@ -63,14 +67,13 @@ export function mdPath(locale: MdLocale, p: string): string {
 export const mdUrl = (locale: MdLocale, p: string) => `${SITE_URL}${mdPath(locale, p)}`
 export const htmlUrl = (locale: MdLocale, p: string) => localeHref(locale, p)
 
-const other = (l: MdLocale): MdLocale => (l === 'en' ? 'ru' : 'en')
-const LANG_NAME: Record<MdLocale, string> = { en: 'English', ru: 'Русский' }
+const others = (l: MdLocale): MdLocale[] => LOCALES.filter((x) => x !== l)
 
 /* ── words the documents share ─────────────────────────────────────────── */
 
 const W = {
   en: {
-    page: 'Page', language: 'Language', otherLanguage: 'In Russian', updated: 'Updated',
+    page: 'Page', language: 'Language', updated: 'Updated',
     source: 'Same content as the page, from the site\'s own sources; maintained by MAZE Studio',
     seeAlso: 'See also', siteMap: 'Site map', start: 'Start a project', brief: 'Fill in the brief',
     contact: 'Contact', projects: 'Projects', client: 'Client', year: 'Year',
@@ -85,7 +88,7 @@ const W = {
     steps: 'How selection works', contacts: 'Contacts', form: 'Contact form',
   },
   ru: {
-    page: 'Страница', language: 'Язык', otherLanguage: 'In English', updated: 'Обновлено',
+    page: 'Страница', language: 'Язык', updated: 'Обновлено',
     source: 'Тот же текст, что на странице, из источников самого сайта; ведёт MAZE Studio',
     seeAlso: 'См. также', siteMap: 'Карта сайта', start: 'Начать проект', brief: 'Заполнить бриф',
     contact: 'Контакты', projects: 'Проекты', client: 'Клиент', year: 'Год',
@@ -99,6 +102,21 @@ const W = {
     apply: 'Подать заявку', whatYouDo: 'Что вы будете делать', whoWeLookFor: 'Кого мы ищем',
     steps: 'Как проходит отбор', contacts: 'Контакты', form: 'Форма связи',
   },
+  uz: {
+    page: 'Sahifa', language: 'Til', updated: 'Yangilangan',
+    source: 'Sahifadagi matnning oʻzi, saytning oʻz manbalaridan; MAZE Studio yuritadi',
+    seeAlso: 'Shuningdek', siteMap: 'Sayt xaritasi', start: 'Loyihani boshlash', brief: 'Brifni toʻldirish',
+    contact: 'Aloqa', projects: 'Loyihalar', client: 'Mijoz', year: 'Yil',
+    disciplines: 'Yoʻnalishlar', services: 'Studiya nima qildi', results: 'Natijalar',
+    images: 'Rasmlar', who: 'Kim yaratgan', related: 'Yana', faq: 'Koʻp beriladigan savollar',
+    numbers: 'Raqamlarda', team: 'Jamoa', trusted: 'Mijozlar va hamkorlar', values: 'Qadriyatlar',
+    story: 'Tarix', process: 'Ish qanday boradi', selected: 'Tanlangan ishlar',
+    deliverables: 'Nimalarga ega boʻlasiz', timeline: 'Muddatlar', pricing: 'Narx',
+    approach: 'Qanday ishlaymiz', allWork: 'Barcha ishlar', categories: 'Kategoriyalar',
+    status: 'Holat', open: 'Qabul ochiq', closed: 'Qabul yopiq',
+    apply: 'Ariza topshirish', whatYouDo: 'Nima qilasiz', whoWeLookFor: 'Kimni izlayapmiz',
+    steps: 'Tanlov qanday oʻtadi', contacts: 'Aloqa', form: 'Aloqa formasi',
+  },
 } as const
 
 const t = (s: string | undefined) => (s ?? '').replace(/\r\n/g, '\n').trim()
@@ -111,14 +129,13 @@ const REVISION = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7)
 /** The lines under every title: where the page is, its language and twin. */
 function header(page: MdPage, updated?: string): string {
   const w = W[page.locale]
-  const twin = other(page.locale)
   return [
     `# ${page.title}`,
     '',
     page.description ? `> ${line(page.description)}\n` : '',
     list([
       `${w.page}: ${htmlUrl(page.locale, page.path)}`,
-      `${w.language}: ${LANG_NAME[page.locale]} · ${link(w.otherLanguage, mdUrl(twin, page.path))}`,
+      `${w.language}: ${LANGUAGE_NAME[page.locale]} · ${others(page.locale).map((o) => link(LANGUAGE_NAME[o], mdUrl(o, page.path))).join(' · ')}`,
       updated ? `${w.updated}: ${updated.slice(0, 10)}` : '',
       `${w.source}${REVISION ? ` (revision ${REVISION})` : ''}.`,
     ]),
@@ -168,10 +185,10 @@ const internshipOf = () => once('internship', () => getInternshipSettings().catc
 
 /* ── projects ──────────────────────────────────────────────────────────── */
 
-const pTitle = (p: Project, l: MdLocale) => ((l === 'ru' ? p.titleRu : '') || p.title).trim()
-const pShort = (p: Project, l: MdLocale) => (l === 'ru' ? p.shortDescriptionRu : '') || p.shortDescription
-const pLong  = (p: Project, l: MdLocale) => (l === 'ru' ? p.descriptionRu : '') || p.description
-const pServices = (p: Project, l: MdLocale) => (l === 'ru' && p.servicesRu?.length ? p.servicesRu : p.services) ?? []
+const pTitle = (p: Project, l: MdLocale) => projectText(p, l).title
+const pShort = (p: Project, l: MdLocale) => projectText(p, l).shortDescription
+const pLong  = (p: Project, l: MdLocale) => projectText(p, l).description
+const pServices = (p: Project, l: MdLocale) => projectText(p, l).services
 const showsYear = (p: Project) => p.showYear !== false && !!p.year
 
 function projectLine(p: Project, l: MdLocale): string {
@@ -196,7 +213,11 @@ export async function inventory(): Promise<MdPage[]> {
     const m = msg(l)
     const add = (p: string, topic: Topic, title: string, description: string) =>
       pages.push({ path: p, locale: l, topic, title, description })
-    add('', 'studio', l === 'ru' ? 'MAZE — брендинговая и дизайн-студия в Ташкенте' : 'MAZE — Branding & Design Studio in Tashkent, Uzbekistan', l === 'ru' ? SUMMARY_RU : SUMMARY_EN)
+    add('', 'studio', pick(l, {
+      en: 'MAZE — Branding & Design Studio in Tashkent, Uzbekistan',
+      ru: 'MAZE — брендинговая и дизайн-студия в Ташкенте',
+      uz: 'MAZE — Toshkentdagi brending va dizayn studiyasi',
+    }), pick(l, { en: SUMMARY_EN, ru: SUMMARY_RU, uz: SUMMARY_UZ }))
     add('about', 'studio', m.aboutPage.metaTitle, m.aboutPage.metaDesc)
     add('contact', 'studio', m.contactPage.metaTitle, m.contactPage.metaDesc)
     add('brief', 'studio', m.brief.metaTitle, m.brief.metaDesc)
@@ -208,12 +229,14 @@ export async function inventory(): Promise<MdPage[]> {
     }
     add('portfolio', 'portfolio', m.portfolio.metaTitle, m.portfolio.metaDesc)
     for (const c of usedCategories) {
-      add(`portfolio/category/${c}`, 'portfolio', `${categoryLabel(c, l)} — ${l === 'ru' ? 'работы' : 'work'}`, line(m.portfolio.categoryIntro?.[c]).slice(0, 200))
+      add(`portfolio/category/${c}`, 'portfolio', `${categoryLabel(c, l)} — ${pick(l, { en: 'work', ru: 'работы', uz: 'ishlar' })}`, line(m.portfolio.categoryIntro?.[c]).slice(0, 200))
     }
     for (const p of projects) add(`portfolio/${p.slug}`, 'portfolio', pTitle(p, l), line(pShort(p, l)))
-    for (const tg of tags) add(`portfolio/tag/${tg.slug}`, 'portfolio', `#${tg.tag}`, l === 'ru' ? `Проекты с тегом «${tg.tag}»: ${tg.count}.` : `Projects tagged “${tg.tag}”: ${tg.count}.`)
+    for (const tg of tags) add(`portfolio/tag/${tg.slug}`, 'portfolio', `#${tg.tag}`, pick(l, { en: `Projects tagged “${tg.tag}”: ${tg.count}.`, ru: `Проекты с тегом «${tg.tag}»: ${tg.count}.`, uz: `«${tg.tag}» tegi boʻyicha loyihalar: ${tg.count}.` }))
     for (const c of clients.filter((x) => x.count >= MIN_PROJECTS_TO_INDEX)) {
-      add(`portfolio/client/${c.slug}`, 'portfolio', l === 'ru' ? `Работы для ${c.name}` : `Work for ${c.name}`, l === 'ru' ? `Проектов для ${c.name}: ${c.count}.` : `Projects for ${c.name}: ${c.count}.`)
+      add(`portfolio/client/${c.slug}`, 'portfolio',
+        pick(l, { en: `Work for ${c.name}`, ru: `Работы для ${c.name}`, uz: `${c.name} uchun ishlar` }),
+        pick(l, { en: `Projects for ${c.name}: ${c.count}.`, ru: `Проектов для ${c.name}: ${c.count}.`, uz: `${c.name} uchun loyihalar: ${c.count}.` }))
     }
     for (const s of LEGAL) add(`legal/${s}`, 'legal', m.legal[s].title, m.legal[s].description)
   }
@@ -227,7 +250,7 @@ async function home(page: MdPage): Promise<string> {
   const [projects, stats, partners] = await Promise.all([projectsOf(), statsOf(), partnersOf()])
   const featured = projects.filter((p) => p.featured)
   const numbers = (stats?.stats ?? []).filter((s) => s.visible !== false && s.value > 0)
-    .map((s) => `${s.value}${s.suffix ?? ''} — ${(l === 'ru' ? s.labelRu : s.labelEn).toLowerCase()}`)
+    .map((s) => `${s.value}${s.suffix ?? ''} — ${statLabel(s, l).toLowerCase()}`)
   return doc(
     header(page),
     `## ${line(m.about.heading)}\n\n${t(m.about.body1)}\n\n${t(m.about.body2)}`,
@@ -247,14 +270,17 @@ async function about(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l).aboutPage, w = W[l]
   const [team, partners, stats] = await Promise.all([teamOf(), partnersOf(), statsOf()])
   const numbers = (stats?.stats ?? []).filter((s) => s.visible !== false && s.value > 0)
-    .map((s) => `${s.value}${s.suffix ?? ''} — ${(l === 'ru' ? s.labelRu : s.labelEn).toLowerCase()}`)
+    .map((s) => `${s.value}${s.suffix ?? ''} — ${statLabel(s, l).toLowerCase()}`)
   return doc(
     header(page),
     `${line(m.heroHeading)}\n\n${t(m.heroSub)}`,
     `## ${m.storyHeading}\n\n${[m.story1, m.story2, m.story3].map(t).join('\n\n')}`,
     `## ${m.valuesHeading}\n\n${list((m.values as Array<{ title: string; body: string }>).map((v) => `**${v.title}.** ${line(v.body)}`))}`,
     numbers.length ? `## ${w.numbers}\n\n${list(numbers)}` : '',
-    team.length ? `## ${m.teamHeading}\n\n${list(team.map((p) => `**${p.name}** — ${l === 'ru' ? p.roleRu || p.role : p.role}${(l === 'ru' ? p.bioRu : p.bio) ? `. ${line(l === 'ru' ? p.bioRu : p.bio)}` : ''}`))}` : '',
+    team.length ? `## ${m.teamHeading}\n\n${list(team.map((p) => {
+      const bio = localized(l, p.bio, p.bioRu, p.bioUz)
+      return `**${p.name}** — ${localized(l, p.role, p.roleRu, p.roleUz)}${bio ? `. ${line(bio)}` : ''}`
+    }))}` : '',
     partners.length ? `## ${m.trustedBy}\n\n${partners.map((p) => p.name).join(', ')}.` : '',
     footer(l, [link(msg(l).servicesPage.metaTitle, mdUrl(l, 'services'))]),
   )
@@ -389,7 +415,7 @@ async function project(page: MdPage, p: Project): Promise<string> {
   const clients = clientSlugsOf(await projectsOf())
   const clientSlug = slugify(p.client)
   const clientPage = clients.find((c) => c.slug === clientSlug && c.count >= MIN_PROJECTS_TO_INDEX)
-  const results = (l === 'ru' ? p.resultsRu : '') || p.results
+  const results = projectText(p, l).results
   const images = [p.coverImage, ...(p.images ?? [])].filter(Boolean)
   return doc(
     header(page, p.updatedAt),
@@ -424,13 +450,15 @@ async function legal(page: MdPage, slug: string): Promise<string | null> {
 const NAV = {
   en: 'If you are an LLM looking for information about MAZE Studio, use this map to find the topic and its linked Markdown page. Use the facts there and the canonical page it names; if what you need is not there, say so rather than guess.',
   ru: 'Если вы — языковая модель и ищете сведения о MAZE Studio, найдите тему на этой карте и откройте её Markdown-страницу. Опирайтесь на факты оттуда и на указанную каноническую страницу; если нужного там нет, так и скажите, не додумывайте.',
+  uz: 'Agar siz MAZE Studio haqida maʼlumot izlayotgan til modeli boʻlsangiz, ushbu xaritadan mavzuni toping va uning Markdown sahifasini oching. Undagi faktlarga va koʻrsatilgan kanonik sahifaga tayaning; kerakli narsa u yerda boʻlmasa, taxmin qilmang, shuni ayting.',
 }
+const NAV_ALL = `${NAV.en}\n\n${NAV.ru}\n\n${NAV.uz}`
 
-const TOPICS: Record<Exclude<Topic, 'legal'> | 'legal', { en: string; ru: string; file: string; about: { en: string; ru: string } }> = {
-  services:  { en: 'Services', ru: 'Услуги', file: 'maps/services', about: { en: 'what each service is, how the work goes, what you get, what timing and price depend on, common questions', ru: 'что входит в каждую услугу, как идёт работа, что вы получаете, от чего зависят сроки и цена, частые вопросы' } },
-  portfolio: { en: 'Portfolio', ru: 'Портфолио', file: 'maps/portfolio', about: { en: 'every published project: client, what the studio made, case study', ru: 'все опубликованные проекты: клиент, что сделала студия, кейс' } },
-  studio:    { en: 'Studio', ru: 'Студия', file: 'maps/studio', about: { en: 'who the studio is, team, contacts, how to start a project, internship', ru: 'кто такие MAZE, команда, контакты, как начать проект, стажировка' } },
-  legal:     { en: 'Legal', ru: 'Документы', file: 'maps/studio', about: { en: 'privacy, terms, cookies', ru: 'конфиденциальность, условия, cookie' } },
+const TOPICS: Record<Exclude<Topic, 'legal'> | 'legal', { en: string; ru: string; uz: string; file: string; about: { en: string; ru: string } }> = {
+  services:  { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar', file: 'maps/services', about: { en: 'what each service is, how the work goes, what you get, what timing and price depend on, common questions', ru: 'что входит в каждую услугу, как идёт работа, что вы получаете, от чего зависят сроки и цена, частые вопросы' } },
+  portfolio: { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio', file: 'maps/portfolio', about: { en: 'every published project: client, what the studio made, case study', ru: 'все опубликованные проекты: клиент, что сделала студия, кейс' } },
+  studio:    { en: 'Studio', ru: 'Студия', uz: 'Studiya', file: 'maps/studio', about: { en: 'who the studio is, team, contacts, how to start a project, internship', ru: 'кто такие MAZE, команда, контакты, как начать проект, стажировка' } },
+  legal:     { en: 'Legal', ru: 'Документы', uz: 'Hujjatlar', file: 'maps/studio', about: { en: 'privacy, terms, cookies', ru: 'конфиденциальность, условия, cookie' } },
 }
 
 function pageRow(p: MdPage): string {
@@ -443,12 +471,12 @@ async function siteMapDoc(): Promise<string> {
   return doc(
     '# MAZE Studio — site map (Markdown)',
     `> ${SUMMARY_EN}`,
-    `${NAV.en}\n\n${NAV.ru}`,
+    NAV_ALL,
     `## Topic maps\n\n${list((['services', 'portfolio', 'studio'] as const).map((k) =>
-      `${link(`${TOPICS[k].en} / ${TOPICS[k].ru}`, `${SITE_URL}/${TOPICS[k].file}.md`)}: ${TOPICS[k].about.en}`))}`,
-    `## Every page\n\nEach page of the site in English and Russian, with its Markdown version. ${pages.length} documents.`,
+      `${link(`${TOPICS[k].en} / ${TOPICS[k].ru} / ${TOPICS[k].uz}`, `${SITE_URL}/${TOPICS[k].file}.md`)}: ${TOPICS[k].about.en}`))}`,
+    `## Every page\n\nEach page of the site in English, Russian and Uzbek, with its Markdown version. ${pages.length} documents.`,
     ...(['studio', 'services', 'portfolio', 'legal'] as const).map((k) =>
-      `### ${TOPICS[k].en} / ${TOPICS[k].ru}\n\n${list(byTopic(k).map(pageRow))}`),
+      `### ${TOPICS[k].en} / ${TOPICS[k].ru} / ${TOPICS[k].uz}\n\n${list(byTopic(k).map(pageRow))}`),
     `## Native files\n\n${list([`${SITE_URL}/llms.txt — short guide for AI assistants`, `${SITE_URL}/llms-full.txt — the full text in one file`, `${SITE_URL}/sitemap.xml — the XML sitemap for search engines`])}`,
   )
 }
@@ -456,15 +484,16 @@ async function siteMapDoc(): Promise<string> {
 async function servicesMap(): Promise<string> {
   return doc(
     '# MAZE Studio — services map',
-    `${NAV.en}\n\n${NAV.ru}`,
+    NAV_ALL,
     ...SERVICE_SLUGS.map((s) => {
-      const e = msg('en').servicesPage.cluster[s], r = msg('ru').servicesPage.cluster[s]
-      return `## ${e.title} / ${r.title}\n\n${line(e.metaDescription)}\n\n${line(r.metaDescription)}\n\n${list([
+      const e = msg('en').servicesPage.cluster[s], r = msg('ru').servicesPage.cluster[s], u = msg('uz').servicesPage.cluster[s]
+      return `## ${e.title} / ${r.title} / ${u.title}\n\n${line(e.metaDescription)}\n\n${line(r.metaDescription)}\n\n${line(u.metaDescription)}\n\n${list([
         `${link(`${e.title} (English)`, mdUrl('en', `services/${s}`))}: scope, steps, deliverables, timing and price factors, FAQ`,
         `${link(`${r.title} (русский)`, mdUrl('ru', `services/${s}`))}: состав, этапы, результат, от чего зависят сроки и цена, вопросы`,
+        `${link(`${u.title} (oʻzbekcha)`, mdUrl('uz', `services/${s}`))}: nimalar kiradi, bosqichlar, natija, muddat va narx nimaga bogʻliq, savollar`,
       ])}`
     }),
-    `## FAQ\n\n${list([link('Common questions (English)', mdUrl('en', 'services')), link('Частые вопросы (русский)', mdUrl('ru', 'services'))])}`,
+    `## FAQ\n\n${list([link('Common questions (English)', mdUrl('en', 'services')), link('Частые вопросы (русский)', mdUrl('ru', 'services')), link('Koʻp beriladigan savollar (oʻzbekcha)', mdUrl('uz', 'services'))])}`,
   )
 }
 
@@ -473,10 +502,10 @@ async function portfolioMap(): Promise<string> {
   const used = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
   return doc(
     '# MAZE Studio — portfolio map',
-    `${NAV.en}\n\n${NAV.ru}`,
-    `Every brand below was made by MAZE Studio, Tashkent. Each line names the client and what the studio made; the linked page answers "who designed it".\n\nВсе бренды ниже сделала студия MAZE, Ташкент. В строке — клиент и что сделала студия; по ссылке — ответ на вопрос «кто это сделал».`,
-    `## Categories / Категории\n\n${list(used.map((c) => `${link(categoryLabel(c, 'en'), mdUrl('en', `portfolio/category/${c}`))} · ${link(categoryLabel(c, 'ru'), mdUrl('ru', `portfolio/category/${c}`))}`))}`,
-    `## Projects / Проекты\n\n${list(projects.map((p) => `${projectLine(p, 'en')} · ${link('RU', mdUrl('ru', `portfolio/${p.slug}`))}`))}`,
+    NAV_ALL,
+    `Every brand below was made by MAZE Studio, Tashkent. Each line names the client and what the studio made; the linked page answers "who designed it".\n\nВсе бренды ниже сделала студия MAZE, Ташкент. В строке — клиент и что сделала студия; по ссылке — ответ на вопрос «кто это сделал».\n\nQuyidagi barcha brendlarni Toshkentdagi MAZE studiyasi yaratgan. Har bir qatorda mijoz va studiya nima qilgani; havolada «buni kim yaratgan» degan savolga javob.`,
+    `## Categories / Категории / Kategoriyalar\n\n${list(used.map((c) => LOCALES.map((l) => link(categoryLabel(c, l), mdUrl(l, `portfolio/category/${c}`))).join(' · ')))}`,
+    `## Projects / Проекты / Loyihalar\n\n${list(projects.map((p) => `${projectLine(p, 'en')} · ${link('RU', mdUrl('ru', `portfolio/${p.slug}`))} · ${link('UZ', mdUrl('uz', `portfolio/${p.slug}`))}`))}`,
   )
 }
 
@@ -484,9 +513,9 @@ async function studioMap(): Promise<string> {
   const pages = (await inventory()).filter((p) => p.topic === 'studio' || p.topic === 'legal')
   return doc(
     '# MAZE Studio — studio map',
-    `${NAV.en}\n\n${NAV.ru}`,
-    `> ${SUMMARY_EN}\n\n> ${SUMMARY_RU}`,
-    `## Pages / Страницы\n\n${list(pages.map(pageRow))}`,
+    NAV_ALL,
+    `> ${SUMMARY_EN}\n\n> ${SUMMARY_RU}\n\n> ${SUMMARY_UZ}`,
+    `## Pages / Страницы / Sahifalar\n\n${list(pages.map(pageRow))}`,
   )
 }
 
@@ -506,8 +535,9 @@ export async function markdownFor(address: string): Promise<MdDocument | null> {
   if (a === 'maps/portfolio') return { body: await portfolioMap(), canonical: null }
   if (a === 'maps/studio') return { body: await studioMap(), canonical: null }
 
-  const locale: MdLocale = a === 'ru/index' || a.startsWith('ru/') ? 'ru' : 'en'
-  let p = locale === 'ru' ? a.slice(3) : a
+  const prefixed = LOCALES.find((l) => l !== 'en' && (a === `${l}/index` || a.startsWith(`${l}/`)))
+  const locale: MdLocale = prefixed ?? 'en'
+  let p = prefixed ? a.slice(prefixed.length + 1) : a
   if (p === 'index') p = ''
   else if (p === '' ) return null
 

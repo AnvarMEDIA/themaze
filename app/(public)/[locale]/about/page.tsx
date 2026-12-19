@@ -13,6 +13,7 @@ import { pageMeta } from '@/lib/seo'
 import { Reveal } from '@/components/ui/Reveal'
 import { TextReveal } from '@/components/ui/TextReveal'
 import { Arrow } from '@/components/ui/Arrow'
+import { localized, pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string }
@@ -42,11 +43,9 @@ export default async function AboutPage({ params: { locale } }: Props) {
     getHomeStats(),
   ])
   const values = t.raw('values') as { title: string; body: string }[]
-
-  const isRu   = locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
-    { name: isRu ? 'О нас' : 'About', url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/about` },
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    { name: pick(locale, { en: 'About', ru: 'О нас', uz: 'Biz haqimizda' }), url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/about` },
   ])
 
   return (
@@ -95,8 +94,8 @@ export default async function AboutPage({ params: { locale } }: Props) {
           <Reveal><h2 className="heading-lg text-maze-cream mb-12">{t('teamHeading')}</h2></Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {team.map((member) => {
-              const role = locale === 'ru' && member.roleRu ? member.roleRu : member.role
-              const bio  = locale === 'ru' && member.bioRu  ? member.bioRu  : member.bio
+              const role = localized(locale, member.role, member.roleRu, member.roleUz)
+              const bio  = localized(locale, member.bio,  member.bioRu,  member.bioUz)
               const initials = member.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
               return (
                 <div key={member.id} className="group">

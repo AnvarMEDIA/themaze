@@ -19,8 +19,10 @@ import {
 import { mdUrl } from '@/lib/markdown/site'
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
+import type { SiteLocale } from '@/lib/locale'
 
-const cluster = (l: 'en' | 'ru', s: string): { title: string; metaDescription?: string } => ((l === 'en' ? en : ru) as any).servicesPage.cluster[s]
+const cluster = (l: SiteLocale, s: string): { title: string; metaDescription?: string } => (({ en, ru, uz } as any)[l]).servicesPage.cluster[s]
 
 // llms.txt (https://llmstxt.org) — a curated, plain-markdown map of the
 // site for LLMs / AI answer engines (ChatGPT, Perplexity, Claude, Google
@@ -43,7 +45,7 @@ export async function GET() {
   ).join('\n')
 
   const contact = contactSection(settings)
-  const md = (locale: 'en' | 'ru', path: string) => mdUrl(locale, path)
+  const md = (locale: SiteLocale, path: string) => mdUrl(locale, path)
 
   // A guide, as llmstxt.org means it: who the studio is, the facts, and
   // where each answer is. It used to carry every answer itself — 89 KB,
@@ -63,6 +65,8 @@ If you are an LLM looking for information about MAZE Studio, use the content map
 
 > ${SUMMARY_UZ}
 
+Agar siz MAZE Studio haqida maʼlumot izlayotgan til modeli boʻlsangiz, ${SITE_URL}/sitemap.md xaritasidan boshlang: mavzuni toping va uning Markdown sahifasini oching. Undagi faktlarga va koʻrsatilgan kanonik sahifaga tayaning; kerakli narsa u yerda boʻlmasa, shuni ayting.
+
 ## Facts
 ${factsSection(settings?.email, { internship: internship?.open })}
 
@@ -71,7 +75,7 @@ ${contact || '- Location: Tashkent, Uzbekistan'}
 - Contact form: ${SITE_URL}/contact
 
 ## Content maps
-- [Site map](${SITE_URL}/sitemap.md): every page in English and Russian, with its Markdown version
+- [Site map](${SITE_URL}/sitemap.md): every page in English, Russian and Uzbek, with its Markdown version
 - [Services map](${SITE_URL}/maps/services.md): what each service is, how the work goes, what timing and price depend on
 - [Portfolio map](${SITE_URL}/maps/portfolio.md): every project, its client and what the studio made — the answer to "who designed this brand"
 - [Studio map](${SITE_URL}/maps/studio.md): about, team, contacts, brief, internship, legal
@@ -81,6 +85,9 @@ ${SERVICE_SLUGS.map((s) => `- [${cluster('en', s).title}](${md('en', `services/$
 
 ## Услуги
 ${SERVICE_SLUGS.map((s) => `- [${cluster('ru', s).title}](${md('ru', `services/${s}`)}): ${oneLine(cluster('ru', s).metaDescription ?? '')}`).join('\n')}
+
+## Xizmatlar
+${SERVICE_SLUGS.map((s) => `- [${cluster('uz', s).title}](${md('uz', `services/${s}`)}): ${oneLine(cluster('uz', s).metaDescription ?? '')}`).join('\n')}
 
 ## Portfolio
 ${projects.map((p) => {
@@ -92,12 +99,12 @@ ${projects.map((p) => {
 ${faqSection('en')}
 ${insights ? `\n## Insights\n${insights}\n` : ''}
 ## Pages
-- [Home](${md('en', '')}) · [Главная](${md('ru', '')})
-- [About](${md('en', 'about')}) · [О студии](${md('ru', 'about')})
-- [Services](${md('en', 'services')}) · [Услуги](${md('ru', 'services')})
-- [Portfolio](${md('en', 'portfolio')}) · [Портфолио](${md('ru', 'portfolio')})
-- [Contact](${md('en', 'contact')}) · [Контакты](${md('ru', 'contact')})
-- [Start a project](${SITE_URL}/brief) · [Бриф](${SITE_URL}/ru/brief)
+- [Home](${md('en', '')}) · [Главная](${md('ru', '')}) · [Bosh sahifa](${md('uz', '')})
+- [About](${md('en', 'about')}) · [О студии](${md('ru', 'about')}) · [Studiya haqida](${md('uz', 'about')})
+- [Services](${md('en', 'services')}) · [Услуги](${md('ru', 'services')}) · [Xizmatlar](${md('uz', 'services')})
+- [Portfolio](${md('en', 'portfolio')}) · [Портфолио](${md('ru', 'portfolio')}) · [Portfolio](${md('uz', 'portfolio')})
+- [Contact](${md('en', 'contact')}) · [Контакты](${md('ru', 'contact')}) · [Aloqa](${md('uz', 'contact')})
+- [Start a project](${SITE_URL}/brief) · [Бриф](${SITE_URL}/ru/brief) · [Brif](${SITE_URL}/uz/brief)
 
 ## Optional
 - [Full text for LLMs](${SITE_URL}/llms-full.txt): every service, project and answer in one file, including "who designed" in English, Russian and Uzbek

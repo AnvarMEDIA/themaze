@@ -41,10 +41,22 @@ export const CATEGORY_LABELS_RU: Record<string, string> = {
   strategy:   'Стратегия',
 }
 
+export const CATEGORY_LABELS_UZ: Record<string, string> = {
+  branding:   'Brending',
+  rebranding: 'Rebrending',
+  identity:   'Firma uslubi',
+  naming:     'Neyming',
+  packaging:  'Qadoq',
+  'ui-ux':    'UI/UX',
+  print:      'Poligrafiya',
+  motion:     'Motion',
+  strategy:   'Strategiya',
+}
+
 export const VALID_CATEGORIES = Object.keys(CATEGORY_LABELS)
 
 export function categoryLabel(slug: string, locale = 'en'): string {
-  const map = locale === 'ru' ? CATEGORY_LABELS_RU : CATEGORY_LABELS
+  const map = locale === 'ru' ? CATEGORY_LABELS_RU : locale === 'uz' ? CATEGORY_LABELS_UZ : CATEGORY_LABELS
   return map[slug] ?? slug
 }
 

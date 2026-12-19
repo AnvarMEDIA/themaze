@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import { motion, useInView } from 'framer-motion'
 import type { Project } from '@/lib/types'
+import { projectText } from '@/lib/projectText'
 
 interface Props {
   project: Project
@@ -22,9 +23,7 @@ export function ProjectCard({ project, index, layout = 'grid' }: Props) {
     .map((c) => (t.raw('categories') as Record<string, string>)[c] ?? c)
     .join(' · ')
 
-  const isRu            = locale === 'ru'
-  const title           = isRu ? (project.titleRu            || project.title)            : project.title
-  const shortDescription = isRu ? (project.shortDescriptionRu || project.shortDescription) : project.shortDescription
+  const { title, shortDescription } = projectText(project, locale)
 
   if (layout === 'list') {
     return (

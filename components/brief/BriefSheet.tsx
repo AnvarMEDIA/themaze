@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { STYLE_ART } from './styleArt'
+import { formatBrowserDate } from '@/lib/locale'
 
 // Strong ease-out curve (Emil Kowalski)
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -87,8 +88,8 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
   const risen  = reduce ? { opacity: 1 } : { opacity: 1, transform: 'translateY(0px) scale(1)' }
   const quick  = { duration: 0.2, ease: EASE_OUT }
 
-  const longDate  = today ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(today) : ''
-  const shortDate = today ? new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: '2-digit' }).format(today) : ''
+  const longDate  = today ? formatBrowserDate(today, locale, 'long') : ''
+  const shortDate = today ? formatBrowserDate(today, locale, 'short') : ''
 
   return (
     <div className={cn('relative', className)}>

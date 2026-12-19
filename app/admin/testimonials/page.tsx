@@ -11,8 +11,10 @@ const EMPTY = (): Testimonial => ({
   author:   '',
   role:     '',
   roleRu:   '',
+  roleUz:   '',
   quote:    '',
   quoteRu:  '',
+  quoteUz:  '',
   avatar:   '',
   rating:   5,
   featured: false,
@@ -313,17 +315,29 @@ function Card({ item, index, uploading, inputClass, textareaClass, onChange, onA
                 />
               </div>
             </div>
-            <div>
-              <label className="text-xs font-medium text-[#555] block mb-1">Role (RU)</label>
-              <input
-                type="text"
-                placeholder="CEO, Uzum Market"
-                value={item.roleRu}
-                onChange={(e) => onChange('roleRu', e.target.value)}
-                className={inputClass}
-              />
-            </div>
             <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-[#555] block mb-1">Role (RU)</label>
+                <input
+                  type="text"
+                  placeholder="CEO, Uzum Market"
+                  value={item.roleRu}
+                  onChange={(e) => onChange('roleRu', e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#555] block mb-1">Role (UZ)</label>
+                <input
+                  type="text"
+                  placeholder="CEO, Uzum Market"
+                  value={item.roleUz ?? ''}
+                  onChange={(e) => onChange('roleUz', e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
               <div>
                 <label className="text-xs font-medium text-[#555] block mb-1">Quote (EN)</label>
                 <textarea
@@ -341,6 +355,16 @@ function Card({ item, index, uploading, inputClass, textareaClass, onChange, onA
                   placeholder="С первого подхода попали в бренд…"
                   value={item.quoteRu}
                   onChange={(e) => onChange('quoteRu', e.target.value)}
+                  className={textareaClass}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#555] block mb-1">Quote (UZ)</label>
+                <textarea
+                  rows={3}
+                  placeholder="Brendni birinchi urinishdayoq topishdi…"
+                  value={item.quoteUz ?? ''}
+                  onChange={(e) => onChange('quoteUz', e.target.value)}
                   className={textareaClass}
                 />
               </div>

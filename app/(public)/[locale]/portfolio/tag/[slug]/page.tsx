@@ -7,6 +7,7 @@ import { getTagSlugs, getProjectsByTagSlug, MIN_PROJECTS_TO_INDEX } from '@/lib/
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -24,16 +25,19 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getProjectsByTagSlug(params.slug)
   if (!data) return notFoundMetadata
-  const isRu = params.locale === 'ru'
-  const title = isRu
-    ? `${data.tag} — проекты студии`
-    : `${data.tag} — Selected Projects`
+  const title = pick(params.locale, {
+    en: `${data.tag} — Selected Projects`,
+    ru: `${data.tag} — проекты студии`,
+    uz: `${data.tag} — studiya loyihalari`,
+  })
   // A one-line "projects tagged X" description was under 50 characters, which
   // Google routinely discards in favour of scraped page text. Say what the
   // work actually is and where it was made.
-  const description = isRu
-    ? `Проекты MAZE Studio с тегом «${data.tag}» — айдентика, упаковка, полиграфия и цифровой дизайн из Ташкента, Узбекистан.`
-    : `MAZE Studio projects tagged “${data.tag}” — brand identity, packaging, print and digital work from a design studio in Tashkent, Uzbekistan.`
+  const description = pick(params.locale, {
+    en: `MAZE Studio projects tagged “${data.tag}” — brand identity, packaging, print and digital work from a design studio in Tashkent, Uzbekistan.`,
+    ru: `Проекты MAZE Studio с тегом «${data.tag}» — айдентика, упаковка, полиграфия и цифровой дизайн из Ташкента, Узбекистан.`,
+    uz: `MAZE Studio loyihalari, «${data.tag}» tegi — firma uslubi, qadoq, poligrafiya va raqamli dizayn. Toshkent, Oʻzbekiston.`,
+  })
   return pageMeta({
     locale: params.locale,
     path: `portfolio/tag/${params.slug}`,
@@ -51,10 +55,9 @@ export default async function PortfolioTagPage({ params }: Props) {
 
   const t = await getTranslations({ locale: params.locale, namespace: 'portfolio' })
 
-  const isRu = params.locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(params.locale, isRu ? 'Главная' : 'Home'),
-    portfolioCrumb(params.locale, isRu ? 'Портфолио' : 'Portfolio'),
+    homeCrumb(params.locale, pick(params.locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    portfolioCrumb(params.locale, pick(params.locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
     {
       name: `#${data.tag}`,
       url:  `${SITE_URL}${params.locale === 'en' ? '' : '/' + params.locale}/portfolio/tag/${params.slug}`,
@@ -77,7 +80,7 @@ export default async function PortfolioTagPage({ params }: Props) {
 
       <section className="pt-28 pb-16 px-6 md:px-10 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-lime mb-5">{isRu ? 'Тег' : 'Tag'}</p>
+          <p className="label-sm text-maze-lime mb-5">{pick(params.locale, { en: 'Tag', ru: 'Тег', uz: 'Teg' })}</p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <h1 className="display-md text-maze-cream max-w-xl">
               <span className="text-maze-muted">#</span>{data.tag}
@@ -92,7 +95,7 @@ export default async function PortfolioTagPage({ params }: Props) {
       <section className="pt-12 pb-24 px-6 md:px-10">
         <div className="max-w-[1440px] mx-auto">
           <h2 className="sr-only">
-            {isRu ? `Проекты по тегу «${data.tag}»` : `Projects tagged ${data.tag}`}
+            {pick(params.locale, { en: `Projects tagged ${data.tag}`, ru: `Проекты по тегу «${data.tag}»`, uz: `«${data.tag}» tegi boʻyicha loyihalar` })}
           </h2>
           <PortfolioGrid projects={data.projects} />
         </div>

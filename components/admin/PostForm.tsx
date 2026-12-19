@@ -11,9 +11,9 @@ import { slugify } from '@/lib/utils'
 type FormState = Omit<Post, 'id' | 'createdAt' | 'updatedAt'>
 
 const EMPTY: FormState = {
-  slug: '', title: '', titleRu: '',
-  excerpt: '', excerptRu: '',
-  body: '', bodyRu: '',
+  slug: '', title: '', titleRu: '', titleUz: '',
+  excerpt: '', excerptRu: '', excerptUz: '',
+  body: '', bodyRu: '', bodyUz: '',
   coverImage: '',
   author: 'MAZE Studio',
   tags: [],
@@ -40,10 +40,11 @@ export function PostForm({ post }: Props) {
 
   const bodyRef   = useRef<HTMLTextAreaElement>(null)
   const bodyRuRef = useRef<HTMLTextAreaElement>(null)
+  const bodyUzRef = useRef<HTMLTextAreaElement>(null)
 
   /** Splice a Markdown image tag into a body field at the caret. */
   const insertImage = (
-    field: 'body' | 'bodyRu',
+    field: 'body' | 'bodyRu' | 'bodyUz',
     ref: React.RefObject<HTMLTextAreaElement>,
     url: string,
   ) => {
@@ -122,14 +123,25 @@ export function PostForm({ post }: Props) {
           </div>
         </div>
 
-        <div>
-          <label className={lbl}>Title (RU)</label>
-          <input
-            placeholder="Почему мы делаем ребрендинг"
-            value={form.titleRu}
-            onChange={(e) => set('titleRu', e.target.value)}
-            className={input}
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={lbl}>Title (RU)</label>
+            <input
+              placeholder="Почему мы делаем ребрендинг"
+              value={form.titleRu}
+              onChange={(e) => set('titleRu', e.target.value)}
+              className={input}
+            />
+          </div>
+          <div>
+            <label className={lbl}>Title (UZ)</label>
+            <input
+              placeholder="Nega biz rebrending qilamiz"
+              value={form.titleUz ?? ''}
+              onChange={(e) => set('titleUz', e.target.value)}
+              className={input}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -189,7 +201,7 @@ export function PostForm({ post }: Props) {
 
       <section className="space-y-4">
         <h2 className="label-sm text-maze-muted border-b border-maze-border pb-2">Excerpt</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={lbl}>Excerpt (EN)</label>
             <textarea
@@ -206,6 +218,15 @@ export function PostForm({ post }: Props) {
               rows={3}
               value={form.excerptRu}
               onChange={(e) => set('excerptRu', e.target.value)}
+              className={input + ' resize-none'}
+            />
+          </div>
+          <div>
+            <label className={lbl}>Excerpt (UZ)</label>
+            <textarea
+              rows={3}
+              value={form.excerptUz ?? ''}
+              onChange={(e) => set('excerptUz', e.target.value)}
               className={input + ' resize-none'}
             />
           </div>
@@ -236,6 +257,18 @@ export function PostForm({ post }: Props) {
               placeholder={"# Заголовок\n\nПиши на **markdown**…"}
               value={form.bodyRu}
               onChange={(e) => set('bodyRu', e.target.value)}
+              className={textarea}
+            />
+          </details>
+          <details>
+            <summary className="label-sm text-maze-muted cursor-pointer mb-2">Uzbek body</summary>
+            <ImageInsertButton onInsert={(url) => insertImage('bodyUz', bodyUzRef, url)} />
+            <textarea
+              ref={bodyUzRef}
+              rows={18}
+              placeholder={"# Sarlavha\n\n**markdown** formatida yozing…"}
+              value={form.bodyUz ?? ''}
+              onChange={(e) => set('bodyUz', e.target.value)}
               className={textarea}
             />
           </details>

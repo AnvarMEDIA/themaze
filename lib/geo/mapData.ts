@@ -1,6 +1,37 @@
 import dots from './world-dots.json'
 import countries from './countries.json'
 import { MAP_COLS, MAP_ROWS } from './projection'
+import { siteLocale } from '../locale'
+
+/**
+ * Uzbek names for places whose Uzbek spelling differs from the English one,
+ * keyed by the English name. A place not listed keeps its English name,
+ * which is how Uzbek Latin writes most foreign names anyway.
+ */
+const UZ_NAMES: Record<string, string> = {
+  Uzbekistan: 'Oʻzbekiston', Kazakhstan: 'Qozogʻiston', Kyrgyzstan: 'Qirgʻiziston',
+  Tajikistan: 'Tojikiston', Turkmenistan: 'Turkmaniston', Afghanistan: 'Afgʻoniston',
+  Russia: 'Rossiya', UAE: 'BAA', 'United Arab Emirates': 'BAA', USA: 'AQSH', 'United States': 'AQSH',
+  'United Kingdom': 'Buyuk Britaniya', Germany: 'Germaniya', France: 'Fransiya',
+  Turkey: 'Turkiya', Türkiye: 'Turkiya', China: 'Xitoy', 'South Korea': 'Janubiy Koreya',
+  Japan: 'Yaponiya', India: 'Hindiston', Azerbaijan: 'Ozarbayjon', Georgia: 'Gruziya',
+  Ukraine: 'Ukraina', Belarus: 'Belarus', Italy: 'Italiya', Spain: 'Ispaniya',
+  Poland: 'Polsha', Netherlands: 'Niderlandiya', Switzerland: 'Shveytsariya',
+  Austria: 'Avstriya', Australia: 'Avstraliya', Canada: 'Kanada', 'Saudi Arabia': 'Saudiya Arabistoni',
+  Qatar: 'Qatar', Egypt: 'Misr', Israel: 'Isroil', Iran: 'Eron', Pakistan: 'Pokiston',
+  Indonesia: 'Indoneziya', Malaysia: 'Malayziya', Singapore: 'Singapur', Thailand: 'Tailand',
+  Vietnam: 'Vyetnam', Latvia: 'Latviya', Lithuania: 'Litva', Estonia: 'Estoniya',
+  Czechia: 'Chexiya', 'Czech Republic': 'Chexiya', Sweden: 'Shvetsiya', Norway: 'Norvegiya',
+  Finland: 'Finlyandiya', Denmark: 'Daniya', Belgium: 'Belgiya', Greece: 'Gretsiya',
+  Cyprus: 'Kipr', Mongolia: 'Moʻgʻuliston', Armenia: 'Armaniston', Moldova: 'Moldova',
+  Tashkent: 'Toshkent', Bukhara: 'Buxoro', Samarkand: 'Samarqand', Khiva: 'Xiva',
+  Fergana: 'Fargʻona', Namangan: 'Namangan', Andijan: 'Andijon', Nukus: 'Nukus',
+  Karshi: 'Qarshi', Termez: 'Termiz', Navoi: 'Navoiy', Jizzakh: 'Jizzax', Urgench: 'Urganch',
+  Gulistan: 'Guliston', Kokand: 'Qoʻqon', Almaty: 'Olmaota', Astana: 'Astana',
+  Moscow: 'Moskva', 'Saint Petersburg': 'Sankt-Peterburg', Dubai: 'Dubay', 'Abu Dhabi': 'Abu-Dabi',
+  Istanbul: 'Istanbul', London: 'London', 'New York': 'Nyu-York', Bishkek: 'Bishkek',
+  Dushanbe: 'Dushanbe', Seoul: 'Seul', Beijing: 'Pekin',
+}
 
 /**
  * The homepage world map's data: the countries the studio has
@@ -15,6 +46,8 @@ export interface MapCity {
   id:     string
   nameEn: string
   nameRu: string
+  /** Uzbek name; unset falls back to UZ_NAMES, then the English one. */
+  nameUz?: string
   lat:    number
   lng:    number
 }
@@ -24,6 +57,7 @@ export interface MapCountry {
   code:   string
   nameEn: string
   nameRu: string
+  nameUz?: string
   /** Where the country's own marker goes when it has no cities. */
   lat:    number
   lng:    number
@@ -137,17 +171,18 @@ export function countryLayer(code: string): DotLayer | null {
 
 /** The map data in one language, with each country's dots resolved. */
 export function sectionCountries(data: WorldMapData, locale: string): SectionCountry[] {
-  const ru = locale === 'ru'
-  const name = (en: string, rus: string) => ((ru ? rus : en) || en || rus).trim()
+  const l = siteLocale(locale)
+  const name = (en: string, rus: string, uzb?: string) =>
+    ((l === 'uz' ? uzb || UZ_NAMES[en] || en : l === 'ru' ? rus : en) || en || rus).trim()
   return data.countries.map((c) => ({
     code:   c.code,
-    name:   name(c.nameEn, c.nameRu),
+    name:   name(c.nameEn, c.nameRu, c.nameUz),
     lat:    c.lat,
     lng:    c.lng,
     layer:  countryLayer(c.code),
     cities: c.cities.map((city) => ({
       id:   city.id,
-      name: name(city.nameEn, city.nameRu),
+      name: name(city.nameEn, city.nameRu, city.nameUz),
       lat:  city.lat,
       lng:  city.lng,
     })),

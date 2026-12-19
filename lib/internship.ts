@@ -28,7 +28,7 @@ export interface InternApplication {
   portfolio:   string
   about:       string
   /** The language of the page they applied from: the one to answer in. */
-  locale?:     'en' | 'ru'
+  locale?:     'en' | 'ru' | 'uz'
   createdAt:   string
   status:      InternStatus
   /** The studio's own note on the candidate. Never leaves the admin. */

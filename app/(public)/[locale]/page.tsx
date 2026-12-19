@@ -38,9 +38,29 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
-  const isRu = locale === 'ru'
+  if (locale === 'uz') {
+    return pageMeta({
+      locale,
+      title: 'MAZE — Toshkentdagi brending va dizayn studiyasi',
+      description:
+        'Toshkentdagi brending va dizayn studiyasi. Firma uslubi, logotip, neyming va brend strategiyasi — Oʻzbekiston va Markaziy Osiyo kompaniyalari uchun.',
+      keywords: [
+        'brending studiya Toshkent',
+        'brending agentligi Oʻzbekiston',
+        'firma uslubi Toshkent',
+        'logotip yaratish',
+        'logotip dizayni Toshkent',
+        'brend neymingi',
+        'qadoq dizayni Oʻzbekiston',
+        'brendbuk',
+        'brend strategiyasi',
+        'dizayn studiya Toshkent',
+        'MAZE Studio',
+      ],
+    })
+  }
 
-  if (isRu) {
+  if (locale === 'ru') {
     return pageMeta({
       locale,
       title: 'MAZE — брендинговая и дизайн-студия в Ташкенте',

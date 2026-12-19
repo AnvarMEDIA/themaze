@@ -1,5 +1,6 @@
 import { renderOg, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/og'
 import { categoryLabel } from '@/lib/utils'
+import { pick } from '@/lib/locale'
 
 export const runtime     = 'nodejs'
 export const alt         = 'MAZE Studio — Portfolio category'
@@ -12,11 +13,10 @@ export default async function Image({
   params: { locale: string; slug: string }
 }) {
   const { locale, slug } = params
-  const isRu = locale === 'ru'
   return renderOg({
-    eyebrow:  isRu ? 'Портфолио' : 'Portfolio',
+    eyebrow:  pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' }),
     title:    categoryLabel(slug, locale),
-    subtitle: isRu ? 'Кейсы студии' : 'Selected case studies',
+    subtitle: pick(locale, { en: 'Selected case studies', ru: 'Кейсы студии', uz: 'Studiya keyslari' }),
     footer:   `${slug.toUpperCase()} · MAZE.UZ`,
   })
 }

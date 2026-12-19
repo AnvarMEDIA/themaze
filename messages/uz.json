@@ -1,0 +1,1360 @@
+{
+  "nav": {
+    "work": "Portfolio",
+    "services": "Xizmatlar",
+    "insights": "Maqolalar",
+    "about": "Biz haqimizda",
+    "internship": "Amaliyot",
+    "contact": "Aloqa",
+    "startProject": "Loyihani boshlash",
+    "brandingStudio": "Brending studiyasi",
+    "theme": "Mavzu",
+    "themeLight": "Yorugʻ",
+    "themeDark": "Qorongʻi"
+  },
+  "hero": {
+    "line1": "BIZ YARATAMIZ",
+    "line2": "DADIL",
+    "words": [
+      "BRENDLARNI",
+      "GʻOYALARNI",
+      "KELAJAKNI",
+      "HIKOYALARNI"
+    ],
+    "subtitle": "Biz qadriyatlarni millionlab odamlar qalbiga yoʻl topadigan shaklga solamiz.",
+    "viewWork": "Ishlarni koʻrish",
+    "startProject": "Loyihani boshlash",
+    "scroll": "Varaqlang",
+    "est": "2019-YILDAN — TOSHKENT",
+    "fillBrief": "Brifni toʻldirish"
+  },
+  "marquee": {
+    "items": [
+      "Brending",
+      "Firma uslubi",
+      "Neyming",
+      "Qadoq",
+      "Poligrafiya va qadoq",
+      "Badiiy rahbarlik",
+      "Brend strategiyasi",
+      "Vizual qiyofa",
+      "Brendbuk",
+      "Ijodiy rahbarlik"
+    ]
+  },
+  "featured": {
+    "label": "Tanlangan ishlar",
+    "heading": "Tanlangan loyihalar",
+    "viewAll": "Barcha ishlar"
+  },
+  "about": {
+    "label": "MAZE haqida",
+    "heading": "Murakkabni tushunarli qilamiz.",
+    "body1": "MAZE — Toshkentdagi brending va dizayn studiyasi. Puxta oʻylangan labirint kabi, biz brendlarni murakkablikdan aniqlikka olib chiqamiz. Bozorlarni belgilaydigan, madaniyatni shakllantiradigan va auditoriyani oldinga yetaklaydigan firma uslublarini yaratamiz.",
+    "body2": "Oʻzbekistonning yetakchi startaplaridan tortib Markaziy Osiyo bozorlariga chiqayotgan global brendlargacha — biz yangraydigan, yashaydigan va oʻsadigan vizual tillar yaratamiz.",
+    "cta": "Bizning tariximiz",
+    "stats": {
+      "projects": "Yakunlangan loyiha",
+      "years": "Yillik tajriba",
+      "clients": "Mamnun mijoz",
+      "countries": "Davlat qamrovi"
+    },
+    "quote": "Dizayn — bu faqat narsaning tashqi koʻrinishi emas. Dizayn — bu uning qanday ishlashi va qanday his uygʻotishi."
+  },
+  "services": {
+    "label": "Biz nima qilamiz",
+    "heading": "Xizmatlar",
+    "items": [
+      {
+        "slug": "branding",
+        "description": "Brendni noldan yaratamiz: gʻoya, nom, logotip, uslub va ishga tushirish uchun kerak boʻlgan hamma narsa.",
+        "tags": [
+          "Brend gʻoyasi",
+          "Logotip",
+          "Firma uslubi",
+          "Brendbuk"
+        ]
+      },
+      {
+        "slug": "rebranding",
+        "description": "Eskirgan brendni yangilaymiz va sizni allaqachon taniydiganlarni yoʻqotmaymiz.",
+        "tags": [
+          "Brend tahlili",
+          "Yangi logotip",
+          "Uslubni yangilash",
+          "Oʻtish rejasi"
+        ]
+      },
+      {
+        "slug": "identity",
+        "description": "Sizni hamma joyda tanishlari uchun logotip, ranglar, shriftlar va qoidalar — vizitkadan peshlavhagacha.",
+        "tags": [
+          "Logotip",
+          "Ranglar",
+          "Shriftlar",
+          "Brendbuk"
+        ]
+      },
+      {
+        "slug": "naming",
+        "description": "Oʻzbek, rus va ingliz tillarida aytish va eslab qolish oson boʻlgan nomlar.",
+        "tags": [
+          "Nom",
+          "Talaffuzni tekshirish",
+          "Domen",
+          "Oʻxshash nomlar"
+        ]
+      },
+      {
+        "slug": "packaging",
+        "description": "Javonda koʻzga tashlanadigan va muammosiz chop etiladigan qadoq va etiketkalar.",
+        "tags": [
+          "Etiketkalar",
+          "Qutilar",
+          "Yoymalar",
+          "Bosmaga tayyorlash"
+        ]
+      },
+      {
+        "slug": "ui-ux",
+        "description": "Telefon va kompyuterda foydalanish qulay boʻlgan saytlar va ilovalar.",
+        "tags": [
+          "Saytlar",
+          "Ilovalar",
+          "Prototiplar",
+          "Dizayn tizimi"
+        ]
+      },
+      {
+        "slug": "print",
+        "description": "Vizitkalar, varaqalar, kataloglar, menyular, kitoblar va bannerlar — chop etishga tayyor fayllar bilan.",
+        "tags": [
+          "Vizitkalar",
+          "Varaqalar",
+          "Kataloglar",
+          "Peshlavhalar"
+        ]
+      },
+      {
+        "slug": "motion",
+        "description": "Logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun roliklar, tushuntiruvchi videolar.",
+        "tags": [
+          "Logotip animatsiyasi",
+          "Ijtimoiy tarmoqlar",
+          "Reklama",
+          "Tushuntiruvchi videolar"
+        ]
+      },
+      {
+        "slug": "strategy",
+        "description": "Brendingiz kim uchun ekanini va nimasi bilan ajralib turishini tushunishga yordam beramiz — hali hech narsa chizilmasdan oldin.",
+        "tags": [
+          "Pozitsiyalash",
+          "Mijozlar",
+          "Raqobatchilar",
+          "Asosiy xabarlar"
+        ]
+      }
+    ]
+  },
+  "process": {
+    "label": "Qanday ishlaymiz",
+    "heading": "Ish jarayonimiz",
+    "sub": "Har bir loyihaga aniqlik olib keladigan tartibli yondashuv — brifdan ishga tushirishgacha.",
+    "steps": [
+      {
+        "title": "Tadqiqot",
+        "body": "Biznesingiz, auditoriyangiz va raqobat muhitini chuqur oʻrganamiz. Avval qiyin savollarni beramiz."
+      },
+      {
+        "title": "Aniqlashtirish",
+        "body": "Topilgan xulosalarni strategik brifga aylantiramiz. Pozitsiyalash, xarakter va dizayn tamoyillari — billurdek aniq."
+      },
+      {
+        "title": "Dizayn",
+        "body": "Vizual yechimlarni puxta va ijodiy yondashuv bilan yaratamiz. Variantlarni tez sinaymiz, tinmay sayqallaymiz."
+      },
+      {
+        "title": "Topshirish",
+        "body": "Loyihani toʻliq topshiramiz: fayllar, qoʻllanmalar va brendingizni ishonch bilan ishga tushirish uchun yordam."
+      }
+    ]
+  },
+  "cta": {
+    "label": "Boshlashga tayyormisiz?",
+    "line1": "Keling, birga",
+    "line2": "ajoyib narsa yarataylik.",
+    "sub": "Loyihangiz haqida aytib bering. 24 soat ichida javob beramiz.",
+    "button": "Loyihani boshlash"
+  },
+  "footer": {
+    "tagline": "Brending va dizayn studiyasi.\nToshkent, Oʻzbekiston.",
+    "readyLabel": "Hamkorlikka tayyormisiz?",
+    "rights": "Barcha huquqlar himoyalangan.",
+    "builtBy": "MAZE ishlab chiqqan",
+    "location": "Toshkent, Oʻzbekiston",
+    "groups": {
+      "Work": "Ishlar",
+      "Studio": "Studiya",
+      "Social": "Ijtimoiy tarmoqlar"
+    },
+    "nav": {
+      "portfolio": "Portfolio",
+      "branding": "Brending",
+      "identity": "Firma uslubi",
+      "naming": "Neyming",
+      "packaging": "Qadoq",
+      "print": "Poligrafiya",
+      "motion": "Motion",
+      "about": "Biz haqimizda",
+      "services": "Xizmatlar",
+      "internship": "Amaliyot",
+      "contact": "Aloqa"
+    }
+  },
+  "worldMap": {
+    "heading": "Dunyo boʻylab loyihalar"
+  },
+  "partners": {
+    "label": "Bizga ishonishadi",
+    "heading": "Mijozlar va hamkorlar"
+  },
+  "portfolio": {
+    "label": "Ishlarimiz",
+    "heading": "Portfolio",
+    "metaTitle": "Portfolio — firma uslubi va dizayn loyihalari",
+    "metaDesc": "Toshkentdagi MAZE Studio keyslari — Markaziy Osiyo mijozlari uchun firma uslubi, neyming, qadoq, poligrafiya, UI/UX va motion-dizayn.",
+    "subtitle": "Firma uslublari, logotiplar, neyming, qadoq va poligrafiya — MAZE Studio bularni Toshkentda butun Markaziy Osiyo va undan tashqaridagi mijozlar uchun yaratadi.",
+    "allWork": "Barcha ishlar",
+    "projectSingular": "loyiha",
+    "projectPlural": "loyiha",
+    "empty": "Bu toifada hozircha loyiha yoʻq.",
+    "gridView": "Toʻr",
+    "listView": "Roʻyxat",
+    "categories": {
+      "branding": "Brending",
+      "rebranding": "Rebrending",
+      "identity": "Firma uslubi",
+      "naming": "Neyming",
+      "packaging": "Qadoq",
+      "ui-ux": "UI/UX",
+      "print": "Poligrafiya",
+      "motion": "Motion",
+      "strategy": "Strategiya"
+    },
+    "categoryIntro": {
+      "branding": "MAZE Studio brending ishlari: brend gʻoyasi, nom, logotip, firma uslubi va brendni odamlarga koʻrsatish uchun kerak boʻladigan hamma narsa. Har bir keysda — mijozning vazifasi, studiya nima qilgani va brend peshlavhada, qadoqda hamda ijtimoiy tarmoqlarda qanday koʻrinishi. Sizga ham shunday kerak boʻlsa — vazifangiz haqida forma orqali aytib bering.",
+      "rebranding": "Rebrending: avvalgi qiyofasiga sigʻmay qolgan kompaniyalarning yangi logotiplari va uslublari. Keyslarda eski brenddan nima qolgani — koʻpincha bu nom, rang yoki belgi — nima oʻzgargani va yangi uslub materiallarda qanday ishlashi koʻrinadi.",
+      "identity": "Firma uslubi: brendni vizitka, peshlavha, sayt va ijtimoiy tarmoqlarda tanib olishga yordam beradigan logotiplar, ranglar, shriftlar va qoidalar. Uslub qanday ishlashi koʻrinib turishi uchun har bir keysda u materiallarda koʻrsatilgan.",
+      "naming": "Neyming: oʻzbek, rus va ingliz tillarida aytish va eslab qolish oson boʻlgan kompaniya va mahsulot nomlari. Keyslarda — nomning oʻzi, u nega mos kelishi va logotipda qanday koʻrinishi.",
+      "packaging": "Oziq-ovqat, kosmetika va boshqa tovarlar uchun qadoq va etiketka dizayni. Keyslarda — qadoq javonda qanday koʻrinishi, mahsulotlar qatori qanday tuzilgani va tovarning ajralib turishiga nima yordam berishi.",
+      "ui-ux": "Sayt va ilovalar dizayni: tuzilma, telefon va kompyuter uchun ekranlar, dasturchilar uchun maketlar. Keyslarda — mahsulot qanday vazifani hal qilgani va interfeys qanday tuzilgani.",
+      "print": "Poligrafiya: vizitkalar, varaqalar, kataloglar, menyular, kitoblar, plakatlar va peshlavhalar. Keyslarda — chop etishga tayyorlangan maketlar va ular tayyor holda qanday koʻrinishi.",
+      "motion": "Motion-dizayn: logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun roliklar, brend uslubidagi tushuntiruvchi videolar. Keyslarda — brend harakatda qanday koʻrinishi.",
+      "strategy": "Brend strategiyasi: brend kim uchun, nimasi bilan farq qiladi va nimani vaʼda qiladi. Keyslarda — strategiya qanday qilib nom, logotip va uslubga asos boʻlgani."
+    },
+    "backToWork": "← Barcha ishlar",
+    "aboutProject": "Loyiha haqida",
+    "results": "Natijalar",
+    "servicesDelivered": "Koʻrsatilgan xizmatlar",
+    "likeProject": "Loyiha yoqdimi?",
+    "startSimilar": "Oʻxshash loyihani boshlash",
+    "relatedProjects": "Oʻxshash loyihalar",
+    "gallery": "Galereya",
+    "year": "Yil",
+    "category": "Toifa",
+    "tags": "Teglar"
+  },
+  "aboutPage": {
+    "metaTitle": "Studiya haqida — Toshkentda brending va dizayn",
+    "metaDesc": "MAZE Studio — Toshkentdagi brending va dizayn studiyasi. 2019-yildan beri firma uslublari, logotiplar, neyming va brend strategiyasini yaratamiz.",
+    "heroLabel": "Studiya haqida",
+    "heroHeading": "Brendlarni murakkablikdan aniqlikka olib boramiz.",
+    "heroSub": "MAZE — Toshkentdagi (Oʻzbekiston) brending va dizayn studiyasi. 2019-yildan beri butun Markaziy Osiyo va undan tashqaridagi startaplar, yirik kompaniyalar va madaniyat muassasalari uchun dadil firma uslublarini yaratib kelamiz.",
+    "statsAwards": "Mukofot",
+    "storyHeading": "Bizning tariximiz",
+    "story1": "MAZE 2019-yilda Toshkentda bitta oddiy ishonch bilan tashkil topgan: Markaziy Osiyo brendlari jahon darajasidagi dizaynga loyiq. Oʻsha paytda mintaqadagi dizayn asosan taqlidiy edi — Gʻarb trendlaridan strategik maqsadsiz nusxa koʻchirardi.",
+    "story2": "MAZE boshqacha tamoyil asosida qurildi. Birinchi kundanoq qoidamiz shunday boʻldi: avval strategiya, keyin estetika; ishga kirishishdan oldin biznesni chuqur tushunish. Bu yondashuv tufayli Oʻzbekistonning eng shijoatli kompaniyalari ishonchini qozondik.",
+    "story3": "Bugun ishlarimizni har kuni millionlab odamlar koʻradi — mahsulot etiketkalarida, ilovalarda, doʻkon vitrinalarida va shahar bilbordlarida. Biz ataylab kichik studiya boʻlib qolamiz: chin dildan gʻamxoʻrlik qila oladigan darajada kichik va katta miqyosda ishlay oladigan darajada tajribalimiz.",
+    "valuesHeading": "Qadriyatlarimiz",
+    "values": [
+      {
+        "title": "Murakkablikdan aniqlikka",
+        "body": "Puxta oʻylangan labirint kabi, murakkab brending vazifalari orasidan aniq yoʻllar ochamiz."
+      },
+      {
+        "title": "Avval strategiya, keyin estetika",
+        "body": "Vazifani hal qilmaydigan chiroyli dizayn — shunchaki bezak. Biz avval oʻylaymiz."
+      },
+      {
+        "title": "Har bir tafsilotda mahorat",
+        "body": "Kerning, rang tanlovi, qogʻoz fakturasi — har bir tafsilot oʻz oʻrnida."
+      },
+      {
+        "title": "Loyiha emas, hamkorlik",
+        "body": "Biz uzoq muddatli munosabatlar quramiz. Brendingiz rivoji — bizning doimiy majburiyatimiz."
+      }
+    ],
+    "teamHeading": "Jamoa",
+    "team": [
+      {
+        "name": "Anvar Yusupov",
+        "role": "Asoschi va ijodiy direktor",
+        "bio": "Studiyaning ijodiy yoʻnalishini belgilaydi. Brending, tipografika va badiiy rahbarlikda 10+ yillik tajribaga ega."
+      },
+      {
+        "name": "Dilnoza Rashidova",
+        "role": "Strategiya rahbari",
+        "bio": "Biznes maqsadlarini ijodiy ijro bilan bogʻlab, oʻlchab boʻladigan natijaga erishadigan brend strateg."
+      },
+      {
+        "name": "Bobur Mirzayev",
+        "role": "Yetakchi UI/UX dizayner",
+        "bio": "Tushunarli raqamli mahsulotlar yaratadi. Dizayn tizimlari va UX tadqiqotlari boʻyicha chuqur bilimga ega."
+      },
+      {
+        "name": "Malika Toshmatova",
+        "role": "Katta grafik dizayner",
+        "bio": "Poligrafiya, qadoq va muhit dizayniga ixtisoslashgan. Tafsilotlarga muharrir nigohi bilan qaraydi."
+      }
+    ],
+    "trustedBy": "Bizga ishonishadi",
+    "readyLabel": "Birga ishlashga tayyormisiz?",
+    "readyCta": "Loyihani boshlash"
+  },
+  "servicesPage": {
+    "metaTitle": "Toshkentda brending va dizayn xizmatlari",
+    "metaDesc": "Brending, firma uslubi, neyming, qadoq, poligrafiya, UI/UX va motion-dizayn — Toshkent va Markaziy Osiyoda brendni boshidan oxirigacha yaratish.",
+    "heroLabel": "Nimalarni taklif qilamiz",
+    "heroHeading": "Biznes uchun brending va dizayn.",
+    "heroSub": "MAZE Studio — Toshkentdagi brending va dizayn studiyasi. Brend qanday koʻrinishi va qanday ohangda gapirishini oʻylab topamiz hamda buning uchun kerak boʻlgan hamma narsani qilamiz: nom va logotipdan tortib qadoq, sayt va videogacha.",
+    "whatYouGet": "Nimalarga ega boʻlasiz",
+    "enquire": "Xizmat haqida soʻrash",
+    "learnMore": "Batafsil",
+    "notSureLabel": "Nima kerakligini bilmayapsizmi?",
+    "notSureHeading": "Keling, gaplashaylik.",
+    "notSureSub": "Vazifangiz haqida aytib bering — nimadan boshlashni maslahat beramiz.",
+    "notSureCta": "Maslahatga yozilish",
+    "faqLabel": "FAQ",
+    "faqHeading": "Qisqa javoblar.",
+    "faqItems": [
+      {
+        "q": "Rebrending qancha turadi?",
+        "a": "Qanchalik chuqur oʻzgarish kerakligiga bogʻliq: logotip va uslubni yangilash — bir ish, brendni strategiya va ishga tushirish bilan qaytadan qurish — boshqa. Tanishuv qoʻngʻirogʻidan keyin smeta yuboramiz: har bir loyihani aniq brif asosida hisoblaymiz."
+      },
+      {
+        "q": "Brending loyihasi qancha vaqt oladi?",
+        "a": "Ish hajmiga bogʻliq: nom, uslub va qadoqni oʻz ichiga olgan brendga qaraganda bitta logotip tezroq tayyor boʻladi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz."
+      },
+      {
+        "q": "Oʻzbekistondan tashqaridagi mijozlar bilan ishlaysizmi?",
+        "a": "Ha, masofadan ishlaymiz. Ishning katta qismi yozishmalar va video aloqa orqali boradi, shuning uchun vaqt mintaqasi xalaqit bermaydi."
+      },
+      {
+        "q": "Firma uslubi paketiga nimalar kiradi?",
+        "a": "Odatda — logotip, ranglar, shriftlar, grafika va qoidalar yozilgan brendbuk, shuningdek ular qoʻllanadigan materiallar: vizitkalar, ijtimoiy tarmoqlar uchun shablonlar, peshlavha. Tarkibini vazifaga qarab tanlaymiz: kamroq qilish ham, qadoq, sayt yoki video qoʻshish ham mumkin."
+      },
+      {
+        "q": "Neymingni alohida, vizual qismisiz qilasizmi?",
+        "a": "Ha. Qisqa nomlar roʻyxatini olasiz: har bir nom izohlangan, kerakli tillarda qanday eshitilishi va maʼnosi tekshirilgan, boʻsh domenlari ham topilgan."
+      },
+      {
+        "q": "NDA imzolaysizmi?",
+        "a": "Ha. Agar loyihada maxfiy maʼlumot boʻlsa, ish boshlanishidan oldin NDA imzolaymiz."
+      },
+      {
+        "q": "Ishga boʻlgan huquqlar bizda qoladimi?",
+        "a": "Ha. Toʻliq toʻlovdan keyin huquqlar sizga oʻtadi. Agar shartnomada boshqacha kelishilmagan boʻlsa, loyiha ishga tushgandan keyin ishni portfoliomizda koʻrsatishimiz mumkin."
+      },
+      {
+        "q": "Birinchi variantlar bizga yoqmasa-chi?",
+        "a": "Bu haqda ochiq ayting. Tanlash imkoni boʻlishi uchun bir nechta turli yoʻnalishdan boshlaymiz, keyin tanlangan yoʻnalishni fikrlaringiz asosida takomillashtiramiz. Ishga necha bosqich tuzatish kirishini oldindan kelishib olamiz."
+      },
+      {
+        "q": "Studiya qayerda joylashgan va shaxsan uchrashish mumkinmi?",
+        "a": "Toshkentda. Toshkentlik mijozlarni studiyada kutamiz, qolganlar bilan masofadan ishlaymiz — yozishmalar va video aloqa orqali."
+      },
+      {
+        "q": "Qaysi tillarda ishlaysiz?",
+        "a": "Rus, ingliz va oʻzbek tillarida. Nom va matnlarni brend qaysi tilda yashasa, oʻsha tilda tayyorlaymiz, brendbukni esa ikki tilda tayyorlashimiz mumkin."
+      },
+      {
+        "q": "Qaysi sohalar bilan ishlagansiz?",
+        "a": "Chakana savdo, oziq-ovqat va qandolatchilik, FMCG qadogʻi, tibbiyot, qurilish, fintex va toʻlovlar, logistika va yuk tashish, goʻzallik sohasi, moda va zargarlik brendlari, turizm, tadbirlar, sanoat ishlab chiqarishi, taʼlim va ilmiy muassasalar — keyslar portfolioda eʼlon qilingan."
+      }
+    ],
+    "cluster": {
+      "_labels": {
+        "service": "Xizmat",
+        "back": "Barcha xizmatlar",
+        "approach": "Qanday ishlaymiz",
+        "deliverables": "Nimalarga ega boʻlasiz",
+        "timeline": "Muddatlar",
+        "pricing": "Narx",
+        "faq": "Koʻp beriladigan savollar",
+        "selectedWork": "Soʻnggi ishlar",
+        "seePortfolio": "Butun portfolioni koʻrish",
+        "cta": "Loyihani boshlash",
+        "ctaBody": "Vazifangiz haqida aytib bering — 24 soat ichida javob berib, ish hajmi, muddatlar va narxni muhokama qilamiz.",
+        "studioLine": "MAZE Studio — Oʻzbekistonning Toshkent shahridagi brending va dizayn studiyasi. Markaziy Osiyo kompaniyalari bilan rus, ingliz va oʻzbek tillarida ishlaymiz."
+      },
+      "branding": {
+        "metaTitle": "Toshkentda toʻliq brending xizmati",
+        "metaDescription": "Sizni boshqalardan nima ajratib turishini aniqlaymiz, kerak boʻlsa, nom oʻylab topamiz, logotip, firma uslubi va ishga tushirish uchun kerak boʻlgan hamma narsani tayyorlaymiz.",
+        "title": "Brending",
+        "tagline": "Toʻliq brend: gʻoyadan peshlavhagacha.",
+        "intro": "Brend — bu odamlar sizni qanday tanishi va eslab qolishi: nomingiz, logotipingiz, ranglaringiz, mijozlar bilan gaplashadigan ohangingiz. Biz biznesingiz haqidagi suhbatdan boshlaymiz: mijozlaringiz kim, qoʻshnilar va raqobatchilardan nimangiz bilan farq qilasiz, qaysi tomonga oʻsmoqchisiz. Shundan brendning tushunarli gʻoyasi, kerak boʻlsa, nom, logotip, firma uslubi va brendni odamlarga koʻrsatadigan hamma narsa paydo boʻladi — vizitka va peshlavhadan tortib qadoq va ijtimoiy tarmoqlargacha.",
+        "approach": [
+          {
+            "title": "Tanishuv",
+            "body": "Biznes haqida gaplashamiz: mijozlaringiz kim, nimangiz bilan ajralib turasiz, hozirgi koʻrinishingizda nima yoqadi va nima yoqmaydi."
+          },
+          {
+            "title": "Gʻoya",
+            "body": "Brend nimaga tayanishini aniq ifodalaymiz: u kimga moʻljallangan va nimani vaʼda qiladi. Oddiy soʻzlar bilan, butun jamoa tushunadigan qilib."
+          },
+          {
+            "title": "Dizayn",
+            "body": "Kerak boʻlsa, avval nom, keyin logotip, ranglar, shriftlar, foto va grafika. Hammasini boʻsh sahifada emas, darhol peshlavha, qadoq va ijtimoiy tarmoqlarda koʻrsatamiz."
+          },
+          {
+            "title": "Ishga tushirish",
+            "body": "Qoidalarni brendbukka jamlaymiz va ishga tushirish uchun kerakli narsalarni tayyorlaymiz: vizitkalar, ijtimoiy tarmoqlar uchun shablonlar, peshlavha, qadoq."
+          }
+        ],
+        "deliverables": [
+          "Brend gʻoyasi: u kim uchun va nimasi bilan ajralib turadi",
+          "Nom, agar kerak boʻlsa",
+          "Logotip va uning turli joylar uchun variantlari",
+          "Brend ranglari, shriftlari va grafikasi",
+          "Brendbuk: uslubdan qanday foydalanish kerak",
+          "Ishga tushirish uchun hammasi: vizitkalar, ijtimoiy tarmoqlar, peshlavha, qadoq"
+        ],
+        "timeline": "Ish hajmiga bogʻliq: bitta logotip nom, uslub va qadoqdan iborat brendga qaraganda tezroq tayyorlanadi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz. Agar ochilish yoki ishga tushirish sanasi boʻlsa, darhol ayting — ishni shu sanaga moslab rejalashtiramiz.",
+        "pricing": "Qanday ishlar kerakligiga bogʻliq: faqat logotip, firma uslubi yoki toʻliq brend — gʻoya, nom va qadoq bilan. Vazifangiz va byudjetingiz haqida aytib bering — ish boshlanishidan oldin narxni aytamiz.",
+        "faq": [
+          {
+            "q": "Bizga brending kerakmi yoki logotipning oʻzi yetarlimi?",
+            "a": "Agar endi boshlayotgan boʻlsangiz va byudjet kichik boʻlsa, logotip va asosiy ranglardan boshlab, qolganini keyinroq qoʻshish mumkin. Agar biznes oʻsayotgan boʻlsa — yangi filiallar ochilmoqda, yangi mahsulotlar chiqmoqda — brendni toʻliq qilgan maʼqul: shunda hammasi bitta kompaniyadek koʻrinadi."
+          },
+          {
+            "q": "Logotipimizni qoldirsak boʻladimi?",
+            "a": "Boʻladi, agar u oʻz vazifasini bajarsa: uni tanishadi va u kichik oʻlchamda ham, katta oʻlchamda ham yaxshi koʻrinadi. Unda uslubni shu logotip atrofida quramiz. Agar logotip xalaqit bersa, buni ochiq aytamiz va variantlar taklif qilamiz."
+          },
+          {
+            "q": "Brending rebrendingdan nimasi bilan farq qiladi?",
+            "a": "Brending — brend noldan yaratilganda. Rebrending — brend allaqachon bor, lekin eskirgan yoki biznesga mos kelmay qolganda. Sizga qaysi biri kerakligini bilmasangiz, vaziyat haqida aytib bering — maslahat beramiz."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Suhbat uchun vaqt: biznes, mijozlar, raqobatchilar va rejalar haqida. Agar eski materiallar boʻlsa — logotip, foto, peshlavha — koʻrsating, bu yordam beradi."
+          }
+        ]
+      },
+      "rebranding": {
+        "metaTitle": "Toshkentda kompaniyalar rebrendingi",
+        "metaDescription": "Brendda nima yaxshi ishlayotgani va nima xalaqit berayotganini aniqlaymiz, logotip va uslubni yangilaymiz hamda yangisiga xotirjam oʻtishga yordam beramiz.",
+        "title": "Rebrending",
+        "tagline": "Brendni yangilash va sizni allaqachon taniydiganlarni yoʻqotmaslik.",
+        "intro": "Rebrending biznes oʻsgan, brend esa oʻsha-oʻsha qolgan paytda kerak boʻladi: mijozlar oʻzgargan, yangi mahsulotlar yoki shaharlar paydo boʻlgan, logotip eskirgan koʻrinadi. Eng muhimi — sizni tanitib turgan narsalarni tashlab yubormaslik. Avval brendda nima yaxshi ishlayotgani va nima xalaqit berayotganini koʻrib chiqamiz. Baʼzan logotip va uslubni yangilab qoʻyish kifoya, baʼzan esa brendni qaytadan qurish kerak. Har holda oʻtishni rejalashtirishga yordam beramiz, shunda mijozlar sizni yangi koʻrinishda ham taniydi.",
+        "approach": [
+          {
+            "title": "Tahlil",
+            "body": "Brendga mijozlar va raqobatchilar koʻzi bilan qaraymiz: nimani tanishadi, nima chalkashtiradi, nima eskirgan koʻrinadi."
+          },
+          {
+            "title": "Qaror",
+            "body": "Nimani qoldirish va nimani oʻzgartirishni birga hal qilamiz: faqat tashqi koʻrinishnimi yoki oʻzingiz haqingizda qanday gapirishingizni ham."
+          },
+          {
+            "title": "Yangi uslub",
+            "body": "Logotip, ranglar, shriftlar va materiallarni yangilaymiz. Yaxshi ishlayotgan narsalarni saqlab qolamiz — koʻpincha bu nom, rang yoki belgi."
+          },
+          {
+            "title": "Oʻtish",
+            "body": "Reja tuzamiz: avval nimani, keyin nimani oʻzgartiramiz va mijozlarga yangi qiyofa haqida qanday aytamiz."
+          }
+        ],
+        "deliverables": [
+          "Brend tahlili: nimani qoldirish, nimani oʻzgartirish",
+          "Yangilangan logotip yoki yangisi",
+          "Ranglar, shriftlar va grafika",
+          "Qoidalar yozilgan brendbuk",
+          "Oʻtish rejasi: nimani va qaysi tartibda oʻzgartirish",
+          "Yangi materiallar: peshlavha, qadoq, sayt, ijtimoiy tarmoqlar"
+        ],
+        "timeline": "Oʻzgarishlar qanchalik chuqurligiga bogʻliq: logotip va uslubni yangilash brendni butunlay qaytadan qurishdan tezroq. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz. Agar oʻzgarishlarni maʼlum bir sanaga ulgurtirish kerak boʻlsa, darhol ayting — ishni shunga moslab rejalashtiramiz.",
+        "pricing": "Oʻzgarishlar qanchalik chuqurligiga bogʻliq: logotip va uslubni yangilash — bir ish, brendni qaytadan qurish — boshqa ish. Nimani oʻzgartirmoqchi ekaningizni va byudjetingiz qancha ekanini aytib bering — ish boshlanishidan oldin narxni aytamiz.",
+        "faq": [
+          {
+            "q": "Bizni azaldan taniydigan mijozlarni yoʻqotib qoʻymaymizmi?",
+            "a": "Agar oʻylab oʻzgartirilsa, yoʻqotmasligingiz kerak. Sizni tanitib turgan narsalarni saqlab qolamiz: nom, rang, belgi. Mijozlarga oʻzgarishlar haqida qanday aytishni ham oldindan oʻylab qoʻyamiz."
+          },
+          {
+            "q": "Nomni albatta oʻzgartirish kerakmi?",
+            "a": "Yoʻq. Koʻpincha rebrending eski nom bilan oʻtadi. Uni faqat jiddiy sabab boʻlsagina oʻzgartirgan maʼqul: masalan, sizni boshqa kompaniya bilan adashtirishsa yoki yangi bozorlarga chiqayotgan boʻlsangiz."
+          },
+          {
+            "q": "Eski vizitkalar, peshlavhalar va qadoqni nima qilamiz?",
+            "a": "Hammasini birdaniga almashtirish shart emas. Avval eng koʻzga tashlanadiganlarini yangilaymiz — peshlavha, sayt, qadoq — qolganini esa eski zaxiralar tugagan sari yangilaymiz."
+          },
+          {
+            "q": "Rebrending vaqti kelganini qanday bilsa boʻladi?",
+            "a": "Odatda bu mayda narsalardan bilinadi: vizitkangizni berishga noqulay boʻladi, mijozlar sizni raqobatchilar bilan adashtiradi, brend yangi mahsulotlar yoki narxlarga mos kelmaydi. Bu sizga tanish boʻlsa, vaziyat haqida aytib bering — birga koʻrib chiqamiz."
+          }
+        ]
+      },
+      "identity": {
+        "metaTitle": "Toshkentda firma uslubi yaratish",
+        "metaDescription": "Biznesingizni vizitka, peshlavha, sayt va ijtimoiy tarmoqlarda bir xil tanishlari uchun logotip, ranglar, shriftlar va brendbuk yaratamiz.",
+        "title": "Firma uslubi",
+        "tagline": "Sizni hamma joyda tanishlari uchun — vizitkadan peshlavhagacha.",
+        "intro": "Firma uslubi — bu sizni tanitadigan qoidalar toʻplami: logotip, ranglar, shriftlar, foto va grafika. Uslub boʻlsa, har qanday varaqa, post yoki peshlavha bitta kompaniyaning bir qismidek koʻrinadi, hatto ularni turli odamlar tayyorlasa ham. Biz har kuni foydalanish qulay boʻlgan uslub yaratamiz: tushunarli qoidalar, tayyor fayllar va sizning haqiqiy materiallaringizdagi namunalar.",
+        "approach": [
+          {
+            "title": "Tanishuv",
+            "body": "Biznesingiz nima bilan shugʻullanishi, mijozlaringiz kimligi va ular sizni qayerda koʻrishini bilib olamiz. Agar uslub allaqachon boʻlsa, undagi nima yaxshi ishlayotganini koʻrib chiqamiz."
+          },
+          {
+            "title": "Variantlar",
+            "body": "Bir nechta turli yoʻnalishni koʻrsatamiz — darhol vizitka, peshlavha va ijtimoiy tarmoqlarda, shunda ular real hayotda qanday koʻrinishini koʻrasiz."
+          },
+          {
+            "title": "Sayqal berish",
+            "body": "Birgalikda yoʻnalishni tanlaymiz va uni oxirigacha yetkazamiz: logotip, ranglar, shriftlar, grafika."
+          },
+          {
+            "title": "Brendbuk",
+            "body": "Qoidalarni brendbukka jamlaymiz va sizga, dizaynerlar va bosmaxonalarga ishlash qulay boʻlgan fayllarni topshiramiz."
+          }
+        ],
+        "deliverables": [
+          "Logotip va uning turli joylar uchun variantlari",
+          "Brend ranglari va shriftlari",
+          "Grafika, ikonkalar yoki naqshlar, agar kerak boʻlsa",
+          "Foto va rasmlar uchun qoidalar",
+          "Brendbuk: uslubdan qanday foydalanish kerak",
+          "Materiallardagi namunalar: vizitka, blank, ijtimoiy tarmoqlar, peshlavha",
+          "Chop etish va ekran uchun fayllar"
+        ],
+        "timeline": "Ish hajmiga bogʻliq: asosiy materiallari bilan logotip toʻliq brendbukdan tezroq tayyorlanadi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz.",
+        "pricing": "Nimalar kerakligiga bogʻliq: asosiy materiallari bilan logotip yoki koʻp holatlarni qamrab olgan toʻliq brendbuk. Vazifangiz va byudjetingiz haqida aytib bering — ish boshlanishidan oldin narxni aytamiz.",
+        "faq": [
+          {
+            "q": "Faqat logotip buyurtma qilsa boʻladimi?",
+            "a": "Boʻladi. Lekin odatda bitta logotipning oʻzi kamlik qiladi: hammasi yaxlit koʻrinishi uchun ranglar va shriftlar ham kerak. Aynan sizga qanday minimum kerakligini aytib beramiz."
+          },
+          {
+            "q": "Firma uslubi brendbukdan nimasi bilan farq qiladi?",
+            "a": "Firma uslubi — bu logotip, ranglar va shriftlarning oʻzi. Brendbuk — ular uchun yoʻriqnoma: hech narsa buzilmasligi uchun ularni qanday va qayerda ishlatish kerak."
+          },
+          {
+            "q": "Uslub ijtimoiy tarmoqlarga ham, qadoqqa ham mos keladimi?",
+            "a": "Ha. Hammasini tasdiqlashdan oldin uslubni turli materiallarda sinab koʻramiz: kichik oʻlchamda, toʻq fonda, chop etilganda va ekranda."
+          },
+          {
+            "q": "Bizda logotip allaqachon bor. Uslubni shu logotip atrofida yaratib berasizmi?",
+            "a": "Ha, agar logotip oʻz vazifasini bajarsa. Agar xalaqit bersa, buni aytamiz va u bilan nima qilish mumkinligini taklif qilamiz."
+          }
+        ]
+      },
+      "naming": {
+        "metaTitle": "Toshkentda brend neymingi",
+        "metaDescription": "Kompaniya va mahsulotlar uchun oʻzbek, rus va ingliz tillarida aytish va eslab qolish oson boʻlgan nomlar oʻylab topamiz.",
+        "title": "Neyming",
+        "tagline": "Aytish, eslab qolish va topish oson boʻlgan nom.",
+        "intro": "Yaxshi nomni aytish, eslab qolish va internetdan topish oson. Mijozlaringiz gapiradigan tillarning birortasida ham u gʻalati eshitilmaydi. Biz nomda nima his qilinishi kerakligi va u kimga moʻljallanganidan boshlaymiz. Keyin variantlar taklif qilamiz va ular oʻzbek, rus va ingliz tillarida qanday eshitilishi va nimani anglatishini tekshiramiz. Domenlar boʻsh yoki band ekanini, boshqa kompaniyalarda oʻxshash nomlar bor-yoʻqligini ham koʻramiz. Natijada siz haqiqatan ham bozorga olib chiqsa boʻladigan nomlarning qisqa roʻyxatidan tanlaysiz.",
+        "approach": [
+          {
+            "title": "Vazifa",
+            "body": "Aynan nimaga nom qoʻyayotganimizni, u kim uchunligini va nom qaysi tillarda ishlashi kerakligini aniqlab olamiz."
+          },
+          {
+            "title": "Variantlar",
+            "body": "Turli yoʻnalishlarda koʻplab variantlar oʻylab topamiz: tushunarli, tavsiflovchi nomlardan tortib yangi toʻqilgan soʻzlargacha."
+          },
+          {
+            "title": "Tekshiruv",
+            "body": "Yomon eshitiladigan, boshqa kompaniyalar bilan adashtiriladigan yoki tillardan birida noqulay eshitiladigan variantlarni chiqarib tashlaymiz. Domenlar boʻsh yoki band ekanini koʻramiz."
+          },
+          {
+            "title": "Tanlov",
+            "body": "Qisqa roʻyxatni koʻrsatamiz, har bir variantni tushuntiramiz va nom peshlavhada hamda reklamada qanday koʻrinishini namoyish qilamiz."
+          }
+        ],
+        "deliverables": [
+          "Kuchli nomlarning qisqa roʻyxati",
+          "Har bir nom nega mos kelishi haqida izoh",
+          "Oʻzbek, rus va ingliz tillarida qanday eshitilishi va maʼnosini tekshirish",
+          "Boʻsh domenlarni tekshirish",
+          "Boshqa kompaniyalardagi oʻxshash nomlarni qidirish",
+          "Namunalar: nom peshlavhada va reklamada"
+        ],
+        "timeline": "Vazifaga bogʻliq: bitta mahsulotga nom topish bir nechta bozorga chiqayotgan kompaniyaga nom topishdan tezroq. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz.",
+        "pricing": "Vazifaga bogʻliq: nom bitta mahsulot uchunmi yoki kompaniya uchunmi, u nechta til va bozorda ishlashi kerak. Loyihangiz va byudjetingiz haqida aytib bering — narxni ish boshlanishidan oldin aytamiz.",
+        "faq": [
+          {
+            "q": "Tovar belgisini roʻyxatdan oʻtkazasizmi?",
+            "a": "Oʻzimiz roʻyxatdan oʻtkazmaymiz: buni yurist yoki patent vakili qiladi. Rad etilish xavfini kamaytirish uchun juda oʻxshash nomlar bor-yoʻqligini oldindan koʻrib chiqamiz, lekin yakuniy javobni faqat rasmiy tekshiruv beradi."
+          },
+          {
+            "q": "Nom oʻzbek, rus va ingliz tillarida yaxshi eshitiladimi?",
+            "a": "Bu asosiy tekshiruvlardan biri. Nom biror noqulay soʻzga oʻxshab eshitilmasligi uchun uning har bir tilda qanday talaffuz qilinishi va nimani anglatishini koʻrib chiqamiz."
+          },
+          {
+            "q": "Logotipni ham birga qilsa boʻladimi?",
+            "a": "Ha. Nom va firma uslubini birga qilish qulay: dizaynerlar boshidanoq nom qanday ekanini va nega aynan u tanlanganini biladi."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Nimaga va kim uchun nom qoʻyayotganimizni, raqobatchilaringiz qanday nomlanishini va nima aniq toʻgʻri kelmasligini aytib bering. Oʻzingizning variantlaringiz boʻlsa, koʻrsating — bu ham yordam beradi."
+          }
+        ]
+      },
+      "packaging": {
+        "metaTitle": "Toshkentda qadoq dizayni",
+        "metaDescription": "Oziq-ovqat, kosmetika va boshqa tovarlar uchun qadoq va etiketka dizayni: javonda koʻzga tashlanishi va muammosiz chop etilishi uchun.",
+        "title": "Qadoq",
+        "tagline": "Tovaringizni javondan olishlari uchun.",
+        "intro": "Xaridor tovarni olish yoki yonidan oʻtib ketishni bir necha soniyada hal qiladi. Qadoq bu nima ekanini, kim uchunligini va nega uni sinab koʻrishga arzishini darhol aytishi kerak. Biz javonga xaridor koʻzi bilan qaraymiz: yonida nima turibdi, qanday ajralib turish mumkin, nimani albatta yozish kerak. Bitta mahsulot yoki butun mahsulot liniyasi uchun etiketka, quti va paketlar tayyorlaymiz — kerakli tillardagi yozuvlar va bosmaxona muammosiz qabul qiladigan fayllar bilan.",
+        "approach": [
+          {
+            "title": "Javon",
+            "body": "Tovar qayerda turishini va yonida nima borligini koʻramiz: raqobatchilar, narxlar, bu toifadagi tovarlar odatda qanday bezatilishi."
+          },
+          {
+            "title": "Gʻoya",
+            "body": "Qadoq xaridorga birinchi navbatda nimani aytishi kerakligini hal qilamiz va dizayn variantlarini taklif qilamiz."
+          },
+          {
+            "title": "Dizayn",
+            "body": "Butun liniya uchun dizayn qilamiz: taʼmlar, hajmlar, tillar. Majburiy yozuvlarni asosiy narsadan eʼtiborni chalgʻitmaydigan qilib joylashtiramiz."
+          },
+          {
+            "title": "Chop etish",
+            "body": "Fayllarni bosmaxonangiz yoki ishlab chiqarishingizga moslab tayyorlaymiz, byudjetga mos material va pardozlash boʻyicha maslahat beramiz."
+          }
+        ],
+        "deliverables": [
+          "Javon va raqobatchilar tahlili",
+          "Qadoq yoki etiketka dizayni",
+          "Butun liniya uchun variantlar: taʼmlar, hajmlar, turlar",
+          "Maketda oʻzbek, rus va ingliz tillaridagi yozuvlar",
+          "Qadogʻingiz shakliga mos yoyilma",
+          "Chop etishga tayyor fayllar",
+          "Byudjetga mos material va pardozlash boʻyicha maslahatlar"
+        ],
+        "timeline": "Mahsulotlar soniga bogʻliq: bitta mahsulot uchun etiketka maxsus shakldagi qutida chiqadigan oʻnta taʼmli liniyadan tezroq tayyor boʻladi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz.",
+        "pricing": "Mahsulotlar soni va murakkablikka bogʻliq: bitta mahsulot uchun etiketkami yoki butun liniya uchun qadoqmi, quti maxsus shakldami yoki standartmi. Vazifa va byudjetingiz haqida aytib bering — narxni ish boshlanishidan oldin aytamiz.",
+        "faq": [
+          {
+            "q": "Bizning bosmaxonamiz bilan ishlay olasizmi?",
+            "a": "Ha. Uning fayllarga qoʻyadigan talablarini bilib olamiz va hammasini shunga moslab tayyorlaymiz."
+          },
+          {
+            "q": "Tarkib, yaroqlilik muddati va boshqa majburiy yozuvlarni kim yozadi?",
+            "a": "Matnning oʻzini siz yoki texnologingiz berasiz: uning aniqligi uchun ishlab chiqaruvchi javob beradi. Biz uni maketga puxta joylashtiramiz va hammasi yaxshi oʻqilishiga eʼtibor beramiz."
+          },
+          {
+            "q": "Bizda qadoq allaqachon bor. Uni yangilasa boʻladimi?",
+            "a": "Ha. Koʻpincha hammasini oʻzgartirish shart emas, biroz yangilash kifoya: shunda doimiy xaridorlaringiz sizni tanib turaveradi."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Mahsulotning oʻzi yoki uning surati, qadoq oʻlchami va shakli, majburiy yozuvlar, bosmaxona (agar tanlangan boʻlsa) hamda javondagi raqobatchilardan namunalar."
+          }
+        ]
+      },
+      "ui-ux": {
+        "metaTitle": "Toshkentda UI / UX dizayn",
+        "metaDescription": "Sayt, internet-doʻkon va ilovalar dizayni: odamlarga qanday qulay boʻlishini oʻylab chiqamiz, ekranlarni chizamiz va maketlarni dasturchilarga topshiramiz.",
+        "title": "UI / UX dizayn",
+        "tagline": "Foydalanish qulay boʻlgan sayt va ilovalar.",
+        "intro": "Sayt yoki ilova birinchi martadanoq tushunarli boʻlishi kerak: odam ochdi, keraklisini topdi, buyurtma berdi. Biz mahsulotdan kim foydalanishi va unga nima qilish kerakligidan boshlaymiz. Avval tuzilma va foydalanuvchi yoʻlini oʻylab chiqamiz, keyin telefon va kompyuter uchun ekranlarni chizamiz. Maketlarni esa dasturchilar ular asosida mahsulotni bemalol yaratishi uchun qulay qilib tayyorlaymiz.",
+        "approach": [
+          {
+            "title": "Vazifa",
+            "body": "Foydalanuvchilaringiz kimligi, ular nima qilmoqchiligi va hozir ularga nima xalaqit berayotganini aniqlaymiz. Raqobatchilarni koʻrib chiqamiz."
+          },
+          {
+            "title": "Tuzilma",
+            "body": "Qanday ekranlar kerakligini va odam ular orasida qanday oʻtishini oʻylab chiqamiz. Oʻzgartirish hali oson ekan, oddiy sxemalar chizamiz."
+          },
+          {
+            "title": "Dizayn",
+            "body": "Telefon va kompyuter uchun ekranlarni brendingiz uslubida chizamiz. Tugma va bloklarni butun mahsulot boʻylab bir xil qilamiz."
+          },
+          {
+            "title": "Topshirish",
+            "body": "Maketlarni dasturchilarga tushunarli koʻrinishda topshiramiz va hammasi qanday ishlashi kerakligini tushuntiramiz."
+          }
+        ],
+        "deliverables": [
+          "Tuzilma va ssenariylar: odam maqsadiga qanday yetib boradi",
+          "Ekran sxemalari (prototip)",
+          "Telefon, planshet va kompyuter uchun ekranlar dizayni",
+          "Figmadagi tugma, maydon va bloklar kutubxonasi",
+          "Muhim boʻlgan joylarda animatsiya va holatlar tavsifi",
+          "Dasturchilar uchun tayyor maketlar"
+        ],
+        "timeline": "Hajmga bogʻliq: lending sahifa internet-doʻkon yoki shaxsiy kabinetli ilovadan tezroq tayyor boʻladi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz.",
+        "pricing": "Hajmga bogʻliq: lending sahifa, sayt yoki ilova, unda nechta ekran borligi va dizayn tizimi kerak-kerakmasligi. Vazifa va byudjetingiz haqida aytib bering — narxni ish boshlanishidan oldin aytamiz.",
+        "faq": [
+          {
+            "q": "Bizda sayt allaqachon bor. Uni noldan qilmasdan, yaxshilasa boʻladimi?",
+            "a": "Ha. Avval odamlarga qayerda noqulay ekanini koʻramiz va shuni tuzatamiz. Baʼzan shuning oʻzi yetarli, baʼzan esa noldan qilish halolroq boʻladi."
+          },
+          {
+            "q": "Saytdan telefonda foydalanish qulay boʻladimi?",
+            "a": "Ha. Har bir ekranni ham telefon, ham kompyuter uchun chizamiz. Hozir koʻpchilik saytga telefondan kiradi, shuning uchun koʻpincha aynan undan boshlaymiz."
+          },
+          {
+            "q": "Bizning dasturchilarimiz bilan ishlay olasizmi?",
+            "a": "Ha. Ularga maketlarni qulay koʻrinishda topshiramiz va hammasi qanday ishlashi kerakligini tushuntiramiz."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Mahsulot nima ekanini, kim uchunligini va undan nima kutayotganingizni aytib bering. Hozirgi saytingiz, analitika yoki foydalanuvchilar fikrlari boʻlsa, koʻrsating — bu vaqtni tejaydi."
+          }
+        ]
+      },
+      "print": {
+        "metaTitle": "Toshkentda poligrafiya dizayni",
+        "metaDescription": "Vizitka, varaqa, buklet, katalog, menyu, plakat, kitob va bannerlar dizayni. Fayllarni istalgan bosmaxona uchun tayyorlaymiz.",
+        "title": "Poligrafiya",
+        "tagline": "Chop etiladigan hamma narsa: vizitkadan kataloggacha.",
+        "intro": "Chop etiladigan hamma narsaning dizaynini qilamiz: vizitka va varaqadan tortib katalog, menyu, kitob yoki bannergacha. Yaxshi poligrafiya oddiy narsalarga tayanadi: matnni oʻqish oson, asosiysi darhol koʻzga tashlanadi, maket esa qanday oʻylangan boʻlsa, shunday chop etiladi. Biz boshidanoq qogʻoz, ranglar va bosmaxona talablarini hisobga olamiz. Shunda tiraj ekranda koʻrganingizdek chiqadi.",
+        "approach": [
+          {
+            "title": "Vazifa",
+            "body": "Nimani chop etish kerakligini, kim uchunligini va uni qayerda oʻqishlarini aniqlaymiz: qabulxonadami, koʻrgazmadami yoki kafedagi stol ustidami."
+          },
+          {
+            "title": "Maket",
+            "body": "Matn va rasmlarni tushunarli maketga joylaymiz: asosiysi — yirik, qolgani — tartib bilan. Sizga koʻrsatamiz va muhokama qilamiz."
+          },
+          {
+            "title": "Tuzatishlar",
+            "body": "Fikrlaringiz asosida takomillashtiramiz. Chop etishdan oldin matn, telefon raqamlari va manzillarni siz bilan yana bir bor tekshiramiz."
+          },
+          {
+            "title": "Chop etish",
+            "body": "Fayllarni bosmaxonangiz talablariga moslab tayyorlaymiz: qirqish uchun zaxira, ranglar, rasmlar aniqligi. Kerak boʻlsa, qogʻoz va pardozlash boʻyicha maslahat beramiz."
+          }
+        ],
+        "deliverables": [
+          "Vazifangizga mos maket dizayni",
+          "Toʻliq sahifalash — buklet, katalog va kitoblar uchun",
+          "Brendingiz uslubidagi shriftlar, ranglar va rasmlar",
+          "Byudjetga mos qogʻoz va pardozlash boʻyicha maslahatlar",
+          "Istalgan bosmaxonada chop etishga tayyor fayllar",
+          "Chop etishga tayyorlash: qirqish uchun zaxira, rang profili, rasmlarni tekshirish"
+        ],
+        "timeline": "Ish hajmiga bogʻliq: katalog yoki kitobga qaraganda varaqa yoki vizitka tezroq tayyor boʻladi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz. Agar tiraj maʼlum sanaga — ochilish, koʻrgazma yoki bayramga — kerak boʻlsa, darhol ayting, ishni shunga qarab rejalashtiramiz.",
+        "pricing": "Format va hajmga bogʻliq: varaqa yoki plakat — bir ish, katalog yoki kitob — boshqa. Nimani chop etish kerakligini va byudjetingiz qanchaligini ayting — ish boshlanishidan oldin narxni aytamiz.",
+        "faq": [
+          {
+            "q": "Chop etishni oʻzingiz qilasizmi?",
+            "a": "Biz dizayn qilamiz va fayllarni chop etishga tayyorlaymiz. Oʻzingiz ishlaydigan bosmaxonada chop etishingiz mumkin — fayllarni uning talablariga moslab tayyorlaymiz."
+          },
+          {
+            "q": "Bizda firma uslubi allaqachon bor. Unga amal qilasizmi?",
+            "a": "Ha, sizning uslubingizda qilamiz: oʻsha shriftlar, ranglar va logotip. Agar hali uslub boʻlmasa, vazifaga mos koʻrinish tanlaymiz."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Nima tayyorlanishi (varaqa, menyu, katalog), oʻlchami (agar maʼlum boʻlsa), matn va fotosuratlar, bosmaxona (agar tanlangan boʻlsa). Biror narsa yetishmasa, hechqisi yoʻq — birga hal qilamiz."
+          },
+          {
+            "q": "Katta formatlarni ham qilasizmi — bannerlar, peshlavhalar, stendlar?",
+            "a": "Ha: bannerlar, peshlavhalar, koʻrgazma stendlari, binolar ichidagi yoʻl koʻrsatkichlari. Ularning qanday va nimadan tayyorlanishini hisobga olamiz."
+          }
+        ]
+      },
+      "motion": {
+        "metaTitle": "Motion-dizayn va brend animatsiyasi",
+        "metaDescription": "Logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun roliklar, tushuntiruvchi videolar — brendingiz uslubida va kerakli formatlarda.",
+        "title": "Motion-dizayn",
+        "tagline": "Brendingiz uslubidagi animatsiya.",
+        "intro": "Videoni rasmdan koʻra tezroq payqashadi, ayniqsa ijtimoiy tarmoqlarda. Biz logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun qisqa roliklar hamda mahsulot yoki xizmat haqida tushuntiruvchi videolar tayyorlaymiz. Hammasi — brendingiz uslubida, oʻsha ranglar, shriftlar va xarakter bilan, rolik kimniki ekani darhol bilinishi uchun. Avval ssenariy va raskadrovkani kelishib olamiz, keyingina animatsiyaga oʻtamiz: shunda tuzatishlar arzonroq tushadi.",
+        "approach": [
+          {
+            "title": "Vazifa",
+            "body": "Rolik qayerda koʻrsatilishi — ijtimoiy tarmoqlardami, zaldagi ekrandami yoki reklamadami — qancha davom etishi va nimani yetkazishi kerakligini aniqlaymiz."
+          },
+          {
+            "title": "Ssenariy",
+            "body": "Qisqa ssenariy yozamiz va raskadrovka chizamiz: unda har bir sahna qanday koʻrinishi koʻrsatiladi. Uni animatsiya boshlanishidan oldin siz bilan kelishib olamiz."
+          },
+          {
+            "title": "Animatsiya",
+            "body": "2D yoki 3D animatsiya qilamiz — vazifaga qaysi biri yaxshiroq mos kelsa. Harakatlar brend xarakteriga mos boʻlishini kuzatib boramiz."
+          },
+          {
+            "title": "Formatlar",
+            "body": "Tayyor videolarni platformalaringiz uchun kerakli formatlarda topshiramiz: gorizontal, kvadrat hamda Reels va Stories uchun vertikal."
+          }
+        ],
+        "deliverables": [
+          "Ssenariy va raskadrovka",
+          "Logotip animatsiyasi",
+          "Ijtimoiy tarmoqlar va reklama uchun roliklar",
+          "Mahsulot yoki xizmat haqida tushuntiruvchi videolar",
+          "Turli platformalar uchun versiyalar: 16:9, 1:1, 9:16",
+          "Kerak boʻlsa, sayt va ilova uchun animatsiyalar"
+        ],
+        "timeline": "Davomiylik va texnikaga bogʻliq: 3D tushuntiruvchi videoga qaraganda logotip animatsiyasi tezroq tayyor boʻladi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz. Agar rolik maʼlum sanaga kerak boʻlsa, darhol ayting.",
+        "pricing": "Davomiylik va texnikaga bogʻliq: logotip animatsiyasi, ijtimoiy tarmoqlar uchun rolik yoki tushuntiruvchi video, 2D yoki 3D. Vazifa va byudjetingiz haqida aytib bering — ish boshlanishidan oldin narxni aytamiz.",
+        "faq": [
+          {
+            "q": "2D yoki 3D — qaysi birini tanlash kerak?",
+            "a": "Vazifa va byudjetga bogʻliq. 2D tezroq va ijtimoiy tarmoqlardagi koʻpchilik roliklar uchun mos. 3D mahsulotni har tomondan koʻrsatish kerak boʻlganda yaxshi, lekin u koʻproq vaqt oladi va qimmatroq turadi."
+          },
+          {
+            "q": "Bizning foto va videolarimizdan rolik qilsa boʻladimi?",
+            "a": "Ha, oʻzingiz suratga olgan materiallarga animatsiya, titrlar va grafika qoʻsha olamiz."
+          },
+          {
+            "q": "Rolik Instagram va Telegram uchun mos keladimi?",
+            "a": "Ha. Kerakli platformalar uchun versiyalar tayyorlaymiz: Reels va Stories uchun vertikal, shuningdek kvadrat va gorizontal."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Rolik qayerda koʻrsatilishi va nimani yetkazishi kerakligini aytib bering. Logotip, firma uslubi va sizga yoqadigan roliklardan namunalar yuboring."
+          }
+        ]
+      },
+      "strategy": {
+        "metaTitle": "Brend strategiyasi va pozitsiyalash",
+        "metaDescription": "Brendingiz kim uchunligi, nimasi bilan ajralib turishi va nimani vaʼda qilishini aniqlaymiz. Shunda dizayn, reklama va matnlar bir xil gapni aytadi.",
+        "title": "Brend strategiyasi",
+        "tagline": "Avval tushunish, keyin chizish.",
+        "intro": "Strategiya oddiy savollarga javob beradi: mijozlaringiz kim, nega ular qoʻshningizni emas, aynan sizni tanlashi kerak va siz ularga nimani vaʼda qilasiz. Javoblar yozib qoʻyilib, butun jamoaga tushunarli boʻlgach, dizayn, reklama va matnlar bir xil gapni aytishni boshlaydi. Strategiyani alohida yoki brendingdan oldin ishlab chiqamiz: siz va jamoangiz bilan suhbatlashamiz, bozor va raqobatchilarni oʻrganamiz. Natijani qisqa hujjatga jamlaymiz: har bir qarorda unga qaytib qarash mumkin.",
+        "approach": [
+          {
+            "title": "Suhbat",
+            "body": "Kompaniya egalari va jamoa bilan, baʼzan mijozlar bilan ham gaplashamiz: biznesda nima yaxshi chiqyapti, nima chiqmayapti va qayerga yetib bormoqchisiz."
+          },
+          {
+            "title": "Bozor",
+            "body": "Raqobatchilarni va sohangizda mijozlar qanday tanlashini koʻrib chiqamiz. Hali hech kim egallamagan oʻrinni izlaymiz."
+          },
+          {
+            "title": "Pozitsiyalash",
+            "body": "Brend kim uchunligi, nimasi bilan ajralib turishi va nimani vaʼda qilishini aniq soʻzlar bilan ifodalaymiz. Taʼrif hammaga birdek maʼqul boʻlmaguncha rahbariyat bilan muhokama qilamiz."
+          },
+          {
+            "title": "Hujjat",
+            "body": "Hammasini tushunarli hujjatga jamlaymiz: keyin dizaynerlar, marketologlar va sotuvchilar shunga qarab ishlaydi."
+          }
+        ],
+        "deliverables": [
+          "Jamoa va mijozlar bilan suhbatlardan xulosalar",
+          "Bozor va raqobatchilar tahlili",
+          "Mijozlaringiz portretlari",
+          "Pozitsiyalash: brend kim uchun va nimasi bilan ajralib turadi",
+          "Asosiy xabarlar: oʻzingiz haqingizda nima va qanday gapirish kerak",
+          "Brendlar tuzilmasi, agar ular bir nechta boʻlsa",
+          "Butun jamoaga tushunarli strategiya hujjati"
+        ],
+        "timeline": "Qanchalik chuqur ishlash kerakligiga bogʻliq: bir nechta brendi bor kompaniya uchun strategiyaga qaraganda bitta brendni pozitsiyalash kamroq vaqt oladi. Aniq muddatni narx bilan birga, ish boshlanishidan oldin aytamiz.",
+        "pricing": "Qanchalik chuqur ishlash kerakligiga bogʻliq: bitta brendni pozitsiyalashmi yoki bir nechta brend uchun tuzilmami. Vazifa va byudjetingiz haqida aytib bering — ish boshlanishidan oldin narxni aytamiz.",
+        "faq": [
+          {
+            "q": "Dizaynsiz, faqat strategiyaga buyurtma bersa boʻladimi?",
+            "a": "Ha. Istalgan jamoa ishlay oladigan hujjatni olasiz — oʻz jamoangiz yoki boshqa studiya."
+          },
+          {
+            "q": "Brend strategiyasi marketing strategiyasidan nimasi bilan farq qiladi?",
+            "a": "Brend strategiyasi «biz kimmiz va nega bizni tanlashadi» degan savolga javob beradi. Marketing strategiyasi — «bu haqda qanday, qayerda va kimga aytish kerak» degan savolga. Birinchisi kam oʻzgaradi, ikkinchisi — doim."
+          },
+          {
+            "q": "Bu bizga rostdan kerakmi? Biz kichik biznesmiz.",
+            "a": "Kichik biznesga ham strategiya kam kerak emas, faqat u soddaroq va qisqaroq boʻladi. Baʼzan asosiy savollarga javob topish va logotip haqida bahslashishni toʻxtatish uchun bir necha uchrashuv kifoya qiladi."
+          },
+          {
+            "q": "Boshlash uchun bizdan nima kerak?",
+            "a": "Suhbat uchun vaqt va biznes haqida ochiq gapirishga tayyorlik: nima chiqyapti, nima chiqmayapti va qayerga yetib bormoqchisiz. Agar tadqiqotlar yoki mijozlar fikrlari boʻlsa, ularni yuboring."
+          }
+        ]
+      }
+    }
+  },
+  "contactPage": {
+    "metaTitle": "Aloqa — Toshkentdagi brending agentligi",
+    "metaDesc": "Toshkentdagi MAZE Studio bilan bogʻlaning: brending, logotip, neyming. Loyihangiz haqida aytib bering — 24 soat ichida javob beramiz.",
+    "label": "Biz bilan bogʻlaning",
+    "heading": "Keling, birga ajoyib narsa yarataylik.",
+    "sub": "Aniq brif boʻlsin yoki shunchaki gʻoya — sizni eshitishdan xursandmiz. MAZE Studio Toshkentdan (Oʻzbekiston) rus, ingliz va oʻzbek tillarida ishlaydi — formani toʻldiring, biz 24 soat ichida javob beramiz.",
+    "emailLabel": "Email",
+    "phoneLabel": "Telefon",
+    "telegramLabel": "Telegram",
+    "whatsappLabel": "WhatsApp",
+    "locationLabel": "Manzil",
+    "followUs": "Bizni kuzatib boring",
+    "form": {
+      "name": "Ism",
+      "namePlaceholder": "Ismingiz",
+      "email": "Email",
+      "emailPlaceholder": "siz@email.com",
+      "phone": "Telefon",
+      "phonePlaceholder": "Telefon raqami",
+      "phoneInvalid": "Toʻgʻri raqam kiriting",
+      "company": "Kompaniya",
+      "companyPlaceholder": "Kompaniya nomi",
+      "service": "Xizmat",
+      "servicePlaceholder": "Qanday yordam bera olamiz?",
+      "budget": "Byudjet",
+      "budgets": [
+        "$2 000 gacha",
+        "$2 000 – $5 000",
+        "$5 000 – $15 000",
+        "$15 000 – $50 000",
+        "$50 000 va undan ortiq"
+      ],
+      "message": "Xabar",
+      "messagePlaceholder": "Loyihangiz haqida aytib bering...",
+      "send": "Xabar yuborish",
+      "sending": "Yuborilmoqda...",
+      "success": "Xabar yuborildi! 24 soat ichida siz bilan bogʻlanamiz.",
+      "error": "Xatolik yuz berdi. Iltimos, qaytadan urinib koʻring.",
+      "tooMany": "Urinishlar juda koʻp. Bir necha daqiqadan soʻng qayta urinib koʻring.",
+      "nameRequired": "Iltimos, ismingizni kiriting",
+      "emailRequired": "Iltimos, email manzilingizni kiriting",
+      "emailInvalid": "Toʻgʻri email manzilini kiriting",
+      "messageRequired": "Iltimos, loyiha haqida aytib bering"
+    }
+  },
+  "testimonialsSection": {
+    "label": "Mijozlar fikri",
+    "heading": "Biz bilan ishlaganlar biz haqimizda nima deydi."
+  },
+  "insights": {
+    "metaTitle": "Maqolalar — brend va dizayn haqida qaydlar",
+    "metaDesc": "Brending, dizayn tizimlari va ijodiy strategiya haqida MAZE Studio esselari va keyslari.",
+    "label": "Maqolalar",
+    "heading": "Studiyadan qaydlar.",
+    "subtitle": "Brend, dizayn va biz chiqaradigan ishlar ortidagi hunar haqida.",
+    "empty": "Yangi maqolalar tez orada chiqadi.",
+    "back": "Barcha maqolalarga"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Maxfiylik siyosati",
+      "description": "MAZE Studio shaxsiy maʼlumotlaringizni qanday yigʻishi, ishlatishi va himoya qilishi hamda sizda qanday huquqlar borligi."
+    },
+    "terms": {
+      "title": "Foydalanish shartlari",
+      "description": "MAZE Studio sayti, undagi materiallar va sayt orqali taqdim etiladigan xizmatlardan foydalanish shartlari."
+    },
+    "cookies": {
+      "title": "Cookie siyosati",
+      "description": "MAZE Studio sayti qaysi cookie fayllardan foydalanadi, ular nima uchun kerak va rozilikni qanday oʻzgartirish yoki bekor qilish mumkin."
+    },
+    "cookieSettings": "Cookie sozlamalari"
+  },
+  "cookieBanner": {
+    "label": "Maxfiylik",
+    "title": "Biz cookie fayllardan foydalanamiz",
+    "body": "Saytdan qanday foydalanilishini tushunish va uni qulayroq qilish uchun cookie fayllardan foydalanamiz. Roziligingizsiz hech narsa yuklanmaydi.",
+    "learnMore": "Batafsil",
+    "accept": "Qabul qilish",
+    "reject": "Rad etish"
+  },
+  "brief": {
+    "metaTitle": "Mijoz brifi — loyihani boshlash",
+    "metaDesc": "Qisqa brifni toʻldiring — vazifangizni oʻrganib, 24 soat ichida taklif tayyorlaymiz.",
+    "label": "Loyihani boshlash",
+    "heading": "Loyihangiz haqida aytib bering.",
+    "sub": "Brifni toʻldiring — bu 3–5 daqiqa oladi. Shu brif asosida 24 soat ichida taklif tayyorlaymiz.",
+    "steps": [
+      "Aloqa",
+      "Loyiha",
+      "Uslub",
+      "Muddatlar"
+    ],
+    "step1": {
+      "heading": "Siz kimsiz?",
+      "sub": "24 soat ichida shu manzilga javob beramiz."
+    },
+    "step2": {
+      "heading": "Loyiha haqida",
+      "sub": "Qancha koʻp maʼlumot bersangiz, taklifimiz shuncha aniq boʻladi."
+    },
+    "step3": {
+      "heading": "Vizual yoʻnalish",
+      "sub": "Tasavvuringizga yaqin estetikani tanlang. Bu qadamni oʻtkazib yuborsangiz ham boʻladi."
+    },
+    "step4": {
+      "heading": "Muddatlar va byudjet",
+      "sub": "Loyiha hajmini toʻgʻri baholashga yordam beradi."
+    },
+    "fields": {
+      "name": "Ismingiz",
+      "namePlaceholder": "F.I.Sh.",
+      "email": "Email",
+      "emailPlaceholder": "go@themaze.uz",
+      "phone": "Telefon",
+      "company": "Kompaniya / Brend",
+      "companyPlaceholder": "Kompaniyangiz nomi",
+      "website": "Hozirgi sayt",
+      "websitePlaceholder": "https://yoursite.com (agar boʻlsa)",
+      "services": "Sizga nima kerak?",
+      "servicesHint": "Mos keladiganlarining hammasini tanlang",
+      "description": "Loyihani tasvirlab bering",
+      "descriptionPlaceholder": "Nima qilish kerak? Qancha koʻp tafsilot yozsangiz, loyihani shuncha aniq baholay olamiz.",
+      "goals": "Maqsad va vazifalar",
+      "goalsPlaceholder": "Loyiha qanday natijaga erishishi kerak? Hozir nima ishlamayapti?",
+      "audience": "Maqsadli auditoriya",
+      "audiencePlaceholder": "Xaridorlaringiz kimlar? Yoshi, qadriyatlari, turmush tarzi…",
+      "competitors": "Raqobatchilar va namunalar",
+      "competitorsPlaceholder": "Siz raqobatlashadigan yoki sizga yoqadigan brendlar.",
+      "styles": "Estetik yoʻnalish",
+      "stylesHint": "Bir yoki bir nechtasini tanlang",
+      "colors": "Rang kayfiyati",
+      "colorsHint": "Brendingizga qaysi palitra mos keladi?",
+      "refLinks": "Namunalarga havolalar (ixtiyoriy)",
+      "refLinksPlaceholder": "Saytlar, Behance, Pinterest yoki rasmlarga havolalar…",
+      "timeline": "Istalgan muddat",
+      "budget": "Byudjet",
+      "source": "Bizni qanday topdingiz?",
+      "sourcePlaceholder": "Instagram, Google, tanishlar tavsiyasi bilan…",
+      "notes": "Yana nimadir bormi?",
+      "notesPlaceholder": "Savollar, cheklovlar yoki javob berishimizdan oldin bilishimiz kerak boʻlgan boshqa narsalar."
+    },
+    "timelines": [
+      "Shoshilinch (1–5 ish kuni)",
+      "Tez (10 ish kunigacha)",
+      "Standart (2 haftagacha)",
+      "Shoshilmasdan (bir oy ichida)",
+      "Moslashuvchan"
+    ],
+    "budgets": [
+      "$1 000 gacha",
+      "$1 000 – $2 000",
+      "$2 000 – $5 000",
+      "$5 000 – $15 000",
+      "$15 000 – $50 000"
+    ],
+    "services": [
+      {
+        "id": "branding",
+        "label": "Brending"
+      },
+      {
+        "id": "rebranding",
+        "label": "Rebrending"
+      },
+      {
+        "id": "identity",
+        "label": "Firma uslubi"
+      },
+      {
+        "id": "naming",
+        "label": "Neyming"
+      },
+      {
+        "id": "packaging",
+        "label": "Qadoq"
+      },
+      {
+        "id": "ui-ux",
+        "label": "UI / UX dizayn"
+      },
+      {
+        "id": "print",
+        "label": "Poligrafiya va qadoq"
+      },
+      {
+        "id": "motion",
+        "label": "Motion-dizayn"
+      },
+      {
+        "id": "strategy",
+        "label": "Brend strategiyasi"
+      },
+      {
+        "id": "unsure",
+        "label": "Hali bilmayman"
+      }
+    ],
+    "styleCards": [
+      {
+        "id": "bold",
+        "label": "Dadil va kuchli",
+        "desc": "Qalin shrift, yuqori kontrast, ishonchli salmoq"
+      },
+      {
+        "id": "minimal",
+        "label": "Minimal va toza",
+        "desc": "Boʻsh joy, vazminlik, sokin ishonch"
+      },
+      {
+        "id": "playful",
+        "label": "Oʻynoqi va samimiy",
+        "desc": "Yumaloq shakllar, iliqlik, ochiq energiya"
+      },
+      {
+        "id": "classic",
+        "label": "Klassik va abadiy",
+        "desc": "Puxta proporsiyalar, eskirmaydigan nafislik"
+      },
+      {
+        "id": "tech",
+        "label": "Texnologik va zamonaviy",
+        "desc": "Oʻtkir geometriya, aniqlik, kelajakka nazar"
+      },
+      {
+        "id": "luxury",
+        "label": "Hashamatli va premium",
+        "desc": "Puxta ishlangan detallar, vazmin nafislik"
+      },
+      {
+        "id": "organic",
+        "label": "Organik va tabiiy",
+        "desc": "Ravon shakllar, tabiiy ildizlar"
+      },
+      {
+        "id": "abstract",
+        "label": "Abstrakt va ekspressiv",
+        "desc": "Konseptual fikrlash, majoziy yondashuv"
+      }
+    ],
+    "colorCards": [
+      {
+        "id": "dark",
+        "label": "Toʻq va toʻyingan",
+        "desc": "Qora, koʻmir rang, chuqur tuslar",
+        "swatches": [
+          "#0a0a0a",
+          "#2a2a2a",
+          "#4a4a4a"
+        ]
+      },
+      {
+        "id": "light",
+        "label": "Och va toza",
+        "desc": "Oq, krem rang, yumshoq neytral tuslar",
+        "swatches": [
+          "#ffffff",
+          "#f5f0e8",
+          "#e8e4dc"
+        ]
+      },
+      {
+        "id": "vibrant",
+        "label": "Yorqin va toʻyingan",
+        "desc": "Yuqori toʻyinganlik, dadil ranglar",
+        "swatches": [
+          "#ff3b5c",
+          "#ff8c00",
+          "#ffdc00"
+        ]
+      },
+      {
+        "id": "earthy",
+        "label": "Tuproq rang va iliq",
+        "desc": "Terrakota, zang, qum",
+        "swatches": [
+          "#c0522b",
+          "#8b4513",
+          "#d4a96a"
+        ]
+      },
+      {
+        "id": "natural",
+        "label": "Tabiiy va yashil",
+        "desc": "Shalfey, oʻrmon yashili, botanik tuslar",
+        "swatches": [
+          "#2d5a27",
+          "#7daa6e",
+          "#c5d9b0"
+        ]
+      },
+      {
+        "id": "mono",
+        "label": "Monoxrom",
+        "desc": "Faqat qora va oq",
+        "swatches": [
+          "#000000",
+          "#888888",
+          "#ffffff"
+        ]
+      }
+    ],
+    "nav": {
+      "back": "Orqaga",
+      "next": "Davom etish",
+      "submit": "Brifni yuborish ↗",
+      "submitting": "Yuborilmoqda…"
+    },
+    "validation": {
+      "nameRequired": "Ismingizni kiriting",
+      "phoneRequired": "Telefon raqamingizni kiriting",
+      "phoneInvalid": "Telefon raqamini toʻgʻri kiriting",
+      "emailInvalid": "Email manzilini toʻgʻri kiriting",
+      "descRequired": "Loyihangizni tasvirlab bering"
+    },
+    "success": {
+      "label": "Qabul qilindi!",
+      "heading": "Brifingiz qabul qilindi.",
+      "body": "Loyihangizni oʻrganib chiqamiz va 24 soat ichida taklif bilan bogʻlanamiz.",
+      "cta": "Bosh sahifaga"
+    },
+    "sheet": {
+      "aria": "Brifingiz",
+      "title": "Loyiha brifi",
+      "task": "Vazifa",
+      "services": "Xizmatlar",
+      "style": "Uslub",
+      "colors": "Ranglar",
+      "timeline": "Muddat",
+      "budget": "Byudjet",
+      "empty": "Hali toʻldirilmagan",
+      "filled": "{total} tadan {done} tasi toʻldirildi",
+      "review": "Brifingiz: yuborishdan oldin tekshirib chiqing",
+      "seal": "M.O.",
+      "stamp": "Brif qabul qilindi"
+    },
+    "tooMany": "Juda koʻp ariza yuborildi. Iltimos, keyinroq urinib koʻring.",
+    "error": "Nimadir xato ketdi. Iltimos, qaytadan urinib koʻring."
+  },
+  "internship": {
+    "metaTitle": "Toshkentda grafik dizaynerlar uchun amaliyot",
+    "metaDesc": "MAZE brending studiyasida amaliyot: 3 oy, grafik dizayn va firma uslubi, Toshkentda gibrid format. Haq toʻlanmaydi, eng yaxshi amaliyotchilarga studiyada ish taklif qilamiz.",
+    "label": "Amaliyot",
+    "statusOpen": "Qabul ochiq",
+    "statusClosed": "Qabul yopiq",
+    "heading": "MAZE studiyasida amaliyot",
+    "sub": "Brending studiyasi jamoasida uch oy: haqiqiy loyihalarda grafik dizayn va firma uslubi. Eng yaxshi amaliyotchilarga MAZE jamoasida qolishni taklif qilamiz.",
+    "apply": "Ariza topshirish",
+    "facts": [
+      {
+        "label": "Yoʻnalish",
+        "value": "Grafik dizayn va firma uslubi"
+      },
+      {
+        "label": "Muddat",
+        "value": "3 oy"
+      },
+      {
+        "label": "Format",
+        "value": "Gibrid: Toshkentdagi ofis va masofadan"
+      },
+      {
+        "label": "Shartlar",
+        "value": "Haq toʻlanmaydi, studiyada ishga qolish imkoniyati bor"
+      }
+    ],
+    "doHeading": "Nima bilan shugʻullanasiz",
+    "do": [
+      {
+        "title": "Haqiqiy loyihalar",
+        "body": "Studiya mijozlari uchun logotiplar, firma uslublari va ular tushiriladigan materiallar. Oʻquv topshiriqlari emas."
+      },
+      {
+        "title": "Brendning butun yoʻli",
+        "body": "Brif va referenslardan konsepsiya, taqdimot va gaydlayngacha."
+      },
+      {
+        "title": "Har bir ish tahlili",
+        "body": "Har bir maket boʻyicha art-direktor va studiya dizaynerlaridan fikr-mulohaza."
+      },
+      {
+        "title": "Jamoada ishlash",
+        "body": "Studiya bilan birga brifinglar, muhokamalar va taqdimotlar."
+      }
+    ],
+    "lookHeading": "Kimni izlayapmiz",
+    "look": [
+      "Portfoliongiz bor: oʻquv va shaxsiy loyihalar ham mos keladi",
+      "Figma, Illustrator yoki Photoshop dasturlarida bemalol ishlaysiz",
+      "Tipografiya, kompozitsiya va rangni his qilasiz",
+      "Haftaning bir qismida Toshkentdagi ofisda ishlay olasiz",
+      "Oʻrganishga, tanqidni eshitishga va ishni oxiriga yetkazishga tayyorsiz"
+    ],
+    "stepsLabel": "Saralash",
+    "stepsHeading": "Saralash qanday oʻtadi",
+    "steps": [
+      {
+        "title": "Ariza",
+        "body": "Oʻzingiz haqingizda aytib bering va portfolio havolasini yuboring."
+      },
+      {
+        "title": "Tanishuv",
+        "body": "Studiyada uchrashamiz yoki qoʻngʻiroq orqali gaplashamiz: ishlaringizni koʻramiz va maqsadlaringiz haqida suhbatlashamiz."
+      },
+      {
+        "title": "Amaliyot",
+        "body": "Jamoa bilan birga haqiqiy loyihalarda uch oy."
+      },
+      {
+        "title": "MAZE jamoasida ish",
+        "body": "Eng yaxshi amaliyotchilarga jamoadan joy taklif qilamiz."
+      }
+    ],
+    "form": {
+      "heading": "Amaliyotga ariza",
+      "sub": "Portfoliongizni koʻrib chiqamiz va siz bilan telefon yoki Telegram orqali bogʻlanamiz.",
+      "name": "Ism va familiya",
+      "namePlaceholder": "Ismingiz",
+      "phone": "Telefon",
+      "telegram": "Telegram",
+      "telegramPlaceholder": "@username",
+      "email": "Email",
+      "emailPlaceholder": "you@email.com",
+      "city": "Shahar",
+      "cityPlaceholder": "Toshkent",
+      "portfolio": "Portfolio havolasi",
+      "portfolioPlaceholder": "behance.net/username",
+      "portfolioHint": "Behance, Dribbble, sayt yoki Google Diskdagi PDF: ruxsat soʻramasdan ochiladigan istalgan havola.",
+      "about": "Oʻzingiz haqingizda",
+      "aboutPlaceholder": "Nimani oʻrgangansiz, nimalar qilgansiz, nega aynan MAZE",
+      "consent": "Ariza yuborib, <link>maxfiylik siyosatiga</link> rozilik bildirasiz.",
+      "submit": "Arizani yuborish",
+      "submitting": "Yuborilmoqda…"
+    },
+    "validation": {
+      "nameRequired": "Ismingizni kiriting",
+      "phoneRequired": "Telefon raqamingizni kiriting",
+      "phoneInvalid": "Telefon raqamini toʻgʻri kiriting",
+      "emailInvalid": "Email manzilini toʻgʻri kiriting",
+      "portfolioRequired": "Portfolio havolasini qoʻshing",
+      "portfolioInvalid": "Portfolio havolasini tekshiring",
+      "aboutRequired": "Oʻzingiz haqingizda qisqacha yozing"
+    },
+    "error": "Arizani yuborib boʻlmadi. Qaytadan urinib koʻring.",
+    "tooMany": "Urinishlar juda koʻp. 10 daqiqadan keyin qayta urinib koʻring.",
+    "closedError": "Qabul yopilgan: hozir arizalar qabul qilinmaydi.",
+    "success": {
+      "label": "Ariza yuborildi",
+      "heading": "Rahmat!",
+      "body": "Portfoliongizni koʻrib chiqamiz va siz bilan bogʻlanamiz.",
+      "cta": "Ishlarimizni koʻrish"
+    },
+    "closed": {
+      "heading": "Hozir qabul yopiq",
+      "body": "Keyingi qabulni shu sahifada eʼlon qilamiz. Hozircha nimalar ustida ishlayotganimizni koʻring.",
+      "cta": "Ishlarni koʻrish"
+    },
+    "jobTitle": "Amaliyotchi — grafik dizayner (firma uslubi)"
+  },
+  "notFound": {
+    "label": "Xato · 404",
+    "heading": "Labirintda adashdingiz.",
+    "body": "Bunday sahifa yoʻq — ehtimol, u koʻchirilgan yoki umuman boʻlmagan.",
+    "home": "Bosh sahifaga",
+    "work": "Ishlarni koʻrish"
+  },
+  "errorPage": {
+    "label": "Xato · 500",
+    "heading": "Nimadir buzildi.",
+    "body": "Kutilmagan xatolik yuz berdi. Qaytadan urinib koʻring yoki bosh sahifaga qayting.",
+    "reference": "Kod",
+    "retry": "Qayta urinish",
+    "home": "Bosh sahifaga"
+  },
+  "noscript": {
+    "form": "Forma JavaScript yordamida yuboriladi, brauzeringizda esa u oʻchirilgan. Uni yoqing yoki bizga toʻgʻridan-toʻgʻri yozing: aloqa maʼlumotlari sahifaning pastida."
+  }
+}

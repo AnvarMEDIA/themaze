@@ -7,6 +7,7 @@ import { breadcrumbJsonLd, servicesJsonLd, faqJsonLd, homeCrumb } from '@/lib/js
 import { pageMeta } from '@/lib/seo'
 import { TextReveal } from '@/components/ui/TextReveal'
 import { SERVICE_SLUGS } from '@/lib/services'
+import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string }
@@ -50,11 +51,9 @@ export default async function ServicesPage({ params: { locale } }: Props) {
     deliverables: cluster[slug].deliverables.slice(0, 6),
   }))
   const faqItems = (t.raw('faqItems') as Array<{ q: string; a: string }> | undefined) ?? []
-
-  const isRu   = locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
-    { name: isRu ? 'Услуги' : 'Services', url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/services` },
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    { name: pick(locale, { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar' }), url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/services` },
   ])
   const servicesLd = servicesJsonLd(
     services.map((s) => ({ id: s.id, name: s.title, description: s.body })),

@@ -5,6 +5,7 @@ import { useRouter, usePathname } from '@/i18n/navigation'
 import { useTransition } from 'react'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { SITE_LOCALES, LANGUAGE_NAME } from '@/lib/locale'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
@@ -27,7 +28,7 @@ export function LangToggle() {
       aria-label="Language switcher"
       className="relative flex items-center gap-0.5 p-0.5 rounded-full border border-maze-border bg-maze-black/40"
     >
-      {(['en', 'ru'] as const).map((lang) => {
+      {SITE_LOCALES.map((lang) => {
         const isActive = locale === lang
         return (
           <button
@@ -35,7 +36,8 @@ export function LangToggle() {
             onClick={() => switchTo(lang)}
             disabled={pending}
             aria-pressed={isActive}
-            aria-label={lang === 'en' ? 'Switch to English' : 'Switch to Russian'}
+            aria-label={LANGUAGE_NAME[lang]}
+            lang={lang}
             className={cn(
               'relative z-10 px-3 py-1 rounded-full label-sm disabled:opacity-50',
               'transition-[color,transform] duration-150 active:scale-[0.95]',

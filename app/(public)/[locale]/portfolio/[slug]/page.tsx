@@ -15,6 +15,8 @@ import { pageMeta, notFoundMetadata } from '@/lib/seo'
 import { getAdminSession } from '@/lib/auth'
 import { imageAlt, projectMetaTitle, projectMetaDescription } from '@/lib/projectMeta'
 import { slugify } from '@/lib/utils'
+import { pick, localized } from '@/lib/locale'
+import { projectText } from '@/lib/projectText'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -86,16 +88,11 @@ export default async function ProjectPage({ params }: Props) {
   const prev = idx > 0                 ? all[idx - 1] : null
   const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
 
-  const isRu = locale === 'ru'
-  const title            = isRu ? (project.titleRu            || project.title)            : project.title
-  const description      = isRu ? (project.descriptionRu      || project.description)      : project.description
-  const shortDescription = isRu ? (project.shortDescriptionRu || project.shortDescription) : project.shortDescription
-  const results          = isRu ? (project.resultsRu          || project.results)          : project.results
-  const services         = isRu ? (project.servicesRu?.length ? project.servicesRu : project.services) : project.services
+  const { title, description, shortDescription, results, services } = projectText(project, locale)
 
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
-    portfolioCrumb(locale, isRu ? 'Портфолио' : 'Portfolio'),
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    portfolioCrumb(locale, pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
     {
       name: title,
       url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/portfolio/${project.slug}`,
@@ -232,7 +229,7 @@ export default async function ProjectPage({ params }: Props) {
             <h3 className="heading-md text-maze-cream mb-8">{t('relatedProjects')}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {related.map((p) => {
-                const rTitle = isRu ? (p.titleRu || p.title) : p.title
+                const rTitle = projectText(p, locale).title
                 return (
                   <Link
                     key={p.id}
@@ -267,10 +264,10 @@ export default async function ProjectPage({ params }: Props) {
             threading internal links between portfolio and blog. */}
         {journal.length > 0 && (
           <aside className="max-w-[1440px] mx-auto mt-20 pt-12 border-t border-maze-border">
-            <h3 className="heading-md text-maze-cream mb-8">{isRu ? 'Из журнала' : 'From the journal'}</h3>
+            <h3 className="heading-md text-maze-cream mb-8">{pick(locale, { en: 'From the journal', ru: 'Из журнала', uz: 'Jurnaldan' })}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {journal.map((post) => {
-                const jTitle = isRu ? (post.titleRu || post.title) : post.title
+                const jTitle = localized(locale, post.title, post.titleRu, post.titleUz)
                 return (
                   <Link
                     key={post.id}
@@ -284,7 +281,7 @@ export default async function ProjectPage({ params }: Props) {
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="label-sm text-maze-lime mb-1">{isRu ? 'Статья' : 'Article'}</p>
+                      <p className="label-sm text-maze-lime mb-1">{pick(locale, { en: 'Article', ru: 'Статья', uz: 'Maqola' })}</p>
                       <h4 className="font-semibold text-maze-cream group-hover:text-maze-lime transition-colors">{jTitle}</h4>
                     </div>
                   </Link>
@@ -308,9 +305,9 @@ export default async function ProjectPage({ params }: Props) {
                 rel="prev"
                 data-cursor="view"
               >
-                <p className="label-sm text-maze-muted mb-2">← {isRu ? 'Предыдущий' : 'Previous'}</p>
+                <p className="label-sm text-maze-muted mb-2">← {pick(locale, { en: 'Previous', ru: 'Предыдущий', uz: 'Oldingisi' })}</p>
                 <p className="heading-md text-maze-cream group-hover:text-maze-lime transition-colors truncate">
-                  {(isRu && prev.titleRu) || prev.title}
+                  {projectText(prev, locale).title}
                 </p>
                 <p className="label-sm text-maze-muted mt-1 truncate">{prev.client}</p>
               </Link>
@@ -322,9 +319,9 @@ export default async function ProjectPage({ params }: Props) {
                 rel="next"
                 data-cursor="view"
               >
-                <p className="label-sm text-maze-muted mb-2">{isRu ? 'Следующий' : 'Next'} →</p>
+                <p className="label-sm text-maze-muted mb-2">{pick(locale, { en: 'Next', ru: 'Следующий', uz: 'Keyingisi' })} →</p>
                 <p className="heading-md text-maze-cream group-hover:text-maze-lime transition-colors truncate">
-                  {(isRu && next.titleRu) || next.title}
+                  {projectText(next, locale).title}
                 </p>
                 <p className="label-sm text-maze-muted mt-1 truncate">{next.client}</p>
               </Link>

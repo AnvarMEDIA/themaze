@@ -8,6 +8,7 @@ import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
+import { siteLocale } from '@/lib/locale'
 import { FormNeedsScript } from '@/components/ui/FormNeedsScript'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -92,7 +93,7 @@ export function InternshipForm() {
       const res = await fetch('/api/internship', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ ...form, locale: locale === 'ru' ? 'ru' : 'en' }),
+        body:    JSON.stringify({ ...form, locale: siteLocale(locale) }),
       })
       if (res.status === 429) { toast.error(t('tooMany')); return }
       if (res.status === 409) { toast.error(t('closedError')); return }

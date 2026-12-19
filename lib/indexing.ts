@@ -121,5 +121,5 @@ export async function notifyIndexNow(urls: string[]): Promise<IndexNowResult> {
 export function localePair(path: string): string[] {
   const clean = path.replace(/^\/+/, '')
   const base  = SITE_URL.replace(/\/+$/, '')
-  return [`${base}/${clean}`, `${base}/ru/${clean}`]
+  return [`${base}/${clean}`, `${base}/ru/${clean}`, `${base}/uz/${clean}`]
 }

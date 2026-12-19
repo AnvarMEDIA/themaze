@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import Image from 'next/image'
 import type { Testimonial } from '@/lib/testimonials'
+import { localized } from '@/lib/locale'
 
 interface Props {
   testimonials: Testimonial[]
@@ -17,7 +18,6 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
   const inView = useInView(ref, { once: true, margin: '-15% 0px' })
 
   if (testimonials.length === 0) return null
-  const isRu = locale === 'ru'
 
   return (
     <section
@@ -50,8 +50,8 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {testimonials.map((t, i) => {
-            const role   = isRu && t.roleRu  ? t.roleRu  : t.role
-            const quote  = isRu && t.quoteRu ? t.quoteRu : t.quote
+            const role   = localized(locale, t.role,  t.roleRu,  t.roleUz)
+            const quote  = localized(locale, t.quote, t.quoteRu, t.quoteUz)
             const rating = Math.min(5, Math.max(1, t.rating ?? 5))
             const initials = t.author
               ? t.author.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()

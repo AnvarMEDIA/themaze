@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/seo'
 import { TextReveal } from '@/components/ui/TextReveal'
+import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string }
@@ -32,11 +33,9 @@ export default async function PortfolioPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const t        = await getTranslations({ locale, namespace: 'portfolio' })
   const projects = await getPublishedProjects()
-
-  const isRu   = locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
-    portfolioCrumb(locale, isRu ? 'Портфолио' : 'Portfolio'),
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    portfolioCrumb(locale, pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
   ])
 
   return (

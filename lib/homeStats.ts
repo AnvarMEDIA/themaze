@@ -11,6 +11,19 @@
  * store.
  */
 
+import { siteLocale } from './locale'
+import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
+
+/** Default captions per place, Russian and Uzbek, from the message files. */
+export const DEFAULT_UZ_LABELS: Record<'projects' | 'clients' | 'years' | 'countries' | 'awards', { ru: string; uz: string }> = {
+  projects:  { ru: ru.about.stats.projects,  uz: uz.about.stats.projects },
+  clients:   { ru: ru.about.stats.clients,   uz: uz.about.stats.clients },
+  years:     { ru: ru.about.stats.years,     uz: uz.about.stats.years },
+  countries: { ru: ru.about.stats.countries, uz: uz.about.stats.countries },
+  awards:    { ru: ru.aboutPage.statsAwards, uz: uz.aboutPage.statsAwards },
+}
+
 /** Fixed places. The id says which one, never what it shows: a place can be relabelled. */
 export const STAT_IDS = ['projects', 'clients', 'years', 'countries', 'awards'] as const
 export type StatId = typeof STAT_IDS[number]
@@ -27,6 +40,8 @@ export interface HomeStat {
   suffix:  string
   labelEn: string
   labelRu: string
+  /** Uzbek caption; empty falls back to the place's default Uzbek caption, then Russian. */
+  labelUz?: string
   /** Switched off in the admin; unset means the place's default (SHOWN_BY_DEFAULT). */
   visible?: boolean
 }
@@ -58,9 +73,23 @@ export interface LocalStat {
   label:  string
 }
 
+/**
+ * A number's caption in one language. Uzbek: the admin's Uzbek caption;
+ * else, while the Russian caption is still the default one, the default
+ * Uzbek caption; else the Russian one (a caption the admin rewrote in
+ * Russian must not be replaced by the old default in Uzbek).
+ */
+export function statLabel(s: HomeStat, locale: string): string {
+  const l = siteLocale(locale)
+  if (l === 'uz') {
+    const d = DEFAULT_UZ_LABELS[s.id]
+    return (s.labelUz?.trim() || (s.labelRu.trim() === d.ru ? d.uz : '') || s.labelRu || s.labelEn).trim()
+  }
+  return ((l === 'ru' ? s.labelRu : s.labelEn) || s.labelEn || s.labelRu).trim()
+}
+
 /** The numbers for `ids` that are switched on, in that order, in one language. */
 export function localizeStats(data: HomeStats, locale: string, ids: StatId[] = HOME_STAT_IDS): LocalStat[] {
-  const ru = locale === 'ru'
   return ids
     .map((id) => data.stats.find((s) => s.id === id))
     .filter((s): s is HomeStat => !!s && isShown(s))
@@ -68,6 +97,6 @@ export function localizeStats(data: HomeStats, locale: string, ids: StatId[] = H
       id:     s.id,
       value:  s.value,
       suffix: s.suffix,
-      label:  ((ru ? s.labelRu : s.labelEn) || s.labelEn || s.labelRu).trim(),
+      label:  statLabel(s, locale),
     }))
 }

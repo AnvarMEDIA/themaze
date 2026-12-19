@@ -1,5 +1,6 @@
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
 import { readStore, readStoreStrict, writeStore } from './store'
 import { HomeStatsSchema } from './validation'
 import { STAT_IDS, type HomeStat, type HomeStats, type StatId } from './homeStats'
@@ -9,11 +10,11 @@ const KEY = 'homestats'
 // What the site showed before the numbers could be edited; the captions
 // are still the ones in the message files.
 const DEFAULTS: Record<StatId, HomeStat> = {
-  projects:  { id: 'projects',  value: 200, suffix: '+', labelEn: en.about.stats.projects,  labelRu: ru.about.stats.projects },
-  clients:   { id: 'clients',   value: 80,  suffix: '+', labelEn: en.about.stats.clients,   labelRu: ru.about.stats.clients },
-  years:     { id: 'years',     value: 6,   suffix: '+', labelEn: en.about.stats.years,     labelRu: ru.about.stats.years },
-  countries: { id: 'countries', value: 5,   suffix: '+', labelEn: en.about.stats.countries, labelRu: ru.about.stats.countries },
-  awards:    { id: 'awards',    value: 0,   suffix: '',  labelEn: en.aboutPage.statsAwards, labelRu: ru.aboutPage.statsAwards, visible: false },
+  projects:  { id: 'projects',  value: 200, suffix: '+', labelEn: en.about.stats.projects,  labelRu: ru.about.stats.projects,  labelUz: uz.about.stats.projects },
+  clients:   { id: 'clients',   value: 80,  suffix: '+', labelEn: en.about.stats.clients,   labelRu: ru.about.stats.clients,   labelUz: uz.about.stats.clients },
+  years:     { id: 'years',     value: 6,   suffix: '+', labelEn: en.about.stats.years,     labelRu: ru.about.stats.years,     labelUz: uz.about.stats.years },
+  countries: { id: 'countries', value: 5,   suffix: '+', labelEn: en.about.stats.countries, labelRu: ru.about.stats.countries, labelUz: uz.about.stats.countries },
+  awards:    { id: 'awards',    value: 0,   suffix: '',  labelEn: en.aboutPage.statsAwards, labelRu: ru.aboutPage.statsAwards, labelUz: uz.aboutPage.statsAwards, visible: false },
 }
 
 export const DEFAULT_HOME_STATS: HomeStats = { stats: STAT_IDS.map((id) => DEFAULTS[id]) }

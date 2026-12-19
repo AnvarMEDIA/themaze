@@ -9,6 +9,7 @@ import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb, legalPageJsonLd } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pick } from '@/lib/locale'
 
 const LEGAL_SLUGS = ['privacy', 'terms', 'cookies'] as const
 type LegalSlug = (typeof LEGAL_SLUGS)[number]
@@ -73,10 +74,8 @@ export default async function LegalPage({ params }: Props) {
     getTranslations({ locale: params.locale, namespace: 'legal' }),
   ])
   if (!source) notFound()
-
-  const isRu   = params.locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(params.locale, isRu ? 'Главная' : 'Home'),
+    homeCrumb(params.locale, pick(params.locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     {
       name: t(`${params.slug}.title`),
       url: `${SITE_URL}${params.locale === 'en' ? '' : '/' + params.locale}/legal/${params.slug}`,
@@ -93,7 +92,7 @@ export default async function LegalPage({ params }: Props) {
             href="/"
             className="label-sm text-maze-muted hover:text-maze-lime transition-colors mb-8 inline-flex items-center gap-2"
           >
-            ← {isRu ? 'На главную' : 'Back to home'}
+            ← {pick(params.locale, { en: 'Back to home', ru: 'На главную', uz: 'Bosh sahifaga' })}
           </Link>
           <h1 className="display-md text-maze-cream">
             {t(`${params.slug}.title`)}

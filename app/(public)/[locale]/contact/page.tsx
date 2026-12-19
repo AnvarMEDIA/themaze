@@ -9,6 +9,7 @@ import { pageMeta } from '@/lib/seo'
 import { Reveal } from '@/components/ui/Reveal'
 import { TextReveal } from '@/components/ui/TextReveal'
 import { Arrow } from '@/components/ui/Arrow'
+import { pick } from '@/lib/locale'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,11 +66,9 @@ export default async function ContactPage({ params: { locale }, searchParams }: 
     { label: 'Behance',   href: 'https://behance.net/mazestudio' },
     { label: 'LinkedIn',  href: 'https://linkedin.com/company/mazestudio' },
   ]
-
-  const isRu   = locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
-    { name: isRu ? 'Контакты' : 'Contact', url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/contact` },
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    { name: pick(locale, { en: 'Contact', ru: 'Контакты', uz: 'Aloqa' }), url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/contact` },
   ])
 
   return (

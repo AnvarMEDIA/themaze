@@ -1,5 +1,6 @@
 import { renderOg, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/og'
 import { getProjectsByTagSlug } from '@/lib/portfolio'
+import { pick } from '@/lib/locale'
 
 export const runtime     = 'nodejs'
 export const alt         = 'MAZE Studio — Tagged work'
@@ -12,14 +13,13 @@ export default async function Image({
   params: { locale: string; slug: string }
 }) {
   const { locale, slug } = params
-  const isRu = locale === 'ru'
   // The stored tag keeps its own capitalisation ("B2B", not "b2b"); the slug
   // is only the fallback for a tag that has since been removed.
   const data = await getProjectsByTagSlug(slug).catch(() => null)
   return renderOg({
-    eyebrow:  isRu ? 'Портфолио' : 'Portfolio',
+    eyebrow:  pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' }),
     title:    data?.tag ?? slug,
-    subtitle: isRu ? 'Проекты по теме' : 'Projects on this theme',
+    subtitle: pick(locale, { en: 'Projects on this theme', ru: 'Проекты по теме', uz: 'Shu mavzudagi loyihalar' }),
     footer:   'PORTFOLIO · MAZE.UZ',
   })
 }

@@ -14,6 +14,8 @@ import { breadcrumbJsonLd, homeCrumb, insightsCrumb, postJsonLd } from '@/lib/js
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { formatSiteTime } from '@/lib/siteTime'
+import { pick, localized, INTL_LOCALE, siteLocale } from '@/lib/locale'
+import { projectText } from '@/lib/projectText'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -39,9 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!INSIGHTS_ENABLED) return notFoundMetadata
   const post = await getPostBySlug(params.slug)
   if (!post) return notFoundMetadata
-  const isRu  = params.locale === 'ru'
-  const title = isRu ? (post.titleRu   || post.title)   : post.title
-  const desc  = isRu ? (post.excerptRu || post.excerpt) : post.excerpt
+  const title = localized(params.locale, post.title,   post.titleRu,   post.titleUz)
+  const desc  = localized(params.locale, post.excerpt, post.excerptRu, post.excerptUz)
   return pageMeta({
     locale: params.locale,
     path: `insights/${post.slug}`,
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // server, on UTC, a post published between midnight and 05:00 in Tashkent
 // showed the day before.
 function fmt(iso: string, locale: string) {
-  return formatSiteTime(iso, locale === 'ru' ? 'ru-RU' : 'en-GB', {
+  return formatSiteTime(iso, INTL_LOCALE[siteLocale(locale)], {
     day: 'numeric', month: 'long', year: 'numeric',
   })
 }
@@ -85,10 +86,9 @@ export default async function InsightPage({ params }: Props) {
     if (!authed) notFound()
   }
 
-  const isRu  = locale === 'ru'
-  const title = isRu ? (post.titleRu   || post.title)   : post.title
-  const body  = isRu ? (post.bodyRu    || post.body)    : post.body
-  const excerpt = isRu ? (post.excerptRu || post.excerpt) : post.excerpt
+  const title = localized(locale, post.title,   post.titleRu,   post.titleUz)
+  const body  = localized(locale, post.body,    post.bodyRu,    post.bodyUz)
+  const excerpt = localized(locale, post.excerpt, post.excerptRu, post.excerptUz)
   const { minutes } = estimateReadTime(body)
 
   // Recommendation engine: same-type related posts + cross-links to
@@ -102,8 +102,8 @@ export default async function InsightPage({ params }: Props) {
   const relatedWork = relatedProjectsForPost(post, allProjects, 3)
 
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
-    insightsCrumb(locale, isRu ? 'Инсайты' : 'Insights'),
+    homeCrumb(locale, pick(params.locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
+    insightsCrumb(locale, pick(params.locale, { en: 'Insights', ru: 'Инсайты', uz: 'Maqolalar' })),
     { name: title, url: `${SITE_URL}${locale === 'en' ? '' : '/' + locale}/insights/${post.slug}` },
   ])
 
@@ -136,7 +136,7 @@ export default async function InsightPage({ params }: Props) {
             <span aria-hidden="true">·</span>
             <span>{fmt(post.publishedAt, locale)}</span>
             <span aria-hidden="true">·</span>
-            <span>{minutes} {isRu ? 'мин чтения' : 'min read'}</span>
+            <span>{minutes} {pick(params.locale, { en: 'min read', ru: 'мин чтения', uz: 'daqiqa oʻqish' })}</span>
           </div>
         </div>
       </div>
@@ -169,11 +169,11 @@ export default async function InsightPage({ params }: Props) {
         <aside className="px-6 md:px-10 pb-24 border-t border-maze-border">
           <div className="max-w-5xl mx-auto pt-16">
             <h2 className="heading-lg text-maze-cream mb-10">
-              {isRu ? 'Похожие статьи' : 'Related reading'}
+              {pick(params.locale, { en: 'Related reading', ru: 'Похожие статьи', uz: 'Oʻxshash maqolalar' })}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {related.map((p) => {
-                const rTitle = isRu ? (p.titleRu || p.title) : p.title
+                const rTitle = localized(locale, p.title, p.titleRu, p.titleUz)
                 return (
                   <Link key={p.id} href={`/insights/${p.slug}`} className="group block">
                     {p.coverImage && (
@@ -203,11 +203,11 @@ export default async function InsightPage({ params }: Props) {
         <aside className="px-6 md:px-10 pb-24 border-t border-maze-border">
           <div className="max-w-5xl mx-auto pt-16">
             <h2 className="heading-lg text-maze-cream mb-10">
-              {isRu ? 'Связанные работы' : 'Related work'}
+              {pick(params.locale, { en: 'Related work', ru: 'Связанные работы', uz: 'Oʻxshash ishlar' })}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {relatedWork.map((p) => {
-                const wTitle = isRu ? (p.titleRu || p.title) : p.title
+                const wTitle = projectText(p, locale).title
                 return (
                   <Link key={p.id} href={`/portfolio/${p.slug}`} className="group block">
                     {p.coverImage && (

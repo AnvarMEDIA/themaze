@@ -10,6 +10,7 @@ import { blogJsonLd, breadcrumbJsonLd, homeCrumb, postListJsonLd } from '@/lib/j
 import { pageMeta, notFoundMetadata } from '@/lib/seo'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { formatSiteTime } from '@/lib/siteTime'
+import { pick, localized, INTL_LOCALE, siteLocale } from '@/lib/locale'
 
 interface Props {
   params: { locale: string }
@@ -42,7 +43,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 // server, on UTC, a post published between midnight and 05:00 in Tashkent
 // showed the day before.
 function fmt(iso: string, locale: string) {
-  return formatSiteTime(iso, locale === 'ru' ? 'ru-RU' : 'en-GB', {
+  return formatSiteTime(iso, INTL_LOCALE[siteLocale(locale)], {
     day: 'numeric', month: 'long', year: 'numeric',
   })
 }
@@ -56,9 +57,8 @@ export default async function InsightsPage({ params: { locale } }: Props) {
     getPublishedPosts(),
   ])
 
-  const isRu   = locale === 'ru'
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     { name: t('heading'), url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/insights` },
   ])
 
@@ -85,9 +85,9 @@ export default async function InsightsPage({ params: { locale } }: Props) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {posts.map((p) => {
-                const title   = isRu ? (p.titleRu   || p.title)   : p.title
-                const excerpt = isRu ? (p.excerptRu || p.excerpt) : p.excerpt
-                const body    = isRu ? (p.bodyRu    || p.body)    : p.body
+                const title   = localized(locale, p.title,   p.titleRu,   p.titleUz)
+                const excerpt = localized(locale, p.excerpt, p.excerptRu, p.excerptUz)
+                const body    = localized(locale, p.body,    p.bodyRu,    p.bodyUz)
                 const { minutes } = estimateReadTime(body)
                 return (
                   <Link
@@ -111,7 +111,7 @@ export default async function InsightsPage({ params: { locale } }: Props) {
                       <div className="flex items-center gap-3 label-sm text-maze-muted mb-4">
                         <span>{fmt(p.publishedAt, locale)}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{minutes} {isRu ? 'мин' : 'min'}</span>
+                        <span>{minutes} {pick(locale, { en: 'min', ru: 'мин', uz: 'daq' })}</span>
                       </div>
                       <h2 className="heading-md text-maze-cream mb-3 transition-colors [@media(hover:hover)]:group-hover:text-maze-lime">
                         {title}

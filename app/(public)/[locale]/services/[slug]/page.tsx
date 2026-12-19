@@ -18,6 +18,8 @@ import type { ProjectCategory } from '@/lib/types'
 import { SERVICE_SLUGS, isServiceSlug } from '@/lib/services'
 import { coverAltFor, getServiceCover } from '@/lib/serviceCovers'
 import { ServiceCover } from '@/components/services/ServiceCover'
+import { pick } from '@/lib/locale'
+import { projectText } from '@/lib/projectText'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -89,15 +91,14 @@ export default async function ServiceClusterPage({ params }: Props) {
     faq:             tCluster.raw('faq')          as ServiceContent['faq'],
   }
 
-  const isRu = locale === 'ru'
   const related = projects
     .filter((p) => p.categories.includes(slug as ProjectCategory))
     .slice(0, 3)
 
   const crumbs = breadcrumbJsonLd([
-    homeCrumb(locale, isRu ? 'Главная' : 'Home'),
+    homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     {
-      name: isRu ? 'Услуги' : 'Services',
+      name: pick(locale, { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar' }),
       url:  `${SITE_URL}${locale === 'en' ? '' : '/' + locale}/services`,
     },
     {
@@ -248,7 +249,7 @@ export default async function ServiceClusterPage({ params }: Props) {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {related.map((project) => {
-                const title = isRu ? (project.titleRu || project.title) : project.title
+                const title = projectText(project, locale).title
                 return (
                   <Link
                     key={project.id}

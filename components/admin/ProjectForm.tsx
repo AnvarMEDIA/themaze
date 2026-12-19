@@ -23,19 +23,19 @@ const CATEGORIES: { value: ProjectCategory; label: string }[] = [
 type FormState = Omit<Project, 'id' | 'createdAt' | 'updatedAt'>
 
 const EMPTY: FormState = {
-  slug: '', title: '', titleRu: '', client: '', categories: [],
+  slug: '', title: '', titleRu: '', titleUz: '', client: '', categories: [],
   year: new Date().getFullYear(),
-  description: '', descriptionRu: '',
-  shortDescription: '', shortDescriptionRu: '',
+  description: '', descriptionRu: '', descriptionUz: '',
+  shortDescription: '', shortDescriptionRu: '', shortDescriptionUz: '',
   coverImage: '', images: [],
-  tags: [], services: [], servicesRu: [],
+  tags: [], services: [], servicesRu: [], servicesUz: [],
   featured: false, accentColor: '#C8FF47',
-  results: '', resultsRu: '',
+  results: '', resultsRu: '', resultsUz: '',
   status: 'published',
   showYear: true,
   imageAlts: {},
-  metaTitle: '', metaTitleRu: '',
-  metaDescription: '', metaDescriptionRu: '',
+  metaTitle: '', metaTitleRu: '', metaTitleUz: '',
+  metaDescription: '', metaDescriptionRu: '', metaDescriptionUz: '',
 }
 
 interface Props {
@@ -58,7 +58,7 @@ export function ProjectForm({ project }: Props) {
     }))
 
   const setStr = (key: keyof FormState, val: string) => {
-    const arrayKeys: (keyof FormState)[] = ['tags', 'services', 'servicesRu', 'images']
+    const arrayKeys: (keyof FormState)[] = ['tags', 'services', 'servicesRu', 'servicesUz', 'images']
     if (arrayKeys.includes(key)) {
       setForm((prev) => ({
         ...prev,
@@ -192,6 +192,7 @@ export function ProjectForm({ project }: Props) {
   const textarea = input + ' resize-none'
   const labelRu  = 'label-sm text-[#888] block mb-2'
   const labelEn  = 'label-sm text-maze-muted block mb-2'
+  const labelUz  = labelRu
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
@@ -384,13 +385,14 @@ export function ProjectForm({ project }: Props) {
         </div>
 
         {/* Column headers */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <p className="label-sm text-maze-lime">🇷🇺 Русский (основной)</p>
           <p className="label-sm text-maze-muted">🇬🇧 English (auto)</p>
+          <p className="label-sm text-maze-muted hidden md:block">🇺🇿 UZ — Oʻzbekcha</p>
         </div>
 
         {/* Title */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={labelRu}>Название *</label>
             <input
@@ -413,10 +415,20 @@ export function ProjectForm({ project }: Props) {
               className={input}
             />
           </div>
+          <div>
+            <label className={labelUz}>Название (UZ)</label>
+            <input
+              type="text"
+              placeholder="Loyiha nomi"
+              value={form.titleUz ?? ''}
+              onChange={(e) => set('titleUz', e.target.value)}
+              className={input}
+            />
+          </div>
         </div>
 
         {/* Short description */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={labelRu}>Краткое описание</label>
             <input
@@ -439,10 +451,21 @@ export function ProjectForm({ project }: Props) {
               className={input}
             />
           </div>
+          <div>
+            <label className={labelUz}>Краткое описание (UZ)</label>
+            <input
+              type="text"
+              maxLength={500}
+              placeholder="Loyiha haqida bir qator"
+              value={form.shortDescriptionUz ?? ''}
+              onChange={(e) => set('shortDescriptionUz', e.target.value)}
+              className={input}
+            />
+          </div>
         </div>
 
         {/* Full description */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={labelRu}>Полное описание</label>
             <textarea
@@ -463,10 +486,20 @@ export function ProjectForm({ project }: Props) {
               className={textarea}
             />
           </div>
+          <div>
+            <label className={labelUz}>Полное описание (UZ)</label>
+            <textarea
+              rows={5}
+              placeholder="Loyihaning batafsil tavsifi…"
+              value={form.descriptionUz ?? ''}
+              onChange={(e) => set('descriptionUz', e.target.value)}
+              className={textarea}
+            />
+          </div>
         </div>
 
         {/* Results */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={labelRu}>Результаты</label>
             <textarea
@@ -487,10 +520,20 @@ export function ProjectForm({ project }: Props) {
               className={textarea}
             />
           </div>
+          <div>
+            <label className={labelUz}>Результаты (UZ)</label>
+            <textarea
+              rows={2}
+              placeholder="Oʻlchanadigan natijalar…"
+              value={form.resultsUz ?? ''}
+              onChange={(e) => set('resultsUz', e.target.value)}
+              className={textarea}
+            />
+          </div>
         </div>
 
         {/* Services */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={labelRu}>Услуги (по одной строке)</label>
             <textarea
@@ -508,6 +551,16 @@ export function ProjectForm({ project }: Props) {
               placeholder={'Brand Strategy\nVisual Identity'}
               value={form.services.join('\n')}
               onChange={(e) => setStr('services', e.target.value)}
+              className={textarea}
+            />
+          </div>
+          <div>
+            <label className={labelUz}>Услуги (UZ, по одной строке)</label>
+            <textarea
+              rows={4}
+              placeholder={'Brend strategiyasi\nVizual identifikatsiya'}
+              value={(form.servicesUz ?? []).join('\n')}
+              onChange={(e) => setStr('servicesUz', e.target.value)}
               className={textarea}
             />
           </div>
@@ -606,7 +659,7 @@ export function ProjectForm({ project }: Props) {
           Google shows ~60 chars in titles and ~160 in descriptions; a title without &laquo;MAZE&raquo; gets &laquo; | MAZE Studio&raquo; added, 14 chars.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <SeoField
             label="Meta title (EN)" max={70} value={form.metaTitle ?? ''}
             onChange={(v) => set('metaTitle', v)}
@@ -620,6 +673,12 @@ export function ProjectForm({ project }: Props) {
             inputCls={input}
           />
           <SeoField
+            label="Meta title (UZ)" max={70} value={form.metaTitleUz ?? ''}
+            onChange={(v) => set('metaTitleUz', v)}
+            placeholder='Qidiruv uchun sarlavha'
+            inputCls={input}
+          />
+          <SeoField
             label="Meta description (EN)" max={200} value={form.metaDescription ?? ''}
             onChange={(v) => set('metaDescription', v)}
             placeholder='One-line description shown in search results'
@@ -630,6 +689,13 @@ export function ProjectForm({ project }: Props) {
             label="Meta description (RU)" max={200} value={form.metaDescriptionRu ?? ''}
             onChange={(v) => set('metaDescriptionRu', v)}
             placeholder='Описание для выдачи Google / Яндекса'
+            inputCls={input}
+            textarea
+          />
+          <SeoField
+            label="Meta description (UZ)" max={200} value={form.metaDescriptionUz ?? ''}
+            onChange={(v) => set('metaDescriptionUz', v)}
+            placeholder='Google va Yandex natijalari uchun tavsif'
             inputCls={input}
             textarea
           />

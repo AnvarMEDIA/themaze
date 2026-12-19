@@ -2,6 +2,8 @@ import { readStore, updateStore } from './store'
 import { SERVICE_SLUGS, type ServiceSlug } from './services'
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
+import { siteLocale } from './locale'
 
 /**
  * Each service page's cover: a wide picture for desktop, a 4:3 one for
@@ -78,6 +80,7 @@ type Cluster = Record<string, { title?: string }>
 const clusters = {
   en: (en as { servicesPage: { cluster: Cluster } }).servicesPage.cluster,
   ru: (ru as { servicesPage: { cluster: Cluster } }).servicesPage.cluster,
+  uz: (uz as { servicesPage: { cluster: Cluster } }).servicesPage.cluster,
 }
 
 /** A service's name in each language, as its page heads it. */
@@ -87,12 +90,15 @@ export function serviceTitles(slug: ServiceSlug): ServiceCoverAlt {
 
 /** The alt text a cover has when none is written: «<service> — MAZE Studio». */
 export function defaultCoverAlt(slug: ServiceSlug, locale: string): string {
-  const titles = serviceTitles(slug)
-  return `${locale === 'ru' ? titles.ru : titles.en} — MAZE Studio`
+  const l = siteLocale(locale)
+  return `${clusters[l][slug]?.title ?? slug} — MAZE Studio`
 }
 
 /** The alt text the page uses: the one written, else the default. */
 export function coverAltFor(slug: ServiceSlug, cover: ServiceCover, locale: string): string {
-  const written = locale === 'ru' ? cover.coverAlt.ru : cover.coverAlt.en
-  return written || defaultCoverAlt(slug, locale)
+  // The admin writes the alt in Russian and English; Uzbek pages use the
+  // Uzbek default, the service's Uzbek name.
+  const l = siteLocale(locale)
+  const written = l === 'ru' ? cover.coverAlt.ru : l === 'en' ? cover.coverAlt.en : ''
+  return written || defaultCoverAlt(slug, l)
 }

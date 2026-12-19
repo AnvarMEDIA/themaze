@@ -1,4 +1,7 @@
 import { readStore, readStoreStrict, writeStore } from './store'
+import en from '@/messages/en.json'
+import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
 
 export interface TeamMember {
   id:     string
@@ -7,6 +10,8 @@ export interface TeamMember {
   roleRu: string
   bio:    string
   bioRu:  string
+  roleUz?: string
+  bioUz?:  string
   photo:  string
   order:  number
 }
@@ -50,11 +55,30 @@ const DEFAULT: TeamMember[] = [
   },
 ]
 
+/**
+ * Uzbek role and bio from the message file, by name, for a member whose
+ * English or Russian text is still the one in the message file. A member the admin has
+ * rewritten keeps their Russian (shown on Uzbek pages until roleUz/bioUz are
+ * written), so the Uzbek never describes an older version of them.
+ */
+function withUzbek(m: TeamMember): TeamMember {
+  const i = en.aboutPage.team.findIndex((t) => t.name === m.name)
+  if (i < 0) return m
+  const e = en.aboutPage.team[i], r = ru.aboutPage.team[i], u = uz.aboutPage.team[i]
+  // Unchanged: the English or the Russian is still the message file's.
+  const same = (mine: string, en_: string, ru_: string, ruMine: string) => mine.trim() === en_ || ruMine.trim() === ru_
+  return {
+    ...m,
+    roleUz: m.roleUz?.trim() ? m.roleUz : same(m.role, e.role, r.role, m.roleRu) ? u.role : m.roleUz,
+    bioUz:  m.bioUz?.trim()  ? m.bioUz  : same(m.bio, e.bio, r.bio, m.bioRu) ? u.bio : m.bioUz,
+  }
+}
+
 export async function getTeam(opts: { strict?: boolean } = {}): Promise<TeamMember[]> {
   // strict: throw StoreReadError when the store cannot be read, instead of
   // falling back to the seed file (sample data) — for the Markdown pages.
   const members = await (opts.strict ? readStoreStrict : readStore)<TeamMember[]>('team', DEFAULT)
-  return [...members].sort((a, b) => a.order - b.order)
+  return [...members].sort((a, b) => a.order - b.order).map(withUzbek)
 }
 
 export async function saveTeam(members: TeamMember[]): Promise<void> {

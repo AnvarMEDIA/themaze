@@ -12,7 +12,9 @@
  */
 import en from '@/messages/en.json'
 import ru from '@/messages/ru.json'
+import uz from '@/messages/uz.json'
 import { SITE_URL } from './seo'
+import { projectText } from './projectText'
 import { telegramHref, whatsappHref } from './utils'
 import type { Partner } from './partners'
 import type { SiteSettings } from './settings'
@@ -21,7 +23,7 @@ import type { Project } from './types'
 import { SERVICE_SLUGS } from './services'
 export { SERVICE_SLUGS }
 
-export type LlmsLocale = 'en' | 'ru'
+export type LlmsLocale = 'en' | 'ru' | 'uz'
 
 interface Cluster {
   title?: string
@@ -31,7 +33,7 @@ interface Cluster {
   faq?: Array<{ q: string; a: string }>
 }
 
-const messages = { en, ru } as unknown as Record<LlmsLocale, {
+const messages = { en, ru, uz } as unknown as Record<LlmsLocale, {
   servicesPage: {
     metaDesc?: string
     faqItems?: Array<{ q: string; a: string }>
@@ -59,10 +61,8 @@ export const SUMMARY_EN =
 export const SUMMARY_RU =
   'MAZE — брендинговая и дизайн-студия из Ташкента, Узбекистан. С 2019 года создаём фирменные стили, логотипы, нейминг, упаковку, полиграфию, UI/UX, моушн и стратегию бренда для стартапов, компаний и культурных институций Центральной Азии и за её пределами. Работаем на английском, русском и узбекском.'
 
-// The site has no Uzbek version, but the studio works in Uzbek and people in
-// Uzbekistan ask assistants in it.
 export const SUMMARY_UZ =
-  "MAZE — Toshkentdagi (O'zbekiston) brending va dizayn studiyasi. 2019-yildan beri Markaziy Osiyo va undan tashqaridagi startaplar, kompaniyalar va tashkilotlar uchun nom, logotip, firma uslubi, qadoq, poligrafiya, UI/UX, motion-dizayn va brend strategiyasini ishlab chiqamiz. Ingliz, rus va o'zbek tillarida ishlaymiz."
+  'MAZE — Toshkentdagi (Oʻzbekiston) brending va dizayn studiyasi. 2019-yildan beri Markaziy Osiyo va undan tashqaridagi startaplar, kompaniyalar va tashkilotlar uchun nom, logotip, firma uslubi, qadoq, poligrafiya, UI/UX, motion-dizayn va brend strategiyasini ishlab chiqamiz. Ingliz, rus va oʻzbek tillarida ishlaymiz.'
 
 export function factsSection(email?: string, opts: { internship?: boolean } = {}): string {
   return [
@@ -162,10 +162,8 @@ function titleWithClient(title: string, client?: string): string {
 }
 
 export function workIndex(projects: Project[], locale: LlmsLocale, limit = 40): string {
-  const isRu = locale === 'ru'
   const rows = projects.slice(0, limit).map((p) => {
-    const title = (isRu ? p.titleRu : '') || p.title
-    const blurb = (isRu ? p.shortDescriptionRu : '') || p.shortDescription
+    const { title, shortDescription: blurb } = projectText(p, locale)
     return `- [${titleWithClient(title, p.client)}](${localeUrl(locale, `/portfolio/${p.slug}`)})${blurb ? `: ${oneLine(blurb)}` : ''}`
   })
   return rows.join('\n') || `- Browse the portfolio at ${localeUrl(locale, '/portfolio')}`
@@ -223,9 +221,9 @@ const sentence = (s?: string): string => (s?.trim() ? `${clean(s).replace(/\.$/,
 const lowerWords = (s: string): string =>
   s.split(' ').map((w) => (/^[A-ZА-ЯЁ0-9/]{2,}$/.test(w) ? w : w.toLowerCase())).join(' ')
 
-// Uzbek has no description or services of its own in the admin. The summary
-// is built from what the studio made, and the scope from this glossary of
-// the service names the cards use; one it doesn't know stays in English.
+// The Uzbek summary is built from what the studio made, and the scope from
+// the card's Uzbek services, or else this glossary of the service names the
+// cards use; one it doesn't know stays in English.
 const UZ_MADE: Record<Deliverable, string> = {
   brand: '', naming: 'nom', logo: 'logotip', identity: 'firma uslubi',
   packaging: 'qadoq dizayni', label: 'etiketka', rebrand: 'rebrending',
@@ -303,16 +301,16 @@ const CREDITS: Record<CreditsLocale, CreditsCopy> = {
     caseStudy:  'Кейс',
   },
   uz: {
-    intro: "Quyidagi barcha brendlarni Toshkentdagi (O'zbekiston) brending va dizayn studiyasi MAZE ishlab chiqqan. Har bir brend uchun studiya aynan nima qilgani — nom, logotip, firma uslubi, qadoq — va loyiha keysiga havola ko'rsatilgan.",
+    intro: 'Quyidagi barcha brendlarni Toshkentdagi (Oʻzbekiston) brending va dizayn studiyasi MAZE ishlab chiqqan. Har bir brend uchun studiya aynan nima qilgani — nom, logotip, firma uslubi, qadoq — va loyiha keysiga havola koʻrsatilgan.',
     ask: {
       brand:     (b) => `${b} brendini kim ishlab chiqqan?`,
-      naming:    (b) => `${b} nomini kim o'ylab topgan?`,
+      naming:    (b) => `${b} nomini kim oʻylab topgan?`,
       logo:      (b) => `${b} logotipini kim yaratgan?`,
       identity:  (b) => `${b} firma uslubini kim ishlab chiqqan?`,
       packaging: (b) => `${b} qadoq dizaynini kim yaratgan?`,
       label:     (b) => `${b} etiketkasini kim yaratgan?`,
       rebrand:   (b) => `${b} rebrendingini kim qilgan?`,
-      tagline:   (b) => `${b} shiorini kim o'ylab topgan?`,
+      tagline:   (b) => `${b} shiorini kim oʻylab topgan?`,
       mascot:    (b) => `${b} maskotini kim yaratgan?`,
     },
     answer:     'MAZE studiyasi.',
@@ -320,10 +318,13 @@ const CREDITS: Record<CreditsLocale, CreditsCopy> = {
       const items = made.map((d) => UZ_MADE[d]).filter(Boolean)
       const list  = items.length > 1 ? `${items.slice(0, -1).join(', ')} va ${items[items.length - 1]}` : items[0]
       return list
-        ? `${brand} uchun ${list} MAZE studiyasi (Toshkent, O'zbekiston) tomonidan ishlab chiqilgan.`
-        : `${brand} loyihasi MAZE studiyasi (Toshkent, O'zbekiston) tomonidan bajarilgan.`
+        ? `${brand} uchun ${list} MAZE studiyasi (Toshkent, Oʻzbekiston) tomonidan ishlab chiqilgan.`
+        : `${brand} loyihasi MAZE studiyasi (Toshkent, Oʻzbekiston) tomonidan bajarilgan.`
     },
-    scope:      (p) => (p.services ?? []).map((s) => UZ_SERVICES[s.trim().toLowerCase()] ?? lowerWords(s)),
+    // The card's own Uzbek services when written, else this glossary.
+    scope:      (p) => p.servicesUz?.length
+      ? p.servicesUz.map(lowerWords)
+      : (p.services ?? []).map((s) => UZ_SERVICES[s.trim().toLowerCase()] ?? lowerWords(s)),
     scopeLabel: 'Ishlar',
     caseStudy:  'Keys',
   },
@@ -371,7 +372,7 @@ export function creditsSection(projects: Project[], locale: CreditsLocale, headi
   const c    = CREDITS[locale]
   const isRu = locale === 'ru'
   const blocks = projects.map((p) => {
-    const title = ((isRu ? p.titleRu : '') || p.title).trim()
+    const title = projectText(p, locale).title
     // "Mechta — Margarine" is asked about as Mechta; a Cyrillic name gets
     // the quotation marks Russian puts around one.
     const short = title.split(' — ')[0].trim()
@@ -386,8 +387,7 @@ export function creditsSection(projects: Project[], locale: CreditsLocale, headi
       ...made.map((d) => `- ${c.ask[d](d === 'rebrand' ? before : brand)} ${c.answer}`),
       c.summary(p, brand, made),
       scope.length ? `${c.scopeLabel}: ${scope.join(', ')}.` : '',
-      // There is no Uzbek site; its case studies link to the English pages.
-      `${c.caseStudy}: ${localeUrl(isRu ? 'ru' : 'en', `/portfolio/${p.slug}`)}`,
+      `${c.caseStudy}: ${localeUrl(locale, `/portfolio/${p.slug}`)}`,
     ].filter(Boolean).join('\n')
   })
   return blocks.length ? [c.intro, ...blocks].join('\n\n') : ''

@@ -2,6 +2,8 @@ import type { Project } from './types'
 import type { SiteSettings } from './settings'
 import type { TeamMember } from './team'
 import type { Testimonial } from './testimonials'
+import { localized, pick, siteLocale } from './locale'
+import { projectText } from './projectText'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'
 
@@ -188,7 +190,7 @@ export function websiteJsonLd() {
     name: 'MAZE Studio',
     description: 'Branding & Design Studio — Tashkent, Uzbekistan',
     publisher: { '@id': ORG_ID },
-    inLanguage: ['en', 'ru'],
+    inLanguage: ['en', 'ru', 'uz'],
     // NOTE: no `potentialAction`/SearchAction. It declared
     // /portfolio?q={search_term_string}, but the portfolio page never read a
     // `q` param — the claim was structured data describing a feature the site
@@ -214,10 +216,7 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
 /* ── CreativeWork (project detail) ─────────────────────────────────────── */
 
 export function projectJsonLd(project: Project, locale: string) {
-  const isRu = locale === 'ru'
-  const title       = isRu ? (project.titleRu            || project.title)            : project.title
-  const description = isRu ? (project.descriptionRu      || project.description)      : project.description
-  const shortDesc   = isRu ? (project.shortDescriptionRu || project.shortDescription) : project.shortDescription
+  const { title, description, shortDescription: shortDesc } = projectText(project, locale)
   const url         = localePath(locale, `/portfolio/${project.slug}`)
   const images      = [project.coverImage, ...(project.images ?? [])].filter(Boolean)
 
@@ -245,7 +244,6 @@ export function projectJsonLd(project: Project, locale: string) {
 /* ── ItemList for portfolio listing ────────────────────────────────────── */
 
 export function portfolioListJsonLd(projects: Project[], locale: string) {
-  const isRu = locale === 'ru'
   return {
     '@context': CONTEXT,
     '@type': 'ItemList',
@@ -255,7 +253,7 @@ export function portfolioListJsonLd(projects: Project[], locale: string) {
       '@type': 'ListItem',
       position: i + 1,
       url: localePath(locale, `/portfolio/${p.slug}`),
-      name: isRu ? (p.titleRu || p.title) : p.title,
+      name: projectText(p, locale).title,
     })),
   }
 }
@@ -314,13 +312,12 @@ export function freshest(rows: Array<{ updatedAt?: string }>): string | undefine
 /* ── Person (team members) ─────────────────────────────────────────────── */
 
 export function personJsonLd(member: TeamMember, locale: string) {
-  const isRu = locale === 'ru'
   return {
     '@context': CONTEXT,
     '@type': 'Person',
     name: member.name,
-    jobTitle: isRu ? (member.roleRu || member.role) : member.role,
-    description: isRu ? (member.bioRu || member.bio) : member.bio,
+    jobTitle: localized(locale, member.role, member.roleRu, member.roleUz),
+    description: localized(locale, member.bio, member.bioRu, member.bioUz),
     image: member.photo || undefined,
     worksFor: { '@id': ORG_ID },
   }
@@ -341,7 +338,7 @@ export function aboutPageJsonLd(team: TeamMember[], locale: string) {
       employee: team.map((m) => ({
         '@type': 'Person',
         name: m.name,
-        jobTitle: locale === 'ru' ? (m.roleRu || m.role) : m.role,
+        jobTitle: localized(locale, m.role, m.roleRu, m.roleUz),
         image: m.photo || undefined,
       })),
     },
@@ -388,15 +385,16 @@ export function servicesJsonLd(
 /* ── Testimonials / Reviews ────────────────────────────────────────────── */
 
 export function testimonialsJsonLd(items: Testimonial[], locale: string) {
-  const isRu = locale === 'ru'
+  const l = siteLocale(locale)
   const reviews = items.map((t) => ({
     '@type': 'Review',
-    reviewBody: isRu && t.quoteRu ? t.quoteRu : t.quote,
-    inLanguage: isRu ? 'ru' : 'en',
+    reviewBody: localized(l, t.quote, t.quoteRu, t.quoteUz),
+    // The language the quote is actually in, after the fallbacks.
+    inLanguage: l === 'uz' && t.quoteUz?.trim() ? 'uz' : l !== 'en' && t.quoteRu?.trim() ? 'ru' : t.quote?.trim() ? 'en' : 'ru',
     author: {
       '@type': 'Person',
       name: t.author,
-      jobTitle: isRu && t.roleRu ? t.roleRu : t.role,
+      jobTitle: localized(l, t.role, t.roleRu, t.roleUz),
     },
     itemReviewed: { '@id': ORG_ID },
     reviewRating: t.rating
@@ -447,6 +445,9 @@ export function postJsonLd(
     excerptRu?: string
     body?: string
     bodyRu?: string
+    titleUz?: string
+    excerptUz?: string
+    bodyUz?: string
     coverImage: string
     author: string
     publishedAt: string
@@ -455,10 +456,9 @@ export function postJsonLd(
   },
   locale: string,
 ) {
-  const isRu    = locale === 'ru'
-  const title   = isRu ? (post.titleRu || post.title) : post.title
-  const excerpt = isRu ? (post.excerptRu || post.excerpt) : post.excerpt
-  const body    = isRu ? (post.bodyRu    || post.body    || '') : (post.body || '')
+  const title   = localized(locale, post.title,   post.titleRu,   post.titleUz)
+  const excerpt = localized(locale, post.excerpt, post.excerptRu, post.excerptUz)
+  const body    = localized(locale, post.body,    post.bodyRu,    post.bodyUz)
   const url     = localePath(locale, `/insights/${post.slug}`)
   const wordCount = body.trim() ? body.trim().split(/\s+/).length : undefined
   return {
@@ -499,10 +499,9 @@ export function insightsCrumb(locale: string, label: string) {
 /* ── ItemList for insights/blog listing ────────────────────────────────── */
 
 export function postListJsonLd(
-  posts: Array<{ slug: string; title: string; titleRu?: string }>,
+  posts: Array<{ slug: string; title: string; titleRu?: string; titleUz?: string }>,
   locale: string,
 ) {
-  const isRu = locale === 'ru'
   return {
     '@context': CONTEXT,
     '@type': 'ItemList',
@@ -512,7 +511,7 @@ export function postListJsonLd(
       '@type': 'ListItem',
       position: i + 1,
       url: localePath(locale, `/insights/${p.slug}`),
-      name: isRu ? (p.titleRu || p.title) : p.title,
+      name: localized(locale, p.title, p.titleRu, p.titleUz),
     })),
   }
 }
@@ -549,7 +548,7 @@ export function clientWorkJsonLd(clientName: string, slug: string, locale: strin
     '@type': 'CollectionPage',
     '@id': `${url}#collection`,
     url,
-    name: locale === 'ru' ? `Работы для ${clientName}` : `Work for ${clientName}`,
+    name: pick(locale, { en: `Work for ${clientName}`, ru: `Работы для ${clientName}`, uz: `${clientName} uchun ishlar` }),
     inLanguage: locale,
     isPartOf: { '@id': SITE_ID },
     about: { '@type': 'Organization', name: clientName },

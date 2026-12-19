@@ -6,8 +6,9 @@ export const SITE_URL =
 
 export const BRAND = 'MAZE Studio'
 
-const LOCALES = ['en', 'ru'] as const
-type Locale = (typeof LOCALES)[number]
+import { SITE_LOCALES, OG_LOCALE, siteLocale } from './locale'
+
+const LOCALES = SITE_LOCALES
 
 /**
  * Prefix a path with the locale segment. English has no prefix.
@@ -85,9 +86,8 @@ export function ogLocale(locale: string): {
   locale: string
   alternateLocale: string[]
 } {
-  return locale === 'ru'
-    ? { locale: 'ru_RU', alternateLocale: ['en_US'] }
-    : { locale: 'en_US', alternateLocale: ['ru_RU'] }
+  const own = siteLocale(locale)
+  return { locale: OG_LOCALE[own], alternateLocale: LOCALES.filter((l) => l !== own).map((l) => OG_LOCALE[l]) }
 }
 
 /* ── titles ─────────────────────────────────────────────────────────────── */

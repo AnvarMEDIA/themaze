@@ -13,6 +13,7 @@ import { PageviewTracker }   from '@/components/PageviewTracker'
 import { ContactClickTracker } from '@/components/ContactClickTracker'
 import { SecondaryGoogleTagManager } from '@/components/GoogleTagManager'
 import { NoScriptStyles }    from '@/components/NoScriptStyles'
+import { DocumentLang }      from '@/components/layout/DocumentLang'
 import { Toaster }           from 'react-hot-toast'
 import { getSettings }  from '@/lib/settings'
 import { getInternshipSettings } from '@/lib/internshipStore'
@@ -30,7 +31,7 @@ export function generateStaticParams() {
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = params
 
-  if (!routing.locales.includes(locale as 'en' | 'ru')) {
+  if (!(routing.locales as readonly string[]).includes(locale)) {
     notFound()
   }
 
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       {/* First, so a browser without scripts has these rules before it
           draws any of the content they are about. */}
       <NoScriptStyles />
+      <DocumentLang locale={locale} />
       <JsonLd id="ld-organization"   data={organizationJsonLd(settings)} />
       <JsonLd id="ld-localbusiness"  data={localBusinessJsonLd(settings)} />
       <JsonLd id="ld-website"        data={websiteJsonLd()} />
