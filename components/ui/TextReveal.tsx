@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
@@ -43,9 +43,19 @@ export function TextReveal({
     return (
       // Only horizontal overflow is clipped here: the vertical clip used to
       // cut the descenders off the last line (see .reveal-mask).
-      <Tag ref={ref as React.Ref<never>} className={cn('overflow-x-clip', className)} aria-label={children}>
+      // word-spacing: the space between the words is narrower than the
+      // 0.25em margin it replaces; this makes up the difference, so the
+      // heading looks as it did.
+      <Tag ref={ref as React.Ref<never>} className={cn('overflow-x-clip [word-spacing:0.078em]', className)} aria-label={children}>
         {words.map((word, i) => (
-          <span key={i} className="inline-block reveal-mask mr-[0.25em]">
+          // A real space between the words, not only a margin: the margin
+          // separates them on screen, but the text of the heading — what a
+          // search engine indexes, what an AI assistant reads, what a copy
+          // pastes — read "Brandinganddesignforbusiness." With the
+          // word-spacing above it is as wide as the margin was.
+          <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className="inline-block reveal-mask">
             <motion.span
               className="inline-block"
               initial={shouldReduce ? { opacity: 0 } : { y: '135%' }}
@@ -63,6 +73,7 @@ export function TextReveal({
               {word}
             </motion.span>
           </span>
+          </Fragment>
         ))}
       </Tag>
     )

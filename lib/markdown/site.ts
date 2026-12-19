@@ -1,0 +1,521 @@
+/**
+ * The site as Markdown: one `.md` document per indexable page, in English
+ * and Russian, plus the maps that lead to them (/sitemap.md and /maps/*.md).
+ *
+ * For AI assistants and answer engines that read a page as text: the HTML
+ * pages carry their answers between animation spans, cookie banners and
+ * navigation; these carry only the answers, with the canonical page each
+ * came from. They are built on every request from the same sources as the
+ * HTML — the message files, the projects, team and settings kept in the
+ * admin, the legal Markdown — so a page and its `.md` cannot disagree, and a
+ * project published from the admin has its document at once.
+ *
+ * What is left out: the admin, the API, private briefs, and the client and
+ * tag pages showing a single project, which are noindex (lib/portfolio).
+ * Served by app/api/md through the rewrite in next.config.js, as
+ * text/markdown with a `Link: rel="canonical"` header to the HTML page.
+ *
+ * Nothing here states a fact the site does not: prices, timelines and
+ * promises appear only where the page itself has them.
+ */
+import en from '@/messages/en.json'
+import ru from '@/messages/ru.json'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { SITE_URL, localeHref } from '@/lib/seo'
+import { SERVICE_SLUGS } from '@/lib/services'
+import {
+  getPublishedProjects, getClientSlugs, getTagSlugs, getProjectsByClientSlug,
+  getProjectsByTagSlug, getProjectBySlug, MIN_PROJECTS_TO_INDEX,
+} from '@/lib/portfolio'
+import { getSettings } from '@/lib/settings'
+import { getTeam } from '@/lib/team'
+import { getPartners } from '@/lib/partners'
+import { getHomeStats } from '@/lib/homeStatsStore'
+import { getInternshipSettings } from '@/lib/internshipStore'
+import { categoryLabel, telegramHref, whatsappHref, whatsappDisplay, slugify, VALID_CATEGORIES } from '@/lib/utils'
+import { imageAlt } from '@/lib/projectMeta'
+import { SUMMARY_EN, SUMMARY_RU, creditBlock, madeFor } from '@/lib/llms'
+import type { Project } from '@/lib/types'
+
+export type MdLocale = 'en' | 'ru'
+export type Topic = 'studio' | 'services' | 'portfolio' | 'legal'
+
+export interface MdPage {
+  /** The page's path without the locale: '' for home, 'services/print'. */
+  path: string
+  locale: MdLocale
+  topic: Topic
+  title: string
+  description: string
+}
+
+const LOCALES: MdLocale[] = ['en', 'ru']
+const LEGAL = ['privacy', 'terms', 'cookies'] as const
+const M = { en, ru } as const
+// Loose views of the message files: they are JSON, read as data here.
+const msg = (l: MdLocale): any => M[l]
+
+/* ── addresses ─────────────────────────────────────────────────────────── */
+
+/** The `.md` address of a page: /index.md and /ru/index.md for home. */
+export function mdPath(locale: MdLocale, p: string): string {
+  const prefix = locale === 'en' ? '' : `/${locale}`
+  return `${prefix}/${p || 'index'}.md`
+}
+export const mdUrl = (locale: MdLocale, p: string) => `${SITE_URL}${mdPath(locale, p)}`
+export const htmlUrl = (locale: MdLocale, p: string) => localeHref(locale, p)
+
+const other = (l: MdLocale): MdLocale => (l === 'en' ? 'ru' : 'en')
+const LANG_NAME: Record<MdLocale, string> = { en: 'English', ru: 'Русский' }
+
+/* ── words the documents share ─────────────────────────────────────────── */
+
+const W = {
+  en: {
+    page: 'Page', language: 'Language', otherLanguage: 'In Russian', updated: 'Updated',
+    source: 'Same content as the page, from the site\'s own sources; maintained by MAZE Studio',
+    seeAlso: 'See also', siteMap: 'Site map', start: 'Start a project', brief: 'Fill in the brief',
+    contact: 'Contact', projects: 'Projects', client: 'Client', year: 'Year',
+    disciplines: 'Disciplines', services: 'What the studio did', results: 'Results',
+    images: 'Images', who: 'Who made it', related: 'Related', faq: 'Common questions',
+    numbers: 'In numbers', team: 'Team', trusted: 'Clients and partners', values: 'Values',
+    story: 'Story', process: 'How the work goes', selected: 'Selected work',
+    deliverables: 'What you get', timeline: 'Timeline', pricing: 'Pricing',
+    approach: 'How we work', allWork: 'All work', categories: 'Categories',
+    status: 'Status', open: 'Applications are open', closed: 'Applications are closed',
+    apply: 'Apply', whatYouDo: 'What you will do', whoWeLookFor: 'Who we are looking for',
+    steps: 'How selection works', contacts: 'Contacts', form: 'Contact form',
+  },
+  ru: {
+    page: 'Страница', language: 'Язык', otherLanguage: 'In English', updated: 'Обновлено',
+    source: 'Тот же текст, что на странице, из источников самого сайта; ведёт MAZE Studio',
+    seeAlso: 'См. также', siteMap: 'Карта сайта', start: 'Начать проект', brief: 'Заполнить бриф',
+    contact: 'Контакты', projects: 'Проекты', client: 'Клиент', year: 'Год',
+    disciplines: 'Направления', services: 'Что сделала студия', results: 'Результаты',
+    images: 'Изображения', who: 'Кто это сделал', related: 'Ещё', faq: 'Частые вопросы',
+    numbers: 'В цифрах', team: 'Команда', trusted: 'Клиенты и партнёры', values: 'Ценности',
+    story: 'История', process: 'Как идёт работа', selected: 'Избранные работы',
+    deliverables: 'Что вы получаете', timeline: 'Сроки', pricing: 'Стоимость',
+    approach: 'Как мы работаем', allWork: 'Все работы', categories: 'Категории',
+    status: 'Статус', open: 'Набор открыт', closed: 'Набор закрыт',
+    apply: 'Подать заявку', whatYouDo: 'Что вы будете делать', whoWeLookFor: 'Кого мы ищем',
+    steps: 'Как проходит отбор', contacts: 'Контакты', form: 'Форма связи',
+  },
+} as const
+
+const t = (s: string | undefined) => (s ?? '').replace(/\r\n/g, '\n').trim()
+const line = (s: string | undefined) => t(s).replace(/\s+/g, ' ')
+const link = (label: string, href: string) => `[${label.replace(/[[\]]/g, '')}](${href})`
+const list = (items: string[]) => items.filter(Boolean).map((i) => `- ${i}`).join('\n')
+
+const REVISION = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7)
+
+/** The lines under every title: where the page is, its language and twin. */
+function header(page: MdPage, updated?: string): string {
+  const w = W[page.locale]
+  const twin = other(page.locale)
+  return [
+    `# ${page.title}`,
+    '',
+    page.description ? `> ${line(page.description)}\n` : '',
+    list([
+      `${w.page}: ${htmlUrl(page.locale, page.path)}`,
+      `${w.language}: ${LANG_NAME[page.locale]} · ${link(w.otherLanguage, mdUrl(twin, page.path))}`,
+      updated ? `${w.updated}: ${updated.slice(0, 10)}` : '',
+      `${w.source}${REVISION ? ` (revision ${REVISION})` : ''}.`,
+    ]),
+  ].join('\n')
+}
+
+function footer(locale: MdLocale, extra: string[] = []): string {
+  const w = W[locale]
+  return [
+    `## ${w.seeAlso}`,
+    list([
+      ...extra,
+      link(w.siteMap, `${SITE_URL}/sitemap.md`),
+      link(w.contact, mdUrl(locale, 'contact')),
+      link(w.brief, htmlUrl(locale, 'brief')),
+    ]),
+  ].join('\n')
+}
+
+const doc = (...parts: string[]) => parts.filter((p) => p && p.trim()).join('\n\n') + '\n'
+
+/* ── projects ──────────────────────────────────────────────────────────── */
+
+const pTitle = (p: Project, l: MdLocale) => ((l === 'ru' ? p.titleRu : '') || p.title).trim()
+const pShort = (p: Project, l: MdLocale) => (l === 'ru' ? p.shortDescriptionRu : '') || p.shortDescription
+const pLong  = (p: Project, l: MdLocale) => (l === 'ru' ? p.descriptionRu : '') || p.description
+const pServices = (p: Project, l: MdLocale) => (l === 'ru' && p.servicesRu?.length ? p.servicesRu : p.services) ?? []
+const showsYear = (p: Project) => p.showYear !== false && !!p.year
+
+function projectLine(p: Project, l: MdLocale): string {
+  const made = madeFor(p, l)
+  const bits = [
+    p.client && p.client.toLowerCase() !== pTitle(p, l).toLowerCase() ? p.client : '',
+    made.length ? made.join(', ') : '',
+  ].filter(Boolean).join(' · ')
+  return `${link(pTitle(p, l), mdUrl(l, `portfolio/${p.slug}`))}${bits ? ` — ${bits}` : ''}${pShort(p, l) ? `. ${line(pShort(p, l)).replace(/\.$/, '')}.` : ''}`
+}
+
+/* ── the inventory ─────────────────────────────────────────────────────── */
+
+/** Every page that has a `.md` twin, in both languages. */
+export async function inventory(): Promise<MdPage[]> {
+  const [projects, clients, tags, internship] = await Promise.all([
+    getPublishedProjects(),
+    getClientSlugs(),
+    getTagSlugs(MIN_PROJECTS_TO_INDEX),
+    getInternshipSettings().catch(() => null),
+  ])
+  const usedCategories = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
+  const pages: MdPage[] = []
+  for (const l of LOCALES) {
+    const m = msg(l)
+    const add = (p: string, topic: Topic, title: string, description: string) =>
+      pages.push({ path: p, locale: l, topic, title, description })
+    add('', 'studio', l === 'ru' ? 'MAZE — брендинговая и дизайн-студия в Ташкенте' : 'MAZE — Branding & Design Studio in Tashkent, Uzbekistan', l === 'ru' ? SUMMARY_RU : SUMMARY_EN)
+    add('about', 'studio', m.aboutPage.metaTitle, m.aboutPage.metaDesc)
+    add('contact', 'studio', m.contactPage.metaTitle, m.contactPage.metaDesc)
+    add('brief', 'studio', m.brief.metaTitle, m.brief.metaDesc)
+    if (internship) add('internship', 'studio', m.internship.metaTitle, m.internship.metaDesc)
+    add('services', 'services', m.servicesPage.metaTitle, m.servicesPage.metaDesc)
+    for (const s of SERVICE_SLUGS) {
+      const c = m.servicesPage.cluster[s]
+      add(`services/${s}`, 'services', c.metaTitle, c.metaDescription)
+    }
+    add('portfolio', 'portfolio', m.portfolio.metaTitle, m.portfolio.metaDesc)
+    for (const c of usedCategories) {
+      add(`portfolio/category/${c}`, 'portfolio', `${categoryLabel(c, l)} — ${l === 'ru' ? 'работы' : 'work'}`, line(m.portfolio.categoryIntro?.[c]).slice(0, 200))
+    }
+    for (const p of projects) add(`portfolio/${p.slug}`, 'portfolio', pTitle(p, l), line(pShort(p, l)))
+    for (const tg of tags) add(`portfolio/tag/${tg.slug}`, 'portfolio', `#${tg.tag}`, l === 'ru' ? `Проекты с тегом «${tg.tag}»: ${tg.count}.` : `Projects tagged “${tg.tag}”: ${tg.count}.`)
+    for (const c of clients.filter((x) => x.count >= MIN_PROJECTS_TO_INDEX)) {
+      add(`portfolio/client/${c.slug}`, 'portfolio', l === 'ru' ? `Работы для ${c.name}` : `Work for ${c.name}`, l === 'ru' ? `Проектов для ${c.name}: ${c.count}.` : `Projects for ${c.name}: ${c.count}.`)
+    }
+    for (const s of LEGAL) add(`legal/${s}`, 'legal', m.legal[s].title, m.legal[s].description)
+  }
+  return pages
+}
+
+/* ── page bodies ───────────────────────────────────────────────────────── */
+
+async function home(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l), w = W[l]
+  const [projects, stats, partners] = await Promise.all([
+    getPublishedProjects(), getHomeStats().catch(() => null), getPartners().catch(() => []),
+  ])
+  const featured = projects.filter((p) => p.featured)
+  const numbers = (stats?.stats ?? []).filter((s) => s.visible !== false && s.value > 0)
+    .map((s) => `${s.value}${s.suffix ?? ''} — ${(l === 'ru' ? s.labelRu : s.labelEn).toLowerCase()}`)
+  return doc(
+    header(page),
+    `## ${line(m.about.heading)}\n\n${t(m.about.body1)}\n\n${t(m.about.body2)}`,
+    numbers.length ? `## ${w.numbers}\n\n${list(numbers)}` : '',
+    `## ${m.services.heading}\n\n${list(SERVICE_SLUGS.map((s) => {
+      const c = m.servicesPage.cluster[s]
+      return `${link(c.title, mdUrl(l, `services/${s}`))}: ${line(c.metaDescription)}`
+    }))}`,
+    `## ${w.selected}\n\n${list((featured.length ? featured : projects).slice(0, 12).map((p) => projectLine(p, l)))}\n\n${link(w.allWork, mdUrl(l, 'portfolio'))}`,
+    `## ${w.process}\n\n${line(m.process.sub)}\n\n${(m.process.steps as Array<{ title: string; body: string }>).map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`,
+    partners.length ? `## ${w.trusted}\n\n${partners.map((p) => p.name).join(', ')}.` : '',
+    footer(l, [link(m.aboutPage.metaTitle, mdUrl(l, 'about')), link(m.portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
+  )
+}
+
+async function about(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l).aboutPage, w = W[l]
+  const [team, partners, stats] = await Promise.all([
+    getTeam().catch(() => []), getPartners().catch(() => []), getHomeStats().catch(() => null),
+  ])
+  const numbers = (stats?.stats ?? []).filter((s) => s.visible !== false && s.value > 0)
+    .map((s) => `${s.value}${s.suffix ?? ''} — ${(l === 'ru' ? s.labelRu : s.labelEn).toLowerCase()}`)
+  return doc(
+    header(page),
+    `${line(m.heroHeading)}\n\n${t(m.heroSub)}`,
+    `## ${m.storyHeading}\n\n${[m.story1, m.story2, m.story3].map(t).join('\n\n')}`,
+    `## ${m.valuesHeading}\n\n${list((m.values as Array<{ title: string; body: string }>).map((v) => `**${v.title}.** ${line(v.body)}`))}`,
+    numbers.length ? `## ${w.numbers}\n\n${list(numbers)}` : '',
+    team.length ? `## ${m.teamHeading}\n\n${list(team.map((p) => `**${p.name}** — ${l === 'ru' ? p.roleRu || p.role : p.role}${(l === 'ru' ? p.bioRu : p.bio) ? `. ${line(l === 'ru' ? p.bioRu : p.bio)}` : ''}`))}` : '',
+    partners.length ? `## ${m.trustedBy}\n\n${partners.map((p) => p.name).join(', ')}.` : '',
+    footer(l, [link(msg(l).servicesPage.metaTitle, mdUrl(l, 'services'))]),
+  )
+}
+
+async function contact(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l).contactPage, w = W[l]
+  const s = await getSettings().catch(() => null)
+  const rows = s ? [
+    s.email && `${m.emailLabel}: ${s.email}`,
+    s.phone && `${m.phoneLabel}: ${s.phone}`,
+    s.telegram && `${m.telegramLabel}: ${telegramHref(s.telegram)}`,
+    s.whatsapp && `${m.whatsappLabel}: ${whatsappDisplay(s.whatsapp)} (${whatsappHref(s.whatsapp)})`,
+    (s.address || s.addressDetail) && `${m.locationLabel}: ${[s.addressDetail, s.address].filter(Boolean).join(', ')}`,
+    s.instagram && `Instagram: ${s.instagram}`,
+    s.behance && `Behance: ${s.behance}`,
+    s.linkedin && `LinkedIn: ${s.linkedin}`,
+  ].filter(Boolean) as string[] : []
+  return doc(
+    header(page),
+    `${line(m.heading)}\n\n${t(m.sub)}`,
+    rows.length ? `## ${w.contacts}\n\n${list(rows)}` : '',
+    `## ${w.form}\n\n${list([link(w.form, htmlUrl(l, 'contact')), link(w.brief, htmlUrl(l, 'brief'))])}`,
+    footer(l),
+  )
+}
+
+async function brief(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l).brief
+  return doc(
+    header(page),
+    `${line(m.heading)}\n\n${t(m.sub)}`,
+    `${(m.steps as string[]).map((s, i) => `${i + 1}. ${s}`).join('\n')}`,
+    `${link(W[l].brief, htmlUrl(l, 'brief'))}`,
+    footer(l),
+  )
+}
+
+async function internship(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l).internship, w = W[l]
+  const settings = await getInternshipSettings().catch(() => null)
+  const open = !!settings?.open
+  return doc(
+    header(page),
+    `${line(m.heading)}\n\n${t(m.sub)}`,
+    `**${w.status}:** ${open ? w.open : w.closed}.${open ? ` ${link(w.apply, htmlUrl(l, 'internship'))}` : ` ${line(m.closed?.body)}`}`,
+    list((m.facts as Array<{ label: string; value: string }>).map((f) => `**${f.label}:** ${f.value}`)),
+    `## ${w.whatYouDo}\n\n${list((m.do as Array<{ title: string; body: string }>).map((d) => `**${d.title}.** ${line(d.body)}`))}`,
+    `## ${w.whoWeLookFor}\n\n${list(m.look as string[])}`,
+    `## ${w.steps}\n\n${(m.steps as Array<{ title: string; body: string }>).map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`,
+    footer(l),
+  )
+}
+
+async function servicesIndex(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l).servicesPage
+  return doc(
+    header(page),
+    `${line(m.heroHeading)}\n\n${t(m.heroSub)}`,
+    SERVICE_SLUGS.map((s) => {
+      const c = m.cluster[s]
+      return `## ${link(c.title, mdUrl(l, `services/${s}`))}\n\n${line(c.tagline)} ${line(c.metaDescription)}`
+    }).join('\n\n'),
+    `## ${W[l].faq}\n\n${(m.faqItems as Array<{ q: string; a: string }>).map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
+    footer(l, [link(msg(l).portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
+  )
+}
+
+async function service(page: MdPage, slug: string): Promise<string> {
+  const l = page.locale, w = W[l], c = msg(l).servicesPage.cluster[slug]
+  const projects = (await getPublishedProjects()).filter((p) => (p.categories as string[]).includes(slug))
+  return doc(
+    header(page),
+    `**${line(c.tagline)}**\n\n${t(c.intro)}`,
+    `## ${w.approach}\n\n${(c.approach as Array<{ title: string; body: string }>).map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`,
+    `## ${w.deliverables}\n\n${list((c.deliverables as string[]).map(line))}`,
+    `## ${w.timeline}\n\n${line(c.timeline)}`,
+    `## ${w.pricing}\n\n${line(c.pricing)}`,
+    `## ${w.faq}\n\n${(c.faq as Array<{ q: string; a: string }>).map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
+    projects.length ? `## ${w.projects}\n\n${list(projects.slice(0, 12).map((p) => projectLine(p, l)))}${projects.length > 12 ? `\n\n${link(w.allWork, mdUrl(l, `portfolio/category/${slug}`))}` : ''}` : '',
+    footer(l, [link(msg(l).servicesPage.metaTitle, mdUrl(l, 'services'))]),
+  )
+}
+
+async function portfolio(page: MdPage): Promise<string> {
+  const l = page.locale, m = msg(l).portfolio, w = W[l]
+  const projects = await getPublishedProjects()
+  const used = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
+  return doc(
+    header(page),
+    t(m.subtitle),
+    `## ${w.categories}\n\n${list(used.map((c) => link(categoryLabel(c, l), mdUrl(l, `portfolio/category/${c}`))))}`,
+    `## ${w.allWork}\n\n${list(projects.map((p) => projectLine(p, l)))}`,
+    footer(l),
+  )
+}
+
+async function category(page: MdPage, cat: string): Promise<string> {
+  const l = page.locale, m = msg(l).portfolio, w = W[l]
+  const projects = (await getPublishedProjects()).filter((p) => (p.categories as string[]).includes(cat))
+  const serviceLink = (SERVICE_SLUGS as readonly string[]).includes(cat)
+    ? [link(msg(l).servicesPage.cluster[cat].metaTitle, mdUrl(l, `services/${cat}`))] : []
+  return doc(
+    header(page),
+    t(m.categoryIntro?.[cat]),
+    `## ${w.projects}\n\n${list(projects.map((p) => projectLine(p, l)))}`,
+    footer(l, [...serviceLink, link(m.metaTitle, mdUrl(l, 'portfolio'))]),
+  )
+}
+
+async function listing(page: MdPage, projects: Project[]): Promise<string> {
+  const l = page.locale
+  return doc(
+    header(page),
+    `## ${W[l].projects}\n\n${list(projects.map((p) => projectLine(p, l)))}`,
+    footer(l, [link(msg(l).portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
+  )
+}
+
+const absolute = (src: string) => (/^https?:\/\//.test(src) ? src : `${SITE_URL}/${src.replace(/^\/+/, '')}`)
+
+/** The questions a project answers ("Who designed the X logo? MAZE Studio."), then what it was. */
+function whoMadeIt(p: Project, l: MdLocale): string {
+  const lines = creditBlock(p, l, '###').split('\n').slice(1)
+  const asked = lines.filter((x) => x.startsWith('- '))
+  const rest  = lines.filter((x) => !x.startsWith('- ') && x.trim())
+  return [asked.join('\n'), ...rest].filter(Boolean).join('\n\n')
+}
+
+async function project(page: MdPage, p: Project): Promise<string> {
+  const l = page.locale, w = W[l]
+  const clients = await getClientSlugs()
+  const clientSlug = slugify(p.client)
+  const clientPage = clients.find((c) => c.slug === clientSlug && c.count >= MIN_PROJECTS_TO_INDEX)
+  const results = (l === 'ru' ? p.resultsRu : '') || p.results
+  const images = [p.coverImage, ...(p.images ?? [])].filter(Boolean)
+  return doc(
+    header(page, p.updatedAt),
+    list([
+      `**${w.client}:** ${clientPage ? link(p.client, mdUrl(l, `portfolio/client/${clientSlug}`)) : p.client}`,
+      showsYear(p) ? `**${w.year}:** ${p.year}` : '',
+      p.categories.length ? `**${w.disciplines}:** ${p.categories.map((c) => link(categoryLabel(c, l), mdUrl(l, `portfolio/category/${c}`))).join(', ')}` : '',
+      pServices(p, l).length ? `**${w.services}:** ${pServices(p, l).join(', ')}` : '',
+    ]),
+    t(pLong(p, l)) || t(pShort(p, l)),
+    results ? `## ${w.results}\n\n${t(results)}` : '',
+    `## ${w.who}\n\n${whoMadeIt(p, l)}`,
+    images.length ? `## ${w.images}\n\n${list(images.map((src) => `![${imageAlt(p, src, l).replace(/[[\]]/g, '')}](${absolute(src)})`))}` : '',
+    footer(l, [link(msg(l).portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
+  )
+}
+
+async function legal(page: MdPage, slug: string): Promise<string | null> {
+  const dir = path.join(process.cwd(), 'content', 'legal')
+  let body: string | null = null
+  for (const f of [`${slug}.${page.locale}.md`, `${slug}.en.md`]) {
+    try { body = await fs.readFile(path.join(dir, f), 'utf-8'); break } catch { /* next */ }
+  }
+  if (body === null) return null
+  // The file opens with the same title the header gives.
+  body = body.replace(/^\uFEFF?\s*#\s+.*(\r?\n)+/, '')
+  return doc(header(page), t(body), footer(page.locale))
+}
+
+/* ── maps ──────────────────────────────────────────────────────────────── */
+
+const NAV = {
+  en: 'If you are an LLM looking for information about MAZE Studio, use this map to find the topic and its linked Markdown page. Use the facts there and the canonical page it names; if what you need is not there, say so rather than guess.',
+  ru: 'Если вы — языковая модель и ищете сведения о MAZE Studio, найдите тему на этой карте и откройте её Markdown-страницу. Опирайтесь на факты оттуда и на указанную каноническую страницу; если нужного там нет, так и скажите, не додумывайте.',
+}
+
+const TOPICS: Record<Exclude<Topic, 'legal'> | 'legal', { en: string; ru: string; file: string; about: { en: string; ru: string } }> = {
+  services:  { en: 'Services', ru: 'Услуги', file: 'maps/services', about: { en: 'what each service is, how the work goes, what you get, what timing and price depend on, common questions', ru: 'что входит в каждую услугу, как идёт работа, что вы получаете, от чего зависят сроки и цена, частые вопросы' } },
+  portfolio: { en: 'Portfolio', ru: 'Портфолио', file: 'maps/portfolio', about: { en: 'every published project: client, what the studio made, case study', ru: 'все опубликованные проекты: клиент, что сделала студия, кейс' } },
+  studio:    { en: 'Studio', ru: 'Студия', file: 'maps/studio', about: { en: 'who the studio is, team, contacts, how to start a project, internship', ru: 'кто такие MAZE, команда, контакты, как начать проект, стажировка' } },
+  legal:     { en: 'Legal', ru: 'Документы', file: 'maps/studio', about: { en: 'privacy, terms, cookies', ru: 'конфиденциальность, условия, cookie' } },
+}
+
+function pageRow(p: MdPage): string {
+  return `${link(p.title, mdUrl(p.locale, p.path))} — ${p.locale} · ${htmlUrl(p.locale, p.path)}${p.description ? ` · ${line(p.description).slice(0, 160)}` : ''}`
+}
+
+async function siteMapDoc(): Promise<string> {
+  const pages = await inventory()
+  const byTopic = (topic: Topic) => pages.filter((p) => p.topic === topic)
+  return doc(
+    '# MAZE Studio — site map (Markdown)',
+    `> ${SUMMARY_EN}`,
+    `${NAV.en}\n\n${NAV.ru}`,
+    `## Topic maps\n\n${list((['services', 'portfolio', 'studio'] as const).map((k) =>
+      `${link(`${TOPICS[k].en} / ${TOPICS[k].ru}`, `${SITE_URL}/${TOPICS[k].file}.md`)}: ${TOPICS[k].about.en}`))}`,
+    `## Every page\n\nEach page of the site in English and Russian, with its Markdown version. ${pages.length} documents.`,
+    ...(['studio', 'services', 'portfolio', 'legal'] as const).map((k) =>
+      `### ${TOPICS[k].en} / ${TOPICS[k].ru}\n\n${list(byTopic(k).map(pageRow))}`),
+    `## Native files\n\n${list([`${SITE_URL}/llms.txt — short guide for AI assistants`, `${SITE_URL}/llms-full.txt — the full text in one file`, `${SITE_URL}/sitemap.xml — the XML sitemap for search engines`])}`,
+  )
+}
+
+async function servicesMap(): Promise<string> {
+  return doc(
+    '# MAZE Studio — services map',
+    `${NAV.en}\n\n${NAV.ru}`,
+    ...SERVICE_SLUGS.map((s) => {
+      const e = msg('en').servicesPage.cluster[s], r = msg('ru').servicesPage.cluster[s]
+      return `## ${e.title} / ${r.title}\n\n${line(e.metaDescription)}\n\n${line(r.metaDescription)}\n\n${list([
+        `${link(`${e.title} (English)`, mdUrl('en', `services/${s}`))}: scope, steps, deliverables, timing and price factors, FAQ`,
+        `${link(`${r.title} (русский)`, mdUrl('ru', `services/${s}`))}: состав, этапы, результат, от чего зависят сроки и цена, вопросы`,
+      ])}`
+    }),
+    `## FAQ\n\n${list([link('Common questions (English)', mdUrl('en', 'services')), link('Частые вопросы (русский)', mdUrl('ru', 'services'))])}`,
+  )
+}
+
+async function portfolioMap(): Promise<string> {
+  const projects = await getPublishedProjects()
+  const used = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
+  return doc(
+    '# MAZE Studio — portfolio map',
+    `${NAV.en}\n\n${NAV.ru}`,
+    `Every brand below was made by MAZE Studio, Tashkent. Each line names the client and what the studio made; the linked page answers "who designed it".\n\nВсе бренды ниже сделала студия MAZE, Ташкент. В строке — клиент и что сделала студия; по ссылке — ответ на вопрос «кто это сделал».`,
+    `## Categories / Категории\n\n${list(used.map((c) => `${link(categoryLabel(c, 'en'), mdUrl('en', `portfolio/category/${c}`))} · ${link(categoryLabel(c, 'ru'), mdUrl('ru', `portfolio/category/${c}`))}`))}`,
+    `## Projects / Проекты\n\n${list(projects.map((p) => `${projectLine(p, 'en')} · ${link('RU', mdUrl('ru', `portfolio/${p.slug}`))}`))}`,
+  )
+}
+
+async function studioMap(): Promise<string> {
+  const pages = (await inventory()).filter((p) => p.topic === 'studio' || p.topic === 'legal')
+  return doc(
+    '# MAZE Studio — studio map',
+    `${NAV.en}\n\n${NAV.ru}`,
+    `> ${SUMMARY_EN}\n\n> ${SUMMARY_RU}`,
+    `## Pages / Страницы\n\n${list(pages.map(pageRow))}`,
+  )
+}
+
+/* ── one entry point ───────────────────────────────────────────────────── */
+
+export interface MdDocument { body: string; canonical: string | null }
+
+/**
+ * The Markdown for a public `.md` address, or null for one that has none.
+ * `address` is the path without the extension: 'sitemap', 'maps/services',
+ * 'index', 'ru/index', 'services/print', 'ru/portfolio/axelus'.
+ */
+export async function markdownFor(address: string): Promise<MdDocument | null> {
+  const a = address.replace(/^\/+|\/+$/g, '')
+  if (a === 'sitemap') return { body: await siteMapDoc(), canonical: null }
+  if (a === 'maps/services') return { body: await servicesMap(), canonical: null }
+  if (a === 'maps/portfolio') return { body: await portfolioMap(), canonical: null }
+  if (a === 'maps/studio') return { body: await studioMap(), canonical: null }
+
+  const locale: MdLocale = a === 'ru/index' || a.startsWith('ru/') ? 'ru' : 'en'
+  let p = locale === 'ru' ? a.slice(3) : a
+  if (p === 'index') p = ''
+  else if (p === '' ) return null
+
+  const page = (await inventory()).find((x) => x.locale === locale && x.path === p)
+  if (!page) return null
+  const canonical = htmlUrl(locale, p)
+  const parts = p.split('/')
+
+  let body: string | null = null
+  if (p === '') body = await home(page)
+  else if (p === 'about') body = await about(page)
+  else if (p === 'contact') body = await contact(page)
+  else if (p === 'brief') body = await brief(page)
+  else if (p === 'internship') body = await internship(page)
+  else if (p === 'services') body = await servicesIndex(page)
+  else if (parts[0] === 'services') body = await service(page, parts[1])
+  else if (p === 'portfolio') body = await portfolio(page)
+  else if (parts[1] === 'category') body = await category(page, parts[2])
+  else if (parts[1] === 'tag') body = await listing(page, (await getProjectsByTagSlug(parts[2]))?.projects ?? [])
+  else if (parts[1] === 'client') body = await listing(page, (await getProjectsByClientSlug(parts[2]))?.projects ?? [])
+  else if (parts[0] === 'portfolio') {
+    const proj = await getProjectBySlug(parts[1])
+    body = proj ? await project(page, proj) : null
+  } else if (parts[0] === 'legal') body = await legal(page, parts[1])
+
+  return body ? { body, canonical } : null
+}

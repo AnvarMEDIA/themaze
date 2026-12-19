@@ -3,7 +3,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
-import { getClientSlugs, getProjectsByClientSlug } from '@/lib/portfolio'
+import { getClientSlugs, getProjectsByClientSlug, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb, clientWorkJsonLd } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta({
     locale: params.locale,
     path: `portfolio/client/${params.slug}`,
+    // One project: the project's own page says it better (lib/portfolio).
+    ...(data.projects.length < MIN_PROJECTS_TO_INDEX ? { robots: { index: false, follow: true } } : {}),
     title,
     description,
   })

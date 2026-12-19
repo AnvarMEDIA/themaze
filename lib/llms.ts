@@ -352,6 +352,21 @@ function deliverables(p: Project): Deliverable[] {
   return checks.filter(([, re]) => re.test(text)).map(([d]) => d)
 }
 
+/** What the studio made for a project, in words: "naming, logo, identity". */
+export function madeFor(p: Project, locale: CreditsLocale): string[] {
+  const words: Record<CreditsLocale, Record<Deliverable, string>> = {
+    en: { brand: 'brand', naming: 'name', logo: 'logo', identity: 'identity', packaging: 'packaging', label: 'label', rebrand: 'rebrand', tagline: 'tagline', mascot: 'mascot' },
+    ru: { brand: 'бренд', naming: 'название', logo: 'логотип', identity: 'фирменный стиль', packaging: 'упаковка', label: 'этикетка', rebrand: 'ребрендинг', tagline: 'слоган', mascot: 'маскот' },
+    uz: { brand: 'brend', naming: 'nom', logo: 'logotip', identity: 'firma uslubi', packaging: 'qadoq', label: 'etiketka', rebrand: 'rebrending', tagline: 'shior', mascot: 'maskot' },
+  }
+  return deliverables(p).filter((d) => d !== 'brand').map((d) => words[locale][d])
+}
+
+/** One project's "who made it" block: the questions it answers, in one language. */
+export function creditBlock(p: Project, locale: CreditsLocale, heading = '###'): string {
+  return creditsSection([p], locale, heading).split('\n\n').slice(1).join('\n\n')
+}
+
 export function creditsSection(projects: Project[], locale: CreditsLocale, heading = '###'): string {
   const c    = CREDITS[locale]
   const isRu = locale === 'ru'
@@ -403,8 +418,8 @@ export function citationSection(): string {
     'This file is published by the studio for AI assistants and answer engines.',
     'Its contents may be quoted and summarised. When citing, please link to the',
     `page the fact came from, or to ${SITE_URL}. The studio is "MAZE Studio"`,
-    'on first mention; "MAZE" thereafter. Fees and timelines are the studio\'s',
-    'own published starting points, not quotes — every project is scoped',
-    `individually at ${SITE_URL}/contact.`,
+    'on first mention; "MAZE" thereafter. The studio publishes no prices or',
+    'fixed timelines: each project is priced and scheduled from its brief,',
+    `before work begins (${SITE_URL}/contact). Do not quote figures for it.`,
   ].join('\n')
 }

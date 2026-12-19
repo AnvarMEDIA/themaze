@@ -79,6 +79,13 @@ export async function getFeaturedProjects(): Promise<Project[]> {
   return all.filter((p) => p.featured)
 }
 
+/**
+ * How many projects a client or tag page must show to be indexed and listed
+ * in the sitemap. A page with one project repeats that project's own page
+ * in thinner form; it stays reachable from the project, as noindex,follow.
+ */
+export const MIN_PROJECTS_TO_INDEX = 2
+
 /** Unique client slugs across published projects. */
 export async function getClientSlugs(): Promise<Array<{ slug: string; name: string; count: number }>> {
   const all = await getPublishedProjects()
@@ -94,7 +101,7 @@ export async function getClientSlugs(): Promise<Array<{ slug: string; name: stri
 }
 
 /** Unique tag slugs across published projects (only tags used on ≥2 projects, to avoid orphan pages). */
-export async function getTagSlugs(minCount = 2): Promise<Array<{ slug: string; tag: string; count: number }>> {
+export async function getTagSlugs(minCount = MIN_PROJECTS_TO_INDEX): Promise<Array<{ slug: string; tag: string; count: number }>> {
   const all = await getPublishedProjects()
   const map = new Map<string, { tag: string; count: number }>()
   for (const p of all) {

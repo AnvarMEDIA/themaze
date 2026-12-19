@@ -139,6 +139,9 @@ const nextConfig = {
         // gives the key only to its own name (lib/indexing.ts says why the
         // root). The key is not written here: it is in INDEXNOW_KEY.
         { source: '/:file([A-Za-z0-9-]{8,128}\\.txt)', destination: '/api/indexnow-key/:file' },
+        // The Markdown twin of every page, /services/print.md, /ru/index.md,
+        // and the maps, /sitemap.md and /maps/*.md (lib/markdown/site.ts).
+        { source: '/:path((?:[a-z0-9-]+/)*[a-z0-9-]+)\\.md', destination: '/api/md/:path' },
       ],
     }
   },

@@ -2,6 +2,7 @@ import {
   getPublishedProjects,
   getClientSlugs,
   getTagSlugs,
+  MIN_PROJECTS_TO_INDEX,
 } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
 import { INSIGHTS_ENABLED } from '@/lib/features'
@@ -111,6 +112,9 @@ function toXml(entries: Entry[]): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    // A hint for readers of the site's text, not a sitemap element: the
+    // same pages as Markdown. Comments cannot contain "--".
+    `<!-- Every page below also has a Markdown version, mapped at ${SITE_URL}/sitemap.md; a guide for AI assistants is at ${SITE_URL}/llms.txt -->`,
     ...urls,
     '</urlset>',
     '',
@@ -211,7 +215,9 @@ export async function GET() {
       0.8,
     ))
 
-  const clientPages: Entry[] = clients.flatMap(({ slug }) => localized(
+  // Clients with at least two projects: a one-project client page repeats
+  // the project's own page and is noindex (lib/portfolio).
+  const clientPages: Entry[] = clients.filter(({ count }) => count >= MIN_PROJECTS_TO_INDEX).flatMap(({ slug }) => localized(
     `portfolio/client/${slug}`,
     lastByClient.get(slug) ?? freshestProject,
     'monthly',

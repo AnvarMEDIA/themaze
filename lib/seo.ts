@@ -34,8 +34,13 @@ export function localizedAlternates(
   const languages: Record<string, string> = {
     'x-default': localeHref('en', clean),
   }
+  // Language codes alone, as the XML sitemap has them: the pages are for
+  // English and Russian readers wherever they are, Uzbekistan first, and
+  // "ru-RU" told search engines the Russian pages were for Russia. Two
+  // different sets of codes for the same pages were also two conflicting
+  // signals.
   for (const l of LOCALES) {
-    languages[l === 'en' ? 'en-US' : 'ru-RU'] = localeHref(l, clean)
+    languages[l] = localeHref(l, clean)
   }
   return {
     canonical: localeHref(locale, clean),
