@@ -20,6 +20,18 @@ test('a word-by-word heading reads as words, not "Brandinganddesignforbusiness."
   }
 })
 
+test('the homepage heading is the whole phrase, not its first line', async ({ request }) => {
+  // In the server's HTML, which is what crawlers and assistants read: the
+  // rotating word shows its first value there.
+  for (const [path, phrase] of [['/', 'WE BUILD BOLD BRANDS'], ['/ru', 'МЫ СОЗДАЁМ СМЕЛЫЕ БРЕНДЫ'], ['/uz', 'BIZ YARATAMIZ DADIL BRENDLARNI']]) {
+    const html = await (await request.get(path)).text()
+    const h1s = html.match(/<h1[\s\S]*?<\/h1>/g) ?? []
+    expect(h1s.length, path).toBe(1)
+    const text = (h1s[0] ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    expect(text, path).toBe(phrase)
+  }
+})
+
 test('language alternates use the same codes as the XML sitemap: en, ru, uz, x-default', async ({ request }) => {
   const html = await (await request.get('/ru/services/print')).text()
   const codes = [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)"/g)].map((m) => m[1]).sort()

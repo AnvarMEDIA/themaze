@@ -57,25 +57,30 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
           it in the source, the dots included, and not under it. */}
       <div className="relative flex-1 flex flex-col justify-center px-6 md:px-10 pt-28 pb-10 max-w-[1440px] mx-auto w-full">
 
-        {/* Headline */}
-        <div className="mb-10 space-y-1">
+        {/* Headline. The whole phrase is the page's one <h1> — "We build bold
+            brands" — where it used to be the first line alone ("WE BUILD"),
+            which is what search engines and assistants took as the page's
+            heading. Spans, not divs: an <h1> holds phrasing content. The
+            spaces between the parts keep the words apart in its text; in
+            the layout they collapse, so nothing moves. */}
+        <h1 className="mb-10 space-y-1">
           {/* Line 1 — full row */}
-          <motion.h1
+          <motion.span
             {...fadeUp(0.2)}
-            className="display-lg font-black text-maze-cream leading-none"
+            className="block display-lg font-black text-maze-cream leading-none"
           >
             {t('line1')}
-          </motion.h1>
-
+          </motion.span>
+          {' '}
           {/* Line 2 + rotating lime word */}
-          <motion.div
+          <motion.span
             {...fadeUp(0.35)}
             className="flex flex-wrap items-baseline gap-x-4 gap-y-0"
           >
             <span className="display-lg font-black text-maze-cream leading-none">
               {t('line2')}
             </span>
-
+            {' '}
             {/* Rotating word slot — y-slide + opacity via AnimatePresence mode="wait" */}
             <span
               className="relative inline-block reveal-mask"
@@ -102,8 +107,8 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
                 </motion.span>
               </AnimatePresence>
             </span>
-          </motion.div>
-        </div>
+          </motion.span>
+        </h1>
 
         {/* Subtitle (left-aligned) + CTAs (right-aligned) */}
         <motion.div
