@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { inventory, mdPath, htmlUrl } from '../../lib/markdown/site'
-import { getClientSlugs, getTagSlugs, MIN_PROJECTS_TO_INDEX } from '../../lib/portfolio'
+import { getClientSlugs, MIN_PROJECTS_TO_INDEX } from '../../lib/portfolio'
 
 /**
  * What search engines and AI assistants read: headings as text, language
@@ -38,16 +38,10 @@ test('language alternates use the same codes as the XML sitemap: en, ru, uz, x-d
   expect(codes).toEqual(['en', 'ru', 'uz', 'x-default'])
 })
 
-test('a client or tag page is indexed and in the sitemap with two projects, and neither with one', async ({ request }) => {
+test('a client page with one project is not in the sitemap', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
   for (const single of (await getClientSlugs()).filter((c) => c.count < MIN_PROJECTS_TO_INDEX)) {
     expect(sitemap).not.toContain(`/portfolio/client/${single.slug}<`)
-  }
-  const tag = (await getTagSlugs(MIN_PROJECTS_TO_INDEX))[0]
-  if (tag) {
-    const html = await (await request.get(`/portfolio/tag/${tag.slug}`)).text()
-    expect(html).not.toContain('noindex')
-    expect(sitemap).toContain(`/portfolio/tag/${tag.slug}<`)
   }
 })
 

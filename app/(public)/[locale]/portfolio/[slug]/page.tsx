@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
-import { getProjectBySlug, getPublishedProjects, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
+import { getProjectBySlug, getPublishedProjects, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { rankRelatedProjects, relatedPostsForProject } from '@/lib/recommend'
@@ -87,6 +87,9 @@ export default async function ProjectPage({ params }: Props) {
     ? `/portfolio/client/${clientSlug}`
     : null
 
+  // Tags with a page worth opening (lib/portfolio, INDEXED_TAGS) are links.
+  const tagPages = new Set(indexedTagsOf(all).map((x) => x.slug))
+
   // Prev / next neighbour in the published portfolio ordering, for
   // internal linking and "keep scrolling" UX.
   const idx  = all.findIndex((p) => p.id === project.id)
@@ -159,11 +162,17 @@ export default async function ProjectPage({ params }: Props) {
               <div>
                 <p className="label-sm text-maze-muted mb-2">{t('tags')}</p>
                 <div className="flex flex-wrap gap-1">
-                  {project.tags.slice(0, 3).map((tag) => (
-                    <span key={tag} className="label-sm px-2 py-0.5 border border-maze-border rounded-full text-maze-muted">
-                      {tag}
-                    </span>
-                  ))}
+                  {project.tags.map((tag) => ({ tag, page: tagPages.has(slugify(tag)) }))
+                    // The first three, and any that has a page of its own.
+                    .filter(({ page }, i) => i < 3 || page)
+                    .map(({ tag, page }) => {
+                      const chip = 'label-sm px-2 py-0.5 border border-maze-border rounded-full text-maze-muted'
+                      return page ? (
+                        <Link key={tag} href={`/portfolio/tag/${slugify(tag)}`} className={`${chip} transition-colors hover:text-maze-cream hover:border-maze-cream`}>
+                          {tag}
+                        </Link>
+                      ) : <span key={tag} className={chip}>{tag}</span>
+                    })}
                 </div>
               </div>
             </div>

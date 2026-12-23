@@ -1,7 +1,7 @@
 import {
   getPublishedProjects,
   getClientSlugs,
-  getTagSlugs,
+  indexedTagsOf,
   MIN_PROJECTS_TO_INDEX,
 } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
@@ -35,12 +35,26 @@ interface Entry {
 }
 
 /**
- * Static-page anchor date. Pages whose content rarely changes
- * (services, about, contact, legal) report this instead of `now()`
- * so crawlers stop treating them as constantly updated — Google
- * downweights last-mod hints that are obviously wrong.
+ * When each page's own text last changed: change the date with the text.
+ * The date is how Google decides whether to come back. These pages used to
+ * report one fixed day in 2024, and a service the last project saved in its
+ * category, so the services rewritten on 22 November said "not changed
+ * since" and Google kept showing the September text of some of them.
  */
-const SITE_LAUNCH = new Date('2024-01-01T00:00:00Z')
+const TEXT_CHANGED = {
+  home:     '2026-12-19', // the heading became the whole phrase
+  services: '2026-12-19', // rewritten 22 November; headings read as words 19 December
+  about:    '2026-12-19',
+  contact:  '2026-12-19',
+  brief:    '2026-11-11',
+  privacy:  '2026-11-13',
+  terms:    '2026-10-14',
+  cookies:  '2026-11-11',
+} as const
+const changed = (page: keyof typeof TEXT_CHANGED) => new Date(`${TEXT_CHANGED[page]}T00:00:00Z`)
+
+/** The Uzbek pages came with this release: none of them is older. */
+const UZBEK_SINCE = new Date('2026-12-19T00:00:00Z')
 
 /* ── helpers ─────────────────────────────────────────────────────────── */
 
@@ -78,7 +92,7 @@ function localized(
   ))
   return SITE_LOCALES.map((locale) => ({
     url: localeHref(locale, path),
-    lastModified,
+    lastModified: locale === 'uz' && lastModified < UZBEK_SINCE ? UZBEK_SINCE : lastModified,
     changeFrequency,
     priority,
     languages,
@@ -126,17 +140,16 @@ function toXml(entries: Entry[]): string {
 /* ── main ────────────────────────────────────────────────────────────── */
 
 export async function GET() {
-  const [projects, posts, clients, tags, internship] = await Promise.all([
+  const [projects, posts, clients, internship] = await Promise.all([
     getPublishedProjects(),
     INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
     getClientSlugs(),
-    getTagSlugs(2),
     getInternshipSettings(),
   ])
 
-  const freshestProject = maxDate(projects.map((p) => p.updatedAt)) ?? SITE_LAUNCH
-  const freshestPost    = maxDate(posts.map((p) => p.updatedAt))    ?? SITE_LAUNCH
-  const siteFreshness   = maxDate([freshestProject, freshestPost])  ?? SITE_LAUNCH
+  const freshestProject = maxDate(projects.map((p) => p.updatedAt)) ?? changed('home')
+  const freshestPost    = maxDate(posts.map((p) => p.updatedAt))    ?? changed('home')
+  const siteFreshness   = maxDate([freshestProject, freshestPost, changed('home')])  ?? changed('home')
 
   // Per-category freshest update
   const usedCategories = new Set<string>(projects.flatMap((p) => p.categories))
@@ -174,34 +187,33 @@ export async function GET() {
   const staticPages: Entry[] = [
     ...localized('',              siteFreshness,   'weekly',  1.0),
     ...localized('portfolio',     freshestProject, 'weekly',  0.9),
-    ...localized('services',      SITE_LAUNCH,     'monthly', 0.8),
+    ...localized('services',      changed('services'), 'monthly', 0.8),
     // The journal is submitted only once it has something in it. An empty
     // listing offered at priority 0.8 asks a crawler to spend its budget on a
     // heading and a "nothing yet" line; the page itself carries a matching
     // noindex while it is empty, and both lift the moment a post publishes.
     ...(posts.length ? localized('insights', freshestPost, 'weekly', 0.8) : []),
-    ...localized('about',         SITE_LAUNCH,     'monthly', 0.7),
-    ...localized('contact',       SITE_LAUNCH,     'yearly',  0.5),
+    ...localized('about',         changed('about'),    'monthly', 0.7),
+    ...localized('contact',       changed('contact'),  'yearly',  0.5),
     // Indexable, and the page every "Fill in the brief" button leads to, but
     // it had been left out.
-    ...localized('brief',         SITE_LAUNCH,     'yearly',  0.5),
+    ...localized('brief',         changed('brief'),    'yearly',  0.5),
     // Listed while applications are open, dated from the day this intake
     // opened; closed, the page is noindex and leaves the sitemap with it.
     ...(internship.open
       ? localized('internship', new Date(`${internship.openedAt}T00:00:00Z`), 'weekly', 0.6)
       : []),
-    ...localized('legal/privacy', SITE_LAUNCH,     'yearly',  0.3),
-    ...localized('legal/terms',   SITE_LAUNCH,     'yearly',  0.3),
-    ...localized('legal/cookies', SITE_LAUNCH,     'yearly',  0.3),
+    ...localized('legal/privacy', changed('privacy'),  'yearly',  0.3),
+    ...localized('legal/terms',   changed('terms'),    'yearly',  0.3),
+    ...localized('legal/cookies', changed('cookies'),  'yearly',  0.3),
   ]
 
   // Service cluster landing pages — 9 indexable URLs targeting each
-  // service vertical's commercial keyword. Updated each time a project
-  // in the matching category is published, since the "Selected work"
-  // block is pulled live from the portfolio.
+  // service vertical's commercial keyword. Dated by its text or by the
+  // last project saved in its category ("Selected work"), the later one.
   const servicePages: Entry[] = VALID_CATEGORIES.flatMap((slug) => localized(
     `services/${slug}`,
-    lastByCategory.get(slug) ?? SITE_LAUNCH,
+    maxDate([lastByCategory.get(slug), changed('services')]) ?? changed('services'),
     'monthly',
     0.8,
   ))
@@ -226,9 +238,8 @@ export async function GET() {
     0.5,
   ))
 
-  // Tag landing pages (only tags used by ≥2 projects so we don't
-  // ship near-duplicate single-item pages).
-  const tagPages: Entry[] = tags.flatMap(({ slug }) => localized(
+  // The few tag pages meant for search (lib/portfolio, INDEXED_TAGS).
+  const tagPages: Entry[] = indexedTagsOf(projects).flatMap(({ slug }) => localized(
     `portfolio/tag/${slug}`,
     lastByTag.get(slug) ?? freshestProject,
     'monthly',

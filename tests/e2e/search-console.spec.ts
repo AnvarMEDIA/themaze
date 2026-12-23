@@ -1,7 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { clientSlugsOf, MIN_PROJECTS_TO_INDEX } from '../../lib/portfolio'
+import { clientSlugsOf, INDEXED_TAGS, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '../../lib/portfolio'
 import { VALID_CATEGORIES, slugify } from '../../lib/utils'
 import type { Project } from '../../lib/types'
 
@@ -77,6 +77,44 @@ test('a category with no project leads to the service of that name, for now', as
     expect(pathOf(to)).toBe(`${prefix}/services/${empty}`)
   }
   expect((await status(baseURL, '/portfolio/category/no-such')).code).toBe(404)
+})
+
+test('of the tag pages only the chosen ones are for search; one named as a category leads to it', async ({ request, baseURL }) => {
+  const p = (slug: string, tags: string[]) => ({ slug, tags, client: slug, categories: ['branding'] }) as unknown as Project
+  const list = [p('a', ['FMCG', 'Halal']), p('b', ['FMCG', 'Halal', 'Technology'])]
+  // FMCG: chosen, on two. Technology: chosen, on one. Halal: on two, not chosen.
+  expect(indexedTagsOf(list).map((t) => t.slug)).toEqual(['fmcg'])
+
+  const listed = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>[^<]*\/portfolio\/tag\/([^<]+)<\/loc>/g)].map((m) => m[1] ?? '')
+  expect(listed.filter((slug) => !INDEXED_TAGS.includes(slug))).toEqual([])
+
+  const projects = await published(request)
+  const tags = [...new Set(projects.flatMap((x) => x.tags ?? []).map(slugify).filter(Boolean))]
+  const other = tags.find((t) => !INDEXED_TAGS.includes(t) && !VALID_CATEGORIES.includes(t))
+  if (other) {
+    const res = await fetch(new URL(`/portfolio/tag/${other}`, baseURL), { redirect: 'manual' })
+    expect(res.status, other).toBe(200)
+    expect(await res.text()).toMatch(/<meta name="robots" content="noindex, follow"\/>/)
+  }
+  const category = tags.find((t) => projects.some((x) => (x.categories as string[]).includes(t)))
+  if (category) {
+    const { code, to } = await status(baseURL, `/ru/portfolio/tag/${category}`)
+    expect(code).toBe(308)
+    expect(pathOf(to)).toBe(`/ru/portfolio/category/${category}`)
+  }
+  expect(Boolean(other || category), 'the sample projects have tags to check').toBe(true)
+})
+
+test('the sitemap dates a page by its last change: none from 2024, no Uzbek page older than the Uzbek version', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text()
+  const dates = new Map([...xml.matchAll(/<loc>https:\/\/www\.maze\.uz([^<]*)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1] || '/', new Date(m[2] ?? '')]))
+  const fixed = [...dates.keys()].filter((path) => !path.includes('/portfolio'))
+  expect(fixed.length).toBeGreaterThan(40)
+  for (const path of fixed) expect(dates.get(path)!.getTime(), path).toBeGreaterThan(Date.UTC(2026, 0, 1))
+  for (const [path, date] of dates) if (/^\/uz(\/|$)/.test(path)) expect(date.getTime(), path).toBeGreaterThanOrEqual(Date.UTC(2026, 11, 19))
+  // Rewritten in November, after the last project of their category was saved.
+  for (const path of ['/services', '/ru/services/packaging', '/services/motion']) expect(dates.get(path)!.getTime(), path).toBeGreaterThanOrEqual(Date.UTC(2026, 10, 22))
+  for (const [path, date] of dates) expect(date.getTime(), path).toBeLessThanOrEqual(Date.now() + 86_400_000)
 })
 
 test("the old site's homepage addresses lead to the homepage", async ({ baseURL }) => {

@@ -140,6 +140,21 @@ export async function getFeaturedProjects(): Promise<Project[]> {
  */
 export const MIN_PROJECTS_TO_INDEX = 2
 
+/**
+ * The tags whose pages search engines may index. All 40 with two projects
+ * used to be: 120 pages in three languages that no page linked to, which in
+ * three months brought one click and 103 of the site's 1,460 impressions,
+ * most of them to these two and to "rebranding", which is a category now
+ * (Search Console, 24 December 2026). The rest stay open to visitors as
+ * noindex,follow. Add one here once people look for it.
+ */
+export const INDEXED_TAGS: readonly string[] = ['fmcg', 'technology']
+
+/** The tag pages to index, link and list: the chosen tags, with projects enough. */
+export function indexedTagsOf(projects: Project[]): Array<{ slug: string; tag: string; count: number }> {
+  return tagSlugsOf(projects, MIN_PROJECTS_TO_INDEX).filter((t) => INDEXED_TAGS.includes(t.slug))
+}
+
 /** Unique client slugs in a list of projects, with how many each has. */
 export function clientSlugsOf(projects: Project[]): Array<{ slug: string; name: string; count: number }> {
   const map = new Map<string, { name: string; count: number }>()

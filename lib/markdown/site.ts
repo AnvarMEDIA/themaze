@@ -10,8 +10,8 @@
  * admin, the legal Markdown — so a page and its `.md` cannot disagree, and a
  * project published from the admin has its document at once.
  *
- * What is left out: the admin, the API, private briefs, and the client and
- * tag pages showing a single project, which are noindex (lib/portfolio).
+ * What is left out: the admin, the API, private briefs, the clients with one
+ * project and the tags that are not for search (lib/portfolio).
  * Served by app/api/md through the rewrite in next.config.js, as
  * text/markdown with a `Link: rel="canonical"` header to the HTML page.
  *
@@ -25,7 +25,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { SITE_URL, localeHref } from '@/lib/seo'
 import { SERVICE_SLUGS } from '@/lib/services'
-import { getPublishedProjects, clientSlugsOf, tagSlugsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
+import { getPublishedProjects, clientSlugsOf, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getSettings } from '@/lib/settings'
 import { getTeam } from '@/lib/team'
 import { getPartners } from '@/lib/partners'
@@ -206,7 +206,7 @@ function projectLine(p: Project, l: MdLocale): string {
 export async function inventory(): Promise<MdPage[]> {
   const [projects, internship] = await Promise.all([projectsOf(), internshipOf()])
   const clients = clientSlugsOf(projects)
-  const tags = tagSlugsOf(projects, MIN_PROJECTS_TO_INDEX)
+  const tags = indexedTagsOf(projects)
   const usedCategories = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
   const pages: MdPage[] = []
   for (const l of LOCALES) {

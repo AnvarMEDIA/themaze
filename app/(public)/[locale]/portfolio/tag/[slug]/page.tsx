@@ -3,7 +3,9 @@ import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
-import { getTagSlugs, getProjectsByTagSlug, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
+import { getTagSlugs, getProjectsByTagSlug, indexedTagsOf } from '@/lib/portfolio'
+import { permanentRedirect } from '@/i18n/navigation'
+import { VALID_CATEGORIES } from '@/lib/utils'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
@@ -41,8 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta({
     locale: params.locale,
     path: `portfolio/tag/${params.slug}`,
-    // One project: the project's own page says it better (lib/portfolio).
-    ...(data.projects.length < MIN_PROJECTS_TO_INDEX ? { robots: { index: false, follow: true } } : {}),
+    // Most tags are for browsing, not for search (INDEXED_TAGS says which and why).
+    ...(indexedTagsOf(data.projects).some((x) => x.slug === params.slug) ? {} : { robots: { index: false, follow: true } }),
     title,
     description,
   })
@@ -52,6 +54,12 @@ export default async function PortfolioTagPage({ params }: Props) {
   const data = await getProjectsByTagSlug(params.slug)
   if (!data) notFound()
   setRequestLocale(params.locale)
+
+  // A tag named as a category ("rebranding"): the category's page is the
+  // same list with an introduction, so it answers for both.
+  if (VALID_CATEGORIES.includes(params.slug) && data.projects.some((p) => (p.categories as string[]).includes(params.slug))) {
+    permanentRedirect({ href: `/portfolio/category/${params.slug}`, locale: params.locale })
+  }
 
   const t = await getTranslations({ locale: params.locale, namespace: 'portfolio' })
 
