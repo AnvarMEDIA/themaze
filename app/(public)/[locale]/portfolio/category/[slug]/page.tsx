@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
-import { Link } from '@/i18n/navigation'
+import { Link, redirect } from '@/i18n/navigation'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
 import { getPublishedProjects } from '@/lib/portfolio'
 import { JsonLd } from '@/components/JsonLd'
@@ -58,7 +58,9 @@ export default async function PortfolioCategoryPage({ params }: Props) {
     getPublishedProjects(),
   ])
   const matching = allProjects.filter((p) => p.categories.includes(params.slug as ProjectCategory))
-  if (matching.length === 0) notFound()
+  // No project in it yet (motion): the service of the same name says what the
+  // studio does there. Temporary: the first project opens the page.
+  if (matching.length === 0) redirect({ href: `/services/${params.slug}`, locale: params.locale })
 
   const label = categoryLabel(params.slug, params.locale)
 

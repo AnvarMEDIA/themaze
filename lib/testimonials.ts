@@ -1,4 +1,4 @@
-import { readStore, writeStore } from './store'
+import { readStore, readStoreStrict, writeStore } from './store'
 
 export interface Testimonial {
   id:         string
@@ -25,7 +25,8 @@ export async function saveTestimonials(items: Testimonial[]): Promise<void> {
 }
 
 export async function reorderTestimonials(orderedIds: string[]): Promise<void> {
-  const all = await readStore<Testimonial[]>('testimonials', [])
+  // Strict: the new order is saved over the whole list.
+  const all = await readStoreStrict<Testimonial[]>('testimonials', [])
   const index = new Map(orderedIds.map((id, i) => [id, i + 1]))
   const next = all.map((t) => {
     const order = index.get(t.id)

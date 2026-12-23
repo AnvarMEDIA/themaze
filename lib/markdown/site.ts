@@ -176,7 +176,7 @@ function once<T>(key: string, read: () => Promise<T>): Promise<T> {
   value.catch(() => { if (memo.get(key)?.value === value) memo.delete(key) })
   return value
 }
-const projectsOf = () => once('projects', () => getPublishedProjects({ strict: true }))
+const projectsOf = () => once('projects', () => getPublishedProjects())
 const settingsOf = () => once('settings', () => getSettings({ strict: true }))
 const teamOf     = () => once('team', () => getTeam({ strict: true }))
 const partnersOf = () => once('partners', () => getPartners({ strict: true }))

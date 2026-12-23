@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import { readStore, readStoreStrict, writeStore } from './store'
+import { readStoreOrLast, readStoreStrict, writeStore } from './store'
 import { slugify } from './utils'
 import uzSeed from '@/content/portfolio-uz.json'
 import type { Project, PortfolioData, CreateProjectInput, UpdateProjectInput, ProjectCategory } from './types'
@@ -47,10 +47,25 @@ function normalize(p: StoredProject): Project {
   return withUzbek({ ...rest, categories } as Project)
 }
 
-async function readData(strict = false): Promise<PortfolioData> {
-  // strict: throw StoreReadError when the store cannot be read, instead of
-  // falling back to the seed file (sample data) — for the Markdown pages.
-  const raw = await (strict ? readStoreStrict : readStore)<{ projects: StoredProject[] }>('portfolio', { projects: [] })
+/**
+ * The projects, for showing. When the store cannot be read: the ones this
+ * instance read last, else StoreReadError. It used to be the seed file, whose
+ * seven samples then stood in for the portfolio: every real case answered
+ * 404, which tells Google to drop the page, and a visitor saw work the studio
+ * never did. An error (500) tells Google to come back later.
+ */
+async function readData(): Promise<PortfolioData> {
+  const raw = await readStoreOrLast<{ projects: StoredProject[] }>('portfolio', { projects: [] })
+  return { projects: raw.projects.map(normalize) }
+}
+
+/**
+ * The projects, for changing: the stored ones or StoreReadError. A change is
+ * saved over the whole list, so one built on anything else would replace the
+ * portfolio with it.
+ */
+async function readDataToChange(): Promise<PortfolioData> {
+  const raw = await readStoreStrict<{ projects: StoredProject[] }>('portfolio', { projects: [] })
   return { projects: raw.projects.map(normalize) }
 }
 
@@ -58,8 +73,8 @@ async function writeData(data: PortfolioData): Promise<void> {
   return writeStore('portfolio', data)
 }
 
-export async function getAllProjects(opts: { includeDeleted?: boolean; strict?: boolean } = {}): Promise<Project[]> {
-  const data = await readData(opts.strict)
+export async function getAllProjects(opts: { includeDeleted?: boolean } = {}): Promise<Project[]> {
+  const data = await readData()
   const rows = opts.includeDeleted ? data.projects : data.projects.filter((p) => !p.deletedAt)
   return rows.sort((a, b) => {
     const aHas = typeof a.sortOrder === 'number'
@@ -72,14 +87,14 @@ export async function getAllProjects(opts: { includeDeleted?: boolean; strict?: 
 }
 
 /** Public listings: hide drafts and deleted. */
-export async function getPublishedProjects(opts: { strict?: boolean } = {}): Promise<Project[]> {
-  const all = await getAllProjects(opts)
+export async function getPublishedProjects(): Promise<Project[]> {
+  const all = await getAllProjects()
   return all.filter((p) => p.status !== 'draft')
 }
 
 /** Soft-delete: set deletedAt. Returns the project or null if not found. */
 export async function softDeleteProject(id: string): Promise<Project | null> {
-  const data = await readData()
+  const data = await readDataToChange()
   const idx  = data.projects.findIndex((p) => p.id === id)
   if (idx === -1) return null
   const now = new Date().toISOString()
@@ -90,7 +105,7 @@ export async function softDeleteProject(id: string): Promise<Project | null> {
 
 /** Restore a soft-deleted project. */
 export async function restoreProject(id: string): Promise<Project | null> {
-  const data = await readData()
+  const data = await readDataToChange()
   const idx  = data.projects.findIndex((p) => p.id === id)
   if (idx === -1) return null
   const now = new Date().toISOString()
@@ -100,7 +115,7 @@ export async function restoreProject(id: string): Promise<Project | null> {
 }
 
 export async function reorderProjects(orderedIds: string[]): Promise<void> {
-  const data = await readData()
+  const data = await readDataToChange()
   const index = new Map(orderedIds.map((id, i) => [id, i]))
   const now = new Date().toISOString()
   data.projects = data.projects.map((p) => {
@@ -117,9 +132,11 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 }
 
 /**
- * How many projects a client or tag page must show to be indexed and listed
- * in the sitemap. A page with one project repeats that project's own page
- * in thinner form; it stays reachable from the project, as noindex,follow.
+ * How many projects a client or tag page must show to be indexed, linked and
+ * listed in the sitemap. A page with one project repeats that project's own
+ * page in thinner form: a client's sends the visitor to the project, a tag's
+ * stays as noindex,follow. Linked from every case, 36 client pages in three
+ * languages took the few visits Google makes here away from the cases.
  */
 export const MIN_PROJECTS_TO_INDEX = 2
 
@@ -205,7 +222,7 @@ export async function getProjectById(id: string): Promise<Project | null> {
  * even once, is all of them: the end of the list.
  */
 export async function createProject(input: CreateProjectInput): Promise<Project> {
-  const data = await readData()
+  const data = await readDataToChange()
   const now = new Date().toISOString()
   const places = data.projects.map((p) => p.sortOrder).filter((n): n is number => typeof n === 'number')
   const sortOrder = places.length ? Math.min(...places) - 1 : 0
@@ -216,7 +233,7 @@ export async function createProject(input: CreateProjectInput): Promise<Project>
 }
 
 export async function updateProject(id: string, input: UpdateProjectInput): Promise<Project | null> {
-  const data = await readData()
+  const data = await readDataToChange()
   const idx = data.projects.findIndex((p) => p.id === id)
   if (idx === -1) return null
   const now = new Date().toISOString()
@@ -226,7 +243,7 @@ export async function updateProject(id: string, input: UpdateProjectInput): Prom
 }
 
 export async function deleteProject(id: string): Promise<boolean> {
-  const data = await readData()
+  const data = await readDataToChange()
   const initial = data.projects.length
   data.projects = data.projects.filter((p) => p.id !== id)
   if (data.projects.length === initial) return false

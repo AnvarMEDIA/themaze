@@ -160,6 +160,11 @@ const nextConfig = {
       // the old page (a bookmark, an old message) gets the file, its ?lang
       // carried along.
       { source: '/admin/briefs/:id/print', destination: '/api/brief/:id/pdf', permanent: false },
+      // The homepage's addresses on the site that was here before this one.
+      // Google still asks for them and reported each as "Not found (404)".
+      { source: '/(home|index.html)', destination: '/', permanent: true },
+      { source: '/en/home', destination: '/', permanent: true },
+      { source: '/:locale(ru|uz)/home', destination: '/:locale', permanent: true },
     ]
   },
 }

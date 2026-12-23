@@ -74,7 +74,7 @@ export default async function ServiceClusterPage({ params }: Props) {
     getTranslations({ locale, namespace: `servicesPage.cluster.${slug}` }),
     getTranslations({ locale, namespace: 'servicesPage.cluster._labels' }),
     getTranslations({ locale, namespace: 'servicesPage' }),
-    getPublishedProjects(),
+    getPublishedProjects().catch(() => []),
     getServiceCover(slug),
   ])
 
@@ -153,12 +153,15 @@ export default async function ServiceClusterPage({ params }: Props) {
                 {tLabels('cta')}
                 <Arrow direction="up-right" className="text-base" />
               </Link>
-              <Link
-                href={`/portfolio/category/${slug}`}
-                className="label-sm text-maze-muted hover:text-maze-cream transition-colors"
-              >
-                {tLabels('seePortfolio')} →
-              </Link>
+              {/* A service with no project yet has no category page to show. */}
+              {related.length > 0 && (
+                <Link
+                  href={`/portfolio/category/${slug}`}
+                  className="label-sm text-maze-muted hover:text-maze-cream transition-colors"
+                >
+                  {tLabels('seePortfolio')} →
+                </Link>
+              )}
             </div>
           </div>
         </div>

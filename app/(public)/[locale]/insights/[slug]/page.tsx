@@ -96,7 +96,7 @@ export default async function InsightPage({ params }: Props) {
   // between the blog and the portfolio and keeps readers on-site.
   const [allPosts, allProjects] = await Promise.all([
     getPublishedPosts(),
-    getPublishedProjects(),
+    getPublishedProjects().catch(() => []),
   ])
   const related     = rankRelatedPosts(post, allPosts, 3)
   const relatedWork = relatedProjectsForPost(post, allProjects, 3)

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
+import { permanentRedirect } from '@/i18n/navigation'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
 import { getClientSlugs, getProjectsByClientSlug, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { JsonLd } from '@/components/JsonLd'
@@ -16,7 +17,7 @@ interface Props {
 export const dynamic = 'force-dynamic'
 
 export async function generateStaticParams() {
-  const clients = await getClientSlugs()
+  const clients = await getClientSlugs().catch(() => [])
   return routing.locales.flatMap((locale) =>
     clients.map(({ slug }) => ({ locale, slug })),
   )
@@ -38,8 +39,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta({
     locale: params.locale,
     path: `portfolio/client/${params.slug}`,
-    // One project: the project's own page says it better (lib/portfolio).
-    ...(data.projects.length < MIN_PROJECTS_TO_INDEX ? { robots: { index: false, follow: true } } : {}),
     title,
     description,
   })
@@ -49,6 +48,13 @@ export default async function PortfolioClientPage({ params }: Props) {
   const data = await getProjectsByClientSlug(params.slug)
   if (!data) notFound()
   setRequestLocale(params.locale)
+
+  // One project: its own page says it better, so it answers for the client.
+  // Permanent, which hands over what this address has earned in search;
+  // a second project brings the page back.
+  if (data.projects.length < MIN_PROJECTS_TO_INDEX) {
+    permanentRedirect({ href: `/portfolio/${data.projects[0]!.slug}`, locale: params.locale })
+  }
 
   const t = await getTranslations({ locale: params.locale, namespace: 'portfolio' })
 

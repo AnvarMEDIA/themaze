@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
-import { getProjectBySlug, getPublishedProjects } from '@/lib/portfolio'
+import { getProjectBySlug, getPublishedProjects, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { rankRelatedProjects, relatedPostsForProject } from '@/lib/recommend'
@@ -30,7 +30,7 @@ interface Props {
 export const dynamic = 'force-dynamic'
 
 export async function generateStaticParams() {
-  const projects = await getPublishedProjects()
+  const projects = await getPublishedProjects().catch(() => [])
   return routing.locales.flatMap((locale) =>
     projects.map((project) => ({ locale, slug: project.slug }))
   )
@@ -80,7 +80,12 @@ export default async function ProjectPage({ params }: Props) {
   // recency tie-break) plus cross-links to insights on the same topics.
   const related = rankRelatedProjects(project, all, 3)
   const journal = relatedPostsForProject(project, allPosts, 2)
+  // The client's own page, linked once it has more to show than this project.
+  // The slug is empty for a name with no Latin letters ("Поволожский…").
   const clientSlug = slugify(project.client)
+  const clientPage = clientSlug && all.filter((p) => slugify(p.client) === clientSlug).length >= MIN_PROJECTS_TO_INDEX
+    ? `/portfolio/client/${clientSlug}`
+    : null
 
   // Prev / next neighbour in the published portfolio ordering, for
   // internal linking and "keep scrolling" UX.
@@ -126,12 +131,16 @@ export default async function ProjectPage({ params }: Props) {
                 ))}
               </div>
               <h1 className="display-md text-maze-cream mb-4">{title}</h1>
-              <Link
-                href={`/portfolio/client/${clientSlug}`}
-                className="heading-md text-maze-muted hover:text-maze-cream transition-colors inline-block"
-              >
-                {project.client}
-              </Link>
+              {clientPage ? (
+                <Link
+                  href={clientPage}
+                  className="heading-md text-maze-muted hover:text-maze-cream transition-colors inline-block"
+                >
+                  {project.client}
+                </Link>
+              ) : (
+                <p className="heading-md text-maze-muted">{project.client}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 lg:items-end">

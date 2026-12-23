@@ -86,7 +86,9 @@ export function Footer({ settings, internship = false }: Props) {
   const workLinksB = [
     { href: '/portfolio/category/packaging',    label: t('nav.packaging') },
     { href: '/portfolio/category/print',        label: t('nav.print') },
-    { href: '/portfolio/category/motion',       label: t('nav.motion') },
+    // The service, not the portfolio category: that one has no project yet, and
+    // this link sent every page of the site to a 404.
+    { href: '/services/motion',                 label: t('nav.motion') },
   ]
 
   const studioLinks = [

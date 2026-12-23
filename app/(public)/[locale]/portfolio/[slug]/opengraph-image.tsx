@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default async function Image({ params }: Props) {
-  const project = await getProjectBySlug(params.slug)
+  const project = await getProjectBySlug(params.slug).catch(() => null)
 
   if (!project) {
     return renderOg({

@@ -98,7 +98,8 @@ export async function saveTeam(members: TeamMember[]): Promise<void> {
 }
 
 export async function reorderTeam(orderedIds: string[]): Promise<void> {
-  const members = await readStore<TeamMember[]>('team', DEFAULT)
+  // Strict: the new order is saved over the whole list.
+  const members = await readStoreStrict<TeamMember[]>('team', DEFAULT)
   const index = new Map(orderedIds.map((id, i) => [id, i + 1]))
   const next = members.map((m) => {
     const order = index.get(m.id)

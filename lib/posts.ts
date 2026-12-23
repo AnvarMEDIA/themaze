@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import readingTime from 'reading-time'
-import { readStore, writeStore } from './store'
+import { readStore, readStoreStrict, writeStore } from './store'
 
 export interface Post {
   id:            string
@@ -34,6 +34,10 @@ interface PostData {
 async function readData(): Promise<PostData> {
   return readStore<PostData>('posts', { posts: [] })
 }
+/** For a change, saved over the whole list: the stored posts or StoreReadError, never the fallback. */
+async function readDataToChange(): Promise<PostData> {
+  return readStoreStrict<PostData>('posts', { posts: [] })
+}
 async function writeData(data: PostData): Promise<void> {
   return writeStore('posts', data)
 }
@@ -62,7 +66,7 @@ export async function getPostById(id: string): Promise<Post | null> {
 }
 
 export async function createPost(input: PostInput): Promise<Post> {
-  const data = await readData()
+  const data = await readDataToChange()
   const now  = new Date().toISOString()
   const post: Post = { ...input, id: uuidv4(), createdAt: now, updatedAt: now }
   data.posts.push(post)
@@ -71,7 +75,7 @@ export async function createPost(input: PostInput): Promise<Post> {
 }
 
 export async function updatePost(id: string, input: Partial<PostInput>): Promise<Post | null> {
-  const data = await readData()
+  const data = await readDataToChange()
   const idx  = data.posts.findIndex((p) => p.id === id)
   if (idx === -1) return null
   data.posts[idx] = { ...data.posts[idx], ...input, updatedAt: new Date().toISOString() }
@@ -80,7 +84,7 @@ export async function updatePost(id: string, input: Partial<PostInput>): Promise
 }
 
 export async function deletePost(id: string): Promise<boolean> {
-  const data    = await readData()
+  const data    = await readDataToChange()
   const before  = data.posts.length
   data.posts    = data.posts.filter((p) => p.id !== id)
   if (data.posts.length === before) return false
@@ -89,7 +93,7 @@ export async function deletePost(id: string): Promise<boolean> {
 }
 
 export async function softDeletePost(id: string): Promise<Post | null> {
-  const data = await readData()
+  const data = await readDataToChange()
   const idx  = data.posts.findIndex((p) => p.id === id)
   if (idx === -1) return null
   const now = new Date().toISOString()
@@ -99,7 +103,7 @@ export async function softDeletePost(id: string): Promise<Post | null> {
 }
 
 export async function restorePost(id: string): Promise<Post | null> {
-  const data = await readData()
+  const data = await readDataToChange()
   const idx  = data.posts.findIndex((p) => p.id === id)
   if (idx === -1) return null
   const now = new Date().toISOString()

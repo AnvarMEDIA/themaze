@@ -153,6 +153,27 @@ export async function readStoreStrict<T>(name: string, fallback: T): Promise<T> 
   return readStoreFrom(name, fallback, true)
 }
 
+// The last value read from the backend by readStoreOrLast, per key.
+const lastRead = new Map<string, unknown>()
+
+/**
+ * The stored value; when the backend cannot be read, the last one this
+ * instance read; with neither, StoreReadError. Never the seed file: for
+ * published content, where the seed's samples would pass for the real thing
+ * and a missing item would look deleted.
+ */
+export async function readStoreOrLast<T>(name: string, fallback: T): Promise<T> {
+  try {
+    const value = await readStoreFrom(name, fallback, true)
+    lastRead.set(name, value)
+    return value
+  } catch (err) {
+    if (!(err instanceof StoreReadError) || !lastRead.has(name)) throw err
+    console.warn(`[store] ${err.message} — serving the last value read`)
+    return lastRead.get(name) as T
+  }
+}
+
 async function readStoreFrom<T>(name: string, fallback: T, strict: boolean): Promise<T> {
   // Read-your-writes: serve the value this instance just wrote, bypassing
   // any Blob/CDN propagation lag.

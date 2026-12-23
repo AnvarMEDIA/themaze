@@ -16,7 +16,7 @@ interface Props {
 export const dynamic = 'force-dynamic'
 
 export async function generateStaticParams() {
-  const tags = await getTagSlugs(2)
+  const tags = await getTagSlugs(2).catch(() => [])
   return routing.locales.flatMap((locale) =>
     tags.map(({ slug }) => ({ locale, slug })),
   )

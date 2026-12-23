@@ -110,7 +110,8 @@ function pickSix(projects: Project[]): Project[] {
 export default async function HomePage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const [featuredProjects, partners, testimonials, posts, settings, worldMap, homeStats, tp, tm, tt] = await Promise.all([
-    getPublishedProjects(),
+    // Without them the page still stands; the section is left out.
+    getPublishedProjects().catch(() => []),
     getPartners(),
     getTestimonials(),
     INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
@@ -133,7 +134,7 @@ export default async function HomePage({ params: { locale } }: Props) {
         countries={sectionCountries(worldMap, locale)}
         heading={tm('heading')}
       />
-      <FeaturedWork projects={pickSix(featuredProjects)} />
+      {featuredProjects.length > 0 && <FeaturedWork projects={pickSix(featuredProjects)} />}
       <AboutSection stats={stats} />
       <PartnersSection
         partners={partners}
