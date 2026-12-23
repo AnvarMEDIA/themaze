@@ -58,9 +58,7 @@ export function PortfolioGrid({ projects, activeCategory }: Props) {
     })),
   ]
 
-  const countText = visible.length === 1
-    ? `${visible.length} ${t('projectSingular')}`
-    : `${visible.length} ${t('projectPlural')}`
+  const countText = t('projectCount', { count: visible.length })
 
   return (
     <div>

@@ -104,7 +104,7 @@ export default async function PortfolioCategoryPage({ params }: Props) {
               {pick(params.locale, { en: `${label} — our work`, ru: `${label} — наши работы`, uz: `${label} — bizning ishlarimiz` })}
             </h1>
             <p className="body-lg text-maze-muted max-w-sm md:text-right">
-              {matching.length} {matching.length === 1 ? t('projectSingular') : t('projectPlural')}
+              {t('projectCount', { count: matching.length })}
             </p>
           </div>
           {/* Intro copy — the actual reason this page can rank. Without

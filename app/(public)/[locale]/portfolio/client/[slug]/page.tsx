@@ -88,7 +88,7 @@ export default async function PortfolioClientPage({ params }: Props) {
               {pick(params.locale, { en: `Work for ${data.clientName}`, ru: `Работы для ${data.clientName}`, uz: `${data.clientName} uchun ishlar` })}
             </h1>
             <p className="body-lg text-maze-muted max-w-sm md:text-right">
-              {data.projects.length} {data.projects.length === 1 ? t('projectSingular') : t('projectPlural')}
+              {t('projectCount', { count: data.projects.length })}
             </p>
           </div>
         </div>

@@ -86,7 +86,7 @@ export default async function PortfolioTagPage({ params }: Props) {
               <span className="text-maze-muted">#</span>{data.tag}
             </h1>
             <p className="body-lg text-maze-muted max-w-sm md:text-right">
-              {data.projects.length} {data.projects.length === 1 ? t('projectSingular') : t('projectPlural')}
+              {t('projectCount', { count: data.projects.length })}
             </p>
           </div>
         </div>
