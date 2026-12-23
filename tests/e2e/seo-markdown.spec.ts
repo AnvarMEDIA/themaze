@@ -109,10 +109,24 @@ test('llms.txt is a short guide that points to the map first', async ({ request 
   expect(Buffer.byteLength(text)).toBeLessThan(40_000)
 })
 
+test('robots.txt opens the site icon to every crawler and keeps the rest of /api/ and the admin closed', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text()
+  // One record per blank-line block. The longest matching path decides, as Google, Bing and Yandex read it.
+  const records = robots.split(/\n\s*\n/).filter((r) => /^user-agent:/im.test(r))
+  expect(records.length).toBe(2)
+  for (const record of records) {
+    const rules = [...record.matchAll(/^(allow|disallow):\s*(\S+)/gim)].map((m) => ({ allow: m[1]?.toLowerCase() === 'allow', path: m[2] ?? '' }))
+    const open = (url: string) =>
+      rules.filter((r) => url.startsWith(r.path)).sort((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow))[0]?.allow ?? true
+    for (const url of ['/', '/uz/services', '/api/favicon', '/api/favicon?v=1.ico']) expect(open(url), url).toBe(true)
+    for (const url of ['/admin/projects', '/api/settings', '/api/inquiries', '/api/brief', '/api/backup']) expect(open(url), url).toBe(false)
+  }
+})
+
 test('robots.txt keeps every rule and only adds comments; the sitemap keeps its elements and adds one comment', async ({ request }) => {
   const robots = await (await request.get('/robots.txt')).text()
   const rules = robots.split('\n').filter((l) => l && !l.startsWith('#'))
-  expect(rules.slice(0, 4)).toEqual(['User-Agent: *', 'Allow: /', 'Disallow: /admin/', 'Disallow: /api/'])
+  expect(rules.slice(0, 5)).toEqual(['User-Agent: *', 'Allow: /', 'Allow: /api/favicon', 'Disallow: /admin/', 'Disallow: /api/'])
   expect(rules).toContain('User-Agent: GPTBot')
   expect(rules.slice(-2)).toEqual([`Host: ${SITE}`, `Sitemap: ${SITE}/sitemap.xml`])
   expect(robots).toContain(`# Every page as Markdown, by topic: ${SITE}/sitemap.md`)

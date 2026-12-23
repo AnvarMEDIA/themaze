@@ -1,8 +1,7 @@
 // robots.txt, written out rather than through Next's MetadataRoute.Robots so
 // it can carry comments: two lines pointing readers of the site's text — AI
 // assistants, LLM tools — at /llms.txt and /sitemap.md. Comments are not
-// crawl rules and nothing is obliged to read them; every record below is the
-// one the old app/robots.ts produced, unchanged.
+// crawl rules and nothing is obliged to read them.
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'
 
 // AI answer-engine / LLM crawlers we explicitly welcome to index and cite
@@ -19,7 +18,12 @@ const AI_BOTS = [
   'CCBot', 'cohere-ai', 'YouBot', 'DuckAssistBot', 'Bytespider',
 ]
 
-const RULES = ['Allow: /', 'Disallow: /admin/', 'Disallow: /api/']
+// The site's icon is served from /api/favicon (it is chosen in the admin),
+// so closing /api/ closed the icon too: Google shows one beside a result
+// only if it may fetch it, and Search Console listed it as "Blocked by
+// robots.txt". The longer path wins over the shorter one, so the rest of
+// /api/ stays closed. No `$` at the end: the page asks for it with ?v=….
+const RULES = ['Allow: /', 'Allow: /api/favicon', 'Disallow: /admin/', 'Disallow: /api/']
 
 export function GET() {
   const body = [
