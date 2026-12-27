@@ -3,7 +3,7 @@
 import { useLocale } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/navigation'
 import { useTransition } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { SITE_LOCALES, LANGUAGE_NAME } from '@/lib/locale'
 
@@ -48,7 +48,7 @@ export function LangToggle() {
           >
             {/* Sliding lime pill — shared layoutId animates between buttons */}
             {isActive && (
-              <motion.span
+              <m.span
                 layoutId="lang-pill"
                 className="absolute inset-0 rounded-full bg-maze-lime"
                 transition={{ duration: 0.22, ease: EASE_OUT }}

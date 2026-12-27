@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
-import { motion, useInView } from 'framer-motion'
+import { m, useInView } from 'framer-motion'
 import type { Project } from '@/lib/types'
 import { projectText } from '@/lib/projectText'
 
@@ -27,7 +27,7 @@ export function ProjectCard({ project, index, layout = 'grid' }: Props) {
 
   if (layout === 'list') {
     return (
-      <motion.div
+      <m.div
         ref={ref}
         initial={{ opacity: 0, y: 30 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -58,12 +58,12 @@ export function ProjectCard({ project, index, layout = 'grid' }: Props) {
             ↗
           </span>
         </Link>
-      </motion.div>
+      </m.div>
     )
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{ opacity: 0, y: 60 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -137,6 +137,6 @@ export function ProjectCard({ project, index, layout = 'grid' }: Props) {
           )}
         </div>
       </Link>
-    </motion.div>
+    </m.div>
   )
 }

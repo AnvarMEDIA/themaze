@@ -18,7 +18,7 @@
  *  - Stops animation entirely with `prefers-reduced-motion`.
  */
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 
 const CELL   = 72   // grid cell size in px — also the animation distance per cycle
 const SPEED  = 3.2  // seconds per cell — controls scroll speed
@@ -49,7 +49,7 @@ export function InfiniteGrid() {
               [2] vert  line
           - backgroundPositionY animated 0 → CELL creates seamless loop
         */}
-        <motion.div
+        <m.div
           className="absolute"
           style={{
             width:           '200%',

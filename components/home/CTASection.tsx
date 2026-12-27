@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { m, useInView, useReducedMotion } from 'framer-motion'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 
 // Strong ease-out curve (Emil Kowalski)
@@ -25,7 +25,7 @@ export function CTASection({ email }: { email: string }) {
       className="px-6 md:px-10 py-28 md:py-44 border-t border-maze-border relative overflow-hidden"
     >
       {/* ── Subtle lime radial glow background ───────────────────── */}
-      <motion.div
+      <m.div
         className="absolute inset-0 pointer-events-none"
         initial={{ opacity: 0 }}
         animate={inView ? { opacity: 1 } : {}}
@@ -38,57 +38,57 @@ export function CTASection({ email }: { email: string }) {
             background: 'radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 65%)',
           }}
         />
-      </motion.div>
+      </m.div>
 
       {/* ── Centered content ─────────────────────────────────────── */}
       <div className="max-w-[1440px] mx-auto text-center relative z-10">
 
         {/* Label — "Ready to start?" */}
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: 10 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5, ease: EASE_OUT }}
           className="label-sm text-maze-muted mb-8"
         >
           {t('label')}
-        </motion.p>
+        </m.p>
 
         {/* Line 1 — cream display-lg */}
         <div className="reveal-mask mb-2">
-          <motion.h2
+          <m.h2
             initial={shouldReduce ? { opacity: 0 } : { y: '135%' }}
             animate={inView ? { opacity: 1, y: '0%' } : {}}
             transition={{ duration: 1, ease: EASE_EXPRESSIVE }}
             className="display-lg text-maze-cream"
           >
             {t('line1')}
-          </motion.h2>
+          </m.h2>
         </div>
 
         {/* Line 2 — lime display-lg */}
         <div className="reveal-mask mb-10">
-          <motion.h2
+          <m.h2
             initial={shouldReduce ? { opacity: 0 } : { y: '135%' }}
             animate={inView ? { opacity: 1, y: '0%' } : {}}
             transition={{ delay: 0.08, duration: 1, ease: EASE_EXPRESSIVE }}
             className="display-lg text-maze-lime"
           >
             {t('line2')}
-          </motion.h2>
+          </m.h2>
         </div>
 
         {/* Short subtitle */}
-        <motion.p
+        <m.p
           initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.3, duration: 0.7, ease: EASE_OUT }}
           className="body-lg text-maze-muted max-w-md mx-auto mb-12"
         >
           {t('sub')}
-        </motion.p>
+        </m.p>
 
         {/* CTA buttons — primary (lime) + secondary (border + email) */}
-        <motion.div
+        <m.div
           initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.45, duration: 0.6, ease: EASE_OUT }}
@@ -127,7 +127,7 @@ export function CTASection({ email }: { email: string }) {
               {email}
             </a>
           </MagneticButton>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   )

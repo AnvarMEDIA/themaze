@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { m, useInView, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import type { Project } from '@/lib/types'
 
@@ -34,7 +34,7 @@ function ProjectCard({
     .join(' · ')
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 48 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -125,7 +125,7 @@ function ProjectCard({
           )}
         </div>
       </Link>
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -154,14 +154,14 @@ export function FeaturedWork({ projects }: Props) {
         ref={headerRef}
         className="mb-14 border-b border-maze-border pb-6"
       >
-        <motion.h2
+        <m.h2
           initial={{ opacity: 0, y: 8 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5, ease: EASE_OUT }}
           className="label-sm text-maze-muted"
         >
           {t('label')}
-        </motion.h2>
+        </m.h2>
       </div>
 
       {/* 3 random projects — single row, equal 16:9 cards */}
@@ -172,7 +172,7 @@ export function FeaturedWork({ projects }: Props) {
       </div>
 
       {/* CTA button — centered below cards */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 16 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ delay: 0.5, duration: 0.6, ease: EASE_OUT }}
@@ -198,7 +198,7 @@ export function FeaturedWork({ projects }: Props) {
           {t('viewAll')}
           <span style={{ transition: 'transform 200ms ease-out' }}>→</span>
         </Link>
-      </motion.div>
+      </m.div>
 
     </section>
   )

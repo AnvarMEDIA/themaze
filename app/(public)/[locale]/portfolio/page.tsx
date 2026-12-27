@@ -6,7 +6,7 @@ import { getPublishedProjects } from '@/lib/portfolio'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/seo'
-import { TextReveal } from '@/components/ui/TextReveal'
+import { PageTitle } from '@/components/ui/PageTitle'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -58,7 +58,7 @@ export default async function PortfolioPage({ params: { locale } }: Props) {
         <div className="max-w-[1440px] mx-auto">
           <p className="label-sm text-maze-lime mb-5">{t('label')}</p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <TextReveal as="h1" stagger className="display-md text-maze-cream max-w-xl">{t('heading')}</TextReveal>
+            <PageTitle className="display-md text-maze-cream max-w-xl">{t('heading')}</PageTitle>
             <p className="body-lg text-maze-muted max-w-sm md:text-right">
               {t('subtitle')}
             </p>

@@ -14,7 +14,9 @@ import { ContactClickTracker } from '@/components/ContactClickTracker'
 import { SecondaryGoogleTagManager } from '@/components/GoogleTagManager'
 import { NoScriptStyles }    from '@/components/NoScriptStyles'
 import { DocumentLang }      from '@/components/layout/DocumentLang'
-import { Toaster }           from 'react-hot-toast'
+import { MotionProvider } from '@/components/motion/MotionProvider'
+import { SiteToaster } from '@/components/ui/SiteToaster'
+import { clientMessages } from '@/lib/clientMessages'
 import { getSettings }  from '@/lib/settings'
 import { getInternshipSettings } from '@/lib/internshipStore'
 import { organizationJsonLd, websiteJsonLd, localBusinessJsonLd } from '@/lib/jsonLd'
@@ -42,7 +44,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   ])
 
   return (
-    <NextIntlClientProvider messages={messages} locale={locale}>
+    <NextIntlClientProvider messages={clientMessages(messages)} locale={locale}>
       {/* First, so a browser without scripts has these rules before it
           draws any of the content they are about. */}
       <NoScriptStyles />
@@ -50,36 +52,28 @@ export default async function LocaleLayout({ children, params }: Props) {
       <JsonLd id="ld-organization"   data={organizationJsonLd(settings)} />
       <JsonLd id="ld-localbusiness"  data={localBusinessJsonLd(settings)} />
       <JsonLd id="ld-website"        data={websiteJsonLd()} />
-      <SmoothScroll>
-        <div className="noise">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-maze-lime focus:text-maze-ink focus:font-bold focus:rounded-lg"
-          >
-            Skip to main content
-          </a>
-          <CustomCursor />
-          <Navbar email={settings.email || 'go@themaze.uz'} internship={internship.open} />
-          <main id="main-content">{children}</main>
-          <Footer settings={settings} internship={internship.open} />
-        </div>
-      </SmoothScroll>
-      <CookieBanner />
+      <MotionProvider>
+        <SmoothScroll>
+          <div className="noise">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-maze-lime focus:text-maze-ink focus:font-bold focus:rounded-lg"
+            >
+              Skip to main content
+            </a>
+            <CustomCursor />
+            <Navbar email={settings.email || 'go@themaze.uz'} internship={internship.open} />
+            <main id="main-content">{children}</main>
+            <Footer settings={settings} internship={internship.open} />
+          </div>
+        </SmoothScroll>
+        <CookieBanner />
+      </MotionProvider>
       <Analytics />
       <PageviewTracker />
       <ContactClickTracker />
       <SecondaryGoogleTagManager />
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          style: {
-            background: 'rgb(var(--surface))',
-            color: 'rgb(var(--text))',
-            border: '1px solid rgb(var(--border))',
-            fontFamily: 'var(--font-sans)',
-          },
-        }}
-      />
+      <SiteToaster />
     </NextIntlClientProvider>
   )
 }

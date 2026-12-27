@@ -5,9 +5,12 @@ export const GTM_ID = 'GTM-TRCRJX3G'
 
 /**
  * Google Tag Manager loader — the `<head>` half of the official
- * snippet. Loaded with Next.js' recommended `afterInteractive`
- * strategy so it never blocks first paint, and rendered on every page
- * via the root layout.
+ * snippet, rendered on every page via the root layout. `lazyOnload`: it is
+ * fetched once the page has loaded and the browser is idle, so the two
+ * containers do not compete with the first screen on a phone. What the site
+ * reports before that (a form, a click on a contact) waits in `dataLayer`
+ * and is read when the container arrives; a visit that ends within that
+ * first moment is not counted.
  *
  * The loader is intentionally *unconditional*: per Google's guidance,
  * consent for individual tags is handled inside the GTM container via
@@ -16,7 +19,7 @@ export const GTM_ID = 'GTM-TRCRJX3G'
  */
 export function GoogleTagManager() {
   return (
-    <Script id="gtm-loader" strategy="afterInteractive">{`
+    <Script id="gtm-loader" strategy="lazyOnload">{`
 (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -33,7 +36,7 @@ export const GTM_ID_SECONDARY = 'GTM-M8PSRKT5'
  * The second container, loaded the way it was handed over: the container
  * script itself, plus the `dataLayer` and `gtag()` it expects to find.
  *
- * Three things about where and how:
+ * Four things about where and how:
  *  - It sits in the PUBLIC layout, not the root one. The root layout wraps
  *    the admin panel too, and a tag container can run any script it holds on
  *    every page it loads on; the finance and personal-spending screens are
@@ -43,6 +46,8 @@ export const GTM_ID_SECONDARY = 'GTM-M8PSRKT5'
  *    already pushed the `gtm.js` event that Page View triggers wait for, and
  *    this container reads it from the queue, so it does not push a second
  *    one, which could make the first container count a page view twice.
+ *  - Like the first, it is fetched after the page has loaded. Only the two
+ *    lines that set up `dataLayer` and `gtag()` run earlier.
  *  - Like the first, the loader is unconditional: consent for the tags
  *    inside is Consent Mode's job, set up in the container itself.
  *
@@ -65,7 +70,7 @@ gtag('js', new Date());
       <Script
         id="gtm-secondary-loader"
         src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID_SECONDARY}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
     </>
   )

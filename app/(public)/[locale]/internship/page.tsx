@@ -4,7 +4,7 @@ import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { Reveal } from '@/components/ui/Reveal'
-import { TextReveal } from '@/components/ui/TextReveal'
+import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
 import { ApplyLink } from '@/components/internship/ApplyLink'
 import { InternshipForm } from '@/components/internship/InternshipForm'
@@ -93,7 +93,7 @@ export default async function InternshipPage({ params: { locale } }: Props) {
               {open ? t('statusOpen') : t('statusClosed')}
             </span>
           </p>
-          <TextReveal as="h1" stagger className="display-lg text-maze-cream mb-8">{t('heading')}</TextReveal>
+          <PageTitle className="display-lg text-maze-cream mb-8">{t('heading')}</PageTitle>
           <p className="body-lg text-maze-muted max-w-2xl mb-10">{t('sub')}</p>
           {open && <ApplyLink label={t('apply')} />}
 

@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, contactPageJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/seo'
 import { Reveal } from '@/components/ui/Reveal'
-import { TextReveal } from '@/components/ui/TextReveal'
+import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
 import { pick } from '@/lib/locale'
 
@@ -77,18 +77,17 @@ export default async function ContactPage({ params: { locale }, searchParams }: 
       <div className="px-6 md:px-10 py-16 md:py-24 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto">
           <p className="label-sm text-maze-muted mb-6">{t('label')}</p>
-          <TextReveal as="h1" stagger className="display-md text-maze-cream max-w-2xl">
+          <PageTitle className="display-md text-maze-cream max-w-2xl">
             {t('heading')}
-          </TextReveal>
+          </PageTitle>
         </div>
       </div>
 
       <div className="px-6 md:px-10 py-16 md:py-24">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
           <div>
-            <Reveal>
-              <p className="body-lg text-maze-muted mb-10 max-w-md">{t('sub')}</p>
-            </Reveal>
+            {/* The page's first paragraph: visible at once, like its heading. */}
+            <p className="rise-in body-lg text-maze-muted mb-10 max-w-md">{t('sub')}</p>
 
             {/* Contact methods — editorial divided list with sliding arrows */}
             <div className="border-t border-maze-border mb-12">

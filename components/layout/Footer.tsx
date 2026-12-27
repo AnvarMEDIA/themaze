@@ -183,7 +183,10 @@ export function Footer({ settings, internship = false }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={LOGO}
-            alt="MAZE"
+            alt="MAZE Studio"
+            width={136}
+            height={52}
+            loading="lazy"
             className="logo-ink"
             style={{ height: '52px', width: 'auto' }}
           />

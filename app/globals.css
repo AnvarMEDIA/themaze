@@ -449,8 +449,69 @@ button[class*="border"][class*="rounded-full"]:active {
   }
 }
 
+/* ─── Entrances that never hide the text ─────────────────────────────────
+   What a visitor and a search engine come for — the heading, the first
+   paragraph — is in its place, at full opacity, in the HTML as it arrives,
+   and only moves the last few pixels. It used to wait at opacity 0 for
+   Framer Motion to load and start, and on a phone that wait was 90% of the
+   time to the largest paint. CSS only: nothing here needs a script.
+
+   .rise-in   one element; --rise is how far it travels, --rise-delay its
+              place in the stagger.
+   .page-in   the whole page (app/(public)/[locale]/template.tsx). A change
+              of page inside the site also fades, as it always did: that
+              text is already loaded, so nobody waits for it.
+   No fill after the end: the transform goes away, so position: sticky and
+   fixed inside the page work. */
+@keyframes rise-in {
+  from { transform: translateY(var(--rise, 20px)); }
+}
+@keyframes page-rise {
+  from { transform: translateY(14px); }
+}
+@keyframes page-fade {
+  from { opacity: 0; }
+}
+@keyframes nudge-x {
+  50% { transform: translateX(4px); }
+}
+.rise-in {
+  animation: rise-in 700ms var(--ease-out) var(--rise-delay, 0ms) backwards;
+}
+.page-in {
+  animation: page-rise 450ms var(--ease-out);
+}
+.page-in[data-navigated] {
+  animation: page-rise 450ms var(--ease-out), page-fade 450ms var(--ease-out);
+}
+.nudge-x {
+  animation: nudge-x 2s ease-in-out infinite;
+}
+
+/* The rotating word in the homepage's heading. All the words share one grid
+   cell; the ones that only hold its width are empty elements in the HTML. */
+.word-slot {
+  display: inline-grid;
+  justify-items: start;
+}
+.word-slot > * {
+  grid-area: 1 / 1;
+}
+.word-slot > [data-word]::after {
+  content: attr(data-word);
+  visibility: hidden;
+}
+
 /* ─── prefers-reduced-motion — accessibility ─────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  /* Not only the shortened duration below: the stagger's delay would leave
+     the text out of place and then make it jump. */
+  .rise-in,
+  .page-in,
+  .nudge-x {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

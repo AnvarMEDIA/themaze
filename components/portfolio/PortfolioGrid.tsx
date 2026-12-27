@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { Link } from '@/i18n/navigation'
 import { ProjectCard } from './ProjectCard'
 import type { Project, ProjectCategory } from '@/lib/types'
@@ -127,7 +127,7 @@ export function PortfolioGrid({ projects, activeCategory }: Props) {
       {/* Grid / List */}
       <AnimatePresence mode="wait">
         {visible.length === 0 ? (
-          <motion.div
+          <m.div
             key="empty"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -136,9 +136,9 @@ export function PortfolioGrid({ projects, activeCategory }: Props) {
             className="text-center py-20"
           >
             <p className="body-lg text-maze-muted">{t('empty')}</p>
-          </motion.div>
+          </m.div>
         ) : view === 'grid' ? (
-          <motion.div
+          <m.div
             key={`grid-${currentKey}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -149,9 +149,9 @@ export function PortfolioGrid({ projects, activeCategory }: Props) {
             {visible.map((project, i) => (
               <ProjectCard key={project.id} project={project} index={i} layout="grid" />
             ))}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key={`list-${currentKey}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -162,7 +162,7 @@ export function PortfolioGrid({ projects, activeCategory }: Props) {
             {visible.map((project, i) => (
               <ProjectCard key={project.id} project={project} index={i} layout="list" />
             ))}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

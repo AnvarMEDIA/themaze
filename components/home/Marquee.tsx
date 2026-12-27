@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { m, useScroll, useTransform } from 'framer-motion'
 
 interface MarqueeRowProps {
   items: string[]
@@ -47,13 +47,13 @@ export function Marquee() {
   const y       = useTransform(scrollYProgress, [0, 1], [40, -40])
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       style={{ opacity, y }}
       className="py-8 border-y border-maze-border space-y-4 overflow-hidden"
     >
       <MarqueeRow items={items} />
       <MarqueeRow items={items} reverse speed={22} />
-    </motion.div>
+    </m.div>
   )
 }

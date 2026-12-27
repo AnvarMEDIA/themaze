@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
@@ -108,7 +108,7 @@ export function InternshipForm() {
 
   if (submitted) {
     return (
-      <motion.div
+      <m.div
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduce ? 0.2 : 0.4, ease: EASE_OUT }}
@@ -124,7 +124,7 @@ export function InternshipForm() {
         >
           {t('success.cta')}
         </Link>
-      </motion.div>
+      </m.div>
     )
   }
 

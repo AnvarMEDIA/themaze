@@ -9,9 +9,8 @@
 - Next.js 14 App Router
 - TypeScript
 - Tailwind CSS (CSS variable–driven theming)
-- Framer Motion (component animations)
-- GSAP (scroll-triggered effects)
-- Lenis (smooth scroll)
+- Framer Motion (component animations; `m.*` on public pages, `motion.*` only in the admin)
+- Lenis (smooth scroll, desktop only, loaded after the page)
 - next-intl v4 (EN/RU i18n)
 - next-themes (dark/light toggle)
 

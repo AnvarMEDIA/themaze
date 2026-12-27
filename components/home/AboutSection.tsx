@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { motion, useInView, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { m, useInView, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter'
 import type { LocalStat, StatId } from '@/lib/homeStats'
 
@@ -42,49 +42,49 @@ export function AboutSection({ stats: allStats }: { stats: LocalStat[] }) {
         {/* ── Left column ───────────────────────────────────────── */}
         <div>
           {/* Label */}
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 10 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5, ease: EASE_OUT }}
             className="label-sm text-maze-muted mb-6"
           >
             {t('label')}
-          </motion.p>
+          </m.p>
 
           {/* Big heading — "We navigate complexity." */}
           <div className="reveal-mask mb-8">
-            <motion.h2
+            <m.h2
               initial={{ y: '135%' }}
               animate={inView ? { y: '0%' } : {}}
               transition={{ duration: 0.9, ease: EASE_OUT }}
               className="display-md text-maze-cream"
             >
               {t('heading')}
-            </motion.h2>
+            </m.h2>
           </div>
 
           {/* Paragraph 1 */}
-          <motion.p
+          <m.p
             initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.28, duration: 0.7, ease: EASE_OUT }}
             className="body-lg text-maze-muted max-w-lg mb-6"
           >
             {t('body1')}
-          </motion.p>
+          </m.p>
 
           {/* Paragraph 2 */}
-          <motion.p
+          <m.p
             initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.42, duration: 0.7, ease: EASE_OUT }}
             className="body-lg text-maze-muted max-w-lg mb-10"
           >
             {t('body2')}
-          </motion.p>
+          </m.p>
 
           {/* CTA — "Our story →" */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 8 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.58, duration: 0.5, ease: EASE_OUT }}
@@ -108,14 +108,14 @@ export function AboutSection({ stats: allStats }: { stats: LocalStat[] }) {
             >
               {t('cta')} →
             </Link>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* ── Right column — stats card + blockquote ────────────── */}
-        <motion.div style={{ y }} className="space-y-6">
+        <m.div style={{ y }} className="space-y-6">
 
           {/* Stats card — dark bg, 2×2 grid with AnimatedCounters */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 32 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.15, duration: 0.8, ease: EASE_OUT }}
@@ -133,7 +133,7 @@ export function AboutSection({ stats: allStats }: { stats: LocalStat[] }) {
             {/* 2×2 stats grid */}
             <div className="relative z-10 grid grid-cols-2 gap-5">
               {stats.map((stat, i) => (
-                <motion.div
+                <m.div
                   key={stat.id}
                   initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
                   animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -148,21 +148,21 @@ export function AboutSection({ stats: allStats }: { stats: LocalStat[] }) {
                     <AnimatedCounter end={stat.value} suffix={stat.suffix} />
                   </div>
                   <p className="label-sm text-maze-muted mt-1">{stat.label}</p>
-                </motion.div>
+                </m.div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Blockquote */}
-          <motion.blockquote
+          <m.blockquote
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : {}}
             transition={{ delay: 0.65, duration: 0.6 }}
             className="border-l-2 border-maze-lime pl-5 body-lg text-maze-muted italic"
           >
             &ldquo;{t('quote')}&rdquo;
-          </motion.blockquote>
-        </motion.div>
+          </m.blockquote>
+        </m.div>
 
       </div>
     </section>

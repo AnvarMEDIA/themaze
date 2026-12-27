@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { m, useInView, AnimatePresence, useReducedMotion } from 'framer-motion'
 
 // Strong ease-out curve (Emil Kowalski)
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -55,30 +55,30 @@ export function ServicesSection() {
     >
       {/* Header */}
       <div className="mb-14">
-        <motion.p
+        <m.p
           initial={{ opacity: 0 }}
           animate={inView ? { opacity: 1 } : {}}
           transition={{ duration: 0.5 }}
           className="label-sm text-maze-muted mb-4"
         >
           {t('label')}
-        </motion.p>
+        </m.p>
         <div className="reveal-mask">
-          <motion.h2
+          <m.h2
             initial={{ y: '135%' }}
             animate={inView ? { y: '0%' } : {}}
             transition={{ duration: 0.9, ease: EASE_OUT }}
             className="display-md text-maze-cream"
           >
             {t('heading')}
-          </motion.h2>
+          </m.h2>
         </div>
       </div>
 
       {/* Service list — stagger entrance */}
       <div className="border-t border-maze-border">
         {items.map((service, i) => (
-          <motion.div
+          <m.div
             key={i}
             initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -122,7 +122,7 @@ export function ServicesSection() {
                     {/* AnimatePresence expand: description + tags on hover */}
                     <AnimatePresence initial={false}>
                       {active === i && (
-                        <motion.div
+                        <m.div
                           key="expand"
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
@@ -134,7 +134,7 @@ export function ServicesSection() {
                           className="overflow-hidden"
                         >
                           <ServiceDetails description={service.description} tags={service.tags} />
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
 
@@ -164,7 +164,7 @@ export function ServicesSection() {
                 </Link>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </section>

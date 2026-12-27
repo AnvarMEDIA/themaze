@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { Arrow } from '@/components/ui/Arrow'
 import { HeroStats } from './HeroStats'
@@ -25,12 +26,11 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
     return () => clearInterval(id)
   }, [words.length])
 
-  // Fade-up factory — skips y-motion when reduced-motion is preferred
-  const fadeUp = (delay: number) => ({
-    initial:    shouldReduce ? { opacity: 0 } : { opacity: 0, y: 28 },
-    animate:    { opacity: 1, y: 0 },
-    transition: { delay, duration: 0.7, ease: EASE_OUT },
-  })
+  // The entrance is CSS (.rise-in in app/globals.css): the heading and the
+  // first paragraph are visible in the HTML as it arrives and only settle
+  // into place, one after another. `at` is the element's place in the
+  // stagger, in ms.
+  const rise = (at: number) => ({ '--rise-delay': `${at}ms` }) as CSSProperties
 
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden">
@@ -64,37 +64,43 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
             The spaces between the parts keep the words apart in its text; in
             the layout they collapse, so nothing moves. */}
         <h1 className="mb-10 space-y-1">
-          <motion.span
-            {...fadeUp(0.1)}
-            className="block pb-4 md:pb-6 text-sm md:text-lg font-semibold leading-snug text-maze-muted"
+          <span
+            style={rise(0)}
+            className="rise-in block pb-4 md:pb-6 text-sm md:text-lg font-semibold leading-snug text-maze-muted"
           >
             {t('kicker')}
-          </motion.span>
+          </span>
           {' '}
           {/* Line 1 — full row */}
-          <motion.span
-            {...fadeUp(0.2)}
-            className="block display-lg font-black text-maze-cream leading-none"
+          <span
+            style={rise(50)}
+            className="rise-in block display-lg font-black text-maze-cream leading-none"
           >
             {t('line1')}
-          </motion.span>
+          </span>
           {' '}
           {/* Line 2 + rotating lime word */}
-          <motion.span
-            {...fadeUp(0.35)}
-            className="flex flex-wrap items-baseline gap-x-4 gap-y-0"
+          <span
+            style={rise(100)}
+            className="rise-in flex flex-wrap items-baseline gap-x-4 gap-y-0"
           >
             <span className="display-lg font-black text-maze-cream leading-none">
               {t('line2')}
             </span>
             {' '}
-            {/* Rotating word slot — y-slide + opacity via AnimatePresence mode="wait" */}
-            <span
-              className="relative inline-block reveal-mask"
-              style={{ minWidth: '4ch' }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
+            {/* Rotating word slot — y-slide + opacity via AnimatePresence
+                mode="wait". initial={false}: the first word is simply there,
+                part of the heading; only the ones that replace it slide in. */}
+            <span className="word-slot reveal-mask">
+              {/* The slot is as wide as the longest of the words, so changing
+                  one never re-wraps the line and pushes the page down. The
+                  others are drawn invisibly by CSS (.word-slot in
+                  app/globals.css), not as text: the heading reads one word. */}
+              {words.map((word) => (
+                <span key={word} data-word={word} aria-hidden="true" className="display-lg font-black leading-none" />
+              ))}
+              <AnimatePresence mode="wait" initial={false}>
+                <m.span
                   key={wordIndex}
                   initial={
                     shouldReduce
@@ -111,16 +117,16 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
                   className="display-lg font-black text-maze-lime inline-block leading-none"
                 >
                   {words[wordIndex]}
-                </motion.span>
+                </m.span>
               </AnimatePresence>
             </span>
-          </motion.span>
+          </span>
         </h1>
 
         {/* Subtitle (left-aligned) + CTAs (right-aligned) */}
-        <motion.div
-          {...fadeUp(0.55)}
-          className="flex flex-col sm:flex-row sm:items-end justify-between gap-8"
+        <div
+          style={rise(160)}
+          className="rise-in flex flex-col lg:flex-row lg:items-end justify-between gap-8"
         >
           <p className="body-lg text-maze-muted max-w-xl leading-relaxed">
             {t('subtitle')}
@@ -147,13 +153,9 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
                 }}
               >
                 {t('viewWork')}
-                <motion.span
-                  className="inline-flex text-base"
-                  animate={{ x: [0, 4, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                >
+                <span className="nudge-x inline-flex text-base">
                   <Arrow direction="right" />
-                </motion.span>
+                </span>
               </Link>
             </MagneticButton>
 
@@ -171,21 +173,21 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
               </Link>
             </MagneticButton>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* ── Stats strip — border-top, 4 stats in a row ───────────── */}
       <HeroStats stats={stats} />
 
       {/* ── Scroll cue — vertical animated line, desktop only, right side ── */}
-      <motion.div
+      <m.div
         className="absolute bottom-[calc(7rem+1px)] right-10 hidden lg:flex flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.8, duration: 0.6 }}
         aria-hidden
       >
-        <motion.div
+        <m.div
           className="w-px h-12 bg-maze-muted origin-top"
           animate={shouldReduce ? {} : { scaleY: [0, 1, 0] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -194,7 +196,7 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
         <span className="label-sm text-maze-muted [writing-mode:vertical-rl] tracking-widest">
           {t('scroll')}
         </span>
-      </motion.div>
+      </m.div>
 
     </section>
   )

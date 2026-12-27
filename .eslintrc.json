@@ -1,1 +1,18 @@
-{ "extends": "next/core-web-vitals" }
+{
+  "extends": "next/core-web-vitals",
+  "overrides": [
+    {
+      "files": ["app/(public)/**", "components/**"],
+      "excludedFiles": ["components/admin/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "paths": [{
+            "name": "framer-motion",
+            "importNames": ["motion"],
+            "message": "Public pages use `m` (components/motion/MotionProvider.tsx): `motion` puts the whole library into the first load."
+          }]
+        }]
+      }
+    }
+  ]
+}

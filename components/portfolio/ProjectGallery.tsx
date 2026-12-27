@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
@@ -87,7 +87,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
 
       <AnimatePresence>
         {open && index !== null && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -122,7 +122,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
               onClick={(e) => e.stopPropagation()}
             >
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={index}
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -146,7 +146,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
                     draggable={false}
                     className="object-contain select-none"
                   />
-                </motion.div>
+                </m.div>
               </AnimatePresence>
 
               {images.length > 1 && (
@@ -195,7 +195,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
                 ))}
               </div>
             )}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { m, useInView } from 'framer-motion'
 import type { SectionCountry } from '@/lib/geo/mapData'
 import { MAP_COLS, MAP_ROWS, toMap } from '@/lib/geo/projection'
 
@@ -101,7 +101,7 @@ export function WorldMapSection({ countries, heading, interaction }: Props) {
         {/* Header */}
         <div className="world-map-head mb-8 md:mb-12">
           <div className="reveal-mask">
-            <motion.h2
+            <m.h2
               ref={headingRef}
               initial={{ y: '135%' }}
               animate={inView ? { y: '0%' } : {}}
@@ -109,7 +109,7 @@ export function WorldMapSection({ countries, heading, interaction }: Props) {
               className="world-map-heading display-md text-maze-cream"
             >
               {heading}
-            </motion.h2>
+            </m.h2>
           </div>
         </div>
 

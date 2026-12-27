@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { STYLE_ART } from './styleArt'
 import { formatBrowserDate } from '@/lib/locale'
@@ -104,12 +104,12 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
         <h3 className="mt-6 text-[10px] uppercase tracking-[0.2em] text-maze-muted">{t('title')}</h3>
         {title ? (
-          <motion.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="mt-2">
+          <m.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="mt-2">
             <p className="line-clamp-2 break-words text-xl font-bold leading-tight text-maze-cream">{title}</p>
             {company && name && (
               <p className="mt-1 line-clamp-1 break-words text-[13px] text-maze-muted">{name}</p>
             )}
-          </motion.div>
+          </m.div>
         ) : (
           <Blank empty={t('empty')} className="mt-2" tall />
         )}
@@ -117,12 +117,12 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
         <dl className="mt-6 grid grid-cols-2 gap-x-4">
           <Field label={t('task')} wide>
             {task ? (
-              <motion.p
+              <m.p
                 initial={fadeIn} animate={{ opacity: 1 }} transition={fade}
                 className="line-clamp-4 whitespace-pre-line break-words"
               >
                 {task}
-              </motion.p>
+              </m.p>
             ) : (
               <Blank empty={t('empty')} lines={2} />
             )}
@@ -130,18 +130,18 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
           <Field label={t('services')} wide>
             {chosenServices.length > 0 ? (
-              <motion.ol initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="columns-2 gap-x-4">
+              <m.ol initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="columns-2 gap-x-4">
                 {chosenServices.map((s, i) => (
-                  <motion.li
+                  <m.li
                     key={s.id}
                     initial={rise} animate={risen} transition={quick}
                     className="flex gap-2 break-inside-avoid"
                   >
                     <span className="tabular-nums text-maze-muted">{String(i + 1).padStart(2, '0')}</span>
                     <span className="min-w-0 break-words">{s.label}</span>
-                  </motion.li>
+                  </m.li>
                 ))}
-              </motion.ol>
+              </m.ol>
             ) : (
               <Blank empty={t('empty')} short />
             )}
@@ -149,23 +149,23 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
           <Field label={t('style')}>
             {chosenStyles.length > 0 ? (
-              <motion.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade}>
+              <m.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade}>
                 <ul className="flex flex-wrap gap-1.5">
                   {chosenStyles.map((s) => (
-                    <motion.li
+                    <m.li
                       key={s.id} title={s.label}
                       initial={rise} animate={risen} transition={quick}
                       className="h-8 w-8 rounded border border-maze-border p-1 text-maze-cream"
                     >
                       {STYLE_ART[s.id]}
                       <span className="sr-only">{s.label}</span>
-                    </motion.li>
+                    </m.li>
                   ))}
                 </ul>
                 <p aria-hidden="true" className="mt-2 text-[11px] leading-snug text-maze-muted">
                   {chosenStyles.map((s) => s.label).join(' · ')}
                 </p>
-              </motion.div>
+              </m.div>
             ) : (
               <Placeholders empty={t('empty')} shape="h-8 w-8 rounded" />
             )}
@@ -173,10 +173,10 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
           <Field label={t('colors')}>
             {chosenPalettes.length > 0 ? (
-              <motion.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade}>
+              <m.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade}>
                 <ul className="flex flex-wrap gap-1.5">
                   {chosenPalettes.map((p) => (
-                    <motion.li
+                    <m.li
                       key={p.id} title={p.label}
                       initial={rise} animate={risen} transition={quick}
                       className="flex h-4 w-12 overflow-hidden rounded-full border border-maze-border"
@@ -185,13 +185,13 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
                         <span key={i} aria-hidden="true" className="flex-1" style={{ backgroundColor: hex }} />
                       ))}
                       <span className="sr-only">{p.label}</span>
-                    </motion.li>
+                    </m.li>
                   ))}
                 </ul>
                 <p aria-hidden="true" className="mt-2 text-[11px] leading-snug text-maze-muted">
                   {chosenPalettes.map((p) => p.label).join(' · ')}
                 </p>
-              </motion.div>
+              </m.div>
             ) : (
               <Placeholders empty={t('empty')} shape="h-4 w-12 rounded-full" />
             )}
@@ -199,9 +199,9 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
           <Field label={t('timeline')}>
             {data.timeline ? (
-              <motion.span key={data.timeline} initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="block">
+              <m.span key={data.timeline} initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="block">
                 {data.timeline}
-              </motion.span>
+              </m.span>
             ) : (
               <Blank empty={t('empty')} />
             )}
@@ -209,9 +209,9 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
           <Field label={t('budget')}>
             {data.budget ? (
-              <motion.span key={data.budget} initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="block">
+              <m.span key={data.budget} initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="block">
                 {data.budget}
-              </motion.span>
+              </m.span>
             ) : (
               <Blank empty={t('empty')} />
             )}
@@ -235,13 +235,13 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
               locus sigilli). Once the brief is sent, the stamp lands on it
               and the mark goes under the ink. */}
           <div aria-hidden="true" className="relative h-[72px] w-[72px] shrink-0">
-            <motion.span
+            <m.span
               className="absolute inset-0 flex items-center justify-center rounded-full border border-dashed border-maze-border text-[10px] tracking-[0.15em] text-maze-muted"
               animate={{ opacity: stamped && ready ? 0 : 1 }}
               transition={{ delay: stamped ? STAMP_DELAY + 0.1 : 0, duration: 0.12 }}
             >
               {t('seal')}
-            </motion.span>
+            </m.span>
             {stamped && ready && <Stamp label={t('stamp')} date={shortDate} />}
           </div>
         </div>
@@ -306,7 +306,7 @@ function Stamp({ label, date }: { label: string; date: string }) {
   const R      = 45
 
   return (
-    <motion.div
+    <m.div
       className="brief-stamp pointer-events-none absolute -inset-4 text-maze-cream"
       initial={reduce ? { opacity: 0, transform: 'rotate(-12deg) scale(1)' } : { opacity: 0, transform: 'rotate(-12deg) scale(1.3)' }}
       animate={{ opacity: 0.9, transform: 'rotate(-12deg) scale(1)' }}
@@ -327,6 +327,6 @@ function Stamp({ label, date }: { label: string; date: string }) {
           {date}
         </text>
       </svg>
-    </motion.div>
+    </m.div>
   )
 }

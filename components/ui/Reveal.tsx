@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { m, useInView, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 // Emil: strong ease-out for entering elements; ease-in-out for on-screen
@@ -43,7 +43,7 @@ export function Reveal({ children, className, delay = 0, y = 22, once = true, as
   const inView = useInView(ref, { once, margin: '-12% 0px' })
   const reduce = useReducedMotion()
   const show   = useRevealTrigger(inView)
-  const Tag    = (as === 'li' ? motion.li : motion.div) as typeof motion.div
+  const Tag    = (as === 'li' ? m.li : m.div) as typeof m.div
 
   return (
     <Tag
@@ -74,7 +74,7 @@ export function RevealImage({ children, className, delay = 0 }: {
   const show   = useRevealTrigger(inView)
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={reduce ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
       animate={show
@@ -84,6 +84,6 @@ export function RevealImage({ children, className, delay = 0 }: {
       className={cn('will-change-[clip-path]', className)}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

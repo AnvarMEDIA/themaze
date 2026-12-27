@@ -6,6 +6,7 @@ import {
 } from 'react'
 import toast from 'react-hot-toast'
 import { PreviewSwitches, SitePreview, type PreviewLang, type PreviewTheme } from './SitePreview'
+import { MotionProvider } from '@/components/motion/MotionProvider'
 import { WorldMapSection } from '@/components/home/WorldMapSection'
 import {
   COUNTRIES, countryByCode, countryDotsPath, sectionCountries,
@@ -390,43 +391,46 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
           {saved === null ? (
             <div className="h-[420px] animate-pulse" />
           ) : (
-            <WorldMapSection
-              countries={preview}
-              heading={copy[lang].heading}
-              interaction={{
-                className:      `map-edit ${pick ? 'is-pick' : hoverCode ? 'is-land' : ''}`,
-                onClick:        onMapClick,
-                onPointerMove:  onMapMove,
-                onPointerLeave: onMapLeave,
-                overlay: (
-                  <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-                    {/* The country under the pointer, in the admin's colour: what a click adds. */}
-                    {hoverCode && !has(hoverCode) && (
-                      <svg viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`} className="absolute inset-0 w-full h-full overflow-visible">
-                        <path
-                          d={countryDotsPath(hoverCode)}
-                          fill="none" stroke="#C8FF47" strokeOpacity={0.7} strokeWidth={0.5} strokeLinecap="round"
-                        />
-                      </svg>
-                    )}
-                    <div ref={tipRef} className="absolute" style={{ left: '-999%', top: 0 }}>
-                      {(pick || hoverCountry) && (
-                        <div className="ml-4 mt-4 whitespace-nowrap rounded-md bg-[#111] border border-[#252525] px-2.5 py-1.5 text-[11px] leading-none text-white shadow-lg">
-                          {pick ? (
-                            <span ref={tipTextRef} className="font-mono" />
-                          ) : hoverCountry && (
-                            <>
-                              {hoverCountry.ru}
-                              <span className="text-[#777]"> · {has(hoverCountry.code) ? 'уже на карте' : 'нажмите, чтобы добавить'}</span>
-                            </>
-                          )}
-                        </div>
+            // The section is the site's, and draws with the site's motion.
+            <MotionProvider>
+              <WorldMapSection
+                countries={preview}
+                heading={copy[lang].heading}
+                interaction={{
+                  className:      `map-edit ${pick ? 'is-pick' : hoverCode ? 'is-land' : ''}`,
+                  onClick:        onMapClick,
+                  onPointerMove:  onMapMove,
+                  onPointerLeave: onMapLeave,
+                  overlay: (
+                    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                      {/* The country under the pointer, in the admin's colour: what a click adds. */}
+                      {hoverCode && !has(hoverCode) && (
+                        <svg viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`} className="absolute inset-0 w-full h-full overflow-visible">
+                          <path
+                            d={countryDotsPath(hoverCode)}
+                            fill="none" stroke="#C8FF47" strokeOpacity={0.7} strokeWidth={0.5} strokeLinecap="round"
+                          />
+                        </svg>
                       )}
+                      <div ref={tipRef} className="absolute" style={{ left: '-999%', top: 0 }}>
+                        {(pick || hoverCountry) && (
+                          <div className="ml-4 mt-4 whitespace-nowrap rounded-md bg-[#111] border border-[#252525] px-2.5 py-1.5 text-[11px] leading-none text-white shadow-lg">
+                            {pick ? (
+                              <span ref={tipTextRef} className="font-mono" />
+                            ) : hoverCountry && (
+                              <>
+                                {hoverCountry.ru}
+                                <span className="text-[#777]"> · {has(hoverCountry.code) ? 'уже на карте' : 'нажмите, чтобы добавить'}</span>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ),
-              }}
-            />
+                  ),
+                }}
+              />
+            </MotionProvider>
           )}
         </SitePreview>
       </div>

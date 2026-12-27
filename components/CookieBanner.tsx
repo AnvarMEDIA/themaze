@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { EVENT, readConsent, setConsent, type ConsentValue } from '@/lib/consent'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -37,7 +37,7 @@ export function CookieBanner() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
@@ -70,7 +70,7 @@ export function CookieBanner() {
               {t('reject')}
             </button>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

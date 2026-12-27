@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, servicesJsonLd, faqJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/seo'
-import { TextReveal } from '@/components/ui/TextReveal'
+import { PageTitle } from '@/components/ui/PageTitle'
 import { SERVICE_SLUGS } from '@/lib/services'
 import { pick } from '@/lib/locale'
 
@@ -69,7 +69,7 @@ export default async function ServicesPage({ params: { locale } }: Props) {
       <div className="px-6 md:px-10 py-20 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto">
           <p className="label-sm text-maze-muted mb-6">{t('heroLabel')}</p>
-          <TextReveal as="h1" stagger className="display-md text-maze-cream max-w-2xl mb-8">{t('heroHeading')}</TextReveal>
+          <PageTitle className="display-md text-maze-cream max-w-2xl mb-8">{t('heroHeading')}</PageTitle>
           <p className="body-lg text-maze-muted max-w-xl">{t('heroSub')}</p>
         </div>
       </div>

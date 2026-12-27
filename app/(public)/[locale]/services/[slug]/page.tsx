@@ -12,7 +12,7 @@ import {
   homeCrumb,
 } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
-import { TextReveal } from '@/components/ui/TextReveal'
+import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
 import type { ProjectCategory } from '@/lib/types'
 import { SERVICE_SLUGS, isServiceSlug } from '@/lib/services'
@@ -142,7 +142,7 @@ export default async function ServiceClusterPage({ params }: Props) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-6">
             <div>
               <p className="label-sm text-maze-lime mb-4">{tLabels('service')}</p>
-              <TextReveal as="h1" stagger className="display-md text-maze-cream mb-4">{content.title}</TextReveal>
+              <PageTitle className="display-md text-maze-cream mb-4">{content.title}</PageTitle>
               <p className="heading-md text-maze-muted">{content.tagline}</p>
             </div>
             <div className="flex flex-col gap-4 lg:items-end lg:justify-end">

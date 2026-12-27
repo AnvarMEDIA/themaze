@@ -18,7 +18,7 @@
  */
 
 import { useRef } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 
@@ -136,7 +136,7 @@ export function LiquidButton({
       : {}
 
     return (
-      <motion.div
+      <m.div
         whileHover={shouldReduce ? undefined : { scale: 1.035, y: -2 }}
         whileTap={shouldReduce  ? undefined : { scale: 0.960, y:  0 }}
         transition={spring}
@@ -145,14 +145,14 @@ export function LiquidButton({
         <Link href={href} className={baseClass} {...linkProps}>
           {Inner}
         </Link>
-      </motion.div>
+      </m.div>
     )
   }
 
   const { type = 'button', disabled, onClick } = rest as AsButton
 
   return (
-    <motion.button
+    <m.button
       type={type}
       disabled={disabled}
       onClick={onClick}
@@ -162,6 +162,6 @@ export function LiquidButton({
       className={cn(baseClass, 'disabled:opacity-50 disabled:pointer-events-none')}
     >
       {Inner}
-    </motion.button>
+    </m.button>
   )
 }

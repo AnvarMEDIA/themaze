@@ -4,9 +4,10 @@
  * The site animates its content in. Framer Motion writes each element's
  * "before" state into the HTML the server sends
  * (style="opacity:0;transform:translateY(14px)") and a script then animates
- * out of it. The page template alone wraps every page that way, so with
- * scripts off a visitor got the header, the footer and an empty page between
- * them, for good.
+ * out of it, so with scripts off those parts would stay invisible for good.
+ * (The page as a whole, its heading and its first paragraph are not among
+ * them any more: they are visible as they arrive, see .rise-in in
+ * app/globals.css.)
  *
  * These rules put every such element in its finished state. They live in a
  * <noscript>, which a browser that runs scripts never reads as CSS: with
@@ -41,9 +42,8 @@ const POINTER_SCOPE = 'html:not(.native-cursor) body .noise'
 const PRESSABLE = ['button:enabled', 'summary', 'label[for]', 'select', '[role="button"]', '[data-cursor]', '.cursor-pointer']
 
 const CSS = [
-  // Everything that waits at opacity 0 for its entrance: the page wrapper
-  // (app/(public)/[locale]/template.tsx), <Reveal>, the sections' own
-  // motion elements, the marquee. Only inside <main>: the header's
+  // Everything that waits at opacity 0 for its entrance: <Reveal>, the
+  // sections' own motion elements, the marquee. Only inside <main>: the header's
   // scroll-progress line is also at 0, and that is where it rests.
   `${inPage(AT_ZERO)}{opacity:1!important}`,
 
@@ -51,8 +51,8 @@ const CSS = [
   // transform that is nobody's "before" state (the arrow that rests at
   // -45deg in the services list, a centring translate) is left alone:
   // an element that is both invisible and moved, and whatever rises
-  // through a .reveal-mask (headings, <TextReveal> words), which waits
-  // below the mask at full opacity.
+  // through a .reveal-mask (the section headings), which waits below the
+  // mask at full opacity.
   `${inPage([...AT_ZERO_AND_MOVED, '.reveal-mask>*'])}{transform:none!important}`,
 
   // <RevealImage> waits fully clipped.

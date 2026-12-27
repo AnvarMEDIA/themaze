@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
-import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { m, AnimatePresence, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { LangToggle } from '@/components/ui/LangToggle'
@@ -76,7 +76,7 @@ export function Navbar({ email, internship = false }: { email: string; internshi
 
   return (
     <>
-      <motion.header
+      <m.header
         className={cn(
           'fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color,backdrop-filter] duration-500',
           scrolled
@@ -116,7 +116,7 @@ export function Navbar({ email, internship = false }: { email: string; internshi
                     )}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="nav-pill"
                         className="absolute inset-0 rounded-full border border-maze-border bg-maze-cream/[0.06]"
                         transition={{ duration: 0.32, ease: EASE_OUT }}
@@ -174,17 +174,17 @@ export function Navbar({ email, internship = false }: { email: string; internshi
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
             >
-              <motion.span
+              <m.span
                 animate={menuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
                 className="block w-6 h-px bg-maze-cream origin-center"
               />
-              <motion.span
+              <m.span
                 animate={menuOpen ? { opacity: 0, x: -8 } : { opacity: 1, x: 0 }}
                 transition={{ duration: 0.15, ease: EASE_OUT }}
                 className="block w-4 h-px bg-maze-cream"
               />
-              <motion.span
+              <m.span
                 animate={menuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
                 className="block w-6 h-px bg-maze-cream origin-center"
@@ -194,17 +194,17 @@ export function Navbar({ email, internship = false }: { email: string; internshi
         </nav>
 
         {/* Scroll progress — only visible while header is in "scrolled" state */}
-        <motion.div
+        <m.div
           className="absolute bottom-0 left-0 right-0 h-px bg-maze-lime origin-left transition-opacity duration-300"
           style={{ scaleX: progressX, opacity: scrolled ? 1 : 0 }}
           aria-hidden="true"
         />
-      </motion.header>
+      </m.header>
 
       {/* Mobile Menu */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
             animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
             exit={{   opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
@@ -224,7 +224,7 @@ export function Navbar({ email, internship = false }: { email: string; internshi
                 const num    = String(i + 1).padStart(2, '0')
                 const active = activeHref === link.href
                 return (
-                  <motion.li
+                  <m.li
                     key={link.href}
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -254,12 +254,12 @@ export function Navbar({ email, internship = false }: { email: string; internshi
                         aria-hidden="true"
                       />
                     </Link>
-                  </motion.li>
+                  </m.li>
                 )
               })}
             </ul>
 
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.55, duration: 0.5, ease: EASE_OUT }}
@@ -288,8 +288,8 @@ export function Navbar({ email, internship = false }: { email: string; internshi
                 <AuroraFill />
                 {t('startProject')} ↗
               </Link>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>
@@ -310,6 +310,8 @@ function MazeLogo({ scrolled }: { scrolled: boolean }) {
       <img
         src="https://1jorjbbfajvf5rug.public.blob.vercel-storage.com/maze_logo.svg"
         alt="MAZE Studio"
+        width={136}
+        height={52}
         className="h-full w-auto object-contain"
         loading="eager"
         decoding="async"

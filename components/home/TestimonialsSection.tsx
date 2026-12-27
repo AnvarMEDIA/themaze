@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { m, useInView } from 'framer-motion'
 import Image from 'next/image'
 import type { Testimonial } from '@/lib/testimonials'
 import { localized } from '@/lib/locale'
@@ -27,23 +27,23 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
       <div className="max-w-[1440px] mx-auto">
         {/* Header */}
         <div className="mb-12 max-w-2xl">
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 8 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5 }}
             className="label-sm text-maze-muted mb-3"
           >
             {label}
-          </motion.p>
+          </m.p>
           <div className="reveal-mask">
-            <motion.h2
+            <m.h2
               initial={{ y: '135%' }}
               animate={inView ? { y: '0%' } : {}}
               transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1] }}
               className="display-md text-maze-cream"
             >
               {heading}
-            </motion.h2>
+            </m.h2>
           </div>
         </div>
 
@@ -57,7 +57,7 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
               ? t.author.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
               : '?'
             return (
-              <motion.figure
+              <m.figure
                 key={t.id}
                 initial={{ opacity: 0, y: 16 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -101,7 +101,7 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
                     {role && <p className="label-sm text-maze-muted mt-0.5">{role}</p>}
                   </div>
                 </figcaption>
-              </motion.figure>
+              </m.figure>
             )
           })}
         </div>

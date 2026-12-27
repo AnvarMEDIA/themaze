@@ -204,7 +204,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {children}
         </ThemeProvider>
-        {/* Google Tag Manager loader (afterInteractive). Yandex.Metrika
+        {/* Google Tag Manager loader (after the page has loaded). Yandex.Metrika
             & Vercel Analytics are still loaded by <Analytics /> in
             app/(public)/[locale]/layout.tsx — only after consent. */}
         <GoogleTagManager />

@@ -1,36 +1,44 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import Lenis from 'lenis'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useEffect } from 'react'
+import type Lenis from 'lenis'
 
-gsap.registerPlugin(ScrollTrigger)
-
+/**
+ * Smooth scrolling for a mouse wheel.
+ *
+ * Lenis smooths the wheel and leaves touch scrolling to the browser, so on a
+ * phone it only cost: the library (with GSAP, which did nothing here but
+ * call it every frame) was a third of the page's scripts. Now it is fetched
+ * after the page is up, and only where there is a mouse and the visitor has
+ * not asked for less motion.
+ */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null)
-
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    })
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    lenisRef.current = lenis
+    let lenis: Lenis | null = null
+    let frame = 0
+    let gone  = false
 
-    lenis.on('scroll', ScrollTrigger.update)
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000)
-    })
-    gsap.ticker.lagSmoothing(0)
+    import('lenis').then(({ default: LenisScroll }) => {
+      if (gone) return
+      lenis = new LenisScroll({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      })
+      const step = (time: number) => {
+        lenis?.raf(time)
+        frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    }).catch(() => { /* The page scrolls as the browser scrolls it. */ })
 
     return () => {
-      lenis.destroy()
-      gsap.ticker.remove((time) => {
-        lenis.raf(time * 1000)
-      })
+      gone = true
+      cancelAnimationFrame(frame)
+      lenis?.destroy()
     }
   }, [])
 

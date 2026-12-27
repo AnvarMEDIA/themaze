@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -27,7 +27,7 @@ export function MagneticButton({ children, className, strength = 0.3 }: Props) {
   const handleMouseLeave = () => setPos({ x: 0, y: 0 })
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -38,6 +38,6 @@ export function MagneticButton({ children, className, strength = 0.3 }: Props) {
       className={cn('inline-block', className)}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

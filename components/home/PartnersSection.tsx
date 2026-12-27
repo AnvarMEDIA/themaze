@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { m, useInView } from 'framer-motion'
 import Image from 'next/image'
 import type { Partner } from '@/lib/partners'
 
@@ -26,23 +26,23 @@ export function PartnersSection({ partners, label, heading }: Props) {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
           <div>
-            <motion.p
+            <m.p
               initial={{ opacity: 0, y: 8 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5 }}
               className="label-sm text-maze-muted mb-3"
             >
               {label}
-            </motion.p>
+            </m.p>
             <div className="reveal-mask">
-              <motion.h2
+              <m.h2
                 initial={{ y: '135%' }}
                 animate={inView ? { y: '0%' } : {}}
                 transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1] }}
                 className="heading-xl text-maze-cream"
               >
                 {heading}
-              </motion.h2>
+              </m.h2>
             </div>
           </div>
         </div>
@@ -50,7 +50,7 @@ export function PartnersSection({ partners, label, heading }: Props) {
         {/* Logo grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px border border-maze-border rounded-2xl overflow-hidden bg-maze-border">
           {partners.map((partner, i) => (
-            <motion.a
+            <m.a
               key={partner.id}
               href={partner.url ?? '#'}
               target={partner.url ? '_blank' : undefined}
@@ -77,7 +77,7 @@ export function PartnersSection({ partners, label, heading }: Props) {
                   {partner.name}
                 </span>
               )}
-            </motion.a>
+            </m.a>
           ))}
         </div>
       </div>

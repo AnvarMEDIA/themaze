@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { motion, useInView } from 'framer-motion'
+import { m, useInView } from 'framer-motion'
 
 export function ProcessSection() {
   const t      = useTranslations('process')
@@ -20,38 +20,38 @@ export function ProcessSection() {
         {/* Header */}
         <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <motion.p
+            <m.p
               initial={{ opacity: 0 }}
               animate={inView ? { opacity: 1 } : {}}
               className="label-sm text-maze-muted mb-4"
             >
               {t('label')}
-            </motion.p>
+            </m.p>
             <div className="reveal-mask">
-              <motion.h2
+              <m.h2
                 initial={{ y: '135%' }}
                 animate={inView ? { y: '0%' } : {}}
                 transition={{ duration: 0.9, ease: [0.19, 1, 0.22, 1] }}
                 className="display-md text-maze-cream"
               >
                 {t('heading')}
-              </motion.h2>
+              </m.h2>
             </div>
           </div>
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 10 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.3 }}
             className="body-lg text-maze-muted max-w-sm"
           >
             {t('sub')}
-          </motion.p>
+          </m.p>
         </div>
 
         {/* Steps */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0.5">
           {steps.map((step, i) => (
-            <motion.div
+            <m.div
               key={i}
               initial={{ opacity: 0, y: 40 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -69,7 +69,7 @@ export function ProcessSection() {
               </h3>
               <p className="body-lg text-maze-muted">{step.body}</p>
               <div className="absolute bottom-6 right-6 w-2 h-2 rounded-full bg-maze-border transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-maze-lime" />
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
