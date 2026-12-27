@@ -213,11 +213,8 @@ export async function inventory(): Promise<MdPage[]> {
     const m = msg(l)
     const add = (p: string, topic: Topic, title: string, description: string) =>
       pages.push({ path: p, locale: l, topic, title, description })
-    add('', 'studio', pick(l, {
-      en: 'MAZE — Branding & Design Studio in Tashkent, Uzbekistan',
-      ru: 'MAZE — брендинговая и дизайн-студия в Ташкенте',
-      uz: 'MAZE — Toshkentdagi brending va dizayn studiyasi',
-    }), pick(l, { en: SUMMARY_EN, ru: SUMMARY_RU, uz: SUMMARY_UZ }))
+    // The same title and first paragraph as the page itself.
+    add('', 'studio', `${m.hero.metaTitle} | MAZE Studio`, m.hero.subtitle)
     add('about', 'studio', m.aboutPage.metaTitle, m.aboutPage.metaDesc)
     add('contact', 'studio', m.contactPage.metaTitle, m.contactPage.metaDesc)
     add('brief', 'studio', m.brief.metaTitle, m.brief.metaDesc)

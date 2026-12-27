@@ -23,7 +23,7 @@ test('a word-by-word heading reads as words, not "Brandinganddesignforbusiness."
 test('the homepage heading is the whole phrase, not its first line', async ({ request }) => {
   // In the server's HTML, which is what crawlers and assistants read: the
   // rotating word shows its first value there.
-  for (const [path, phrase] of [['/', 'WE BUILD BOLD BRANDS'], ['/ru', 'МЫ СОЗДАЁМ СМЕЛЫЕ БРЕНДЫ'], ['/uz', 'BIZ YARATAMIZ DADIL BRENDLARNI']]) {
+  for (const [path, phrase] of [['/', 'Branding agency in Tashkent WE BUILD BOLD BRANDS'], ['/ru', 'Брендинговое агентство в Ташкенте МЫ СОЗДАЁМ СМЕЛЫЕ БРЕНДЫ'], ['/uz', 'Toshkentdagi brending agentligi BIZ YARATAMIZ DADIL BRENDLARNI']]) {
     const html = await (await request.get(path)).text()
     const h1s = html.match(/<h1[\s\S]*?<\/h1>/g) ?? []
     expect(h1s.length, path).toBe(1)

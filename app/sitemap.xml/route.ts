@@ -42,7 +42,7 @@ interface Entry {
  * since" and Google kept showing the September text of some of them.
  */
 const TEXT_CHANGED = {
-  home:     '2026-12-19', // the heading became the whole phrase
+  home:     '2026-12-27', // the heading and the first paragraph say what the studio is
   services: '2026-12-19', // rewritten 22 November; headings read as words 19 December
   about:    '2026-12-19',
   contact:  '2026-12-19',

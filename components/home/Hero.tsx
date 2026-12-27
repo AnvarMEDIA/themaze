@@ -57,13 +57,20 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
           it in the source, the dots included, and not under it. */}
       <div className="relative flex-1 flex flex-col justify-center px-6 md:px-10 pt-28 pb-10 max-w-[1440px] mx-auto w-full">
 
-        {/* Headline. The whole phrase is the page's one <h1> — "We build bold
-            brands" — where it used to be the first line alone ("WE BUILD"),
-            which is what search engines and assistants took as the page's
-            heading. Spans, not divs: an <h1> holds phrasing content. The
-            spaces between the parts keep the words apart in its text; in
+        {/* Headline. One <h1>: what the studio is, in small type, and the
+            slogan under it — "Branding agency in Tashkent. We build bold
+            brands". Search engines and assistants read all of it as the
+            page's heading. Spans, not divs: an <h1> holds phrasing content.
+            The spaces between the parts keep the words apart in its text; in
             the layout they collapse, so nothing moves. */}
         <h1 className="mb-10 space-y-1">
+          <motion.span
+            {...fadeUp(0.1)}
+            className="block pb-4 md:pb-6 text-sm md:text-lg font-semibold leading-snug text-maze-muted"
+          >
+            {t('kicker')}
+          </motion.span>
+          {' '}
           {/* Line 1 — full row */}
           <motion.span
             {...fadeUp(0.2)}
@@ -115,7 +122,7 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
           {...fadeUp(0.55)}
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-8"
         >
-          <p className="body-lg text-maze-muted max-w-sm leading-relaxed">
+          <p className="body-lg text-maze-muted max-w-xl leading-relaxed">
             {t('subtitle')}
           </p>
 

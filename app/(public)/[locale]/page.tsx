@@ -37,57 +37,45 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
+const KEYWORDS: Record<string, string[]> = {
+  uz: [
+    'brending studiya Toshkent',
+    'brending agentligi Oʻzbekiston',
+    'firma uslubi Toshkent',
+    'logotip yaratish',
+    'logotip dizayni Toshkent',
+    'brend neymingi',
+    'qadoq dizayni Oʻzbekiston',
+    'brendbuk',
+    'brend strategiyasi',
+    'dizayn studiya Toshkent',
+    'MAZE Studio',
+  ],
+  ru: [
+    'брендинг студия Ташкент',
+    'брендинговое агентство Узбекистан',
+    'фирменный стиль Ташкент',
+    'разработка логотипа',
+    'айдентика Ташкент',
+    'нейминг бренда Ташкент',
+    'упаковка дизайн Узбекистан',
+    'брендбук',
+    'визуальная идентичность',
+    'стратегия бренда Центральная Азия',
+    'дизайн студия Ташкент',
+    'MAZE Студия',
+  ],
+}
+
+// The title and the description live with the first screen's own texts
+// (messages, `hero`), where the page's Markdown twin reads them too.
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
-  if (locale === 'uz') {
-    return pageMeta({
-      locale,
-      title: 'MAZE — Toshkentdagi brending va dizayn studiyasi',
-      description:
-        'Toshkentdagi brending va dizayn studiyasi. Firma uslubi, logotip, neyming va brend strategiyasi — Oʻzbekiston va Markaziy Osiyo kompaniyalari uchun.',
-      keywords: [
-        'brending studiya Toshkent',
-        'brending agentligi Oʻzbekiston',
-        'firma uslubi Toshkent',
-        'logotip yaratish',
-        'logotip dizayni Toshkent',
-        'brend neymingi',
-        'qadoq dizayni Oʻzbekiston',
-        'brendbuk',
-        'brend strategiyasi',
-        'dizayn studiya Toshkent',
-        'MAZE Studio',
-      ],
-    })
-  }
-
-  if (locale === 'ru') {
-    return pageMeta({
-      locale,
-      title: 'MAZE — брендинговая и дизайн-студия в Ташкенте',
-      description:
-        'Премиальная брендинговая студия из Ташкента. Фирменные стили, логотипы, нейминг и стратегия бренда для компаний Узбекистана и Центральной Азии.',
-      keywords: [
-        'брендинг студия Ташкент',
-        'брендинговое агентство Узбекистан',
-        'фирменный стиль Ташкент',
-        'разработка логотипа',
-        'айдентика Ташкент',
-        'нейминг бренда Ташкент',
-        'упаковка дизайн Узбекистан',
-        'брендбук',
-        'визуальная идентичность',
-        'стратегия бренда Центральная Азия',
-        'дизайн студия Ташкент',
-        'MAZE Студия',
-      ],
-    })
-  }
-
+  const t = await getTranslations({ locale, namespace: 'hero' })
   return pageMeta({
     locale,
-    title: 'MAZE — Branding & Design Studio in Tashkent, Uzbekistan',
-    description:
-      'Premium branding and design studio in Tashkent. Bold brand identities, digital experiences and design systems for companies across Central Asia.',
+    title: t('metaTitle'),
+    description: t('metaDesc'),
+    keywords: KEYWORDS[locale],
   })
 }
 
