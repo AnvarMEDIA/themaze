@@ -51,9 +51,9 @@
     "viewAll": "Barcha ishlar"
   },
   "about": {
-    "label": "MAZE haqida",
+    "label": "MAZE Studio haqida",
     "heading": "Murakkabni tushunarli qilamiz.",
-    "body1": "MAZE — Toshkentdagi brending va dizayn studiyasi. Puxta oʻylangan labirint kabi, biz brendlarni murakkablikdan aniqlikka olib chiqamiz. Bozorlarni belgilaydigan, madaniyatni shakllantiradigan va auditoriyani oldinga yetaklaydigan firma uslublarini yaratamiz.",
+    "body1": "MAZE Studio — Toshkentdagi brending agentligi. Puxta oʻylangan labirint kabi, biz brendlarni murakkablikdan aniqlikka olib chiqamiz. Bozorlarni belgilaydigan, madaniyatni shakllantiradigan va auditoriyani oldinga yetaklaydigan firma uslublarini yaratamiz.",
     "body2": "Oʻzbekistonning yetakchi startaplaridan tortib Markaziy Osiyo bozorlariga chiqayotgan global brendlargacha — biz yangraydigan, yashaydigan va oʻsadigan vizual tillar yaratamiz.",
     "cta": "Bizning tariximiz",
     "stats": {
@@ -194,7 +194,7 @@
     "tagline": "Brending va dizayn studiyasi.\nToshkent, Oʻzbekiston.",
     "readyLabel": "Hamkorlikka tayyormisiz?",
     "rights": "Barcha huquqlar himoyalangan.",
-    "builtBy": "MAZE ishlab chiqqan",
+    "builtBy": "MAZE Studio ishlab chiqqan",
     "location": "Toshkent, Oʻzbekiston",
     "groups": {
       "Work": "Ishlar",
@@ -272,11 +272,11 @@
     "metaDesc": "MAZE Studio — Toshkentdagi brending va dizayn studiyasi. 2019-yildan beri firma uslublari, logotiplar, neyming va brend strategiyasini yaratamiz.",
     "heroLabel": "Studiya haqida",
     "heroHeading": "Brendlarni murakkablikdan aniqlikka olib boramiz.",
-    "heroSub": "MAZE — Toshkentdagi (Oʻzbekiston) brending va dizayn studiyasi. 2019-yildan beri butun Markaziy Osiyo va undan tashqaridagi startaplar, yirik kompaniyalar va madaniyat muassasalari uchun dadil firma uslublarini yaratib kelamiz.",
+    "heroSub": "MAZE Studio — Toshkentdagi (Oʻzbekiston) brending agentligi. 2019-yildan beri butun Markaziy Osiyo va undan tashqaridagi startaplar, yirik kompaniyalar va madaniyat muassasalari uchun dadil firma uslublarini yaratib kelamiz.",
     "statsAwards": "Mukofot",
     "storyHeading": "Bizning tariximiz",
-    "story1": "MAZE 2019-yilda Toshkentda bitta oddiy ishonch bilan tashkil topgan: Markaziy Osiyo brendlari jahon darajasidagi dizaynga loyiq. Oʻsha paytda mintaqadagi dizayn asosan taqlidiy edi — Gʻarb trendlaridan strategik maqsadsiz nusxa koʻchirardi.",
-    "story2": "MAZE boshqacha tamoyil asosida qurildi. Birinchi kundanoq qoidamiz shunday boʻldi: avval strategiya, keyin estetika; ishga kirishishdan oldin biznesni chuqur tushunish. Bu yondashuv tufayli Oʻzbekistonning eng shijoatli kompaniyalari ishonchini qozondik.",
+    "story1": "MAZE Studio 2019-yilda Toshkentda bitta oddiy ishonch bilan tashkil topgan: Markaziy Osiyo brendlari jahon darajasidagi dizaynga loyiq. Oʻsha paytda mintaqadagi dizayn asosan taqlidiy edi — Gʻarb trendlaridan strategik maqsadsiz nusxa koʻchirardi.",
+    "story2": "MAZE Studio boshqacha tamoyil asosida qurildi. Birinchi kundanoq qoidamiz shunday boʻldi: avval strategiya, keyin estetika; ishga kirishishdan oldin biznesni chuqur tushunish. Bu yondashuv tufayli Oʻzbekistonning eng shijoatli kompaniyalari ishonchini qozondik.",
     "story3": "Bugun ishlarimizni har kuni millionlab odamlar koʻradi — mahsulot etiketkalarida, ilovalarda, doʻkon vitrinalarida va shahar bilbordlarida. Biz ataylab kichik studiya boʻlib qolamiz: chin dildan gʻamxoʻrlik qila oladigan darajada kichik va katta miqyosda ishlay oladigan darajada tajribalimiz.",
     "valuesHeading": "Qadriyatlarimiz",
     "values": [
@@ -893,6 +893,7 @@
     "telegramLabel": "Telegram",
     "whatsappLabel": "WhatsApp",
     "locationLabel": "Manzil",
+    "hoursLabel": "Ish vaqti",
     "followUs": "Bizni kuzatib boring",
     "form": {
       "name": "Ism",
@@ -1223,12 +1224,12 @@
   },
   "internship": {
     "metaTitle": "Toshkentda grafik dizaynerlar uchun amaliyot",
-    "metaDesc": "MAZE brending studiyasida amaliyot: 3 oy, grafik dizayn va firma uslubi, Toshkentda gibrid format. Haq toʻlanmaydi, eng yaxshi amaliyotchilarga studiyada ish taklif qilamiz.",
+    "metaDesc": "MAZE Studio brending agentligida amaliyot: 3 oy, grafik dizayn va firma uslubi, Toshkentda gibrid format. Haq toʻlanmaydi, eng yaxshi amaliyotchilarga studiyada ish taklif qilamiz.",
     "label": "Amaliyot",
     "statusOpen": "Qabul ochiq",
     "statusClosed": "Qabul yopiq",
-    "heading": "MAZE studiyasida amaliyot",
-    "sub": "Brending studiyasi jamoasida uch oy: haqiqiy loyihalarda grafik dizayn va firma uslubi. Eng yaxshi amaliyotchilarga MAZE jamoasida qolishni taklif qilamiz.",
+    "heading": "MAZE Studio jamoasida amaliyot",
+    "sub": "Brending studiyasi jamoasida uch oy: haqiqiy loyihalarda grafik dizayn va firma uslubi. Eng yaxshi amaliyotchilarga MAZE Studio jamoasida qolishni taklif qilamiz.",
     "apply": "Ariza topshirish",
     "facts": [
       {
@@ -1291,7 +1292,7 @@
         "body": "Jamoa bilan birga haqiqiy loyihalarda uch oy."
       },
       {
-        "title": "MAZE jamoasida ish",
+        "title": "MAZE Studio jamoasida ish",
         "body": "Eng yaxshi amaliyotchilarga jamoadan joy taklif qilamiz."
       }
     ],
@@ -1311,7 +1312,7 @@
       "portfolioPlaceholder": "behance.net/username",
       "portfolioHint": "Behance, Dribbble, sayt yoki Google Diskdagi PDF: ruxsat soʻramasdan ochiladigan istalgan havola.",
       "about": "Oʻzingiz haqingizda",
-      "aboutPlaceholder": "Nimani oʻrgangansiz, nimalar qilgansiz, nega aynan MAZE",
+      "aboutPlaceholder": "Nimani oʻrgangansiz, nimalar qilgansiz, nega aynan MAZE Studio",
       "consent": "Ariza yuborib, <link>maxfiylik siyosatiga</link> rozilik bildirasiz.",
       "submit": "Arizani yuborish",
       "submitting": "Yuborilmoqda…"

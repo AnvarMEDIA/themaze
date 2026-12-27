@@ -60,10 +60,11 @@ export function categoryLabel(slug: string, locale = 'en'): string {
   return map[slug] ?? slug
 }
 
+/** The handle out of any way people write a Telegram contact: @name, name, t.me/name, a full link. */
+const telegramHandle = (val: string) => val.trim().replace(/^(https?:\/\/)?(www\.)?(t|telegram)\.me\//i, '').replace(/^@/, '').replace(/\/+$/, '')
+
 export function telegramHref(val: string): string {
-  if (!val) return '#'
-  if (val.startsWith('http')) return val
-  return `https://t.me/${val.replace('@', '')}`
+  return val ? `https://t.me/${telegramHandle(val)}` : '#'
 }
 
 /**
@@ -84,9 +85,7 @@ export function whatsappDisplay(val: string): string {
 }
 
 export function telegramDisplay(val: string): string {
-  if (!val) return '@mazestudio'
-  if (val.startsWith('http')) return `@${val.split('/').pop() ?? ''}`
-  return val.startsWith('@') ? val : `@${val}`
+  return val ? `@${telegramHandle(val)}` : ''
 }
 
 /** The Russian word for a count: pluralRu(5, 'страна', 'страны', 'стран') → 'стран'. */

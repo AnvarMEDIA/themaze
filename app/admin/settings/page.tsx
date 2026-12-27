@@ -125,7 +125,7 @@ export default function AdminSettingsPage() {
   const inputClass =
     'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
 
-  const groups: { title: string; fields: { key: keyof SiteSettings; label: string; placeholder: string; type?: string }[] }[] = [
+  const groups: { title: string; note?: string; fields: { key: keyof SiteSettings; label: string; placeholder: string; type?: string }[] }[] = [
     {
       title: 'Contact Information',
       fields: [
@@ -138,6 +138,9 @@ export default function AdminSettingsPage() {
     },
     {
       title: 'Location',
+      // The site takes the office from lib/company.ts, where the street, the
+      // hours and the map pin are confirmed and changed together.
+      note: 'Эти два поля на сайт сейчас не выводятся: везде показан только город. Улица, часы работы и карта появятся, когда владелец подтвердит адрес офиса (файл lib/company.ts).',
       fields: [
         { key: 'address',       label: 'City / Country', placeholder: 'Tashkent, Uzbekistan' },
         { key: 'addressDetail', label: 'Address detail',  placeholder: 'Mirzo Ulugbek district' },
@@ -177,6 +180,7 @@ export default function AdminSettingsPage() {
                 <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">{group.title}</h2>
               </div>
               <div className="p-5 space-y-4">
+                {group.note && <p className="text-xs leading-relaxed text-[#888]">{group.note}</p>}
                 {group.fields.map(({ key, label, placeholder, type }) => (
                   <div key={key}>
                     <label className="text-xs font-medium text-[#555] block mb-1.5">{label}</label>

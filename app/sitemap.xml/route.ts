@@ -44,8 +44,8 @@ interface Entry {
 const TEXT_CHANGED = {
   home:     '2026-12-27', // the heading and the first paragraph say what the studio is
   services: '2026-12-19', // rewritten 22 November; headings read as words 19 December
-  about:    '2026-12-19',
-  contact:  '2026-12-19',
+  about:    '2026-12-27', // the studio is named and described as on the homepage
+  contact:  '2026-12-27',
   brief:    '2026-11-11',
   privacy:  '2026-11-13',
   terms:    '2026-10-14',

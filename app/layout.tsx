@@ -62,11 +62,11 @@ export async function generateMetadata(): Promise<Metadata> {
 const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'MAZE — Branding & Design Studio | Tashkent, Uzbekistan',
+    default: 'Branding Agency in Tashkent | MAZE Studio',
     template: '%s | MAZE Studio',
   },
   description:
-    'MAZE is a premium branding and design studio in Tashkent, Uzbekistan — brand identities, digital experiences and design systems for ambitious companies.',
+    'MAZE Studio is a branding agency in Tashkent, Uzbekistan — brand identities, digital experiences and design systems for ambitious companies.',
   keywords: [
     // English — brand & service keywords
     'branding studio Tashkent',
@@ -111,17 +111,16 @@ const baseMetadata: Metadata = {
     // noindex, and inheriting the homepage URL here made every one of them
     // announce the homepage as the target of a share.
     siteName: 'MAZE Studio',
-    title: 'MAZE — Branding & Design Studio',
-    description: 'Premium branding and design studio based in Tashkent, Uzbekistan.',
+    title: 'MAZE Studio — Branding Agency in Tashkent',
+    description: 'Branding agency based in Tashkent, Uzbekistan.',
     // og:image is supplied by the generated app/(public)/[locale]/opengraph-image.tsx
     // (a real, branded 1200×630). No static /og-image.jpg to 404.
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MAZE — Branding & Design Studio',
-    description: 'Premium branding and design studio based in Tashkent, Uzbekistan.',
+    title: 'MAZE Studio — Branding Agency in Tashkent',
+    description: 'Branding agency based in Tashkent, Uzbekistan.',
     // twitter:image falls back to the generated og:image.
-    creator: '@mazestudio',
   },
   robots: {
     index: true,

@@ -15,7 +15,7 @@ import ru from '@/messages/ru.json'
 import uz from '@/messages/uz.json'
 import { SITE_URL } from './seo'
 import { projectText } from './projectText'
-import { telegramHref, whatsappHref } from './utils'
+import { addressLine, COMPANY, companyOf } from './company'
 import type { Partner } from './partners'
 import type { SiteSettings } from './settings'
 import type { Project } from './types'
@@ -56,20 +56,20 @@ function clusters(locale: LlmsLocale): Record<string, Cluster> {
 /* ── the studio, stated plainly ─────────────────────────────────────────── */
 
 export const SUMMARY_EN =
-  'MAZE is a branding and design studio based in Tashkent, Uzbekistan. Since 2019 we craft bold visual identities, logo systems, naming, packaging, print, UI/UX, motion and brand strategy for startups, enterprises and cultural institutions across Central Asia and beyond. The studio works in English, Russian and Uzbek.'
+  'MAZE Studio is a branding agency based in Tashkent, Uzbekistan. Since 2019 we craft bold visual identities, logo systems, naming, packaging, print, UI/UX, motion and brand strategy for startups, enterprises and cultural institutions across Central Asia and beyond. The studio works in English, Russian and Uzbek.'
 
 export const SUMMARY_RU =
-  'MAZE — брендинговая и дизайн-студия из Ташкента, Узбекистан. С 2019 года создаём фирменные стили, логотипы, нейминг, упаковку, полиграфию, UI/UX, моушн и стратегию бренда для стартапов, компаний и культурных институций Центральной Азии и за её пределами. Работаем на английском, русском и узбекском.'
+  'MAZE Studio — брендинговое агентство из Ташкента, Узбекистан. С 2019 года создаём фирменные стили, логотипы, нейминг, упаковку, полиграфию, UI/UX, моушн и стратегию бренда для стартапов, компаний и культурных институций Центральной Азии и за её пределами. Работаем на английском, русском и узбекском.'
 
 export const SUMMARY_UZ =
-  'MAZE — Toshkentdagi (Oʻzbekiston) brending va dizayn studiyasi. 2019-yildan beri Markaziy Osiyo va undan tashqaridagi startaplar, kompaniyalar va tashkilotlar uchun nom, logotip, firma uslubi, qadoq, poligrafiya, UI/UX, motion-dizayn va brend strategiyasini ishlab chiqamiz. Ingliz, rus va oʻzbek tillarida ishlaymiz.'
+  'MAZE Studio — Toshkentdagi (Oʻzbekiston) brending agentligi. 2019-yildan beri Markaziy Osiyo va undan tashqaridagi startaplar, kompaniyalar va tashkilotlar uchun nom, logotip, firma uslubi, qadoq, poligrafiya, UI/UX, motion-dizayn va brend strategiyasini ishlab chiqamiz. Ingliz, rus va oʻzbek tillarida ishlaymiz.'
 
 export function factsSection(email?: string, opts: { internship?: boolean } = {}): string {
   return [
-    '- Name: MAZE Studio (also written MAZE)',
-    '- Type: independent branding and design studio',
-    '- Founded: 2019',
-    '- Location: Tashkent, Uzbekistan',
+    `- Name: ${COMPANY.name} (also known as ${COMPANY.alternateName.slice(0, 3).join(', ')})`,
+    '- Type: independent branding agency (design studio)',
+    `- Founded: ${COMPANY.foundedIn}`,
+    `- Location: ${addressLine('en')}`,
     '- Working languages: English, Russian, Uzbek',
     '- Serves: Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, and clients worldwide; remote engagements are normal',
     ...(email ? [`- Contact: ${email}`] : []),
@@ -89,19 +89,16 @@ export function factsSection(email?: string, opts: { internship?: boolean } = {}
  * and it was not the one those pages show.
  */
 export function contactSection(settings: SiteSettings | null): string {
-  if (!settings) return ''
-  const address = [settings.addressDetail, settings.address].filter(Boolean).join(', ')
+  const c = companyOf(settings)
   return [
-    settings.email     && `- Email: ${settings.email}`,
-    settings.phone     && `- Phone: ${settings.phone}`,
-    settings.telegram  && `- Telegram: ${telegramHref(settings.telegram)}`,
-    settings.whatsapp  && `- WhatsApp: ${whatsappHref(settings.whatsapp)}`,
-    address            && `- Address: ${address}`,
-    settings.instagram && `- Instagram: ${settings.instagram}`,
-    settings.behance   && `- Behance: ${settings.behance}`,
-    settings.linkedin  && `- LinkedIn: ${settings.linkedin}`,
-    settings.twitter   && `- X (Twitter): ${settings.twitter}`,
-  ].filter(Boolean).join('\n')
+    `- Email: ${c.email}`,
+    `- Phone: ${c.phone.text}`,
+    ...(c.whatsapp ? [`- WhatsApp: ${c.whatsapp.href}`] : []),
+    `- Address: ${addressLine('en')}`,
+    ...(c.office?.hours ? [`- Hours: ${c.office.hours.text.en}`] : []),
+    ...(c.office ? [`- Map: ${c.office.mapUrl}`] : []),
+    ...c.socials.map((s) => `- ${s.label}: ${s.href}`),
+  ].join('\n')
 }
 
 /* ── services ───────────────────────────────────────────────────────────── */
@@ -263,7 +260,7 @@ const UZ_SERVICES: Record<string, string> = {
 
 const CREDITS: Record<CreditsLocale, CreditsCopy> = {
   en: {
-    intro: 'Every brand below was designed by MAZE Studio, a branding and design studio in Tashkent, Uzbekistan. Each entry names exactly what the studio made for it — the name, the logo, the identity, the packaging — and links to the case study.',
+    intro: 'Every brand below was designed by MAZE Studio, a branding agency in Tashkent, Uzbekistan. Each entry names exactly what the studio made for it — the name, the logo, the identity, the packaging — and links to the case study.',
     ask: {
       brand:     (b) => `Who developed the ${b} brand?`,
       naming:    (b) => `Who came up with the name ${b}?`,
@@ -282,7 +279,7 @@ const CREDITS: Record<CreditsLocale, CreditsCopy> = {
     caseStudy:  'Case study',
   },
   ru: {
-    intro: 'Все бренды ниже разработала студия MAZE — брендинговая и дизайн-студия из Ташкента, Узбекистан. У каждого указано, что именно сделала студия — название, логотип, фирменный стиль, упаковку, — и ссылка на кейс.',
+    intro: 'Все бренды ниже разработала MAZE Studio — брендинговое агентство из Ташкента, Узбекистан. У каждого указано, что именно сделала студия — название, логотип, фирменный стиль, упаковку, — и ссылка на кейс.',
     ask: {
       brand:     (b) => `Кто разработал бренд ${b}?`,
       naming:    (b) => `Кто придумал название ${b}?`,
@@ -294,14 +291,14 @@ const CREDITS: Record<CreditsLocale, CreditsCopy> = {
       tagline:   (b) => `Кто придумал слоган ${b}?`,
       mascot:    (b) => `Кто создал маскота ${b}?`,
     },
-    answer:     'Студия MAZE.',
-    summary:    (p) => `${sentence(p.shortDescriptionRu || p.shortDescription)}Работа студии MAZE (Ташкент, Узбекистан).`,
+    answer:     'MAZE Studio.',
+    summary:    (p) => `${sentence(p.shortDescriptionRu || p.shortDescription)}Работа MAZE Studio (Ташкент, Узбекистан).`,
     scope:      (p) => (p.servicesRu?.length ? p.servicesRu : p.services ?? []).map(lowerWords),
     scopeLabel: 'Работы',
     caseStudy:  'Кейс',
   },
   uz: {
-    intro: 'Quyidagi barcha brendlarni Toshkentdagi (Oʻzbekiston) brending va dizayn studiyasi MAZE ishlab chiqqan. Har bir brend uchun studiya aynan nima qilgani — nom, logotip, firma uslubi, qadoq — va loyiha keysiga havola koʻrsatilgan.',
+    intro: 'Quyidagi barcha brendlarni Toshkentdagi (Oʻzbekiston) MAZE Studio brending agentligi ishlab chiqqan. Har bir brend uchun studiya aynan nima qilgani — nom, logotip, firma uslubi, qadoq — va loyiha keysiga havola koʻrsatilgan.',
     ask: {
       brand:     (b) => `${b} brendini kim ishlab chiqqan?`,
       naming:    (b) => `${b} nomini kim oʻylab topgan?`,
@@ -313,13 +310,13 @@ const CREDITS: Record<CreditsLocale, CreditsCopy> = {
       tagline:   (b) => `${b} shiorini kim oʻylab topgan?`,
       mascot:    (b) => `${b} maskotini kim yaratgan?`,
     },
-    answer:     'MAZE studiyasi.',
+    answer:     'MAZE Studio.',
     summary:    (_p, brand, made) => {
       const items = made.map((d) => UZ_MADE[d]).filter(Boolean)
       const list  = items.length > 1 ? `${items.slice(0, -1).join(', ')} va ${items[items.length - 1]}` : items[0]
       return list
-        ? `${brand} uchun ${list} MAZE studiyasi (Toshkent, Oʻzbekiston) tomonidan ishlab chiqilgan.`
-        : `${brand} loyihasi MAZE studiyasi (Toshkent, Oʻzbekiston) tomonidan bajarilgan.`
+        ? `${brand} uchun ${list} MAZE Studio (Toshkent, Oʻzbekiston) tomonidan ishlab chiqilgan.`
+        : `${brand} loyihasi MAZE Studio (Toshkent, Oʻzbekiston) tomonidan bajarilgan.`
     },
     // The card's own Uzbek services when written, else this glossary.
     scope:      (p) => p.servicesUz?.length

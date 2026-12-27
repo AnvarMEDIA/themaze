@@ -156,7 +156,7 @@ test('the Uzbek Markdown pages answer and link to the other languages', async ({
   const llms = await (await request.get('/llms.txt')).text()
   expect(llms).toContain('## Xizmatlar')
   expect(llms).toContain('https://www.maze.uz/uz/services/print.md')
-  const uzbekPart = llms.slice(llms.indexOf('> MAZE — Toshkent'), llms.indexOf('## Facts')) + llms.slice(llms.indexOf('## Xizmatlar'), llms.indexOf('## Portfolio'))
+  const uzbekPart = llms.slice(llms.indexOf('> MAZE Studio — Toshkent'), llms.indexOf('## Facts')) + llms.slice(llms.indexOf('## Xizmatlar'), llms.indexOf('## Portfolio'))
   expect(uzbekPart.length).toBeGreaterThan(500)
   expect(APOSTROPHE_IN_WORD.test(uzbekPart)).toBe(false)
 })

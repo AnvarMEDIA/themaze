@@ -31,7 +31,8 @@ import { getTeam } from '@/lib/team'
 import { getPartners } from '@/lib/partners'
 import { getHomeStats } from '@/lib/homeStatsStore'
 import { getInternshipSettings } from '@/lib/internshipStore'
-import { categoryLabel, telegramHref, whatsappHref, whatsappDisplay, slugify, VALID_CATEGORIES } from '@/lib/utils'
+import { categoryLabel, slugify, VALID_CATEGORIES } from '@/lib/utils'
+import { addressLine, companyOf } from '@/lib/company'
 import { imageAlt } from '@/lib/projectMeta'
 import { SUMMARY_EN, SUMMARY_RU, SUMMARY_UZ, creditBlock, madeFor } from '@/lib/llms'
 import { SITE_LOCALES, LANGUAGE_NAME, localized, pick, type SiteLocale } from '@/lib/locale'
@@ -285,21 +286,19 @@ async function about(page: MdPage): Promise<string> {
 
 async function contact(page: MdPage): Promise<string> {
   const l = page.locale, m = msg(l).contactPage, w = W[l]
-  const s = await settingsOf()
-  const rows = s ? [
-    s.email && `${m.emailLabel}: ${s.email}`,
-    s.phone && `${m.phoneLabel}: ${s.phone}`,
-    s.telegram && `${m.telegramLabel}: ${telegramHref(s.telegram)}`,
-    s.whatsapp && `${m.whatsappLabel}: ${whatsappDisplay(s.whatsapp)} (${whatsappHref(s.whatsapp)})`,
-    (s.address || s.addressDetail) && `${m.locationLabel}: ${[s.addressDetail, s.address].filter(Boolean).join(', ')}`,
-    s.instagram && `Instagram: ${s.instagram}`,
-    s.behance && `Behance: ${s.behance}`,
-    s.linkedin && `LinkedIn: ${s.linkedin}`,
-  ].filter(Boolean) as string[] : []
+  const c = companyOf(await settingsOf())
+  const rows = [
+    `${m.emailLabel}: ${c.email}`,
+    `${m.phoneLabel}: ${c.phone.text}`,
+    ...(c.whatsapp ? [`${m.whatsappLabel}: ${c.whatsapp.text} (${c.whatsapp.href})`] : []),
+    `${m.locationLabel}: ${addressLine(l)}${c.office ? ` (${c.office.mapUrl})` : ''}`,
+    ...(c.office?.hours ? [`${m.hoursLabel}: ${pick(l, c.office.hours.text)}`] : []),
+    ...c.socials.map((x) => `${x.label}: ${x.href}`),
+  ]
   return doc(
     header(page),
     `${line(m.heading)}\n\n${t(m.sub)}`,
-    rows.length ? `## ${w.contacts}\n\n${list(rows)}` : '',
+    `## ${w.contacts}\n\n${list(rows)}`,
     `## ${w.form}\n\n${list([link(w.form, htmlUrl(l, 'contact')), link(w.brief, htmlUrl(l, 'brief'))])}`,
     footer(l),
   )
@@ -454,7 +453,7 @@ const NAV_ALL = `${NAV.en}\n\n${NAV.ru}\n\n${NAV.uz}`
 const TOPICS: Record<Exclude<Topic, 'legal'> | 'legal', { en: string; ru: string; uz: string; file: string; about: { en: string; ru: string } }> = {
   services:  { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar', file: 'maps/services', about: { en: 'what each service is, how the work goes, what you get, what timing and price depend on, common questions', ru: 'что входит в каждую услугу, как идёт работа, что вы получаете, от чего зависят сроки и цена, частые вопросы' } },
   portfolio: { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio', file: 'maps/portfolio', about: { en: 'every published project: client, what the studio made, case study', ru: 'все опубликованные проекты: клиент, что сделала студия, кейс' } },
-  studio:    { en: 'Studio', ru: 'Студия', uz: 'Studiya', file: 'maps/studio', about: { en: 'who the studio is, team, contacts, how to start a project, internship', ru: 'кто такие MAZE, команда, контакты, как начать проект, стажировка' } },
+  studio:    { en: 'Studio', ru: 'Студия', uz: 'Studiya', file: 'maps/studio', about: { en: 'who the studio is, team, contacts, how to start a project, internship', ru: 'кто такие MAZE Studio, команда, контакты, как начать проект, стажировка' } },
   legal:     { en: 'Legal', ru: 'Документы', uz: 'Hujjatlar', file: 'maps/studio', about: { en: 'privacy, terms, cookies', ru: 'конфиденциальность, условия, cookie' } },
 }
 

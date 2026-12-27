@@ -4,16 +4,13 @@ import type { TeamMember } from './team'
 import type { Testimonial } from './testimonials'
 import { localized, pick, siteLocale } from './locale'
 import { projectText } from './projectText'
+import { COMPANY, companyOf, OFFICE, type Office } from './company'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'
 
 export const CONTEXT = 'https://schema.org'
 export const ORG_ID  = `${SITE_URL}/#organization`
 export const SITE_ID = `${SITE_URL}/#website`
-
-// Real, hosted logo (Vercel Blob) used site-wide. `${SITE_URL}/logo.svg`
-// is not served, so entity/knowledge-graph references must use this URL.
-const LOGO_URL = 'https://1jorjbbfajvf5rug.public.blob.vercel-storage.com/maze_logo.svg'
 
 function localePath(locale: string, path = ''): string {
   const base = locale === 'en' ? SITE_URL : `${SITE_URL}/${locale}`
@@ -22,30 +19,37 @@ function localePath(locale: string, path = ''): string {
 
 /* ── Organization ──────────────────────────────────────────────────────── */
 
-export function organizationJsonLd(settings: SiteSettings | null) {
-  const sameAs = [
-    settings?.instagram,
-    settings?.behance,
-    settings?.linkedin,
-    settings?.twitter,
-  ].filter((v): v is string => typeof v === 'string' && v.length > 0)
+/** The studio's address as schema.org has it: the city, and the street once the office is confirmed. */
+function postalAddress(office: Office | null) {
+  return {
+    '@type': 'PostalAddress',
+    ...(office ? { streetAddress: office.street.en } : {}),
+    addressLocality: COMPANY.city.en,
+    addressRegion:   COMPANY.city.en,
+    ...(office?.postalCode ? { postalCode: office.postalCode } : {}),
+    addressCountry:  COMPANY.country,
+  }
+}
+
+export function organizationJsonLd(settings: SiteSettings | null, office: Office | null = OFFICE) {
+  const company = companyOf(settings, office)
 
   return {
     '@context': CONTEXT,
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: 'MAZE Studio',
-    alternateName: ['MAZE', 'MAZE Branding Studio', 'MAZE Design Studio'],
+    name: COMPANY.name,
+    alternateName: COMPANY.alternateName,
     description:
-      'Premium branding and design studio based in Tashkent, Uzbekistan. We craft bold brand identities, logo systems, naming, packaging, and strategic design for ambitious companies across Central Asia.',
+      'Branding agency based in Tashkent, Uzbekistan. We craft bold brand identities, logo systems, naming, packaging, and strategic design for ambitious companies across Central Asia.',
     url: SITE_URL,
     logo: {
       '@type': 'ImageObject',
-      url: LOGO_URL,
+      url: COMPANY.logo,
       width: 200,
       height: 60,
     },
-    foundingDate: '2019',
+    foundingDate: String(COMPANY.foundedIn),
     slogan: 'We navigate brands through complexity to clarity.',
     // Topics the studio is authoritative on — helps AI answer engines and
     // knowledge graphs understand what MAZE can be cited for.
@@ -60,28 +64,18 @@ export function organizationJsonLd(settings: SiteSettings | null) {
     // organisation, which is the property an assistant reads when asked
     // whether a studio can run a project in Russian.
     knowsLanguage: ['en', 'ru', 'uz'],
-    email:     settings?.email    || 'go@themaze.uz',
-    telephone: settings?.phone    || undefined,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: settings?.address?.split(',')[0]?.trim() || 'Tashkent',
-      addressRegion:   'Tashkent',
-      addressCountry:  'UZ',
-      ...(settings?.addressDetail ? { streetAddress: settings.addressDetail } : {}),
-    },
+    email:     company.email,
+    telephone: company.phone.text,
+    address:   postalAddress(office),
     contactPoint: {
       '@type': 'ContactPoint',
-      email:            settings?.email || 'go@themaze.uz',
-      telephone:        settings?.phone || undefined,
+      email:            company.email,
+      telephone:        company.phone.text,
       contactType:      'customer service',
       areaServed:       ['UZ', 'KZ', 'KG', 'TJ', 'TM', 'AZ', 'GE'],
       availableLanguage: ['English', 'Russian', 'Uzbek'],
     },
-    sameAs: sameAs.length ? sameAs : [
-      'https://www.instagram.com/maze.uz',
-      'https://www.behance.net/mazestudio',
-      'https://www.linkedin.com/company/mazestudio',
-    ],
+    sameAs: company.sameAs,
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Branding & Design Services',
@@ -107,27 +101,25 @@ export function organizationJsonLd(settings: SiteSettings | null) {
  * Organization graph; sharing the @id lets Google merge them so we
  * still get the rich knowledge panel.
  */
-export function localBusinessJsonLd(settings: SiteSettings | null) {
-  const sameAs = [
-    settings?.instagram,
-    settings?.behance,
-    settings?.linkedin,
-    settings?.twitter,
-  ].filter((v): v is string => typeof v === 'string' && v.length > 0)
+export function localBusinessJsonLd(settings: SiteSettings | null, office: Office | null = OFFICE) {
+  const company = companyOf(settings, office)
 
   return {
     '@context': CONTEXT,
     '@type': ['LocalBusiness', 'ProfessionalService'],
     '@id': `${SITE_URL}/#localbusiness`,
-    name: 'MAZE Studio',
+    name: COMPANY.name,
+    alternateName: COMPANY.alternateName,
     description:
-      'Premium branding and design studio in Tashkent — brand identity, logo design, naming, packaging and digital products.',
+      'Branding agency in Tashkent — brand identity, logo design, naming, packaging and digital products.',
     url: SITE_URL,
-    image: LOGO_URL,
-    telephone: settings?.phone || undefined,
-    email:     settings?.email || 'go@themaze.uz',
+    // A work of the studio in a raster format; Google does not take an SVG here.
+    image: `${SITE_URL}${COMPANY.image}`,
+    logo:  COMPANY.logo,
+    telephone: company.phone.text,
+    email:     company.email,
     priceRange: '$$',
-    foundingDate: '2019',
+    foundingDate: String(COMPANY.foundedIn),
     areaServed: [
       { '@type': 'Country', name: 'Uzbekistan'   },
       { '@type': 'Country', name: 'Kazakhstan'   },
@@ -135,25 +127,20 @@ export function localBusinessJsonLd(settings: SiteSettings | null) {
       { '@type': 'Country', name: 'Tajikistan'   },
       { '@type': 'Country', name: 'Turkmenistan' },
     ],
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: settings?.address?.split(',')[0]?.trim() || 'Tashkent',
-      addressRegion:   'Tashkent',
-      addressCountry:  'UZ',
-      ...(settings?.addressDetail ? { streetAddress: settings.addressDetail } : {}),
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude:  41.2995,
-      longitude: 69.2401,
-    },
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens:     '10:00',
-      closes:    '19:00',
-    },
-    sameAs: sameAs.length ? sameAs : undefined,
+    address: postalAddress(office),
+    // The pin and the hours only when they are known: the city's centre and
+    // a guess at a working week used to stand here.
+    ...(office?.geo ? { geo: { '@type': 'GeoCoordinates', ...office.geo } } : {}),
+    ...(office ? { hasMap: office.mapUrl } : {}),
+    ...(office?.hours ? {
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: office.hours.days,
+        opens:     office.hours.opens,
+        closes:    office.hours.closes,
+      },
+    } : {}),
+    sameAs: company.sameAs,
     parentOrganization: { '@id': ORG_ID },
   }
 }
@@ -187,8 +174,8 @@ export function websiteJsonLd() {
     '@type': 'WebSite',
     '@id': SITE_ID,
     url: SITE_URL,
-    name: 'MAZE Studio',
-    description: 'Branding & Design Studio — Tashkent, Uzbekistan',
+    name: COMPANY.name,
+    description: 'Branding agency in Tashkent, Uzbekistan',
     publisher: { '@id': ORG_ID },
     inLanguage: ['en', 'ru', 'uz'],
     // NOTE: no `potentialAction`/SearchAction. It declared
@@ -474,7 +461,7 @@ export function postJsonLd(
     inLanguage: locale,
     author: {
       '@type': 'Person',
-      name: post.author || 'MAZE Studio',
+      name: post.author || COMPANY.name,
       url: SITE_URL,
     },
     publisher: { '@id': ORG_ID },
@@ -604,9 +591,9 @@ export function internshipJsonLd(input: {
     hiringOrganization: {
       '@type': 'Organization',
       '@id': ORG_ID,
-      name: 'MAZE Studio',
+      name: COMPANY.name,
       sameAs: SITE_URL,
-      logo: LOGO_URL,
+      logo: COMPANY.logo,
     },
     jobLocation: {
       '@type': 'Place',

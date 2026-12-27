@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { ContactForm } from '@/components/contact/ContactForm'
 import { getSettings } from '@/lib/settings'
-import { telegramHref, telegramDisplay, whatsappDisplay, whatsappHref } from '@/lib/utils'
+import { addressLine, companyOf } from '@/lib/company'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, contactPageJsonLd, homeCrumb } from '@/lib/jsonLd'
-import { pageMeta } from '@/lib/seo'
+import { pageMeta, SITE_URL } from '@/lib/seo'
 import { Reveal } from '@/components/ui/Reveal'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
@@ -36,39 +36,23 @@ export default async function ContactPage({ params: { locale }, searchParams }: 
     getSettings(),
   ])
 
-  const email    = settings.email    || 'go@themaze.uz'
-  const phone    = settings.phone    || '+998 99 999 99 99'
-  const telegram = settings.telegram || '@mazestudio'
-  const address  = settings.address  || 'Tashkent, Uzbekistan'
-
-  // WhatsApp only when there is a number: no made-up fallback for a chat.
-  const whatsapp = settings.whatsapp
+  const { email, phone, telegram, whatsapp, office, socials } = companyOf(settings)
 
   const info = [
-    { key: 'emailLabel',    value: email,                      href: `mailto:${email}` },
-    { key: 'phoneLabel',    value: phone,                      href: `tel:${phone.replace(/\s/g, '')}` },
-    { key: 'telegramLabel', value: telegramDisplay(telegram),  href: telegramHref(telegram) },
-    ...(whatsapp ? [{ key: 'whatsappLabel', value: whatsappDisplay(whatsapp), href: whatsappHref(whatsapp) }] : []),
-    { key: 'locationLabel', value: address,                    href: null },
+    { key: 'emailLabel',    value: email,         href: `mailto:${email}` },
+    { key: 'phoneLabel',    value: phone.text,    href: phone.href },
+    { key: 'telegramLabel', value: telegram.text, href: telegram.href },
+    // WhatsApp only when there is a number: no made-up fallback for a chat.
+    ...(whatsapp ? [{ key: 'whatsappLabel', value: whatsapp.text, href: whatsapp.href }] : []),
+    // The street, the map and the hours come together, once the office's
+    // address is confirmed (lib/company.ts); until then only the city.
+    { key: 'locationLabel', value: addressLine(locale), href: office?.mapUrl ?? null },
+    ...(office?.hours ? [{ key: 'hoursLabel', value: pick(locale, office.hours.text), href: null }] : []),
   ]
 
-  const socials = [
-    settings.instagram && { label: 'Instagram', href: settings.instagram },
-    settings.behance   && { label: 'Behance',   href: settings.behance   },
-    settings.linkedin  && { label: 'LinkedIn',  href: settings.linkedin  },
-    settings.telegram  && { label: 'Telegram',  href: telegramHref(telegram) },
-    settings.twitter   && { label: 'Twitter / X', href: settings.twitter },
-  ].filter(Boolean) as { label: string; href: string }[]
-
-  // Fallback if no settings configured
-  const displaySocials = socials.length > 0 ? socials : [
-    { label: 'Instagram', href: 'https://instagram.com/mazestudio' },
-    { label: 'Behance',   href: 'https://behance.net/mazestudio' },
-    { label: 'LinkedIn',  href: 'https://linkedin.com/company/mazestudio' },
-  ]
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
-    { name: pick(locale, { en: 'Contact', ru: 'Контакты', uz: 'Aloqa' }), url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/contact` },
+    { name: pick(locale, { en: 'Contact', ru: 'Контакты', uz: 'Aloqa' }), url: `${SITE_URL}${locale === 'en' ? '' : '/' + locale}/contact` },
   ])
 
   return (
@@ -136,7 +120,7 @@ export default async function ContactPage({ params: { locale }, searchParams }: 
             <Reveal delay={0.1}>
               <p className="label-sm text-maze-muted mb-4">{t('followUs')}</p>
               <div className="flex flex-wrap gap-3">
-                {displaySocials.map((s) => (
+                {socials.map((s) => (
                   <a
                     key={s.label}
                     href={s.href}

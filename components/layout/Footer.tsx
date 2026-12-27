@@ -1,14 +1,11 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import type { SiteSettings } from '@/lib/settings'
-import { telegramHref, telegramDisplay, whatsappHref } from '@/lib/utils'
+import { addressLine, COMPANY, type Company } from '@/lib/company'
+import { pick } from '@/lib/locale'
 import { resetConsent } from '@/lib/consent'
 import { Arrow } from '@/components/ui/Arrow'
-
-const LOGO    = 'https://1jorjbbfajvf5rug.public.blob.vercel-storage.com/maze_logo.svg'
-const FOUNDED = 2019
 
 // ─── Social icon SVGs ─────────────────────────────────────────────────────────
 function IconInstagram() {
@@ -64,13 +61,18 @@ function IconTwitterX() {
 }
 
 
+const SOCIAL_ICON: Record<string, () => React.ReactNode> = {
+  Instagram: IconInstagram, Behance: IconBehance, LinkedIn: IconLinkedIn, Telegram: IconTelegram, 'X (Twitter)': IconTwitterX,
+}
+
 interface Props {
-  settings: SiteSettings
+  company: Company
   /** The internship intake is open: its link joins the studio column. */
   internship?: boolean
 }
 
-export function Footer({ settings, internship = false }: Props) {
+export function Footer({ company, internship = false }: Props) {
+  const locale      = useLocale()
   const t           = useTranslations('footer')
   const tLegal      = useTranslations('legal')
   const currentYear = new Date().getFullYear()
@@ -98,26 +100,7 @@ export function Footer({ settings, internship = false }: Props) {
     { href: '/contact',  label: t('nav.contact') },
   ]
 
-  const FALLBACK_SOCIALS = [
-    { label: 'Instagram', href: 'https://instagram.com/mazestudio',        icon: <IconInstagram /> },
-    { label: 'Behance',   href: 'https://behance.net/mazestudio',           icon: <IconBehance />  },
-    { label: 'LinkedIn',  href: 'https://linkedin.com/company/mazestudio', icon: <IconLinkedIn /> },
-    { label: 'Telegram',  href: 'https://t.me/mazestudio',                 icon: <IconTelegram /> },
-  ]
-
-  const socialLinks = ([
-    settings.instagram && { label: 'Instagram',   href: settings.instagram,                      icon: <IconInstagram /> },
-    settings.behance   && { label: 'Behance',      href: settings.behance,                        icon: <IconBehance />  },
-    settings.linkedin  && { label: 'LinkedIn',     href: settings.linkedin,                       icon: <IconLinkedIn /> },
-    settings.telegram  && { label: 'Telegram',     href: telegramHref(settings.telegram),         icon: <IconTelegram /> },
-    settings.twitter   && { label: 'X (Twitter)',  href: settings.twitter,                        icon: <IconTwitterX /> },
-  ].filter(Boolean) as { label: string; href: string; icon: React.ReactNode }[]) || FALLBACK_SOCIALS
-
-  const phoneDisplay = settings.phone || '+998 90 123 45 67'
-  const phoneHref    = `tel:${phoneDisplay.replace(/\s/g, '')}`
-  const tgHref   = telegramHref(settings.telegram || 'mazestudio')
-  const tgDisplay = telegramDisplay(settings.telegram || '')
-  const email    = settings.email || 'go@themaze.uz'
+  const { email, phone, telegram, whatsapp, office } = company
 
   return (
     <footer className="border-t border-maze-border bg-maze-black">
@@ -138,32 +121,28 @@ export function Footer({ settings, internship = false }: Props) {
 
         {/* Phone, Telegram, WhatsApp — large; three in a row wrap on a narrow tablet */}
         <div className="mt-14 flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-x-10">
-          {phoneDisplay && (
-            <a
-              href={phoneHref}
-              className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-maze-lime flex-shrink-0">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.06 6.06l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
-              </svg>
-              {phoneDisplay}
-            </a>
-          )}
-          {settings.telegram && (
-            <a
-              href={tgHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
-            >
-              <span className="text-maze-lime flex-shrink-0"><IconTelegram /></span>
-              {tgDisplay}
-            </a>
-          )}
+          <a
+            href={phone.href}
+            className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-maze-lime flex-shrink-0">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.06 6.06l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
+            </svg>
+            {phone.text}
+          </a>
+          <a
+            href={telegram.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
+          >
+            <span className="text-maze-lime flex-shrink-0"><IconTelegram /></span>
+            {telegram.text}
+          </a>
           {/* The word, not a number: it is usually the phone's own, shown just before. */}
-          {settings.whatsapp && (
+          {whatsapp && (
             <a
-              href={whatsappHref(settings.whatsapp)}
+              href={whatsapp.href}
               target="_blank"
               rel="noopener noreferrer"
               className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
@@ -182,7 +161,7 @@ export function Footer({ settings, internship = false }: Props) {
         <div className="col-span-2 lg:col-span-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={LOGO}
+            src={COMPANY.logo}
             alt="MAZE Studio"
             width={136}
             height={52}
@@ -193,6 +172,14 @@ export function Footer({ settings, internship = false }: Props) {
           <p className="mt-5 text-sm text-maze-muted leading-relaxed max-w-[200px] whitespace-pre-line">
             {t('tagline')}
           </p>
+          {office && (
+            <p className="mt-4 text-sm text-maze-muted leading-relaxed max-w-[200px]">
+              <a href={office.mapUrl} target="_blank" rel="noopener noreferrer" className="link-underline hover:text-maze-cream transition-colors duration-200">
+                {addressLine(locale, office)}
+              </a>
+              {office.hours && <span className="block mt-1">{pick(locale, office.hours.text)}</span>}
+            </p>
+          )}
         </div>
 
         {/* Work — column A */}
@@ -241,19 +228,22 @@ export function Footer({ settings, internship = false }: Props) {
         <div>
           <p className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase">{t('groups.Social')}</p>
           <ul className="space-y-3">
-            {(socialLinks.length > 0 ? socialLinks : FALLBACK_SOCIALS).map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200"
-                >
-                  <span>{link.icon}</span>
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {company.socials.map((link) => {
+              const Icon = SOCIAL_ICON[link.label]
+              return (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200"
+                  >
+                    <span>{Icon && <Icon />}</span>
+                    {link.label}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </div>
       </div>
@@ -261,7 +251,7 @@ export function Footer({ settings, internship = false }: Props) {
       {/* ── Bottom bar ──────────────────────────────────────────────────────────── */}
       <div className="px-6 md:px-10 py-5 border-t border-maze-border flex flex-col sm:flex-row justify-between items-center gap-3">
         <p className="text-xs text-maze-muted tracking-widest">
-          © {FOUNDED}–{currentYear} MAZE Studio. {t('rights')}
+          © {COMPANY.foundedIn}–{currentYear} {COMPANY.name}. {t('rights')}
         </p>
         <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-maze-muted">
           <Link href="/legal/privacy" className="link-underline hover:text-maze-cream transition-colors">

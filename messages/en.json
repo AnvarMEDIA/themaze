@@ -51,9 +51,9 @@
     "viewAll": "View all work"
   },
   "about": {
-    "label": "About MAZE",
+    "label": "About MAZE Studio",
     "heading": "We navigate complexity.",
-    "body1": "MAZE is a branding and design studio based in Tashkent. Like a well-designed maze, we guide brands through complexity to clarity — crafting identities that navigate markets, define culture, and lead audiences forward.",
+    "body1": "MAZE Studio is a branding agency based in Tashkent. Like a well-designed maze, we guide brands through complexity to clarity — crafting identities that navigate markets, define culture, and lead audiences forward.",
     "body2": "From Uzbekistan's top startups to global brands entering Central Asia, we build visual languages that resonate, endure, and grow.",
     "cta": "Our story",
     "stats": {
@@ -194,7 +194,7 @@
     "tagline": "Branding & Design Studio.\nTashkent, Uzbekistan.",
     "readyLabel": "Ready to collaborate?",
     "rights": "All rights reserved.",
-    "builtBy": "Designed & built by MAZE",
+    "builtBy": "Designed & built by MAZE Studio",
     "location": "Tashkent, Uzbekistan",
     "groups": {
       "Work": "Work",
@@ -272,11 +272,11 @@
     "metaDesc": "MAZE Studio is a branding and design studio in Tashkent, Uzbekistan. Since 2019 we build visual identities, logo systems and brand strategy across Central Asia.",
     "heroLabel": "About us",
     "heroHeading": "We navigate brands through complexity to clarity.",
-    "heroSub": "MAZE is a branding and design studio based in Tashkent, Uzbekistan. Since 2019, we've built bold visual identities for startups, enterprises, and cultural institutions across Central Asia and beyond.",
+    "heroSub": "MAZE Studio is a branding agency based in Tashkent, Uzbekistan. Since 2019, we've built bold visual identities for startups, enterprises, and cultural institutions across Central Asia and beyond.",
     "statsAwards": "Awards",
     "storyHeading": "Our Story",
-    "story1": "MAZE was founded in Tashkent in 2019 with a simple conviction: that Central Asian brands deserve world-class design. At the time, the region's design landscape was largely derivative — copying Western trends without strategic intent.",
-    "story2": "We built MAZE to be different. From day one, we insisted on strategy before aesthetics, on understanding a business deeply before picking up a pen. This approach won us early trust from Uzbekistan's most ambitious companies.",
+    "story1": "MAZE Studio was founded in Tashkent in 2019 with a simple conviction: that Central Asian brands deserve world-class design. At the time, the region's design landscape was largely derivative — copying Western trends without strategic intent.",
+    "story2": "We built MAZE Studio to be different. From day one, we insisted on strategy before aesthetics, on understanding a business deeply before picking up a pen. This approach won us early trust from Uzbekistan's most ambitious companies.",
     "story3": "Today, our work reaches millions of people daily — on product labels, apps, storefronts, and city billboards. We remain a tight-knit studio by choice: small enough to care deeply, experienced enough to deliver at scale.",
     "valuesHeading": "Our Values",
     "values": [
@@ -893,6 +893,7 @@
     "telegramLabel": "Telegram",
     "whatsappLabel": "WhatsApp",
     "locationLabel": "Location",
+    "hoursLabel": "Opening hours",
     "followUs": "Follow us",
     "form": {
       "name": "Name",
@@ -1223,12 +1224,12 @@
   },
   "internship": {
     "metaTitle": "Graphic Design Internship in Tashkent",
-    "metaDesc": "A 3-month graphic design and brand identity internship at MAZE, a branding studio in Tashkent. Hybrid and unpaid; the best interns are offered a job at the studio.",
+    "metaDesc": "A 3-month graphic design and brand identity internship at MAZE Studio, a branding agency in Tashkent. Hybrid and unpaid; the best interns are offered a job at the studio.",
     "label": "Internship",
     "statusOpen": "Applications open",
     "statusClosed": "Applications closed",
-    "heading": "Internship at MAZE",
-    "sub": "Three months with a branding studio's team: graphic design and brand identity on real projects. The best interns are offered a place at MAZE.",
+    "heading": "Internship at MAZE Studio",
+    "sub": "Three months with a branding studio's team: graphic design and brand identity on real projects. The best interns are offered a place at MAZE Studio.",
     "apply": "Apply now",
     "facts": [
       {
@@ -1291,7 +1292,7 @@
         "body": "Three months on real projects alongside the team."
       },
       {
-        "title": "A job at MAZE",
+        "title": "A job at MAZE Studio",
         "body": "We offer the best interns a place on the team."
       }
     ],
@@ -1311,7 +1312,7 @@
       "portfolioPlaceholder": "behance.net/username",
       "portfolioHint": "Behance, Dribbble, a website or a PDF on Google Drive: any link that opens without an access request.",
       "about": "About you",
-      "aboutPlaceholder": "What you studied, what you've made, why MAZE",
+      "aboutPlaceholder": "What you studied, what you've made, why MAZE Studio",
       "consent": "By applying, you agree to our <link>privacy policy</link>.",
       "submit": "Send application",
       "submitting": "Sending…"

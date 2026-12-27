@@ -1,6 +1,7 @@
 import type { Project } from './types'
 import { categoryLabel } from './utils'
 import { clampDescription } from './seo'
+import { withoutStudioName } from './company'
 import { siteLocale } from './locale'
 import { projectText } from './projectText'
 
@@ -57,7 +58,8 @@ const TITLE_BUDGET = 60
  */
 export function projectMetaTitle(project: Project, locale = 'en'): string {
   const text     = projectText(project, locale)
-  if (text.metaTitle) return text.metaTitle
+  // The studio's name is added by resolveTitle, in its one spelling.
+  if (text.metaTitle) return withoutStudioName(text.metaTitle)
 
   const title    = text.title
   const first    = project.categories[0]

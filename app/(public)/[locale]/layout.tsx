@@ -18,6 +18,7 @@ import { MotionProvider } from '@/components/motion/MotionProvider'
 import { SiteToaster } from '@/components/ui/SiteToaster'
 import { clientMessages } from '@/lib/clientMessages'
 import { getSettings }  from '@/lib/settings'
+import { companyOf } from '@/lib/company'
 import { getInternshipSettings } from '@/lib/internshipStore'
 import { organizationJsonLd, websiteJsonLd, localBusinessJsonLd } from '@/lib/jsonLd'
 
@@ -42,6 +43,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const [messages, settings, internship] = await Promise.all([
     getMessages(), getSettings(), getInternshipSettings(),
   ])
+  const company = companyOf(settings)
 
   return (
     <NextIntlClientProvider messages={clientMessages(messages)} locale={locale}>
@@ -62,9 +64,9 @@ export default async function LocaleLayout({ children, params }: Props) {
               Skip to main content
             </a>
             <CustomCursor />
-            <Navbar email={settings.email || 'go@themaze.uz'} internship={internship.open} />
+            <Navbar email={company.email} internship={internship.open} />
             <main id="main-content">{children}</main>
-            <Footer settings={settings} internship={internship.open} />
+            <Footer company={company} internship={internship.open} />
           </div>
         </SmoothScroll>
         <CookieBanner />

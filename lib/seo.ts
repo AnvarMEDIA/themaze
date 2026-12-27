@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { INSIGHTS_ENABLED } from './features'
+import { COMPANY } from './company'
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'
 
-export const BRAND = 'MAZE Studio'
+export const BRAND = COMPANY.name
 
 import { SITE_LOCALES, OG_LOCALE, siteLocale } from './locale'
 
