@@ -37,11 +37,36 @@ export interface Project {
   results?: string
   resultsRu?: string
   resultsUz?: string
+  /**
+   * What the client confirmed about the case, each field optional. Shown only
+   * in the language it is written in (lib/projectText, caseFacts): none of it
+   * can be guessed or stood in for.
+   */
+  task?: string
+  taskRu?: string
+  taskUz?: string
+  solution?: string
+  solutionRu?: string
+  solutionUz?: string
+  duration?: string
+  durationRu?: string
+  durationUz?: string
+  quote?: string
+  quoteRu?: string
+  quoteUz?: string
+  quoteAuthor?: string
+  quoteAuthorRu?: string
+  quoteAuthorUz?: string
+  quoteRole?: string
+  quoteRoleRu?: string
+  quoteRoleUz?: string
   sortOrder?: number
   status?: 'draft' | 'published'
   deletedAt?: string | null
-  /** Per-image alt text, keyed by image URL. Falls back to a generated string. */
+  /** What an image shows, keyed by its URL, in each language. An empty one falls back (lib/projectMeta, imageAlt). */
   imageAlts?: Record<string, string>
+  imageAltsRu?: Record<string, string>
+  imageAltsUz?: Record<string, string>
   /** SEO overrides — leave blank to use auto-generated defaults. */
   metaTitle?: string
   metaTitleRu?: string
@@ -61,5 +86,3 @@ export interface PortfolioData {
 
 export type CreateProjectInput = Omit<Project, 'id' | 'createdAt' | 'updatedAt'>
 export type UpdateProjectInput = Partial<CreateProjectInput>
-  imageAltsRu?: Record<string, string>
-  imageAltsUz?: Record<string, string>

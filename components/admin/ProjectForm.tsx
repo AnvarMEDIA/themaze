@@ -31,6 +31,12 @@ const EMPTY: FormState = {
   tags: [], services: [], servicesRu: [], servicesUz: [],
   featured: false, accentColor: '#C8FF47',
   results: '', resultsRu: '', resultsUz: '',
+  task: '', taskRu: '', taskUz: '',
+  solution: '', solutionRu: '', solutionUz: '',
+  duration: '', durationRu: '', durationUz: '',
+  quote: '', quoteRu: '', quoteUz: '',
+  quoteAuthor: '', quoteAuthorRu: '', quoteAuthorUz: '',
+  quoteRole: '', quoteRoleRu: '', quoteRoleUz: '',
   status: 'published',
   showYear: true,
   imageAlts: {}, imageAltsRu: {}, imageAltsUz: {},
@@ -38,12 +44,6 @@ const EMPTY: FormState = {
   metaDescription: '', metaDescriptionRu: '', metaDescriptionUz: '',
 }
 
-interface Props {
-  project?: Project
-}
-
-export function ProjectForm({ project, captions = {} }: Props) {
-  const router    = useRouter()
 /** The optional facts of a case: one row of the form each, in the form's order of languages. */
 const FACTS = [
   { key: 'task',        label: ['Задача', 'Task', 'Задача (UZ)'],                 rows: 3, max: 2000, hint: ['С чем пришёл клиент', 'What the client came with', 'Mijoz nima bilan kelgan'] },
@@ -62,10 +62,16 @@ const ALT_LANGS = [
   { key: 'imageAltsUz', lang: 'uz', label: 'UZ' },
 ] as const
 
-  const isEdit    = !!project
-  const [form, setForm]         = useState<FormState>(project ? { ...EMPTY, ...project } : EMPTY)
+interface Props {
+  project?: Project
   /** What the site already says about each picture, by URL and language. */
   captions?: Record<string, Partial<Record<string, string>>>
+}
+
+export function ProjectForm({ project, captions = {} }: Props) {
+  const router    = useRouter()
+  const isEdit    = !!project
+  const [form, setForm]         = useState<FormState>(project ? { ...EMPTY, ...project } : EMPTY)
   const [loading, setLoading]   = useState(false)
   const [translating, setTranslating] = useState(false)
   const [generatingSeo, setGeneratingSeo] = useState(false)
@@ -551,6 +557,38 @@ const ALT_LANGS = [
             />
           </div>
         </div>
+
+        {/* What the client confirmed: optional, field by field */}
+        <details className="rounded-xl bg-maze-dark/30 border border-maze-border">
+          <summary className="px-4 py-3 cursor-pointer label-sm text-maze-muted hover:text-maze-cream transition-colors select-none">
+            Задача, срок, решение и отзыв клиента
+          </summary>
+          <div className="px-4 pb-4 space-y-4">
+            <p className="text-[11px] text-maze-muted">
+              Всё необязательно. Пустое поле на сайте не показывается, а заполненное видно только на своём языке.
+            </p>
+            {FACTS.map(({ key, label, rows, max, hint }) => (
+              <div key={key} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {FACT_LANGS.map((suffix, i) => {
+                  const name = `${key}${suffix}` as const
+                  const field = {
+                    id: name,
+                    maxLength: max,
+                    placeholder: hint[i],
+                    value: form[name] ?? '',
+                    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(name, e.target.value),
+                  }
+                  return (
+                    <div key={name}>
+                      <label htmlFor={name} className={labelEn}>{label[i]}</label>
+                      {rows ? <textarea rows={rows} {...field} className={textarea} /> : <input type="text" {...field} className={input} />}
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+        </details>
 
         {/* Services */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">

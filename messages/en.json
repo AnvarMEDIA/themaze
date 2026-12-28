@@ -272,6 +272,10 @@
     "startSimilar": "Start a similar project",
     "relatedProjects": "Related Projects",
     "gallery": "Gallery",
+    "task": "The task",
+    "solution": "The solution",
+    "duration": "Timeline",
+    "clientQuote": "Client feedback",
     "year": "Year",
     "category": "Category",
     "tags": "Tags"

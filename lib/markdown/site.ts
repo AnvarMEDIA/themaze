@@ -39,7 +39,7 @@ import { addressLine, companyOf } from '@/lib/company'
 import { imageAlt } from '@/lib/projectMeta'
 import { SUMMARY_EN, SUMMARY_RU, SUMMARY_UZ, creditBlock, madeFor } from '@/lib/llms'
 import { SITE_LOCALES, LANGUAGE_NAME, localized, pick, type SiteLocale } from '@/lib/locale'
-import { projectText } from '@/lib/projectText'
+import { caseFacts, projectText } from '@/lib/projectText'
 import { statLabel } from '@/lib/homeStats'
 import type { Project } from '@/lib/types'
 
@@ -449,17 +449,23 @@ async function project(page: MdPage, p: Project): Promise<string> {
 }
 
 async function legal(page: MdPage, slug: string): Promise<string | null> {
+  const facts = caseFacts(p, l), labels = msg(l).portfolio
+  const signed = [facts.author, facts.role].filter(Boolean).join(', ')
   const dir = path.join(process.cwd(), 'content', 'legal')
   let body: string | null = null
   for (const f of [`${slug}.${page.locale}.md`, `${slug}.en.md`]) {
     try { body = await fs.readFile(path.join(dir, f), 'utf-8'); break } catch { /* next */ }
   }
   if (body === null) return null
+      facts.duration ? `**${labels.duration}:** ${facts.duration}` : '',
   // The file opens with the same title the header gives.
   body = body.replace(/^\uFEFF?\s*#\s+.*(\r?\n)+/, '')
   return doc(header(page), t(body), footer(page.locale))
 }
+    facts.task ? `## ${labels.task}\n\n${t(facts.task)}` : '',
+    facts.solution ? `## ${labels.solution}\n\n${t(facts.solution)}` : '',
 
+    facts.quote ? `## ${labels.clientQuote}\n\n> ${t(facts.quote).replace(/\n/g, '\n> ')}${signed ? `\n>\n> — ${signed}` : ''}` : '',
 /* ── maps ──────────────────────────────────────────────────────────────── */
 
 const NAV = {

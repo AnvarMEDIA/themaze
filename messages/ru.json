@@ -272,6 +272,10 @@
     "startSimilar": "Начать похожий проект",
     "relatedProjects": "Похожие проекты",
     "gallery": "Галерея",
+    "task": "Задача",
+    "solution": "Решение",
+    "duration": "Срок",
+    "clientQuote": "Отзыв клиента",
     "year": "Год",
     "category": "Категория",
     "tags": "Теги"

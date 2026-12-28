@@ -51,3 +51,35 @@ export function projectText(p: Project, locale: string | undefined): ProjectText
     metaDescription: first(p.metaDescription),
   }
 }
+
+/** What the client confirmed about a case; an empty string where nothing is written. */
+export interface CaseFacts {
+  task:     string
+  solution: string
+  duration: string
+  quote:    string
+  /** Who said it, and their position. */
+  author:   string
+  role:     string
+}
+
+/**
+ * The optional facts of a case in one language. No fallback to another, unlike
+ * the texts above: a Russian quote on an Uzbek page would be left untranslated
+ * in the middle of it. The person's name alone may come from another language.
+ */
+export function caseFacts(p: Project, locale: string | undefined): CaseFacts {
+  const l = siteLocale(locale)
+  if (l === 'uz') return {
+    task: first(p.taskUz), solution: first(p.solutionUz), duration: first(p.durationUz),
+    quote: first(p.quoteUz), author: first(p.quoteAuthorUz, p.quoteAuthor, p.quoteAuthorRu), role: first(p.quoteRoleUz),
+  }
+  if (l === 'ru') return {
+    task: first(p.taskRu), solution: first(p.solutionRu), duration: first(p.durationRu),
+    quote: first(p.quoteRu), author: first(p.quoteAuthorRu, p.quoteAuthor, p.quoteAuthorUz), role: first(p.quoteRoleRu),
+  }
+  return {
+    task: first(p.task), solution: first(p.solution), duration: first(p.duration),
+    quote: first(p.quote), author: first(p.quoteAuthor, p.quoteAuthorUz, p.quoteAuthorRu), role: first(p.quoteRole),
+  }
+}

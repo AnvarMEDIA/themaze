@@ -12,7 +12,7 @@ import { imageAlt } from '@/lib/projectMeta'
 import { slugify } from '@/lib/utils'
 import { pick, localized } from '@/lib/locale'
 import { serviceOf } from '@/lib/serviceLinks'
-import { projectText } from '@/lib/projectText'
+import { caseFacts, projectText } from '@/lib/projectText'
 
 interface Props {
   project: Project
@@ -48,6 +48,8 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
 
   const { title, description, shortDescription, results, services } = projectText(project, locale)
 
+  // Filled in the admin once the client has confirmed them; empty ones leave no trace.
+  const { task, solution, duration, quote, author, role } = caseFacts(project, locale)
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     portfolioCrumb(locale, pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
@@ -110,6 +112,12 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
                 </p>
               </div>
               <div>
+              {duration && (
+                <div>
+                  <p className="label-sm text-maze-muted mb-1">{t('duration')}</p>
+                  <p className="font-semibold text-maze-cream">{duration}</p>
+                </div>
+              )}
                 <p className="label-sm text-maze-muted mb-2">{t('tags')}</p>
                 <div className="flex flex-wrap gap-1">
                   {project.tags.map((tag) => ({ tag, page: tagPages.has(slugify(tag)) }))
@@ -152,12 +160,32 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
             <p className="body-lg text-maze-muted leading-relaxed mb-8">{description}</p>
 
             {results && (
+            {[{ heading: t('task'), text: task }, { heading: t('solution'), text: solution }].map(({ heading, text }) => text && (
+              <section key={heading} className="mb-8">
+                <h2 className="heading-md text-maze-cream mb-3">{heading}</h2>
+                <p className="body-lg text-maze-muted leading-relaxed whitespace-pre-line">{text}</p>
+              </section>
+            ))}
+
               <div className="p-6 border border-maze-lime/30 rounded-xl bg-maze-lime/5">
                 <p className="label-sm text-maze-lime mb-2">{t('results')}</p>
                 <p className="body-lg text-maze-cream">{results}</p>
               </div>
             )}
           </div>
+
+            {quote && (
+              <figure className="mt-10">
+                <p className="label-sm text-maze-muted mb-4">{t('clientQuote')}</p>
+                <blockquote className="heading-md text-maze-cream leading-snug whitespace-pre-line">{quote}</blockquote>
+                {(author || role) && (
+                  <figcaption className="mt-5">
+                    {author && <span className="block font-semibold text-maze-cream">{author}</span>}
+                    {role && <span className="block text-maze-muted">{role}</span>}
+                  </figcaption>
+                )}
+              </figure>
+            )}
 
           <div>
             <div className="sticky top-28">
