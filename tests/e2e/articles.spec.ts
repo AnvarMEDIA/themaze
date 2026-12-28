@@ -107,9 +107,12 @@ test.describe('The section', () => {
   })
 
   test('a draft is nowhere without a login', async ({ request }) => {
-    for (const path of [`/ru/insights/${SLUG}`, `/ru/insights/${SLUG}/preview`, `/ru/insights/${SLUG}.md`]) {
+    test.setTimeout(120_000)
+    for (const path of [`/ru/insights/${SLUG}`, `/ru/insights/${SLUG}/preview`]) {
       expect(await status(request, path), path).toBe(404)
     }
+    // At once, unless a run a moment ago had it published (see below).
+    await expect.poll(() => status(request, `/ru/insights/${SLUG}.md`), { timeout: 70_000, intervals: [2000] }).toBe(404)
     expect(JSON.stringify(await (await request.get('/api/insights')).json())).not.toContain(SLUG)
     for (const path of ['/sitemap.xml', '/llms-full.txt']) {
       expect(await (await request.get(path)).text(), path).not.toContain(SLUG)
@@ -128,13 +131,13 @@ test.describe('The section', () => {
   })
 
   test('published, it opens in its own languages only', async ({ request, page }) => {
+    test.setTimeout(120_000)
     const res = await request.patch(`/api/insights/${id}`, { headers: await headers(), data: { status: 'published' } })
     expect(res.status()).toBe(200)
 
     await expect.poll(() => status(request, `/ru/insights/${SLUG}`)).toBe(200)
     expect(await status(request, `/uz/insights/${SLUG}`)).toBe(200)
     expect(await status(request, `/insights/${SLUG}`)).toBe(404)
-    expect(await status(request, `/ru/insights/${SLUG}.md`)).toBe(200)
     await expect.poll(async () => (await request.get('/sitemap.xml')).text()).toContain(`/ru/insights/${SLUG}`)
     expect(await (await request.get('/sitemap.xml')).text()).not.toContain(`maze.uz/insights/${SLUG}`)
     await expect.poll(async () => (await request.get('/feed.xml')).text()).toContain(SLUG)
@@ -154,7 +157,10 @@ test.describe('The section', () => {
     }
     await expect(page.locator('main a[href="/ru/services/logo"]').first()).toBeVisible()
 
-    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s)).flat()
+    // The Markdown twins read the store once a minute.
+    await expect.poll(() => status(request, `/ru/insights/${SLUG}.md`), { timeout: 70_000, intervals: [2000] }).toBe(200)
+
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s)).flatMap((x) => x['@graph'] ?? x)
     const article = ld.find((x) => x['@type'] === 'BlogPosting')
     expect(article).toMatchObject({ headline: 'Проверочная статья', author: { '@type': 'Organization' } })
     expect(ld.some((x) => x['@type'] === 'BreadcrumbList')).toBe(true)

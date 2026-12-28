@@ -9,7 +9,8 @@ import { publishedPosts } from '@/lib/published'
 import { postsIn, postText, sectionLocales } from '@/lib/postText'
 import { JsonLd } from '@/components/JsonLd'
 import { blogJsonLd, breadcrumbJsonLd, homeCrumb, insightsCrumb, postListJsonLd } from '@/lib/jsonLd'
-import { pageMeta, notFoundMetadata } from '@/lib/seo'
+import { pageMeta } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { formatSiteTime } from '@/lib/siteTime'
 import { pick, INTL_LOCALE, siteLocale } from '@/lib/locale'
 
@@ -27,7 +28,7 @@ export function generateStaticParams() {
  */
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const all = await publishedPosts()
-  if (!postsIn(all, locale).length) return notFoundMetadata
+  if (!postsIn(all, locale).length) return missingPage(locale)
   const t = await getTranslations({ locale, namespace: 'insights' })
   return pageMeta({
     locale,

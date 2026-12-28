@@ -8,7 +8,8 @@ import path from 'node:path'
 import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb, legalPageJsonLd } from '@/lib/jsonLd'
-import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pageMeta, SITE_URL } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { pick } from '@/lib/locale'
 
 const LEGAL_SLUGS = ['privacy', 'terms', 'cookies'] as const
@@ -54,7 +55,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  if (!isLegalSlug(params.slug)) return notFoundMetadata
+  if (!isLegalSlug(params.slug)) return missingPage(params.locale)
   const t = await getTranslations({ locale: params.locale, namespace: 'legal' })
   return pageMeta({
     locale: params.locale,

@@ -1,4 +1,7 @@
 import { notFound } from 'next/navigation'
+import { missingPage } from '@/lib/missingPage'
+
+export const generateMetadata = ({ params }: { params: { locale: string } }) => missingPage(params.locale)
 
 /**
  * Any address under a locale that no page claims — /ru/uslugi, a mistyped

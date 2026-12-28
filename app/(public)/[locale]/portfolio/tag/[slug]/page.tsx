@@ -7,7 +7,8 @@ import { indexedTagsOf, tagSlugsOf, workWithTag } from '@/lib/portfolio'
 import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
-import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pageMeta, SITE_URL } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { VALID_CATEGORIES } from '@/lib/utils'
 import { pick } from '@/lib/locale'
 
@@ -24,7 +25,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = workWithTag(await publishedProjects(), params.slug)
-  if (!data) return notFoundMetadata
+  if (!data) return missingPage(params.locale)
   const title = pick(params.locale, {
     en: `${data.tag} — Selected Projects`,
     ru: `${data.tag} — проекты студии`,

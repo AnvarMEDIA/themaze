@@ -7,7 +7,8 @@ import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
 import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
-import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pageMeta, SITE_URL } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { VALID_CATEGORIES, categoryLabel } from '@/lib/utils'
 import type { ProjectCategory } from '@/lib/types'
 import { pick } from '@/lib/locale'
@@ -30,7 +31,7 @@ const inCategory = async (slug: string) =>
   (await publishedProjects()).filter((p) => p.categories.includes(slug as ProjectCategory))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  if (!isCategory(params.slug)) return notFoundMetadata
+  if (!isCategory(params.slug)) return missingPage(params.locale)
   // Empty: only a step on the way to the service (see below).
   if ((await inCategory(params.slug)).length === 0) return { robots: { index: false, follow: true } }
   const label = categoryLabel(params.slug, params.locale)

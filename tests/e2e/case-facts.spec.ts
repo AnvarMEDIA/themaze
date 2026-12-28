@@ -22,7 +22,9 @@ test('every caption is there in three languages, short, and said once', () => {
     expect(texts.filter((x) => !x?.trim() || x.length > 125)).toEqual([])
     expect(texts.filter((x, i) => texts.indexOf(x) !== i)).toEqual([])
   }
-  expect(all.filter(([, c]) => /[а-яё]/i.test(c.uz) || /[‘’'`]/.test(c.uz)).map(([k]) => k)).toEqual([])
+  // The apostrophe of L'Éclair is the client's own, not a letter's.
+  const uzbek = (s: string) => s.replaceAll("L'Éclair", '')
+  expect(all.filter(([, c]) => /[а-яё]/i.test(c.uz) || /[‘’'`]/.test(uzbek(c.uz))).map(([k]) => k)).toEqual([])
   expect(all.filter(([, c]) => !/[а-яё]/i.test(c.ru)).map(([k]) => k)).toEqual([])
 })
 

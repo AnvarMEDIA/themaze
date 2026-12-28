@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { publishedPosts, publishedProjects } from '@/lib/published'
 import { ProjectView } from '@/components/portfolio/ProjectView'
-import { pageMeta, notFoundMetadata } from '@/lib/seo'
+import { pageMeta } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { projectMetaTitle, projectMetaDescription } from '@/lib/projectMeta'
 
 interface Props {
@@ -23,7 +24,7 @@ const caseBySlug = async (slug: string) => (await publishedProjects()).find((p) 
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await caseBySlug(params.slug)
-  if (!project) return notFoundMetadata
+  if (!project) return missingPage(params.locale)
   // Admin overrides (metaTitle / metaDescription) win; otherwise we
   // generate "{title} — {category} for {client}" plus shortDescription.
   // OG / Twitter image is auto-generated via opengraph-image.tsx.

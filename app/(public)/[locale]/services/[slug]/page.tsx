@@ -11,7 +11,8 @@ import {
   faqJsonLd,
   homeCrumb,
 } from '@/lib/jsonLd'
-import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pageMeta, SITE_URL } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
 import type { ProjectCategory } from '@/lib/types'
@@ -38,7 +39,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  if (!isServiceSlug(params.slug)) return notFoundMetadata
+  if (!isServiceSlug(params.slug)) return missingPage(params.locale)
   const cover = (await serviceCovers())[params.slug]
   const { metaTitle, metaDescription: metaDesc } = serviceContent(params.locale, params.slug)
   // The link preview: the cover, cut to 1200×630 when it was uploaded; else the service's card.

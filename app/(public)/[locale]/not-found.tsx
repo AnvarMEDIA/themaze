@@ -1,15 +1,9 @@
-import type { Metadata } from 'next'
 import { useTranslations } from 'next-intl'
-import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { Arrow } from '@/components/ui/Arrow'
-import { siteLocale } from '@/lib/locale'
+import { missingPage } from '@/lib/missingPage'
 
-/** The title too: without one the tab said what the English homepage does. */
-export async function generateMetadata({ params }: { params?: { locale?: string } }): Promise<Metadata> {
-  const t = await getTranslations({ locale: siteLocale(params?.locale), namespace: 'notFound' })
-  return { title: t('metaTitle'), robots: { index: false, follow: false } }
-}
+export const generateMetadata = ({ params }: { params?: { locale?: string } }) => missingPage(params?.locale)
 
 /**
  * Per-locale 404 — rendered inside the public layout, so Navbar/Footer/

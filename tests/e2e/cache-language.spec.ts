@@ -35,7 +35,13 @@ test.describe('answers', () => {
     for (const locale of ['en', 'ru', 'uz']) {
       for (const page of PAGES) {
         const path = `${locale === 'en' ? '' : `/${locale}`}${page}` || '/'
-        const res = await ask(path)
+        // Another test may just have saved something: the page is then made
+        // anew for the first who asks.
+        let res = await ask(path)
+        for (let i = 0; i < 5 && res.headers['x-nextjs-cache'] === 'MISS'; i++) {
+          await new Promise((r) => setTimeout(r, 500))
+          res = await ask(path)
+        }
         expect(res.code, path).toBe(200)
         expect(res.headers['cache-control'], path).toContain('s-maxage')
         expect(['HIT', 'STALE'], path).toContain(res.headers['x-nextjs-cache'])

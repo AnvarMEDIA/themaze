@@ -7,7 +7,8 @@ import { MIN_PROJECTS_TO_INDEX, workForClient } from '@/lib/portfolio'
 import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb, clientWorkJsonLd } from '@/lib/jsonLd'
-import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { pageMeta, SITE_URL } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -24,7 +25,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = workForClient(await publishedProjects(), params.slug)
-  if (!data) return notFoundMetadata
+  if (!data) return missingPage(params.locale)
   const title = pick(params.locale, {
     en: `Work for ${data.clientName}`,
     ru: `Работы для ${data.clientName}`,

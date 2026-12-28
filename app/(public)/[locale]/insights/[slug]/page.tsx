@@ -5,7 +5,8 @@ import { ArticleView } from '@/components/insights/ArticleView'
 import { publishedPosts, publishedProjects } from '@/lib/published'
 import { postLocales, postText, leadSentences } from '@/lib/postText'
 import { siteLocale } from '@/lib/locale'
-import { clampDescription, pageMeta, notFoundMetadata } from '@/lib/seo'
+import { clampDescription, pageMeta } from '@/lib/seo'
+import { missingPage } from '@/lib/missingPage'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -23,7 +24,7 @@ const articleBySlug = async (slug: string, locale: string) =>
 
 export async function generateMetadata({ params: { locale, slug } }: Props): Promise<Metadata> {
   const post = await articleBySlug(slug, locale)
-  if (!post) return notFoundMetadata
+  if (!post) return missingPage(locale)
   const { title, excerpt, body } = postText(post, locale)
   return pageMeta({
     locale,
