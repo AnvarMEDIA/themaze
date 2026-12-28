@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { m, useInView } from 'framer-motion'
 import Image from 'next/image'
 import type { Testimonial } from '@/lib/testimonials'
-import { localized } from '@/lib/locale'
+import { localized, pick } from '@/lib/locale'
 
 interface Props {
   testimonials: Testimonial[]
@@ -68,7 +68,7 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
                     : 'border-maze-border hover:border-maze-cream/40'
                 }`}
               >
-                <div className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
+                <div className="flex items-center gap-1" role="img" aria-label={pick(locale, { en: `${rating} out of 5`, ru: `${rating} из 5`, uz: `5 dan ${rating}` })}>
                   {Array.from({ length: 5 }).map((_, s) => (
                     <span
                       key={s}

@@ -10,7 +10,13 @@
     "brandingStudio": "Brending studiyasi",
     "theme": "Mavzu",
     "themeLight": "Yorugʻ",
-    "themeDark": "Qorongʻi"
+    "themeDark": "Qorongʻi",
+    "skip": "Asosiy qismga oʻtish",
+    "home": "bosh sahifa",
+    "menu": "Asosiy menyu",
+    "menuOpen": "Menyuni ochish",
+    "menuClose": "Menyuni yopish",
+    "getInTouch": "Bogʻlanish"
   },
   "hero": {
     "metaTitle": "Toshkentdagi brending agentligi",
@@ -266,16 +272,16 @@
     },
     "backToWork": "← Barcha ishlar",
     "aboutProject": "Loyiha haqida",
+    "task": "Vazifa",
+    "solution": "Yechim",
+    "duration": "Muddat",
+    "clientQuote": "Mijoz fikri",
     "results": "Natijalar",
     "servicesDelivered": "Koʻrsatilgan xizmatlar",
     "likeProject": "Loyiha yoqdimi?",
     "startSimilar": "Oʻxshash loyihani boshlash",
     "relatedProjects": "Oʻxshash loyihalar",
     "gallery": "Galereya",
-    "task": "Vazifa",
-    "solution": "Yechim",
-    "duration": "Muddat",
-    "clientQuote": "Mijoz fikri",
     "year": "Yil",
     "category": "Toifa",
     "tags": "Teglar"
@@ -1472,6 +1478,7 @@
     "jobTitle": "Amaliyotchi — grafik dizayner (firma uslubi)"
   },
   "notFound": {
+    "metaTitle": "Sahifa topilmadi",
     "label": "Xato · 404",
     "heading": "Labirintda adashdingiz.",
     "body": "Bunday sahifa yoʻq — ehtimol, u koʻchirilgan yoki umuman boʻlmagan.",

@@ -2,9 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
+import { siteLocale } from '@/lib/locale'
+import { useLocale } from 'next-intl'
 import { m, AnimatePresence } from 'framer-motion'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
+
+/** What the buttons say to a screen reader: they have no words of their own. */
+const SAY = {
+  en: { open: (i: number, n: number) => `Open image ${i} of ${n}`,            close: 'Close gallery',     previous: 'Previous image',         next: 'Next image' },
+  ru: { open: (i: number, n: number) => `Открыть изображение ${i} из ${n}`,   close: 'Закрыть галерею',   previous: 'Предыдущее изображение', next: 'Следующее изображение' },
+  uz: { open: (i: number, n: number) => `${n} ta rasmdan ${i}-sini ochish`,   close: 'Galereyani yopish', previous: 'Oldingi rasm',           next: 'Keyingi rasm' },
+}
 
 interface GalleryImage {
   url: string
@@ -26,6 +35,7 @@ interface Props {
  * - Esc or a backdrop click closes it; body scroll is locked while open.
  */
 export function ProjectGallery({ images, title, heading }: Props) {
+  const say = SAY[siteLocale(useLocale())]
   const [index, setIndex] = useState<number | null>(null)
   const open = index !== null
 
@@ -67,7 +77,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
             type="button"
             onClick={() => setIndex(i)}
             data-cursor="view"
-            aria-label={`Open image ${i + 1} of ${images.length}: ${img.alt}`}
+            aria-label={`${say.open(i + 1, images.length)}: ${img.alt}`}
             className="group relative aspect-[16/9] rounded-xl overflow-hidden bg-maze-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
           >
             <Image
@@ -95,7 +105,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
             className="fixed inset-0 z-[9990] bg-maze-black/95 backdrop-blur-sm flex flex-col"
             role="dialog"
             aria-modal="true"
-            aria-label={`${title} — gallery`}
+            aria-label={`${title} — ${heading}`}
             onClick={close}
           >
             {/* Top bar */}
@@ -109,7 +119,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
               <button
                 type="button"
                 onClick={close}
-                aria-label="Close gallery"
+                aria-label={say.close}
                 className="w-10 h-10 rounded-full border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-lime hover:text-maze-lime transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
               >
                 <span aria-hidden="true" className="text-xl leading-none">×</span>
@@ -154,7 +164,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
                   <button
                     type="button"
                     onClick={prev}
-                    aria-label="Previous image"
+                    aria-label={say.previous}
                     className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-maze-dark/80 border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-lime hover:text-maze-lime transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
                   >
                     <span aria-hidden="true">←</span>
@@ -162,7 +172,7 @@ export function ProjectGallery({ images, title, heading }: Props) {
                   <button
                     type="button"
                     onClick={next}
-                    aria-label="Next image"
+                    aria-label={say.next}
                     className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-maze-dark/80 border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-lime hover:text-maze-lime transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
                   >
                     <span aria-hidden="true">→</span>

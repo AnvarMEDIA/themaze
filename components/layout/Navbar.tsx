@@ -96,7 +96,7 @@ export function Navbar({ email, internship = false, articles = [] }: {
           {/* Logo */}
           <Link
             href="/"
-            aria-label="MAZE Studio — home"
+            aria-label={`MAZE Studio — ${t('home')}`}
             className="flex items-center group rounded -m-1 p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
           >
             <MazeLogo scrolled={scrolled} />
@@ -176,7 +176,7 @@ export function Navbar({ email, internship = false, articles = [] }: {
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               className="lg:hidden flex flex-col gap-1.5 p-2 -m-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? t('menuClose') : t('menuOpen')}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
             >
@@ -222,7 +222,7 @@ export function Navbar({ email, internship = false, articles = [] }: {
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
-            aria-label="Main menu"
+            aria-label={t('menu')}
             className="fixed inset-0 z-40 bg-maze-dark flex flex-col justify-between px-8 pt-28 pb-10 overflow-y-auto"
           >
             <ul className="space-y-1">
@@ -278,7 +278,7 @@ export function Navbar({ email, internship = false, articles = [] }: {
                 <ThemeToggle labels />
               </div>
               <div>
-                <p className="label-sm text-maze-muted mb-2">Get in touch</p>
+                <p className="label-sm text-maze-muted mb-2">{t('getInTouch')}</p>
                 <a
                   href={`mailto:${email}`}
                   className="text-lg font-semibold text-maze-cream hover:text-maze-lime transition-colors"

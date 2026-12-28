@@ -229,7 +229,7 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
         {/* Gallery — fullscreen lightbox slider */}
         <ProjectGallery
           images={project.images.map((url) => ({ url, alt: imageAlt(project, url, locale) }))}
-          title={project.title}
+          title={title}
           heading={t('gallery')}
         />
 
@@ -305,7 +305,7 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
             and pass internal PageRank between cases. */}
         {(prev || next) && (
           <nav
-            aria-label="Project navigation"
+            aria-label={pick(locale, { en: 'More projects', ru: 'Другие проекты', uz: 'Boshqa loyihalar' })}
             className="max-w-[1440px] mx-auto mt-20 pt-10 border-t border-maze-border grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             {prev ? (

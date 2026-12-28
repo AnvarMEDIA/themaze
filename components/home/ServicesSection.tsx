@@ -158,7 +158,7 @@ export function ServicesSection() {
                     transform:   active === i ? 'rotate(0deg)'    : 'rotate(-45deg)',
                     transition:  'border-color 200ms ease-out, color 200ms ease-out, transform 200ms cubic-bezier(0.23, 1, 0.32, 1)',
                   }}
-                  aria-label={`Go to ${service.title}`}
+                  aria-label={service.title}
                 >
                   <span aria-hidden="true">↗</span>
                 </Link>

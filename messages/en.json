@@ -10,7 +10,13 @@
     "brandingStudio": "Branding Studio",
     "theme": "Theme",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeDark": "Dark",
+    "skip": "Skip to main content",
+    "home": "home",
+    "menu": "Main menu",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "getInTouch": "Get in touch"
   },
   "hero": {
     "metaTitle": "Branding Agency in Tashkent",
@@ -266,16 +272,16 @@
     },
     "backToWork": "← All Work",
     "aboutProject": "About the project",
+    "task": "The task",
+    "solution": "The solution",
+    "duration": "Timeline",
+    "clientQuote": "Client feedback",
     "results": "Results",
     "servicesDelivered": "Services delivered",
     "likeProject": "Like this project?",
     "startSimilar": "Start a similar project",
     "relatedProjects": "Related Projects",
     "gallery": "Gallery",
-    "task": "The task",
-    "solution": "The solution",
-    "duration": "Timeline",
-    "clientQuote": "Client feedback",
     "year": "Year",
     "category": "Category",
     "tags": "Tags"
@@ -1472,6 +1478,7 @@
     "jobTitle": "Graphic Design Intern (Brand Identity)"
   },
   "notFound": {
+    "metaTitle": "Page Not Found",
     "label": "Error · 404",
     "heading": "Lost in the maze.",
     "body": "The page you were looking for can’t be found. It may have moved or never existed.",
