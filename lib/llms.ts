@@ -21,6 +21,7 @@ import type { SiteSettings } from './settings'
 import type { Project } from './types'
 
 import { SERVICE_SLUGS } from './services'
+import { serviceContent } from './serviceContent'
 export { SERVICE_SLUGS }
 
 export type LlmsLocale = 'en' | 'ru' | 'uz'
@@ -28,9 +29,7 @@ export type LlmsLocale = 'en' | 'ru' | 'uz'
 interface Cluster {
   title?: string
   tagline?: string
-  intro?: string
   metaDescription?: string
-  faq?: Array<{ q: string; a: string }>
 }
 
 const messages = { en, ru, uz } as unknown as Record<LlmsLocale, {
@@ -116,16 +115,14 @@ export function servicesIndex(locale: LlmsLocale): string {
 }
 
 export function servicesDetail(locale: LlmsLocale): string {
-  const c = clusters(locale)
   return SERVICE_SLUGS.map((slug) => {
-    const item = c[slug] ?? {}
-    const name = item.title || slug
-    const intro = clean(item.intro || item.metaDescription || item.tagline || '')
-    const faq = (item.faq ?? [])
+    const item = serviceContent(locale, slug)
+    const intro = clean(item.intro)
+    const faq = item.faq
       .map((f) => `**${clean(f.q)}**\n${clean(f.a)}`)
       .join('\n\n')
     return [
-      `### ${name}`,
+      `### ${item.title}`,
       localeUrl(locale, `/services/${slug}`),
       '',
       intro,

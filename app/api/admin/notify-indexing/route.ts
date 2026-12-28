@@ -5,6 +5,7 @@ import { getPublishedProjects } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
 import { localeHref } from '@/lib/seo'
 import { VALID_CATEGORIES } from '@/lib/utils'
+import { SERVICE_SLUGS } from '@/lib/services'
 import { SITE_LOCALES } from '@/lib/locale'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
       ...(INSIGHTS_ENABLED ? both('insights') : []),
       ...both('about'),
       ...both('contact'),
-      ...VALID_CATEGORIES.flatMap((c) => both(`services/${c}`)),
+      ...SERVICE_SLUGS.flatMap((s) => both(`services/${s}`)),
       ...VALID_CATEGORIES.filter((c) => used.has(c)).flatMap((c) => both(`portfolio/category/${c}`)),
       ...projects.flatMap((p) => both(`portfolio/${p.slug}`)),
       ...posts.flatMap((p) => both(`insights/${p.slug}`)),

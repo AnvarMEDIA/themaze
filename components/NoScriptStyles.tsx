@@ -72,6 +72,9 @@ const CSS = [
   // form cannot be sent.
   '[data-brief-sheet]{display:none!important}',
 
+  // A form that a script brings in as it comes near leaves its room empty.
+  '[data-form-room]{display:none!important}',
+
   // The header is fixed and clear, and a script gives it a background once
   // the page has scrolled. Without one it would ride over the text all the
   // way down, so it stays at the top of the page instead.

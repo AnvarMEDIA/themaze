@@ -24,7 +24,9 @@ import uz from '@/messages/uz.json'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { SITE_URL, localeHref } from '@/lib/seo'
-import { SERVICE_SLUGS } from '@/lib/services'
+import { isServiceSlug, RELATED_SERVICES, SERVICE_SLUGS, type ServiceSlug } from '@/lib/services'
+import { logoBlocks, serviceContent } from '@/lib/serviceContent'
+import { logoWorks } from '@/lib/logoWork'
 import { getPublishedProjects, clientSlugsOf, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getSettings } from '@/lib/settings'
 import { getTeam } from '@/lib/team'
@@ -345,19 +347,31 @@ async function servicesIndex(page: MdPage): Promise<string> {
   )
 }
 
-async function service(page: MdPage, slug: string): Promise<string> {
-  const l = page.locale, w = W[l], c = msg(l).servicesPage.cluster[slug]
-  const projects = (await projectsOf()).filter((p) => (p.categories as string[]).includes(slug))
+async function service(page: MdPage, slug: ServiceSlug): Promise<string> {
+  const l = page.locale, w = W[l], c = serviceContent(l, slug)
+  const all = await projectsOf()
+  const projects = all.filter((p) => (p.categories as string[]).includes(slug))
+  const logo = slug === 'logo' ? logoBlocks(l) : null
+  const approach = `## ${w.approach}\n\n${c.approach.map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`
+  const deliverables = `## ${w.deliverables}\n\n${list(c.deliverables.map(line))}`
   return doc(
     header(page),
     `**${line(c.tagline)}**\n\n${t(c.intro)}`,
-    `## ${w.approach}\n\n${(c.approach as Array<{ title: string; body: string }>).map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`,
-    `## ${w.deliverables}\n\n${list((c.deliverables as string[]).map(line))}`,
-    `## ${w.timeline}\n\n${line(c.timeline)}`,
-    `## ${w.pricing}\n\n${line(c.pricing)}`,
-    `## ${w.faq}\n\n${(c.faq as Array<{ q: string; a: string }>).map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
+    ...(logo ? [deliverables, approach] : [approach, deliverables]),
+    c.timeline ? `## ${w.timeline}\n\n${line(c.timeline)}` : '',
+    c.pricing ? `## ${w.pricing}\n\n${line(c.pricing)}` : '',
+    logo ? `## ${logo.works.heading}\n\n${line(logo.works.sub)}\n\n${list(logoWorks(all).map(({ project, kind }) =>
+      `${link(pTitle(project, l), mdUrl(l, `portfolio/${project.slug}`))}${kind ? ` — ${logo.works.kinds[kind].toLowerCase()}` : ''}`))}` : '',
+    logo ? `## ${logo.compare.heading}\n\n${line(logo.compare.lead)}\n\n${[
+      `| | ${logo.compare.logo} | ${logo.compare.identity} |`, '| --- | --- | --- |',
+      ...logo.compare.rows.map((r) => `| ${r.label} | ${r.logo} | ${r.identity} |`),
+    ].join('\n')}` : '',
+    `## ${w.faq}\n\n${c.faq.map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
     projects.length ? `## ${w.projects}\n\n${list(projects.slice(0, 12).map((p) => projectLine(p, l)))}${projects.length > 12 ? `\n\n${link(w.allWork, mdUrl(l, `portfolio/category/${slug}`))}` : ''}` : '',
-    footer(l, [link(msg(l).servicesPage.metaTitle, mdUrl(l, 'services'))]),
+    footer(l, [
+      ...RELATED_SERVICES[slug].map((s) => link(serviceContent(l, s).title, mdUrl(l, `services/${s}`))),
+      link(msg(l).servicesPage.metaTitle, mdUrl(l, 'services')),
+    ]),
   )
 }
 
@@ -549,7 +563,7 @@ export async function markdownFor(address: string): Promise<MdDocument | null> {
   else if (p === 'brief') body = await brief(page)
   else if (p === 'internship') body = await internship(page)
   else if (p === 'services') body = await servicesIndex(page)
-  else if (parts[0] === 'services') body = await service(page, parts[1])
+  else if (parts[0] === 'services' && isServiceSlug(parts[1])) body = await service(page, parts[1])
   else if (p === 'portfolio') body = await portfolio(page)
   else if (parts[1] === 'category') body = await category(page, parts[2])
   else if (parts[1] === 'tag') body = await listing(page, (await projectsOf()).filter((x) => (x.tags ?? []).some((tg) => slugify(tg) === parts[2])))

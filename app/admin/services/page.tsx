@@ -4,7 +4,7 @@ import { SERVICE_SLUGS } from '@/lib/services'
 
 export const dynamic = 'force-dynamic'
 
-/** Admin → Услуги: the nine services' covers, and many loaded at once. */
+/** Admin → Услуги: the services' covers, and many loaded at once. */
 export default async function AdminServicesPage() {
   const covers = await getServiceCovers()
   const items = SERVICE_SLUGS.map((slug) => ({ slug, title: serviceTitles(slug).ru, cover: covers[slug] }))

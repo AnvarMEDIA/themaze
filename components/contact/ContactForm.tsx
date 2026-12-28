@@ -19,7 +19,7 @@ export function ContactForm({ initialService }: { initialService?: string }) {
   const tc      = useTranslations('servicesPage.cluster')
   const budgets = t.raw('budgets') as string[]
 
-  // The nine services the site has pages for, by the names those pages use.
+  // The services the site has pages for, by the names those pages use.
   // The list used to be the homepage's old six, two of which weren't services
   // the studio has a page for.
   const serviceOptions = SERVICE_SLUGS.map((slug) => tc(`${slug}.title`))

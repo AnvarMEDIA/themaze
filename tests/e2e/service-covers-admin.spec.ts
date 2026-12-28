@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import path from 'path'
 import sharp from 'sharp'
+import { SERVICE_SLUGS } from '../../lib/services'
 
 /**
  * Admin → Услуги in the browser: the summary, one service's cover from
@@ -47,11 +48,11 @@ const runsHere = (info: { project: { name: string } }) => info.project.name !== 
 test.beforeAll(async ({ request }, info) => { if (runsHere(info)) for (const slug of ['branding', 'naming', 'print']) await clear(request, slug) })
 test.afterAll(async ({ request }, info) => { if (runsHere(info)) for (const slug of ['branding', 'naming', 'print']) await clear(request, slug) })
 
-test('the summary lists the nine services and says what is missing', async ({ page }) => {
+test('the summary lists every service and says what is missing', async ({ page }) => {
   await signIn(page)
   await page.goto('/admin/services')
   await expect(page.getByRole('heading', { name: 'Услуги', level: 1 })).toBeVisible()
-  await expect(page.locator('ul > li a[href^="/admin/services/"]')).toHaveCount(9)
+  await expect(page.locator('ul > li a[href^="/admin/services/"]')).toHaveCount(SERVICE_SLUGS.length)
   const branding = page.locator('a[href="/admin/services/branding"]')
   await expect(branding).toContainText('Брендинг')
   await expect(branding).toContainText('Нет обложки')

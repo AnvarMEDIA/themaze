@@ -3,6 +3,7 @@ import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { clientSlugsOf, INDEXED_TAGS, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '../../lib/portfolio'
 import { VALID_CATEGORIES, slugify } from '../../lib/utils'
+import { SERVICE_SLUGS } from '../../lib/services'
 import type { Project } from '../../lib/types'
 
 /**
@@ -31,7 +32,7 @@ const pathOf = (to: string) => new URL(to, 'http://x').pathname
 
 test('no page links to an address that does not exist', async ({ request }) => {
   const projects = await published(request)
-  const from = ['/', '/ru', '/uz', '/services', ...VALID_CATEGORIES.map((c) => `/services/${c}`), '/portfolio', '/about', '/contact', '/internship',
+  const from = ['/', '/ru', '/uz', '/services', ...SERVICE_SLUGS.map((s) => `/services/${s}`), '/portfolio', '/about', '/contact', '/internship',
     ...projects.map((p) => `/portfolio/${p.slug}`)]
   const links = new Map<string, string>()
   for (const page of from) {

@@ -4,7 +4,7 @@ import type { AbstractIntlMessages } from 'next-intl'
  * The texts that travel to the browser with every page.
  *
  * The whole message file used to: 96 KB of the Russian page's HTML, half of
- * it the nine service pages' articles and questions, which are already in
+ * it the service pages' articles and questions, which are already in
  * the HTML of their own pages and which no script reads. From those the
  * browser needs only the services' names (the homepage list and the contact
  * form's options). The About page's texts are the same case.

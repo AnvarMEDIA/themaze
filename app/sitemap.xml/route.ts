@@ -8,6 +8,7 @@ import { getPublishedPosts } from '@/lib/posts'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { SITE_URL, localeHref } from '@/lib/seo'
 import { VALID_CATEGORIES, slugify } from '@/lib/utils'
+import { SERVICE_SLUGS } from '@/lib/services'
 import { getInternshipSettings } from '@/lib/internshipStore'
 import { SITE_LOCALES } from '@/lib/locale'
 
@@ -43,7 +44,7 @@ interface Entry {
  */
 const TEXT_CHANGED = {
   home:     '2026-12-27', // the heading and the first paragraph say what the studio is
-  services: '2026-12-19', // rewritten 22 November; headings read as words 19 December
+  services: '2026-12-28', // the logo page joined them; each page names the services next to it
   about:    '2026-12-27', // the studio is named and described as on the homepage
   contact:  '2026-12-27',
   brief:    '2026-11-11',
@@ -208,10 +209,9 @@ export async function GET() {
     ...localized('legal/cookies', changed('cookies'),  'yearly',  0.3),
   ]
 
-  // Service cluster landing pages — 9 indexable URLs targeting each
-  // service vertical's commercial keyword. Dated by its text or by the
-  // last project saved in its category ("Selected work"), the later one.
-  const servicePages: Entry[] = VALID_CATEGORIES.flatMap((slug) => localized(
+  // One page per service, dated by its text or by the last project saved in
+  // its category ("Selected work"), the later one.
+  const servicePages: Entry[] = SERVICE_SLUGS.flatMap((slug) => localized(
     `services/${slug}`,
     maxDate([lastByCategory.get(slug), changed('services')]) ?? changed('services'),
     'monthly',

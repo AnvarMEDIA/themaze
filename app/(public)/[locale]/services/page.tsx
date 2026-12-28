@@ -35,7 +35,7 @@ const ACCENT_LINE = 'rgb(var(--lime) / 0.2)'
 export default async function ServicesPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const t        = await getTranslations({ locale, namespace: 'servicesPage' })
-  // Built from the nine service pages. The list used to be a copy of its
+  // Built from the service pages. The list used to be a copy of its
   // own: six entries, "Print & Packaging" beside Packaging, an Art Direction
   // entry whose "Learn more" led to a 404, and no entry at all for
   // Rebranding, UI/UX, Motion or Strategy, which do have pages.

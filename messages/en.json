@@ -99,6 +99,16 @@
         ]
       },
       {
+        "slug": "logo",
+        "description": "The mark people remember you by: on a sign, on a pack and on a phone.",
+        "tags": [
+          "Symbol",
+          "Lettering",
+          "Monogram",
+          "Print-ready files"
+        ]
+      },
+      {
         "slug": "naming",
         "description": "Names that are easy to say and remember in Uzbek, Russian and English.",
         "tags": [
@@ -394,6 +404,7 @@
         "timeline": "Timeline",
         "pricing": "Pricing",
         "faq": "Common questions",
+        "related": "Related services",
         "selectedWork": "Recent work",
         "seePortfolio": "See full portfolio",
         "cta": "Start the project",
@@ -559,6 +570,113 @@
             "a": "Yes, if the logo works. If it's holding you back, we'll say so and suggest what to do with it."
           }
         ]
+      },
+      "logo": {
+        "metaTitle": "Logo Design in Tashkent",
+        "metaDescription": "A logo for your company, shop or product: we find the idea, test the mark on a sign, on social media and in print, and hand over files for every use.",
+        "title": "Logo Design",
+        "h1": "Logo Design in Tashkent",
+        "tagline": "One mark people will remember you by.",
+        "intro": "MAZE Studio designs logos in Tashkent for companies, shops and products. First we learn what you do and where people will see the logo. Then we show several different ideas on a sign, on packaging and on social media. We finish the one you choose and hand over files for print, web and advertising, with short rules for using it.",
+        "approach": [
+          {
+            "title": "A talk about the business",
+            "body": "We ask what you sell, to whom, and who you are compared with. If you already had a logo, we find out what is wrong with it."
+          },
+          {
+            "title": "Finding the idea",
+            "body": "We look at logos in your field so that yours does not get lost among similar ones. The idea may come from the name, its first letter, the product itself or the character of the company."
+          },
+          {
+            "title": "Several options",
+            "body": "We show different ideas and explain each one. We try them on a sign, a pack and a profile picture straight away: on a blank sheet almost any mark looks good."
+          },
+          {
+            "title": "Finishing",
+            "body": "You choose an option, and we perfect the proportions, letters and colour. We check that the mark reads at icon size, in a single colour and on a dark background."
+          },
+          {
+            "title": "Handing over the files",
+            "body": "We put together files for the printer, the website and social media, and show how the logo can be used and how it should not be."
+          }
+        ],
+        "deliverables": [
+          "Several different ideas to choose from",
+          "The finished logo",
+          "Versions for different places: wide, compact and the mark on its own",
+          "Single-colour versions and versions for dark backgrounds",
+          "A profile picture for social media and an icon for the website",
+          "Vector files for print and images for screens",
+          "Short rules: clear space, colours, smallest size"
+        ],
+        "timeline": "The timing depends on how many ideas and versions you need and whether there is a name yet. If the logo is needed for an opening or a launch, tell us at the start and we will plan around the date.",
+        "pricing": "The price depends on how many ideas and versions you need, whether we draw the mark from scratch or refresh an old one, and whether colours, typefaces and materials come with it.",
+        "faq": [
+          {
+            "about": "price",
+            "q": "How much does a logo cost?",
+            "a": "It depends on the task: how many ideas and versions you need, whether we draw the mark from scratch or refresh an old one, and whether colours, typefaces and materials come with it. Tell us about the task and your budget, and we will name the price and the timing before any work begins."
+          },
+          {
+            "q": "Can you draw a logo from our sketch?",
+            "a": "Yes. We take your idea as the starting point and show other ways to solve it next to it. If the sketch will not read on a sign or at a small size, we say so straight away."
+          },
+          {
+            "q": "We have no name yet. Can we start with the logo?",
+            "a": "It is better to start with the name: both the letters and the shape of the mark depend on it. We do naming too, so the two can follow one another."
+          },
+          {
+            "q": "Can you refresh our old logo instead of drawing a new one?",
+            "a": "Yes. If people recognise it, we keep the main thing and remove what gets in the way: thin lines, extra details, dated letters. If almost everything has to change, that is a rebrand."
+          },
+          {
+            "q": "Who owns the rights to the logo?",
+            "a": "You do: the rights pass to you after full payment. We may show the work in our portfolio after the launch, unless the contract says otherwise."
+          }
+        ],
+        "works": {
+          "heading": "Logos from our portfolio",
+          "sub": "A logo does not have to be a picture. Sometimes the name alone is enough; sometimes it takes a symbol, an emblem or a character.",
+          "kinds": {
+            "lettering": "Lettering",
+            "monogram": "Monogram",
+            "mascot": "Character",
+            "emblem": "Emblem",
+            "symbol": "Symbol with a name",
+            "wordmark": "The name as the mark"
+          },
+          "alt": "{name} logo"
+        },
+        "compare": {
+          "heading": "A logo or a visual identity",
+          "lead": "A logo is the mark people recognise you by. A visual identity is everything around it: colours, typefaces, graphics and rules. The logo is part of the identity, but it can also work on its own.",
+          "logo": "Logo",
+          "identity": "Visual identity",
+          "rows": [
+            {
+              "label": "What it is",
+              "logo": "A single mark or a drawn name",
+              "identity": "A system in which every detail has its place"
+            },
+            {
+              "label": "What you get",
+              "logo": "The logo in several versions, files and short rules",
+              "identity": "The logo, colours, typefaces, graphics and a brand book with examples"
+            },
+            {
+              "label": "When it is enough",
+              "logo": "You are just opening and there are few materials: a sign, a business card, a social media page",
+              "identity": "There are many locations, packs and ads, and different people make them"
+            },
+            {
+              "label": "What comes next",
+              "logo": "An identity can be built around the finished logo later",
+              "identity": "Any designer can make new materials from the brand book"
+            }
+          ],
+          "link": "More about visual identity"
+        },
+        "formHeading": "Tell us what logo you need"
       },
       "naming": {
         "metaTitle": "Brand Naming Services in Tashkent",

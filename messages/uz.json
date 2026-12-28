@@ -99,6 +99,16 @@
         ]
       },
       {
+        "slug": "logo",
+        "description": "Sizni eslab qoladigan belgi: peshlavhada, qadoqda va telefonda.",
+        "tags": [
+          "Belgi",
+          "Lettering",
+          "Monogramma",
+          "Bosma uchun fayllar"
+        ]
+      },
+      {
         "slug": "naming",
         "description": "Oʻzbek, rus va ingliz tillarida aytish va eslab qolish oson boʻlgan nomlar.",
         "tags": [
@@ -394,6 +404,7 @@
         "timeline": "Muddatlar",
         "pricing": "Narx",
         "faq": "Koʻp beriladigan savollar",
+        "related": "Yaqin xizmatlar",
         "selectedWork": "Soʻnggi ishlar",
         "seePortfolio": "Butun portfolioni koʻrish",
         "cta": "Loyihani boshlash",
@@ -559,6 +570,113 @@
             "a": "Ha, agar logotip oʻz vazifasini bajarsa. Agar xalaqit bersa, buni aytamiz va u bilan nima qilish mumkinligini taklif qilamiz."
           }
         ]
+      },
+      "logo": {
+        "metaTitle": "Toshkentda logotip yaratish",
+        "metaDescription": "Kompaniya, doʻkon yoki mahsulot uchun logotip: gʻoyani topamiz, belgini peshlavha, ijtimoiy tarmoq va bosmada sinaymiz, kerakli fayllarni topshiramiz.",
+        "title": "Logotip yaratish",
+        "h1": "Toshkentda logotip yaratish",
+        "tagline": "Sizni eslab qolishlari uchun bitta belgi.",
+        "intro": "MAZE Studio Toshkentda kompaniyalar, doʻkonlar va mahsulotlar uchun logotip yaratadi. Avval nima bilan shugʻullanishingizni va logotipni qayerda koʻrishlarini bilib olamiz. Keyin bir nechta turli gʻoyani peshlavhada, qadoqda va ijtimoiy tarmoqlarda koʻrsatamiz. Tanlangan belgini oxirigacha yetkazamiz va bosma, sayt hamda reklama uchun fayllarni foydalanish boʻyicha qisqa qoidalar bilan birga topshiramiz.",
+        "approach": [
+          {
+            "title": "Biznes haqida suhbat",
+            "body": "Nima sotishingizni, kimga sotishingizni va sizni kimlar bilan solishtirishlarini soʻraymiz. Logotip oldin ham boʻlgan boʻlsa, unda nima yoqmayotganini aniqlaymiz."
+          },
+          {
+            "title": "Gʻoya izlash",
+            "body": "Sizniki oʻxshashlar orasida yoʻqolib ketmasligi uchun sohangizdagi logotiplarni koʻrib chiqamiz. Gʻoyani nomdan, uning birinchi harfidan, mahsulotning oʻzidan yoki kompaniya xarakteridan izlaymiz."
+          },
+          {
+            "title": "Bir nechta variant",
+            "body": "Turli gʻoyalarni koʻrsatamiz va har birini tushuntiramiz. Ularni darhol peshlavha, qadoq va avatarda sinab koʻramiz: oq qogʻozda deyarli har qanday belgi chiroyli koʻrinadi."
+          },
+          {
+            "title": "Sayqal berish",
+            "body": "Siz variantni tanlaysiz, biz nisbatlar, harflar va rangni aniq qilib chiqamiz. Belgi ikonka oʻlchamida, bitta rangda va toʻq fonda ham oʻqilishini tekshiramiz."
+          },
+          {
+            "title": "Fayllarni topshirish",
+            "body": "Bosmaxona, sayt va ijtimoiy tarmoqlar uchun fayllarni yigʻamiz hamda logotipdan qanday foydalanish mumkin-u, qanday foydalanmagan maʼqulligini koʻrsatamiz."
+          }
+        ],
+        "deliverables": [
+          "Tanlash uchun bir nechta turli gʻoya",
+          "Yakuniy koʻrinishdagi logotip",
+          "Turli joylar uchun variantlar: keng, ixcham va belgining oʻzi",
+          "Bir rangli va toʻq fon uchun variantlar",
+          "Ijtimoiy tarmoqlar uchun avatar va sayt uchun ikonka",
+          "Bosma uchun vektor fayllar va ekran uchun rasmlar",
+          "Qisqa qoidalar: atrofidagi boʻsh joy, ranglar, eng kichik oʻlcham"
+        ],
+        "timeline": "Muddatga nechta gʻoya va variant kerakligi hamda nom tayyor yoki yoʻqligi taʼsir qiladi. Logotip ochilish yoki ishga tushirish kuniga kerak boʻlsa, boshidanoq ayting: ishni shu sanaga qarab rejalashtiramiz.",
+        "pricing": "Narxga nechta gʻoya va variant kerakligi, belgini noldan chizishimiz yoki eskisini yangilashimiz hamda u bilan birga ranglar, shriftlar va materiallar kerakligi taʼsir qiladi.",
+        "faq": [
+          {
+            "about": "price",
+            "q": "Logotip qancha turadi?",
+            "a": "Vazifaga bogʻliq: nechta gʻoya va variant kerak, belgini noldan chizamizmi yoki eskisini yangilaymizmi, u bilan birga ranglar, shriftlar va materiallar kerakmi. Vazifangiz va byudjetingiz haqida aytib bering, narx va muddatni ish boshlanishidan oldin aytamiz."
+          },
+          {
+            "q": "Bizning eskizimiz asosida logotip chizib berasizmi?",
+            "a": "Ha. Gʻoyangizni asos qilib olamiz va uni yana qanday hal qilish mumkinligini yonida koʻrsatamiz. Eskiz peshlavhada yoki kichik oʻlchamda oʻqilmaydigan boʻlsa, buni darhol aytamiz."
+          },
+          {
+            "q": "Hali nomimiz yoʻq. Logotipdan boshlasa boʻladimi?",
+            "a": "Nomdan boshlagan maʼqul: harflar ham, belgining shakli ham unga bogʻliq. Biz neyming bilan ham shugʻullanamiz, shuning uchun hammasini ketma-ket qilish mumkin."
+          },
+          {
+            "q": "Yangisini chizmasdan, eski logotipni yangilasa boʻladimi?",
+            "a": "Boʻladi. Odamlar uni taniydigan boʻlsa, asosiysini saqlab, xalaqit berayotgan narsalarni olib tashlaymiz: ingichka chiziqlar, ortiqcha detallar, eskirgan harflar. Deyarli hammasini oʻzgartirish kerak boʻlsa, bu endi rebrending."
+          },
+          {
+            "q": "Logotipga boʻlgan huquqlar kimga tegishli?",
+            "a": "Sizga: huquqlar toʻliq toʻlovdan keyin oʻtadi. Shartnomada boshqacha kelishilmagan boʻlsa, ishga tushirilgandan keyin ishni portfoliomizda koʻrsatishimiz mumkin."
+          }
+        ],
+        "works": {
+          "heading": "Portfoliomizdagi logotiplar",
+          "sub": "Logotip albatta rasm boʻlishi shart emas. Baʼzan nomning oʻzi yetarli, baʼzan esa belgi, emblema yoki personaj kerak boʻladi.",
+          "kinds": {
+            "lettering": "Lettering",
+            "monogram": "Monogramma",
+            "mascot": "Personaj",
+            "emblem": "Emblema",
+            "symbol": "Nomli belgi",
+            "wordmark": "Nomning oʻzi belgi"
+          },
+          "alt": "{name} logotipi"
+        },
+        "compare": {
+          "heading": "Logotip yoki firma uslubi",
+          "lead": "Logotip — sizni tanitadigan belgi. Firma uslubi — uning atrofidagi hamma narsa: ranglar, shriftlar, grafika va qoidalar. Logotip uslubning bir qismi, lekin yolgʻiz oʻzi ham ishlay oladi.",
+          "logo": "Logotip",
+          "identity": "Firma uslubi",
+          "rows": [
+            {
+              "label": "Bu nima",
+              "logo": "Bitta belgi yoki yozuv",
+              "identity": "Har bir detalning oʻz oʻrni bor tizim"
+            },
+            {
+              "label": "Nimalarga ega boʻlasiz",
+              "logo": "Bir nechta variantdagi logotip, fayllar va qisqa qoidalar",
+              "identity": "Logotip, ranglar, shriftlar, grafika va namunali brendbuk"
+            },
+            {
+              "label": "Qachon yetarli",
+              "logo": "Endi ochilyapsiz va materiallar kam: peshlavha, vizitka, ijtimoiy tarmoqdagi sahifa",
+              "identity": "Filiallar, qadoqlar va reklama koʻp, ularni turli odamlar tayyorlaydi"
+            },
+            {
+              "label": "Keyin nima boʻladi",
+              "logo": "Keyinroq tayyor logotip atrofida uslub qurish mumkin",
+              "identity": "Brendbuk boʻyicha yangi materiallarni istalgan dizayner tayyorlay oladi"
+            }
+          ],
+          "link": "Firma uslubi haqida batafsil"
+        },
+        "formHeading": "Qanday logotip kerakligini ayting"
       },
       "naming": {
         "metaTitle": "Toshkentda brend neymingi",
