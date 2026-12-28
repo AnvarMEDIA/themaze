@@ -28,6 +28,9 @@ import { isServiceSlug, RELATED_SERVICES, SERVICE_SLUGS, type ServiceSlug } from
 import { generalFaq, logoBlocks, serviceContent } from '@/lib/serviceContent'
 import { logoWorks } from '@/lib/logoWork'
 import { casesByService, NAME_GENERATOR_URL, serviceOf } from '@/lib/serviceLinks'
+import { getPublishedPosts, type Post } from '@/lib/posts'
+import { postLocales, postText, postsIn } from '@/lib/postText'
+import { servicesForPost } from '@/lib/recommend'
 import { getPublishedProjects, clientSlugsOf, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getSettings } from '@/lib/settings'
 import { getTeam } from '@/lib/team'
@@ -44,7 +47,7 @@ import { statLabel } from '@/lib/homeStats'
 import type { Project } from '@/lib/types'
 
 export type MdLocale = SiteLocale
-export type Topic = 'studio' | 'services' | 'portfolio' | 'legal'
+export type Topic = 'studio' | 'services' | 'portfolio' | 'articles' | 'legal'
 
 export interface MdPage {
   /** The page's path without the locale: '' for home, 'services/print'. */
@@ -53,6 +56,8 @@ export interface MdPage {
   topic: Topic
   title: string
   description: string
+  /** The languages the page exists in, when not all of them. */
+  available?: readonly MdLocale[]
 }
 
 const LOCALES: readonly MdLocale[] = SITE_LOCALES
@@ -71,7 +76,7 @@ export function mdPath(locale: MdLocale, p: string): string {
 export const mdUrl = (locale: MdLocale, p: string) => `${SITE_URL}${mdPath(locale, p)}`
 export const htmlUrl = (locale: MdLocale, p: string) => localeHref(locale, p)
 
-const others = (l: MdLocale): MdLocale[] => LOCALES.filter((x) => x !== l)
+const others = (page: MdPage): MdLocale[] => (page.available ?? LOCALES).filter((x) => x !== page.locale)
 
 /* ── words the documents share ─────────────────────────────────────────── */
 
@@ -90,6 +95,7 @@ const W = {
     status: 'Status', open: 'Applications are open', closed: 'Applications are closed',
     apply: 'Apply', whatYouDo: 'What you will do', whoWeLookFor: 'Who we are looking for',
     steps: 'How selection works', contacts: 'Contacts', form: 'Contact form',
+    published: 'Published', author: 'Author',
   },
   ru: {
     page: 'Страница', language: 'Язык', updated: 'Обновлено',
@@ -105,6 +111,7 @@ const W = {
     status: 'Статус', open: 'Набор открыт', closed: 'Набор закрыт',
     apply: 'Подать заявку', whatYouDo: 'Что вы будете делать', whoWeLookFor: 'Кого мы ищем',
     steps: 'Как проходит отбор', contacts: 'Контакты', form: 'Форма связи',
+    published: 'Опубликовано', author: 'Автор',
   },
   uz: {
     page: 'Sahifa', language: 'Til', updated: 'Yangilangan',
@@ -120,6 +127,7 @@ const W = {
     status: 'Holat', open: 'Qabul ochiq', closed: 'Qabul yopiq',
     apply: 'Ariza topshirish', whatYouDo: 'Nima qilasiz', whoWeLookFor: 'Kimni izlayapmiz',
     steps: 'Tanlov qanday oʻtadi', contacts: 'Aloqa', form: 'Aloqa formasi',
+    published: 'Eʼlon qilingan', author: 'Muallif',
   },
 } as const
 
@@ -139,7 +147,7 @@ function header(page: MdPage, updated?: string): string {
     page.description ? `> ${line(page.description)}\n` : '',
     list([
       `${w.page}: ${htmlUrl(page.locale, page.path)}`,
-      `${w.language}: ${LANGUAGE_NAME[page.locale]} · ${others(page.locale).map((o) => link(LANGUAGE_NAME[o], mdUrl(o, page.path))).join(' · ')}`,
+      `${w.language}: ${[LANGUAGE_NAME[page.locale], ...others(page).map((o) => link(LANGUAGE_NAME[o], mdUrl(o, page.path)))].join(' · ')}`,
       updated ? `${w.updated}: ${updated.slice(0, 10)}` : '',
       `${w.source}${REVISION ? ` (revision ${REVISION})` : ''}.`,
     ]),
@@ -181,6 +189,7 @@ function once<T>(key: string, read: () => Promise<T>): Promise<T> {
   return value
 }
 const projectsOf = () => once('projects', () => getPublishedProjects())
+const postsOf    = () => once('posts', () => getPublishedPosts())
 const settingsOf = () => once('settings', () => getSettings({ strict: true }))
 const teamOf     = () => once('team', () => getTeam({ strict: true }))
 const partnersOf = () => once('partners', () => getPartners({ strict: true }))
@@ -208,7 +217,7 @@ function projectLine(p: Project, l: MdLocale): string {
 
 /** Every page that has a `.md` twin, in both languages. */
 export async function inventory(): Promise<MdPage[]> {
-  const [projects, internship] = await Promise.all([projectsOf(), internshipOf()])
+  const [projects, internship, posts] = await Promise.all([projectsOf(), internshipOf(), postsOf()])
   const clients = clientSlugsOf(projects)
   const tags = indexedTagsOf(projects)
   const usedCategories = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
@@ -238,6 +247,15 @@ export async function inventory(): Promise<MdPage[]> {
       add(`portfolio/client/${c.slug}`, 'portfolio',
         pick(l, { en: `Work for ${c.name}`, ru: `Работы для ${c.name}`, uz: `${c.name} uchun ishlar` }),
         pick(l, { en: `Projects for ${c.name}: ${c.count}.`, ru: `Проектов для ${c.name}: ${c.count}.`, uz: `${c.name} uchun loyihalar: ${c.count}.` }))
+    }
+    // The articles, in the languages they are written in.
+    const written = postsIn(posts, l)
+    if (written.length) {
+      pages.push({ path: 'insights', locale: l, topic: 'articles', title: m.insights.metaTitle, description: m.insights.metaDesc, available: LOCALES.filter((x) => postsIn(posts, x).length) })
+    }
+    for (const p of written) {
+      const { title, excerpt } = postText(p, l)
+      pages.push({ path: `insights/${p.slug}`, locale: l, topic: 'articles', title, description: excerpt, available: postLocales(p) })
     }
     for (const s of LEGAL) add(`legal/${s}`, 'legal', m.legal[s].title, m.legal[s].description)
   }
@@ -431,41 +449,70 @@ async function project(page: MdPage, p: Project): Promise<string> {
   const clientSlug = slugify(p.client)
   const clientPage = clients.find((c) => c.slug === clientSlug && c.count >= MIN_PROJECTS_TO_INDEX)
   const results = projectText(p, l).results
+  const facts = caseFacts(p, l), labels = msg(l).portfolio
+  const signed = [facts.author, facts.role].filter(Boolean).join(', ')
   const images = [p.coverImage, ...(p.images ?? [])].filter(Boolean)
   return doc(
     header(page, p.updatedAt),
     list([
       `**${w.client}:** ${clientPage ? link(p.client, mdUrl(l, `portfolio/client/${clientSlug}`)) : p.client}`,
       showsYear(p) ? `**${w.year}:** ${p.year}` : '',
+      facts.duration ? `**${labels.duration}:** ${facts.duration}` : '',
       p.categories.length ? `**${w.disciplines}:** ${p.categories.map((c) => link(categoryLabel(c, l), mdUrl(l, `portfolio/category/${c}`))).join(', ')}` : '',
       pServices(p, l).length ? `**${w.services}:** ${pServices(p, l).map((s) => { const to = serviceOf(s); return to ? link(s, mdUrl(l, `services/${to}`)) : s }).join(', ')}` : '',
     ]),
     t(pLong(p, l)) || t(pShort(p, l)),
+    facts.task ? `## ${labels.task}\n\n${t(facts.task)}` : '',
+    facts.solution ? `## ${labels.solution}\n\n${t(facts.solution)}` : '',
     results ? `## ${w.results}\n\n${t(results)}` : '',
+    facts.quote ? `## ${labels.clientQuote}\n\n> ${t(facts.quote).replace(/\n/g, '\n> ')}${signed ? `\n>\n> — ${signed}` : ''}` : '',
     `## ${w.who}\n\n${whoMadeIt(p, l)}`,
     images.length ? `## ${w.images}\n\n${list(images.map((src) => `![${imageAlt(p, src, l).replace(/[[\]]/g, '')}](${absolute(src)})`))}` : '',
     footer(l, [link(msg(l).portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
   )
 }
 
+async function articles(page: MdPage): Promise<string> {
+  const l = page.locale
+  return doc(
+    header(page),
+    list(postsIn(await postsOf(), l).map((p) => {
+      const { title, excerpt } = postText(p, l)
+      return `${link(title, mdUrl(l, `insights/${p.slug}`))}${excerpt ? `: ${line(excerpt)}` : ''}`
+    })),
+    footer(l),
+  )
+}
+
+/** The article's own Markdown, its links leading to this site's Markdown pages in the same language. */
+function article(page: MdPage, p: Post): string {
+  const l = page.locale, w = W[l]
+  const body = postText(p, l).body
+    .replace(/^# /gm, '## ')
+    .replace(/\]\(\/(?!\/)(?:(?:en|ru|uz)(?=[/)]))?\/?([^)\s#]*)([^)]*)\)/g, (_, to: string, rest: string) => `](${mdUrl(l, to.replace(/\/$/, ''))}${rest})`)
+  return doc(
+    header(page, p.updatedAt > p.publishedAt ? p.updatedAt : undefined),
+    list([`${w.published}: ${p.publishedAt.slice(0, 10)}`, `${w.author}: ${p.author}`]),
+    body,
+    footer(l, [
+      ...servicesForPost(p).map((s) => link(serviceContent(l, s).title, mdUrl(l, `services/${s}`))),
+      link(msg(l).insights.label, mdUrl(l, 'insights')),
+    ]),
+  )
+}
+
 async function legal(page: MdPage, slug: string): Promise<string | null> {
-  const facts = caseFacts(p, l), labels = msg(l).portfolio
-  const signed = [facts.author, facts.role].filter(Boolean).join(', ')
   const dir = path.join(process.cwd(), 'content', 'legal')
   let body: string | null = null
   for (const f of [`${slug}.${page.locale}.md`, `${slug}.en.md`]) {
     try { body = await fs.readFile(path.join(dir, f), 'utf-8'); break } catch { /* next */ }
   }
   if (body === null) return null
-      facts.duration ? `**${labels.duration}:** ${facts.duration}` : '',
   // The file opens with the same title the header gives.
   body = body.replace(/^\uFEFF?\s*#\s+.*(\r?\n)+/, '')
   return doc(header(page), t(body), footer(page.locale))
 }
-    facts.task ? `## ${labels.task}\n\n${t(facts.task)}` : '',
-    facts.solution ? `## ${labels.solution}\n\n${t(facts.solution)}` : '',
 
-    facts.quote ? `## ${labels.clientQuote}\n\n> ${t(facts.quote).replace(/\n/g, '\n> ')}${signed ? `\n>\n> — ${signed}` : ''}` : '',
 /* ── maps ──────────────────────────────────────────────────────────────── */
 
 const NAV = {
@@ -479,6 +526,7 @@ const TOPICS: Record<Exclude<Topic, 'legal'> | 'legal', { en: string; ru: string
   services:  { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar', file: 'maps/services', about: { en: 'what each service is, how the work goes, what you get, what timing and price depend on, common questions', ru: 'что входит в каждую услугу, как идёт работа, что вы получаете, от чего зависят сроки и цена, частые вопросы' } },
   portfolio: { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio', file: 'maps/portfolio', about: { en: 'every published project: client, what the studio made, case study', ru: 'все опубликованные проекты: клиент, что сделала студия, кейс' } },
   studio:    { en: 'Studio', ru: 'Студия', uz: 'Studiya', file: 'maps/studio', about: { en: 'who the studio is, team, contacts, how to start a project, internship', ru: 'кто такие MAZE Studio, команда, контакты, как начать проект, стажировка' } },
+  articles:  { en: 'Articles', ru: 'Статьи', uz: 'Maqolalar', file: 'maps/studio', about: { en: 'questions about branding, answered', ru: 'ответы на вопросы о брендинге' } },
   legal:     { en: 'Legal', ru: 'Документы', uz: 'Hujjatlar', file: 'maps/studio', about: { en: 'privacy, terms, cookies', ru: 'конфиденциальность, условия, cookie' } },
 }
 
@@ -496,7 +544,7 @@ async function siteMapDoc(): Promise<string> {
     `## Topic maps\n\n${list((['services', 'portfolio', 'studio'] as const).map((k) =>
       `${link(`${TOPICS[k].en} / ${TOPICS[k].ru} / ${TOPICS[k].uz}`, `${SITE_URL}/${TOPICS[k].file}.md`)}: ${TOPICS[k].about.en}`))}`,
     `## Every page\n\nEach page of the site in English, Russian and Uzbek, with its Markdown version. ${pages.length} documents.`,
-    ...(['studio', 'services', 'portfolio', 'legal'] as const).map((k) =>
+    ...(['studio', 'services', 'portfolio', 'articles', 'legal'] as const).filter((k) => byTopic(k).length).map((k) =>
       `### ${TOPICS[k].en} / ${TOPICS[k].ru} / ${TOPICS[k].uz}\n\n${list(byTopic(k).map(pageRow))}`),
     `## Native files\n\n${list([`${SITE_URL}/llms.txt — short guide for AI assistants`, `${SITE_URL}/llms-full.txt — the full text in one file`, `${SITE_URL}/sitemap.xml — the XML sitemap for search engines`])}`,
   )
@@ -582,6 +630,10 @@ export async function markdownFor(address: string): Promise<MdDocument | null> {
   else if (parts[0] === 'portfolio') {
     const proj = (await projectsOf()).find((x) => x.slug === parts[1])
     body = proj ? await project(page, proj) : null
+  } else if (p === 'insights') body = await articles(page)
+  else if (parts[0] === 'insights') {
+    const post = (await postsOf()).find((x) => x.slug === parts[1])
+    body = post ? article(page, post) : null
   } else if (parts[0] === 'legal') body = await legal(page, parts[1])
 
   return body ? { body, canonical } : null

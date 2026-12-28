@@ -18,7 +18,7 @@ import { testimonialsJsonLd } from '@/lib/jsonLd'
 import {
   publishedPosts, publishedProjects, sitePartners, siteSettings, siteStats, siteTestimonials, siteWorldMap,
 } from '@/lib/published'
-import { INSIGHTS_ENABLED } from '@/lib/features'
+import { postsIn } from '@/lib/postText'
 import { localizeStats } from '@/lib/homeStats'
 import { sectionCountries } from '@/lib/geo/mapData'
 import { pageMeta } from '@/lib/seo'
@@ -95,7 +95,7 @@ export default async function HomePage({ params: { locale } }: Props) {
     publishedProjects(),
     sitePartners(),
     siteTestimonials(),
-    INSIGHTS_ENABLED ? publishedPosts() : Promise.resolve([]),
+    publishedPosts(),
     siteSettings(),
     siteWorldMap(),
     siteStats(),
@@ -130,7 +130,7 @@ export default async function HomePage({ params: { locale } }: Props) {
       />
       <ServicesSection />
       <ProcessSection />
-      <InsightsSection posts={posts.slice(0, 3)} locale={locale} />
+      <InsightsSection posts={postsIn(posts, locale).slice(0, 3)} locale={locale} />
       <CTASection email={settings.email || 'go@themaze.uz'} />
     </>
   )

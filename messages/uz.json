@@ -1057,13 +1057,18 @@
     "heading": "Biz bilan ishlaganlar biz haqimizda nima deydi."
   },
   "insights": {
-    "metaTitle": "Maqolalar — brend va dizayn haqida qaydlar",
-    "metaDesc": "Brending, dizayn tizimlari va ijodiy strategiya haqida MAZE Studio esselari va keyslari.",
+    "metaTitle": "Brending va dizayn haqida maqolalar",
+    "metaDesc": "MAZE Studio logotip, firma uslubi, neyming va agentlik tanlash haqida: sodda javoblar va studiya loyihalaridan misollar.",
     "label": "Maqolalar",
-    "heading": "Studiyadan qaydlar.",
-    "subtitle": "Brend, dizayn va biz chiqaradigan ishlar ortidagi hunar haqida.",
-    "empty": "Yangi maqolalar tez orada chiqadi.",
-    "back": "Barcha maqolalarga"
+    "heading": "Brending haqida sodda.",
+    "subtitle": "Mijozlar loyihadan oldin beradigan savollarga javob beramiz.",
+    "back": "Barcha maqolalar",
+    "updated": "Yangilangan",
+    "minutes": "{count} daqiqa oʻqish",
+    "contents": "Mundarija",
+    "services": "Mavzuga oid xizmatlar",
+    "relatedWork": "Mavzuga oid ishlar",
+    "relatedPosts": "Shuningdek oʻqing"
   },
   "legal": {
     "privacy": {

@@ -10,7 +10,8 @@ import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, projectJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { imageAlt } from '@/lib/projectMeta'
 import { slugify } from '@/lib/utils'
-import { pick, localized } from '@/lib/locale'
+import { pick } from '@/lib/locale'
+import { postsIn, postText } from '@/lib/postText'
 import { serviceOf } from '@/lib/serviceLinks'
 import { caseFacts, projectText } from '@/lib/projectText'
 
@@ -29,7 +30,7 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
   // Weighted recommendations (same client ≫ category > tags > services,
   // recency tie-break) plus cross-links to insights on the same topics.
   const related = rankRelatedProjects(project, all, 3)
-  const journal = relatedPostsForProject(project, posts, 2)
+  const journal = relatedPostsForProject(project, postsIn(posts, locale), 2)
   // The client's own page, linked once it has more to show than this project.
   // The slug is empty for a name with no Latin letters ("Поволожский…").
   const clientSlug = slugify(project.client)
@@ -47,9 +48,9 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
   const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
 
   const { title, description, shortDescription, results, services } = projectText(project, locale)
-
   // Filled in the admin once the client has confirmed them; empty ones leave no trace.
   const { task, solution, duration, quote, author, role } = caseFacts(project, locale)
+
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     portfolioCrumb(locale, pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),
@@ -111,13 +112,13 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
                   {project.categories.map((c) => (t.raw('categories') as Record<string,string>)[c] ?? c).join(', ')}
                 </p>
               </div>
-              <div>
               {duration && (
                 <div>
                   <p className="label-sm text-maze-muted mb-1">{t('duration')}</p>
                   <p className="font-semibold text-maze-cream">{duration}</p>
                 </div>
               )}
+              <div>
                 <p className="label-sm text-maze-muted mb-2">{t('tags')}</p>
                 <div className="flex flex-wrap gap-1">
                   {project.tags.map((tag) => ({ tag, page: tagPages.has(slugify(tag)) }))
@@ -159,7 +160,6 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
             <h2 className="heading-lg text-maze-cream mb-6">{t('aboutProject')}</h2>
             <p className="body-lg text-maze-muted leading-relaxed mb-8">{description}</p>
 
-            {results && (
             {[{ heading: t('task'), text: task }, { heading: t('solution'), text: solution }].map(({ heading, text }) => text && (
               <section key={heading} className="mb-8">
                 <h2 className="heading-md text-maze-cream mb-3">{heading}</h2>
@@ -167,12 +167,12 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
               </section>
             ))}
 
+            {results && (
               <div className="p-6 border border-maze-lime/30 rounded-xl bg-maze-lime/5">
                 <p className="label-sm text-maze-lime mb-2">{t('results')}</p>
                 <p className="body-lg text-maze-cream">{results}</p>
               </div>
             )}
-          </div>
 
             {quote && (
               <figure className="mt-10">
@@ -186,6 +186,7 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
                 )}
               </figure>
             )}
+          </div>
 
           <div>
             <div className="sticky top-28">
@@ -269,14 +270,14 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
           </div>
         )}
 
-        {/* From the journal — insights sharing this project's topics,
-            threading internal links between portfolio and blog. */}
+        {/* Related reading — articles sharing this project's topics,
+            threading internal links between cases and articles. */}
         {journal.length > 0 && (
           <aside className="max-w-[1440px] mx-auto mt-20 pt-12 border-t border-maze-border">
-            <h3 className="heading-md text-maze-cream mb-8">{pick(locale, { en: 'From the journal', ru: 'Из журнала', uz: 'Jurnaldan' })}</h3>
+            <h3 className="heading-md text-maze-cream mb-8">{pick(locale, { en: 'Related reading', ru: 'Статьи по теме', uz: 'Mavzuga oid maqolalar' })}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {journal.map((post) => {
-                const jTitle = localized(locale, post.title, post.titleRu, post.titleUz)
+                const jTitle = postText(post, locale).title
                 return (
                   <Link
                     key={post.id}
@@ -286,7 +287,7 @@ export async function ProjectView({ project, all, posts, locale }: Props) {
                   >
                     {post.coverImage && (
                       <div className="relative w-28 h-20 shrink-0 rounded-lg overflow-hidden bg-maze-gray">
-                        <Image src={post.coverImage} alt={jTitle} fill sizes="112px" className="object-cover" />
+                        <Image src={post.coverImage} alt="" fill sizes="112px" className="object-cover" />
                       </div>
                     )}
                     <div className="min-w-0">

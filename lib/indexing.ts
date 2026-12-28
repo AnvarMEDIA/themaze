@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { INSIGHTS_ENABLED } from './features'
+import { SITE_LOCALES, type SiteLocale } from './locale'
 
 /**
  * IndexNow notifications — single POST tells Bing, Yandex, Seznam,
@@ -77,9 +77,6 @@ function inScope(urls: string[], host: string): string[] {
     }
   })
   return Array.from(new Set(clean))
-    // While the journal is switched off (lib/features.ts) its pages answer
-    // 404; announcing them would only get them dropped from the index.
-    .filter((u) => INSIGHTS_ENABLED || !/\/insights(\/|$)/.test(new URL(u).pathname))
 }
 
 /**
@@ -117,9 +114,9 @@ export async function notifyIndexNow(urls: string[]): Promise<IndexNowResult> {
   }
 }
 
-/** Convenience: localised pair of EN + RU URLs for a public path. */
-export function localePair(path: string): string[] {
+/** The addresses of one public path, in every language or in those it exists in. */
+export function localePair(path: string, locales: readonly SiteLocale[] = SITE_LOCALES): string[] {
   const clean = path.replace(/^\/+/, '')
   const base  = SITE_URL.replace(/\/+$/, '')
-  return [`${base}/${clean}`, `${base}/ru/${clean}`, `${base}/uz/${clean}`]
+  return locales.map((l) => `${base}${l === 'en' ? '' : `/${l}`}/${clean}`)
 }

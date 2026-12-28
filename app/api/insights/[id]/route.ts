@@ -1,25 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { updatePost, deletePost, softDeletePost, restorePost, getPostById } from '@/lib/posts'
+import { updatePost, deletePost, softDeletePost, restorePost, getPostById, slugTaken, type Post } from '@/lib/posts'
+import { postLocales, publishProblem } from '@/lib/postText'
 import { getAdminSession } from '@/lib/auth'
 import { PostUpdateSchema } from '@/lib/validation'
+import { parsePatch } from '@/lib/parsePatch'
 import { revalidatePath } from 'next/cache'
 import { notifyIndexNow, localePair } from '@/lib/indexing'
 
 export const dynamic = 'force-dynamic'
+
+/**
+ * Tells the search engines about an article that is on the site, or has just
+ * left it. A draft's address answers 404 and always has: it is not announced.
+ */
+function announce(...versions: Array<Post | null>) {
+  const urls = versions.flatMap((p) => (p?.status === 'published'
+    ? [...localePair(`insights/${p.slug}`, postLocales(p)), ...localePair('insights', postLocales(p))]
+    : []))
+  if (urls.length) void notifyIndexNow(Array.from(new Set(urls)))
+}
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const authed = await getAdminSession()
   if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   try {
-    const parsed = PostUpdateSchema.safeParse(await req.json())
+    const parsed = parsePatch(PostUpdateSchema, await req.json())
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
     }
-    const post = await updatePost(params.id, parsed.data)
+    const before = await getPostById(params.id)
+    if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+    const input = parsed.data
+    const after = { ...before, ...input }
+    const problem = after.status === 'published' ? publishProblem(after) : null
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+    if (after.slug !== before.slug && await slugTaken(after.slug, before.id)) {
+      return NextResponse.json({ error: `Another post already has the address /${after.slug}` }, { status: 409 })
+    }
+    // Published today, whenever the draft was begun, unless a date was chosen.
+    // The form sends the date it was given, to the minute.
+    const sameDate = !input.publishedAt || input.publishedAt.slice(0, 16) === before.publishedAt.slice(0, 16)
+    if (before.status === 'draft' && after.status === 'published' && sameDate) {
+      input.publishedAt = new Date().toISOString()
+    }
+
+    const post = await updatePost(params.id, input)
     if (!post) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     revalidatePath('/', 'layout')
-    void notifyIndexNow(localePair(`insights/${post.slug}`))
+    announce(before, post)
     return NextResponse.json(post)
   } catch (err) {
     console.error(err)
@@ -37,14 +67,14 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     const removed = await deletePost(params.id)
     if (!removed) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     revalidatePath('/', 'layout')
-    if (previous) void notifyIndexNow(localePair(`insights/${previous.slug}`))
+    announce(previous)
     return NextResponse.json({ ok: true, hard: true })
   }
 
   const post = await softDeletePost(params.id)
   if (!post) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   revalidatePath('/', 'layout')
-  void notifyIndexNow(localePair(`insights/${post.slug}`))
+  announce(post)
   return NextResponse.json({ ok: true, deletedAt: post.deletedAt })
 }
 
@@ -59,6 +89,6 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const post = await restorePost(params.id)
   if (!post) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   revalidatePath('/', 'layout')
-  void notifyIndexNow(localePair(`insights/${post.slug}`))
+  announce(post)
   return NextResponse.json(post)
 }

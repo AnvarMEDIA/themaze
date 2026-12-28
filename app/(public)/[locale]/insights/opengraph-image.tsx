@@ -8,9 +8,9 @@ export const size        = OG_SIZE
 
 export default async function Image({ params }: { params: { locale: string } }) {
   return renderOg({
-    eyebrow:  pick(params.locale, { en: 'Insights', ru: 'Инсайты', uz: 'Maqolalar' }),
-    title:    pick(params.locale, { en: 'Notes from the studio.', ru: 'Заметки из студии.', uz: 'Studiyadan qaydlar.' }),
-    subtitle: pick(params.locale, { en: 'On brand, design, craft', ru: 'О бренде, дизайне и ремесле', uz: 'Brend, dizayn va hunar haqida' }),
-    footer:   'INSIGHTS · MAZE.UZ',
+    eyebrow:  pick(params.locale, { en: 'Insights', ru: 'Статьи', uz: 'Maqolalar' }),
+    title:    pick(params.locale, { en: 'Branding, explained.', ru: 'Просто о брендинге.', uz: 'Brending haqida sodda.' }),
+    subtitle: pick(params.locale, { en: 'Questions clients ask', ru: 'Вопросы, которые задают клиенты', uz: 'Mijozlar beradigan savollar' }),
+    footer:   pick(params.locale, { en: 'INSIGHTS · MAZE.UZ', ru: 'СТАТЬИ · MAZE.UZ', uz: 'MAQOLALAR · MAZE.UZ' }),
   })
 }

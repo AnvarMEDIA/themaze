@@ -1,6 +1,6 @@
 import { getPublishedProjects } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
-import { INSIGHTS_ENABLED } from '@/lib/features'
+import { postLocales, postText } from '@/lib/postText'
 import { getSettings } from '@/lib/settings'
 import { getInternshipSettings } from '@/lib/internshipStore'
 import { SITE_URL } from '@/lib/seo'
@@ -33,16 +33,15 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   const [projects, posts, settings, internship] = await Promise.all([
     getPublishedProjects(),
-    INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
+    getPublishedPosts(),
     getSettings().catch(() => null),
     getInternshipSettings().catch(() => null),
   ])
 
-  // Left out while the journal is empty, like the sitemap does: the page
-  // carries a noindex then, and pointing an assistant at it is a dead end.
-  const insights = posts.slice(0, 40).map((p) =>
-    `- [${p.title}](${SITE_URL}/insights/${p.slug})${p.excerpt ? `: ${oneLine(p.excerpt)}` : ''}`,
-  ).join('\n')
+  // Each article in the languages it is written in; no articles, no section.
+  const insights = posts.slice(0, 40).flatMap((p) => postLocales(p).map((l) =>
+    `- [${postText(p, l).title}](${mdUrl(l, `insights/${p.slug}`)})`,
+  )).join('\n')
 
   const contact = contactSection(settings)
   const md = (locale: SiteLocale, path: string) => mdUrl(locale, path)

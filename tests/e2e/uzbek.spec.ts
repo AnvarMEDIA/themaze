@@ -120,7 +120,7 @@ test('/uz pages are Uzbek: lang, title, headings, and no Russian or English left
 
 test('the language switcher offers EN, RU and UZ and keeps the page', async ({ page }) => {
   await page.goto('/services')
-  const group = page.getByRole('group', { name: 'Language switcher' }).first()
+  const group = page.getByRole('group', { name: 'Language' }).first()
   await expect(group.getByRole('button')).toHaveText(['EN', 'RU', 'UZ'])
   await group.getByRole('button', { name: 'Oʻzbekcha' }).click()
   await page.waitForURL('**/uz/services')

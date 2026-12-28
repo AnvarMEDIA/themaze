@@ -1,6 +1,6 @@
 import { getPublishedPosts } from '@/lib/posts'
-import { SITE_URL, localeHref } from '@/lib/seo'
-import { INSIGHTS_ENABLED } from '@/lib/features'
+import { SITE_URL, defaultLocale, localeHref } from '@/lib/seo'
+import { postLocales, postText } from '@/lib/postText'
 
 // The post store is treated as dynamic everywhere else in the app; match
 // that and let the CDN cache the rendered feed via Cache-Control instead.
@@ -16,39 +16,35 @@ function escapeXml(value: string): string {
 }
 
 /**
- * RSS 2.0 feed for the Insights blog. Canonical (English) URLs so
- * aggregators and readers have a single source per post. Linked from
- * the document head via `alternates.types` in the root layout.
+ * RSS 2.0 feed of the articles: one item each, in English where there is an
+ * English text and in the first language it has where there is not. Linked
+ * from the head of the articles' pages; without articles there is no feed.
  */
 export async function GET() {
-  // The journal is switched off (lib/features.ts), and its feed with it.
-  if (!INSIGHTS_ENABLED) return new Response('Not found', { status: 404 })
+  const posts = (await getPublishedPosts()).filter((p) => postLocales(p).length > 0)
+  if (!posts.length) return new Response('Not found', { status: 404 })
 
-  const posts = await getPublishedPosts()
   const feedUrl  = `${SITE_URL}/feed.xml`
-  const indexUrl = localeHref('en', 'insights')
+  const indexUrl = localeHref(defaultLocale(postLocales(posts[0])), 'insights')
 
-  // An empty journal used to report 1 Jan 1970, which reads to a feed reader
-  // or a crawler as a broken feed rather than an empty one. Omit the element
-  // entirely instead — it is optional in RSS 2.0.
-  const lastBuild = posts.length
-    ? new Date(
-        Math.max(...posts.map((p) => new Date(p.updatedAt || p.publishedAt).getTime())),
-      ).toUTCString()
-    : null
+  const lastBuild = new Date(
+    Math.max(...posts.map((p) => new Date(p.updatedAt || p.publishedAt).getTime())),
+  ).toUTCString()
 
   const items = posts
     .map((post) => {
-      const url = localeHref('en', `insights/${post.slug}`)
+      const locale = defaultLocale(postLocales(post))
+      const { title, excerpt } = postText(post, locale)
+      const url = localeHref(locale, `insights/${post.slug}`)
       const categories = post.tags
         .map((tag) => `      <category>${escapeXml(tag)}</category>`)
         .join('\n')
       return `    <item>
-      <title>${escapeXml(post.title)}</title>
+      <title>${escapeXml(title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>
-${post.author ? `      <dc:creator>${escapeXml(post.author)}</dc:creator>\n` : ''}${categories ? categories + '\n' : ''}      <description>${escapeXml(post.excerpt || '')}</description>
+${post.author ? `      <dc:creator>${escapeXml(post.author)}</dc:creator>\n` : ''}${categories ? categories + '\n' : ''}      <description>${escapeXml(excerpt)}</description>
     </item>`
     })
     .join('\n')
@@ -58,9 +54,9 @@ ${post.author ? `      <dc:creator>${escapeXml(post.author)}</dc:creator>\n` : '
   <channel>
     <title>MAZE Studio — Insights</title>
     <link>${indexUrl}</link>
-    <description>Branding, design and strategy notes from MAZE Studio — Tashkent, Uzbekistan.</description>
-    <language>en</language>
-${lastBuild ? `    <lastBuildDate>${lastBuild}</lastBuildDate>\n` : ''}    <atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />
+    <description>Branding and design, explained by MAZE Studio — Tashkent, Uzbekistan.</description>
+    <lastBuildDate>${lastBuild}</lastBuildDate>
+    <atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>`

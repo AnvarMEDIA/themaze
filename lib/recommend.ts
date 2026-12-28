@@ -1,6 +1,8 @@
 import type { Project } from './types'
 import type { Post } from './posts'
 import { slugify } from './utils'
+import { serviceOf } from './serviceLinks'
+import type { ServiceSlug } from './services'
 
 /**
  * Deterministic content-recommendation engine.
@@ -119,6 +121,16 @@ export function relatedProjectsForPost(post: Post, projects: Project[], limit = 
   })
   // Require a genuine topical match (≥1 shared token → score ≥ 2); no backfill.
   return top(scored.filter((s) => s.score >= 2), limit)
+}
+
+/* ── Cross-type: services a post should link to ──────────────────────── */
+
+/** The services chosen for the article in the admin, or those its tags name. */
+export function servicesForPost(post: Pick<Post, 'services' | 'tags'>, limit = 3): ServiceSlug[] {
+  const named = post.services?.length
+    ? post.services
+    : post.tags.map(serviceOf).filter((s): s is ServiceSlug => s !== null)
+  return Array.from(new Set(named)).slice(0, limit)
 }
 
 /* ── Cross-type: posts a project should link to ──────────────────────── */

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAllPosts, getPublishedPosts, createPost } from '@/lib/posts'
+import { getAllPosts, getPublishedPosts, createPost, slugTaken } from '@/lib/posts'
+import { postLocales, publishProblem } from '@/lib/postText'
 import { getAdminSession } from '@/lib/auth'
 import { PostSchema } from '@/lib/validation'
 import { slugify } from '@/lib/utils'
@@ -25,15 +26,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
     }
     const data = parsed.data
-    const post = await createPost({
-      ...data,
-      slug: data.slug || slugify(data.title),
-    })
+    const slug = data.slug || slugify(data.title)
+    const problem = data.status === 'published' ? publishProblem(data) : null
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+    if (await slugTaken(slug)) return NextResponse.json({ error: `Another post already has the address /${slug}` }, { status: 409 })
+    const post = await createPost({ ...data, slug })
     revalidatePath('/', 'layout')
     if (post.status === 'published') {
       void notifyIndexNow([
-        ...localePair(`insights/${post.slug}`),
-        ...localePair('insights'),
+        ...localePair(`insights/${post.slug}`, postLocales(post)),
+        ...localePair('insights', postLocales(post)),
       ])
     }
     return NextResponse.json(post, { status: 201 })

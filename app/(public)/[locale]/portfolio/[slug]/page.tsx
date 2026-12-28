@@ -3,7 +3,6 @@ import { setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { publishedPosts, publishedProjects } from '@/lib/published'
-import { INSIGHTS_ENABLED } from '@/lib/features'
 import { ProjectView } from '@/components/portfolio/ProjectView'
 import { pageMeta, notFoundMetadata } from '@/lib/seo'
 import { projectMetaTitle, projectMetaDescription } from '@/lib/projectMeta'
@@ -51,9 +50,6 @@ export default async function ProjectPage({ params: { locale, slug } }: Props) {
   const project = await caseBySlug(slug)
   if (!project) notFound()
 
-  const [all, posts] = await Promise.all([
-    publishedProjects(),
-    INSIGHTS_ENABLED ? publishedPosts() : Promise.resolve([]),
-  ])
+  const [all, posts] = await Promise.all([publishedProjects(), publishedPosts()])
   return <ProjectView project={project} all={all} posts={posts} locale={locale} />
 }

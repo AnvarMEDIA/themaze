@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { STAT_IDS } from './homeStats'
 import { INTERN_STATUSES } from './internship'
+import { SERVICE_SLUGS } from './services'
 import { BRIEF_LIMITS, STYLE_IDS, TEXT_KEYS, isOptionalText } from './briefTexts'
 
 /* ── Shared primitives ───────────────────────────────────────────────────── */
@@ -64,7 +65,6 @@ export const ProjectSchema = z.object({
   results:              safeString(2000).optional(),
   resultsRu:            safeString(2000).optional(),
   resultsUz:            safeString(2000).optional(),
-  status:               z.enum(['draft', 'published']).optional().default('published'),
   task:                 safeString(2000).optional(),
   taskRu:               safeString(2000).optional(),
   taskUz:               safeString(2000).optional(),
@@ -83,7 +83,10 @@ export const ProjectSchema = z.object({
   quoteRole:            safeString(150).optional(),
   quoteRoleRu:          safeString(150).optional(),
   quoteRoleUz:          safeString(150).optional(),
+  status:               z.enum(['draft', 'published']).optional().default('published'),
   imageAlts:            z.record(z.string().max(500), safeString(200)).optional(),
+  imageAltsRu:          z.record(z.string().max(500), safeString(200)).optional(),
+  imageAltsUz:          z.record(z.string().max(500), safeString(200)).optional(),
   metaTitle:            safeString(70).optional().default(''),
   metaTitleRu:          safeString(70).optional().default(''),
   metaTitleUz:          safeString(70).optional().default(''),
@@ -103,8 +106,6 @@ export const ReorderSchema = z.object({
 })
 
 export type ProjectInput = z.infer<typeof ProjectSchema>
-  imageAltsRu:          z.record(z.string().max(500), safeString(200)).optional(),
-  imageAltsUz:          z.record(z.string().max(500), safeString(200)).optional(),
 
 /* ── Settings ────────────────────────────────────────────────────────────── */
 
@@ -237,7 +238,9 @@ export const TestimonialsSchema = z.array(TestimonialSchema).max(50)
 
 export const PostSchema = z.object({
   slug:        safeString(200).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase letters, numbers, hyphens'),
-  title:       safeString(200).min(1, 'Title is required'),
+  // No one language is required: an article exists in those it is written in
+  // (lib/postText), and publishing one with none is refused there.
+  title:       safeString(200).optional().default(''),
   titleRu:     safeString(200).optional().default(''),
   titleUz:     safeString(200).optional().default(''),
   excerpt:     safeString(500).optional().default(''),
@@ -249,11 +252,15 @@ export const PostSchema = z.object({
   coverImage:  urlOrEmpty.optional().default(''),
   author:      safeString(100).optional().default('MAZE Studio'),
   tags:        z.array(safeString(50)).max(20).optional().default([]),
+  services:    z.array(z.enum(SERVICE_SLUGS)).max(5).optional().default([]),
   status:      z.enum(['draft', 'published']).optional().default('draft'),
   publishedAt: z.string().datetime().optional().default(() => new Date().toISOString()),
 })
 
 export const PostUpdateSchema = PostSchema.partial()
+
+/** Drafts written elsewhere, brought in as one file (Admin → Insights → Import). */
+export const PostImportSchema = z.array(PostSchema).min(1).max(50)
 
 /* ── Brief (multi-step client brief form) ────────────────────────────────── */
 

@@ -3,6 +3,7 @@ import { getProjectById, updateProject, deleteProject, softDeleteProject, restor
 import { getAdminSession } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { ProjectUpdateSchema } from '@/lib/validation'
+import { parsePatch } from '@/lib/parsePatch'
 import { notifyIndexNow, localePair } from '@/lib/indexing'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +28,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   try {
-    const parsed = ProjectUpdateSchema.safeParse(await req.json())
+    const parsed = parsePatch(ProjectUpdateSchema, await req.json())
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
     }

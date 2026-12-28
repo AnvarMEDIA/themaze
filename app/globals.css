@@ -648,6 +648,8 @@ html.lenis, html.lenis body {
   color: rgb(var(--text));
 }
 .prose-mdx h2 {
+  /* An anchor lands below the fixed header, not under it. */
+  scroll-margin-top: 6rem;
   font-size: clamp(1.5rem, 2.5vw, 2rem);
   font-weight: 700;
   line-height: 1.2;
@@ -713,6 +715,28 @@ html.lenis, html.lenis body {
   border-top: 1px solid rgb(var(--border));
   margin: 2.5em 0;
 }
+/* A table scrolls inside its own box; the page never does (renderArticle). */
+.prose-table {
+  overflow-x: auto;
+  border: 1px solid rgb(var(--border));
+  border-radius: 16px;
+}
+.prose-table table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.55;
+}
+.prose-table th,
+.prose-table td {
+  padding: 0.85em 1.1em;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-table th { font-weight: 600; color: rgb(var(--text)); }
+.prose-table td { color: rgb(var(--text) / 0.82); border-top: 1px solid rgb(var(--border)); }
+.prose-table td:first-child { font-weight: 600; color: rgb(var(--text)); }
 .prose-mdx img {
   border-radius: 16px;
   margin: 2em 0;

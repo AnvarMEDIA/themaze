@@ -27,7 +27,8 @@ const MDX_OPTIONS = {
  *     can see what to fix; the error is logged (captured by Sentry).
  *
  * Use this for any markdown that originates from user input
- * (insights posts, future user-editable docs).
+ * (the legal documents). Articles have a renderer of their own, with a
+ * table of contents: components/insights/renderArticle.tsx.
  */
 export async function SafeMDX({ source }: { source: string }) {
   if (!source || !source.trim()) return null

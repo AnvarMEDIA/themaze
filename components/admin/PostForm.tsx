@@ -7,6 +7,8 @@ import { FileUpload } from './FileUpload'
 import { ImageInsertButton } from './ImageInsertButton'
 import type { Post } from '@/lib/posts'
 import { slugify } from '@/lib/utils'
+import { SERVICE_SLUGS } from '@/lib/services'
+import { postLocales } from '@/lib/postText'
 
 type FormState = Omit<Post, 'id' | 'createdAt' | 'updatedAt'>
 
@@ -17,6 +19,7 @@ const EMPTY: FormState = {
   coverImage: '',
   author: 'MAZE Studio',
   tags: [],
+  services: [],
   status: 'draft',
   publishedAt: new Date().toISOString(),
 }
@@ -95,6 +98,8 @@ export function PostForm({ post }: Props) {
   const textarea = input + ' resize-y font-mono leading-relaxed'
   const lbl      = 'label-sm text-maze-muted block mb-2'
 
+  const languages = postLocales(form)
+
   return (
     <form onSubmit={submit} className="space-y-8 max-w-4xl">
       <section className="space-y-4">
@@ -102,9 +107,8 @@ export function PostForm({ post }: Props) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={lbl}>Title (EN) *</label>
+            <label className={lbl}>Title (EN)</label>
             <input
-              required
               placeholder="Why we rebrand"
               value={form.title}
               onChange={(e) => set('title', e.target.value)}
@@ -196,17 +200,47 @@ export function PostForm({ post }: Props) {
             onChange={(e) => set('tags', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
             className={input}
           />
+          <p className="text-[11px] text-maze-muted mt-2">
+            Not shown on the page: they pick the related cases and articles.
+          </p>
         </div>
+
+        <fieldset>
+          <legend className={lbl}>Services under the article (up to 3 are shown)</legend>
+          <div className="flex flex-wrap gap-2">
+            {SERVICE_SLUGS.map((s) => {
+              const on = form.services?.includes(s) ?? false
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set('services', on ? form.services?.filter((x) => x !== s) : [...(form.services ?? []), s].slice(-5))}
+                  className={`px-3 py-1.5 rounded-full border label-sm transition-[color,border-color,background-color,transform] duration-150 ease-out active:scale-[0.97] ${
+                    on
+                      ? 'border-maze-lime text-maze-lime bg-maze-lime/10'
+                      : 'border-maze-border text-maze-muted hover:text-maze-cream'
+                  }`}
+                >
+                  {s}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
       </section>
 
       <section className="space-y-4">
-        <h2 className="label-sm text-maze-muted border-b border-maze-border pb-2">Excerpt</h2>
+        <h2 className="label-sm text-maze-muted border-b border-maze-border pb-2">Answer in short</h2>
+        <p className="text-[11px] text-maze-muted">
+          The first thing on the page, under the title: 40–60 words that answer the question. Search results show its first sentences.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={lbl}>Excerpt (EN)</label>
             <textarea
               rows={3}
-              placeholder="Short teaser shown in the list."
+              placeholder="The answer, in two or three sentences."
               value={form.excerpt}
               onChange={(e) => set('excerpt', e.target.value)}
               className={input + ' resize-none'}
@@ -274,7 +308,8 @@ export function PostForm({ post }: Props) {
           </details>
         </div>
         <p className="text-[11px] text-maze-muted">
-          Supported: headings, paragraphs, **bold**, *italic*, [links](url), ![images](url), lists, blockquotes, `code`, --- horizontal rules.
+          Supported: headings, paragraphs, **bold**, *italic*, [links](url), ![images](url), lists, tables, blockquotes, `code`, --- horizontal rules.
+          The contents are made from the ## headings, when there are three or more. Links to this site: [text](/services/logo), without a language.
         </p>
       </section>
 
@@ -286,6 +321,12 @@ export function PostForm({ post }: Props) {
           onChange={(url) => set('coverImage', url)}
         />
       </section>
+
+      <p className="text-sm text-maze-muted">
+        {languages.length
+          ? `Has a title and a text in ${languages.join(', ').toUpperCase()}: the page exists only there.`
+          : 'Needs a title and a text in at least one language to be published.'}
+      </p>
 
       <div className="flex gap-4 pt-4 border-t border-maze-border">
         <button

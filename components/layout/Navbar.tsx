@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { m, AnimatePresence, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { INSIGHTS_ENABLED } from '@/lib/features'
+import type { SiteLocale } from '@/lib/locale'
 import { LangToggle } from '@/components/ui/LangToggle'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { AuroraFill, auroraStir } from '@/components/ui/AuroraFill'
@@ -15,9 +15,15 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const
 // `email` comes from the admin settings, like the footer's and the contact
 // page's; a copy typed in here had drifted to an address no longer used.
 // `internship` is the intake switch in the admin: the link exists only while
-// applications are open.
-export function Navbar({ email, internship = false }: { email: string; internship?: boolean }) {
+// applications are open. `articles` are the languages that have an article to
+// read: in the others the section does not exist.
+export function Navbar({ email, internship = false, articles = [] }: {
+  email: string
+  internship?: boolean
+  articles?: SiteLocale[]
+}) {
   const t             = useTranslations('nav')
+  const locale        = useLocale() as SiteLocale
   const pathname      = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -32,7 +38,7 @@ export function Navbar({ email, internship = false }: { email: string; internshi
   const navLinks = [
     { href: '/portfolio', label: t('work') },
     { href: '/services',  label: t('services') },
-    ...(INSIGHTS_ENABLED ? [{ href: '/insights', label: t('insights') }] : []),
+    ...(articles.includes(locale) ? [{ href: '/insights', label: t('insights') }] : []),
     { href: '/about',     label: t('about') },
     ...(internship ? [{ href: '/internship', label: t('internship') }] : []),
     { href: '/contact',   label: t('contact') },
@@ -135,7 +141,7 @@ export function Navbar({ email, internship = false }: { email: string; internshi
               the header has no room for the theme switch; it sits in the menu. */}
           <div className="flex items-center gap-3">
             <ThemeToggle className="hidden sm:grid" />
-            <LangToggle />
+            <LangToggle articles={articles} />
 
             {/* The one coloured thing in the header: a gradient that flows
                 (.aurora-btn in globals.css), a little faster under the

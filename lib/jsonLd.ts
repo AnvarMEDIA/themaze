@@ -2,6 +2,8 @@ import type { Project } from './types'
 import type { SiteSettings } from './settings'
 import type { TeamMember } from './team'
 import type { Testimonial } from './testimonials'
+import type { Post } from './posts'
+import { postText } from './postText'
 import { localized, pick, siteLocale } from './locale'
 import { projectText } from './projectText'
 import { COMPANY, companyOf, OFFICE, type Office } from './company'
@@ -424,28 +426,10 @@ export function blogJsonLd(locale: string) {
 }
 
 export function postJsonLd(
-  post: {
-    slug: string
-    title: string
-    titleRu?: string
-    excerpt: string
-    excerptRu?: string
-    body?: string
-    bodyRu?: string
-    titleUz?: string
-    excerptUz?: string
-    bodyUz?: string
-    coverImage: string
-    author: string
-    publishedAt: string
-    updatedAt: string
-    tags: string[]
-  },
+  post: Post,
   locale: string,
 ) {
-  const title   = localized(locale, post.title,   post.titleRu,   post.titleUz)
-  const excerpt = localized(locale, post.excerpt, post.excerptRu, post.excerptUz)
-  const body    = localized(locale, post.body,    post.bodyRu,    post.bodyUz)
+  const { title, excerpt, body } = postText(post, locale)
   const url     = localePath(locale, `/insights/${post.slug}`)
   const wordCount = body.trim() ? body.trim().split(/\s+/).length : undefined
   return {
@@ -457,13 +441,13 @@ export function postJsonLd(
     description: excerpt || undefined,
     image: post.coverImage ? [post.coverImage] : undefined,
     datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
+    // A draft is saved before it is published, never "modified" before.
+    dateModified: post.updatedAt > post.publishedAt ? post.updatedAt : post.publishedAt,
     inLanguage: locale,
-    author: {
-      '@type': 'Person',
-      name: post.author || COMPANY.name,
-      url: SITE_URL,
-    },
+    // Signed by the studio, or by a person of it: the About page names them.
+    author: !post.author || post.author === COMPANY.name
+      ? { '@type': 'Organization', '@id': ORG_ID, name: COMPANY.name, url: SITE_URL }
+      : { '@type': 'Person', name: post.author, url: localePath(locale, '/about'), worksFor: { '@id': ORG_ID } },
     publisher: { '@id': ORG_ID },
     keywords: post.tags.length ? post.tags.join(', ') : undefined,
     articleSection: post.tags[0] || undefined,
@@ -486,7 +470,7 @@ export function insightsCrumb(locale: string, label: string) {
 /* ── ItemList for insights/blog listing ────────────────────────────────── */
 
 export function postListJsonLd(
-  posts: Array<{ slug: string; title: string; titleRu?: string; titleUz?: string }>,
+  posts: Post[],
   locale: string,
 ) {
   return {
@@ -498,7 +482,7 @@ export function postListJsonLd(
       '@type': 'ListItem',
       position: i + 1,
       url: localePath(locale, `/insights/${p.slug}`),
-      name: localized(locale, p.title, p.titleRu, p.titleUz),
+      name: postText(p, locale).title,
     })),
   }
 }

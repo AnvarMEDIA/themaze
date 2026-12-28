@@ -3,8 +3,9 @@ import Image from 'next/image'
 import { Reveal } from '@/components/ui/Reveal'
 import { Arrow } from '@/components/ui/Arrow'
 import { estimateReadTime, type Post } from '@/lib/posts'
+import { postText } from '@/lib/postText'
 import { formatSiteTime } from '@/lib/siteTime'
-import { INTL_LOCALE, localized, pick, siteLocale } from '@/lib/locale'
+import { INTL_LOCALE, pick, siteLocale } from '@/lib/locale'
 
 // Server component (renders client <Reveal> leaves). Surfacing recent
 // articles on the homepage flows authority from the site's top page to the
@@ -28,8 +29,8 @@ export function InsightsSection({ posts, locale }: { posts: Post[]; locale: stri
         <Reveal>
           <div className="flex items-end justify-between gap-6 mb-14 border-b border-maze-border pb-6">
             <div>
-              <p className="label-sm text-maze-lime mb-3">{pick(locale, { en: 'Journal', ru: 'Журнал', uz: 'Jurnal' })}</p>
-              <h2 className="display-md text-maze-cream">{pick(locale, { en: 'Ideas & notes', ru: 'Идеи и заметки', uz: 'Gʻoyalar va qaydlar' })}</h2>
+              <p className="label-sm text-maze-lime mb-3">{pick(locale, { en: 'Insights', ru: 'Статьи', uz: 'Maqolalar' })}</p>
+              <h2 className="display-md text-maze-cream">{pick(locale, { en: 'Branding, explained', ru: 'Просто о брендинге', uz: 'Brending haqida sodda' })}</h2>
             </div>
             <Link
               href="/insights"
@@ -43,9 +44,7 @@ export function InsightsSection({ posts, locale }: { posts: Post[]; locale: stri
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {posts.map((p, i) => {
-            const title   = localized(locale, p.title,   p.titleRu,   p.titleUz)
-            const excerpt = localized(locale, p.excerpt, p.excerptRu, p.excerptUz)
-            const body    = localized(locale, p.body,    p.bodyRu,    p.bodyUz)
+            const { title, excerpt, body } = postText(p, locale)
             const { minutes } = estimateReadTime(body)
             return (
               <Reveal key={p.id} delay={i * 0.06} className="h-full">
@@ -58,7 +57,7 @@ export function InsightsSection({ posts, locale }: { posts: Post[]; locale: stri
                     <div className="relative aspect-[16/10] bg-maze-gray overflow-hidden">
                       <Image
                         src={p.coverImage}
-                        alt={title}
+                        alt=""
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"

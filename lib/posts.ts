@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
 import readingTime from 'reading-time'
 import { readStore, readStoreStrict, writeStore } from './store'
+import type { ServiceSlug } from './services'
 
 export interface Post {
   id:            string
@@ -18,6 +19,8 @@ export interface Post {
   coverImage:    string
   author:        string
   tags:          string[]
+  /** The services the article is about; empty, they are guessed from the tags. */
+  services?:     ServiceSlug[]
   status:        'draft' | 'published'
   publishedAt:   string   // ISO
   deletedAt?:    string | null
@@ -72,6 +75,32 @@ export async function createPost(input: PostInput): Promise<Post> {
   data.posts.push(post)
   await writeData(data)
   return post
+}
+
+/**
+ * Adds drafts written elsewhere, in one write. An address that is already
+ * taken, by a deleted article too, is left alone: an import never changes
+ * what is there. `dry` only reports what would happen.
+ */
+export async function importDrafts(inputs: PostInput[], dry: boolean): Promise<Array<{ slug: string; added: boolean }>> {
+  const data  = await readDataToChange()
+  const taken = new Set(data.posts.map((p) => p.slug))
+  const now   = new Date().toISOString()
+  const report = inputs.map((input) => {
+    const added = !taken.has(input.slug)
+    if (added) {
+      taken.add(input.slug)
+      data.posts.push({ ...input, status: 'draft', deletedAt: null, id: uuidv4(), publishedAt: now, createdAt: now, updatedAt: now })
+    }
+    return { slug: input.slug, added }
+  })
+  if (!dry && report.some((r) => r.added)) await writeData(data)
+  return report
+}
+
+/** Whether another article already has this address. */
+export async function slugTaken(slug: string, exceptId?: string): Promise<boolean> {
+  return (await getAllPosts()).some((p) => p.slug === slug && p.id !== exceptId)
 }
 
 export async function updatePost(id: string, input: Partial<PostInput>): Promise<Post | null> {

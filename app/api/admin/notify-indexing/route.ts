@@ -7,7 +7,7 @@ import { localeHref } from '@/lib/seo'
 import { VALID_CATEGORIES } from '@/lib/utils'
 import { SERVICE_SLUGS } from '@/lib/services'
 import { SITE_LOCALES } from '@/lib/locale'
-import { INSIGHTS_ENABLED } from '@/lib/features'
+import { postLocales, sectionLocales } from '@/lib/postText'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   } else {
     const [projects, posts] = await Promise.all([
       getPublishedProjects(),
-      INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
+      getPublishedPosts(),
     ])
     const used = new Set<string>(projects.flatMap((p) => p.categories))
     // Every language the site has: the Uzbek pages were missing from this list.
@@ -46,14 +46,14 @@ export async function POST(req: NextRequest) {
       ...both(''),
       ...both('portfolio'),
       ...both('services'),
-      // The journal is switched off: its pages answer 404, nothing to submit.
-      ...(INSIGHTS_ENABLED ? both('insights') : []),
+      // The articles, in the languages they are written in.
+      ...sectionLocales(posts).map((l) => localeHref(l, 'insights')),
       ...both('about'),
       ...both('contact'),
       ...SERVICE_SLUGS.flatMap((s) => both(`services/${s}`)),
       ...VALID_CATEGORIES.filter((c) => used.has(c)).flatMap((c) => both(`portfolio/category/${c}`)),
       ...projects.flatMap((p) => both(`portfolio/${p.slug}`)),
-      ...posts.flatMap((p) => both(`insights/${p.slug}`)),
+      ...posts.flatMap((p) => postLocales(p).map((l) => localeHref(l, `insights/${p.slug}`))),
     ]
   }
 

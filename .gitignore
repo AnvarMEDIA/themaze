@@ -48,6 +48,8 @@ yarn-error.log*
 # service covers in local development: the list, and the pictures that stand in for Blob
 /data/service-covers.json
 /data/service-covers/
+# articles written in local development: a draft must not reach the public repository
+/data/posts.json
 
 # vercel
 .vercel

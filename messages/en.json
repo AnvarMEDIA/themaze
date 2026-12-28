@@ -1057,13 +1057,18 @@
     "heading": "Kind words from people we've worked with."
   },
   "insights": {
-    "metaTitle": "Insights — Notes on Brand & Design",
-    "metaDesc": "Essays and case studies on branding, design systems, and creative strategy from MAZE Studio.",
+    "metaTitle": "Insights — Branding and Design, Explained",
+    "metaDesc": "MAZE Studio on logos, visual identity, naming and choosing an agency: plain answers with examples from the studio’s own projects.",
     "label": "Insights",
-    "heading": "Notes from the studio.",
-    "subtitle": "Essays on brand, design, and the craft behind what we ship.",
-    "empty": "New posts are on the way.",
-    "back": "Back to insights"
+    "heading": "Branding, explained.",
+    "subtitle": "Plain answers to the questions clients ask before a project.",
+    "back": "All articles",
+    "updated": "Updated",
+    "minutes": "{count} min read",
+    "contents": "Contents",
+    "services": "Services on this topic",
+    "relatedWork": "Related work",
+    "relatedPosts": "Related reading"
   },
   "legal": {
     "privacy": {

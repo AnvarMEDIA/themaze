@@ -5,27 +5,39 @@ import { useRouter, usePathname } from '@/i18n/navigation'
 import { useTransition } from 'react'
 import { m } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { SITE_LOCALES, LANGUAGE_NAME } from '@/lib/locale'
+import { SITE_LOCALES, LANGUAGE_NAME, pick, type SiteLocale } from '@/lib/locale'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
-export function LangToggle() {
+/**
+ * The same page in another language. An article may not have one: its page
+ * names the languages it does have (hreflang), and for the rest the way leads
+ * to the articles in that language, or to the homepage while there are none.
+ */
+function sameIn(lang: SiteLocale, pathname: string, articles: readonly SiteLocale[]): string {
+  if (!/^\/insights(\/|$)/.test(pathname) || pathname.endsWith('/preview')) return pathname
+  if (!articles.includes(lang)) return '/'
+  const here = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)
+  return pathname === '/insights' || here ? pathname : '/insights'
+}
+
+export function LangToggle({ articles = [] }: { articles?: readonly SiteLocale[] }) {
   const locale    = useLocale()
   const router    = useRouter()
   const pathname  = usePathname()
   const [pending, startTransition] = useTransition()
 
-  const switchTo = (next: string) => {
+  const switchTo = (next: SiteLocale) => {
     if (next === locale || pending) return
     startTransition(() => {
-      router.replace(pathname, { locale: next })
+      router.replace(sameIn(next, pathname, articles), { locale: next })
     })
   }
 
   return (
     <div
       role="group"
-      aria-label="Language switcher"
+      aria-label={pick(locale, { en: 'Language', ru: 'Язык', uz: 'Til' })}
       className="relative flex items-center gap-0.5 p-0.5 rounded-full border border-maze-border bg-maze-black/40"
     >
       {SITE_LOCALES.map((lang) => {

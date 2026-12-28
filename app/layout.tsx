@@ -3,7 +3,6 @@ import { getLocale } from 'next-intl/server'
 import { Manrope, Space_Mono } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import { siteSettings } from '@/lib/published'
-import { INSIGHTS_ENABLED } from '@/lib/features'
 import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/GoogleTagManager'
 import './globals.css'
 
@@ -142,7 +141,6 @@ const baseMetadata: Metadata = {
   // Pages that set nothing correctly emit no canonical and self-canonicalize.
   alternates: {
     types: {
-      ...(INSIGHTS_ENABLED ? { 'application/rss+xml': `${SITE_URL}/feed.xml` } : {}),
       // The plain-text version of the site, for agents that look for one.
       // /llms.txt was already served and named in robots.txt; this is the
       // other place a crawler looks — the page it is already parsing.

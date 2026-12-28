@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { INSIGHTS_ENABLED } from './features'
 import { COMPANY } from './company'
 
 export const SITE_URL =
@@ -7,7 +6,7 @@ export const SITE_URL =
 
 export const BRAND = COMPANY.name
 
-import { SITE_LOCALES, OG_LOCALE, siteLocale } from './locale'
+import { SITE_LOCALES, OG_LOCALE, siteLocale, type SiteLocale } from './locale'
 
 const LOCALES = SITE_LOCALES
 
@@ -20,6 +19,11 @@ export function localeHref(locale: string, path = ''): string {
   return `${SITE_URL}${prefix}${clean ? `/${clean}` : ''}`
 }
 
+/** The version for a reader of any other language: English, or the first there is. */
+export function defaultLocale(available: readonly SiteLocale[]): SiteLocale {
+  return available.includes('en') ? 'en' : available[0] ?? 'en'
+}
+
 /**
  * Build `alternates` for a public page so every locale lists every
  * other locale and x-default. Google expects all hreflang entries to
@@ -27,21 +31,25 @@ export function localeHref(locale: string, path = ''): string {
  *
  * @example
  *   const alternates = localizedAlternates('en', 'portfolio/uzpay-fintech')
+ *
+ * `available` is for a page that is not in every language (an article):
+ * naming an address that answers 404 would discredit the rest.
  */
 export function localizedAlternates(
   locale: string,
   path = '',
+  { available = LOCALES, feed = false }: { available?: readonly SiteLocale[]; feed?: boolean } = {},
 ): NonNullable<Metadata['alternates']> {
   const clean = path.replace(/^\/+/, '')
   const languages: Record<string, string> = {
-    'x-default': localeHref('en', clean),
+    'x-default': localeHref(defaultLocale(available), clean),
   }
   // Language codes alone, as the XML sitemap has them: the pages are for
   // English and Russian readers wherever they are, Uzbekistan first, and
   // "ru-RU" told search engines the Russian pages were for Russia. Two
   // different sets of codes for the same pages were also two conflicting
   // signals.
-  for (const l of LOCALES) {
+  for (const l of available) {
     languages[l] = localeHref(l, clean)
   }
   return {
@@ -57,8 +65,8 @@ export function localizedAlternates(
     // page sets its own. Declaring them here puts them where the merge cannot
     // drop them.
     types: {
-      // The feed exists only while the journal is switched on.
-      ...(INSIGHTS_ENABLED ? { 'application/rss+xml': `${SITE_URL}/feed.xml` } : {}),
+      // The feed exists only while there are articles, so their pages name it.
+      ...(feed ? { 'application/rss+xml': `${SITE_URL}/feed.xml` } : {}),
       'text/plain': `${SITE_URL}/llms.txt`,
     },
   }
@@ -83,12 +91,12 @@ export const notFoundMetadata: Metadata = {
  *
  * @example openGraph: { title, description, ...ogLocale(locale) }
  */
-export function ogLocale(locale: string): {
+export function ogLocale(locale: string, available: readonly SiteLocale[] = LOCALES): {
   locale: string
   alternateLocale: string[]
 } {
   const own = siteLocale(locale)
-  return { locale: OG_LOCALE[own], alternateLocale: LOCALES.filter((l) => l !== own).map((l) => OG_LOCALE[l]) }
+  return { locale: OG_LOCALE[own], alternateLocale: available.filter((l) => l !== own).map((l) => OG_LOCALE[l]) }
 }
 
 /* ── titles ─────────────────────────────────────────────────────────────── */
@@ -146,6 +154,10 @@ export interface PageMetaInput {
     tags?: string[]
   }
   robots?: Metadata['robots']
+  /** The languages the page exists in, when not all of them. */
+  available?: readonly SiteLocale[]
+  /** Name the articles' RSS feed in the page's head. */
+  feed?: boolean
 }
 
 /**
@@ -161,7 +173,7 @@ export interface PageMetaInput {
  * failure modes unreachable.
  */
 export function pageMeta(input: PageMetaInput): Metadata {
-  const { locale, path = '', description, keywords, images, robots } = input
+  const { locale, path = '', description, keywords, images, robots, available, feed } = input
   const title = resolveTitle(input.title)
   const url = localeHref(locale, path)
 
@@ -170,7 +182,7 @@ export function pageMeta(input: PageMetaInput): Metadata {
     siteName: BRAND,
     title: title.full,
     description,
-    ...ogLocale(locale),
+    ...ogLocale(locale, available),
     ...(images?.length ? { images } : {}),
   }
 
@@ -178,7 +190,7 @@ export function pageMeta(input: PageMetaInput): Metadata {
     title: title.meta,
     description,
     ...(keywords?.length ? { keywords } : {}),
-    alternates: localizedAlternates(locale, path),
+    alternates: localizedAlternates(locale, path, { available, feed }),
     openGraph:
       input.type === 'article'
         ? { type: 'article', ...shared, ...(input.article ?? {}) }

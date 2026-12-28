@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import type { Post } from '@/lib/posts'
+import { postLocales, postName, postText } from '@/lib/postText'
+import { ImportPosts } from '@/components/admin/ImportPosts'
 import { showUndoToast } from '@/components/admin/UndoToast'
 import { formatSiteTime } from '@/lib/siteTime'
 
@@ -58,6 +60,7 @@ export default function AdminInsightsPage() {
     return (
       p.title.toLowerCase().includes(q) ||
       (p.titleRu ?? '').toLowerCase().includes(q) ||
+      (p.titleUz ?? '').toLowerCase().includes(q) ||
       p.slug.toLowerCase().includes(q) ||
       p.tags.join(' ').toLowerCase().includes(q)
     )
@@ -80,12 +83,15 @@ export default function AdminInsightsPage() {
             </p>
           )}
         </div>
-        <Link
-          href="/admin/insights/new"
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors"
-        >
-          <span className="text-base leading-none">+</span> New post
-        </Link>
+        <div className="flex items-center gap-3">
+          <ImportPosts onDone={load} />
+          <Link
+            href="/admin/insights/new"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
+          >
+            <span className="text-base leading-none">+</span> New post
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
@@ -146,7 +152,8 @@ export default function AdminInsightsPage() {
           </div>
         ) : (
           filtered.map((p) => {
-            const words = p.body?.trim().split(/\s+/).length || 0
+            const languages = postLocales(p)
+            const words = postText(p, languages[0]).body.split(/\s+/).length
             const mins  = Math.max(1, Math.round(words / 200))
             return (
               <div
@@ -154,8 +161,10 @@ export default function AdminInsightsPage() {
                 className="flex md:grid md:grid-cols-[1fr_120px_90px_140px_120px] gap-4 items-center px-5 py-4 border-b border-[#1A1A1A] last:border-b-0 bg-[#080808] hover:bg-[#0D0D0D] transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white truncate">{p.title}</p>
-                  <p className="text-xs text-[#444] mt-0.5 truncate">/{p.slug}</p>
+                  <p className="text-sm font-semibold text-white truncate">{postName(p)}</p>
+                  <p className="text-xs text-[#444] mt-0.5 truncate">
+                    /{p.slug} · {languages.length ? languages.join(', ').toUpperCase() : 'no text yet'}
+                  </p>
                 </div>
                 <div className="hidden md:flex">
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide ${
@@ -169,14 +178,17 @@ export default function AdminInsightsPage() {
                 <span className="hidden md:block text-xs text-[#555]">{mins} min</span>
                 <span className="hidden md:block text-xs text-[#555]">{fmt(p.publishedAt)}</span>
                 <div className="flex gap-3 ml-auto md:ml-0">
-                  <a
-                    href={`/insights/${p.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-[#555] hover:text-[#47C8FF] transition-colors"
-                  >
-                    Preview
-                  </a>
+                  {/* In the first language it has: there is no page in the others. */}
+                  {languages.length > 0 && (
+                    <a
+                      href={`${languages[0] === 'en' ? '' : `/${languages[0]}`}/insights/${p.slug}${p.status === 'published' ? '' : '/preview'}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-[#555] hover:text-[#47C8FF] transition-colors"
+                    >
+                      {p.status === 'published' ? 'View' : 'Preview'}
+                    </a>
+                  )}
                   <Link
                     href={`/admin/insights/${p.id}`}
                     className="text-xs text-[#555] hover:text-[#C8FF47] transition-colors"
@@ -184,7 +196,7 @@ export default function AdminInsightsPage() {
                     Edit
                   </Link>
                   <button
-                    onClick={() => handleDelete(p.id, p.title)}
+                    onClick={() => handleDelete(p.id, postName(p))}
                     className="text-xs text-[#555] hover:text-red-400 transition-colors"
                   >
                     Delete

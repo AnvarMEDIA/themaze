@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl'
-import { getMessages, setRequestLocale } from 'next-intl/server'
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { Navbar }       from '@/components/layout/Navbar'
@@ -17,7 +17,8 @@ import { DocumentLang }      from '@/components/layout/DocumentLang'
 import { MotionProvider } from '@/components/motion/MotionProvider'
 import { SiteToaster } from '@/components/ui/SiteToaster'
 import { clientMessages } from '@/lib/clientMessages'
-import { internshipSettings, siteSettings } from '@/lib/published'
+import { internshipSettings, publishedPosts, siteSettings } from '@/lib/published'
+import { sectionLocales } from '@/lib/postText'
 import { companyOf } from '@/lib/company'
 import { organizationJsonLd, websiteJsonLd, localBusinessJsonLd } from '@/lib/jsonLd'
 
@@ -39,8 +40,8 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale)
 
-  const [messages, settings, internship] = await Promise.all([
-    getMessages(), siteSettings(), internshipSettings(),
+  const [messages, t, settings, internship, posts] = await Promise.all([
+    getMessages(), getTranslations({ locale, namespace: 'nav' }), siteSettings(), internshipSettings(), publishedPosts(),
   ])
   const company = companyOf(settings)
 
@@ -60,10 +61,10 @@ export default async function LocaleLayout({ children, params }: Props) {
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-maze-lime focus:text-maze-ink focus:font-bold focus:rounded-lg"
             >
-              Skip to main content
+              {t('skip')}
             </a>
             <CustomCursor />
-            <Navbar email={company.email} internship={internship.open} />
+            <Navbar email={company.email} internship={internship.open} articles={sectionLocales(posts)} />
             <main id="main-content">{children}</main>
             <Footer company={company} internship={internship.open} />
           </div>

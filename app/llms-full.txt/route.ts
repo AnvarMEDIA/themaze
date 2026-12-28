@@ -1,10 +1,10 @@
 import { getPublishedPosts } from '@/lib/posts'
-import { INSIGHTS_ENABLED } from '@/lib/features'
+import { postLocales, postText } from '@/lib/postText'
 import { getPublishedProjects } from '@/lib/portfolio'
 import { getPartners } from '@/lib/partners'
 import { getSettings } from '@/lib/settings'
 import { getInternshipSettings } from '@/lib/internshipStore'
-import { SITE_URL } from '@/lib/seo'
+import { SITE_URL, localeHref } from '@/lib/seo'
 import {
   SUMMARY_EN,
   SUMMARY_RU,
@@ -27,17 +27,17 @@ export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const [posts, projects, partners, settings, internship] = await Promise.all([
-    INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
+    getPublishedPosts(),
     getPublishedProjects(),
     getPartners(),
     getSettings().catch(() => null),
     getInternshipSettings().catch(() => null),
   ])
 
-  const articles = posts.map((p) => {
-    const body = clean(p.body || '')
-    return `### ${p.title}\n${SITE_URL}/insights/${p.slug}\nPublished: ${p.publishedAt?.slice(0, 10)} · Author: ${p.author}\n\n${body}`
-  }).join('\n\n---\n\n')
+  const articles = posts.flatMap((p) => postLocales(p).map((l) => {
+    const { title, excerpt, body } = postText(p, l)
+    return `### ${title}\n${localeHref(l, `insights/${p.slug}`)}\nPublished: ${p.publishedAt?.slice(0, 10)} · Author: ${p.author}\n\n${[excerpt, clean(body)].filter(Boolean).join('\n\n')}`
+  })).join('\n\n---\n\n')
 
   const clients   = clientsSection(projects, partners)
   const contact   = contactSection(settings)

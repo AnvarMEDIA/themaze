@@ -2,6 +2,7 @@ import { StatsScreen } from '@/components/admin/StatsScreen'
 import { NotifyIndexingButton } from '@/components/admin/NotifyIndexingButton'
 import { getAllProjects } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
+import { postName } from '@/lib/postText'
 import { parsePeriod } from '@/lib/stats/periods'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ async function pageTitles(): Promise<Record<string, string>> {
     getPublishedPosts().catch(() => []),
   ])
   for (const p of projects) titles[`/portfolio/${p.slug}`] = p.client ? `${p.title} — ${p.client}` : p.title
-  for (const p of posts) titles[`/insights/${p.slug}`] = p.title
+  for (const p of posts) titles[`/insights/${p.slug}`] = postName(p)
   return titles
 }
 

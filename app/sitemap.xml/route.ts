@@ -5,12 +5,12 @@ import {
   MIN_PROJECTS_TO_INDEX,
 } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
-import { INSIGHTS_ENABLED } from '@/lib/features'
-import { SITE_URL, localeHref } from '@/lib/seo'
+import { postLocales, sectionLocales } from '@/lib/postText'
+import { SITE_URL, defaultLocale, localeHref } from '@/lib/seo'
 import { VALID_CATEGORIES, slugify } from '@/lib/utils'
 import { SERVICE_SLUGS } from '@/lib/services'
 import { getInternshipSettings } from '@/lib/internshipStore'
-import { SITE_LOCALES } from '@/lib/locale'
+import { SITE_LOCALES, type SiteLocale } from '@/lib/locale'
 
 /**
  * The sitemap, written out here rather than returned from app/sitemap.ts.
@@ -80,18 +80,18 @@ function localized(
   changeFrequency: ChangeFrequency,
   priority:        number,
   images:          Array<string | undefined> = [],
+  /** The languages the page exists in: all of them, except for an article. */
+  available:       readonly SiteLocale[] = SITE_LOCALES,
 ): Entry[] {
   const languages = {
-    'x-default': localeHref('en', path),
-    en: localeHref('en', path),
-    ru: localeHref('ru', path),
-    uz: localeHref('uz', path),
+    'x-default': localeHref(defaultLocale(available), path),
+    ...Object.fromEntries(available.map((l) => [l, localeHref(l, path)])),
   }
   // A cover is often repeated as the first gallery image.
   const imageUrls = Array.from(new Set(
     images.filter((src): src is string => Boolean(src)).map(absoluteUrl),
   ))
-  return SITE_LOCALES.map((locale) => ({
+  return available.map((locale) => ({
     url: localeHref(locale, path),
     lastModified: locale === 'uz' && lastModified < UZBEK_SINCE ? UZBEK_SINCE : lastModified,
     changeFrequency,
@@ -143,7 +143,7 @@ function toXml(entries: Entry[]): string {
 export async function GET() {
   const [projects, posts, clients, internship] = await Promise.all([
     getPublishedProjects(),
-    INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
+    getPublishedPosts(),
     getClientSlugs(),
     getInternshipSettings(),
   ])
@@ -189,11 +189,9 @@ export async function GET() {
     ...localized('',              siteFreshness,   'weekly',  1.0),
     ...localized('portfolio',     freshestProject, 'weekly',  0.9),
     ...localized('services',      changed('services'), 'monthly', 0.8),
-    // The journal is submitted only once it has something in it. An empty
-    // listing offered at priority 0.8 asks a crawler to spend its budget on a
-    // heading and a "nothing yet" line; the page itself carries a matching
-    // noindex while it is empty, and both lift the moment a post publishes.
-    ...(posts.length ? localized('insights', freshestPost, 'weekly', 0.8) : []),
+    // The articles, in the languages they are written in. While there are
+    // none the section is not there at all.
+    ...localized('insights', freshestPost, 'weekly', 0.8, [], sectionLocales(posts)),
     ...localized('about',         changed('about'),    'monthly', 0.7),
     ...localized('contact',       changed('contact'),  'yearly',  0.5),
     // Indexable, and the page every "Fill in the brief" button leads to, but
@@ -264,6 +262,7 @@ export async function GET() {
     'monthly',
     0.6,
     [p.coverImage],
+    postLocales(p),
   ))
 
   const xml = toXml([
