@@ -162,9 +162,11 @@ const nextConfig = {
       { source: '/admin/briefs/:id/print', destination: '/api/brief/:id/pdf', permanent: false },
       // The homepage's addresses on the site that was here before this one.
       // Google still asks for them and reported each as "Not found (404)".
-      { source: '/(home|index.html)', destination: '/', permanent: true },
-      { source: '/en/home', destination: '/', permanent: true },
-      { source: '/:locale(ru|uz)/home', destination: '/:locale', permanent: true },
+      // A plain 301, which every crawler knows, rather than Next's own 308.
+      // (`/en` and `/en/…` are the middleware's: it knows the visitor's language.)
+      { source: '/(home|index.html)', destination: '/', statusCode: 301 },
+      { source: '/en/home', destination: '/', statusCode: 301 },
+      { source: '/:locale(ru|uz)/home', destination: '/:locale', statusCode: 301 },
     ]
   },
 }

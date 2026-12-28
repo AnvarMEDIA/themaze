@@ -106,6 +106,21 @@ export async function middleware(req: NextRequest) {
     return addSecurityHeaders(NextResponse.next())
   }
 
+  // ── /en and /en/…: English lives without a prefix ───────────────
+  // next-intl answers these with a 307, "for now"; Google kept asking for the
+  // old addresses. 301 says for good. It is not to be cached: a browser that
+  // kept it would skip the cookie, and `/` would then open in the visitor's
+  // browser language although the address asked for English.
+  const english = /^\/en(\/.*)?$/.exec(pathname)
+  if (english) {
+    const url = req.nextUrl.clone()
+    url.pathname = english[1] || '/'
+    const res = NextResponse.redirect(url, 301)
+    res.headers.set('Cache-Control', 'no-store')
+    res.cookies.set('NEXT_LOCALE', 'en', { path: '/', sameSite: 'lax' })
+    return addSecurityHeaders(res)
+  }
+
   // ── i18n locale routing for all public routes ───────────────────
   const res = await intlMiddleware(req) as NextResponse
   return addSecurityHeaders(res)

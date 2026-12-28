@@ -47,7 +47,7 @@ ishlashi uchun zarur boʻlgan minimal texnik maʼlumotlarni yigʻamiz.
 - **Yandex Metrika va Vercel Analytics** — faqat cookie-bannerda rozilik
   bersangiz: tashriflar statistikasi (koʻrishlar, mamlakat, qurilma), Yandex
   Metrika esa seanslarni ham yozib oladi (Webvisor). Batafsil maʼlumot va
-  ulardan qanday voz kechish — [Cookie siyosatimizda](/legal/cookies).
+  ulardan qanday voz kechish — [Cookie siyosatimizda](/uz/legal/cookies).
 
 ## 3. Huquqiy asoslar
 

@@ -117,10 +117,13 @@ test('the sitemap dates a page by its last change: none from 2024, no Uzbek page
   for (const [path, date] of dates) expect(date.getTime(), path).toBeLessThanOrEqual(Date.now() + 86_400_000)
 })
 
-test("the old site's homepage addresses lead to the homepage", async ({ baseURL }) => {
-  for (const [from, to] of [['/home', '/'], ['/index.html', '/'], ['/en/home', '/'], ['/ru/home', '/ru'], ['/uz/home', '/uz']] as const) {
+test('the old addresses lead to the new ones for good: a 301', async ({ baseURL }) => {
+  for (const [from, to] of [
+    ['/home', '/'], ['/index.html', '/'], ['/en/home', '/'], ['/ru/home', '/ru'], ['/uz/home', '/uz'],
+    ['/en', '/'], ['/en/about', '/about'], ['/en/services/naming', '/services/naming'],
+  ] as const) {
     const res = await status(baseURL, from)
-    expect(res.code, from).toBe(308)
+    expect(res.code, from).toBe(301)
     expect(pathOf(res.to), from).toBe(to)
   }
 })

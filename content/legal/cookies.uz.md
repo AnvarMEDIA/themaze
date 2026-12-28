@@ -32,7 +32,7 @@ saqlaydi — ular cookie emas va ularda identifikator yoʻq:
   yoki reklama platformasi); brauzer varagʻi yopilganda oʻchiriladi.
 
 Bu statistika bannerdagi tanlovingizdan qatʼi nazar ishlaydi. Batafsil —
-[Maxfiylik siyosatining](/legal/privacy) 2-boʻlimida.
+[Maxfiylik siyosatining](/uz/legal/privacy) 2-boʻlimida.
 
 ### Analitik (roziligingiz bilan)
 
