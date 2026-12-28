@@ -380,7 +380,7 @@
       },
       {
         "q": "Birinchi variantlar bizga yoqmasa-chi?",
-        "a": "Bu haqda ochiq ayting. Tanlash imkoni boʻlishi uchun bir nechta turli yoʻnalishdan boshlaymiz, keyin tanlangan yoʻnalishni fikrlaringiz asosida takomillashtiramiz. Ishga necha bosqich tuzatish kirishini oldindan kelishib olamiz."
+        "a": "Bu haqda ochiq ayting. Tanlash imkoni boʻlishi uchun bir nechta turli yoʻnalishdan boshlaymiz, keyin tanlangan yoʻnalishni fikrlaringiz asosida takomillashtiramiz. {revisions}"
       },
       {
         "q": "Studiya qayerda joylashgan va shaxsan uchrashish mumkinmi?",
@@ -573,6 +573,7 @@
       },
       "logo": {
         "metaTitle": "Toshkentda logotip yaratish",
+        "metaTitlePriced": "Toshkentda logotip yaratish: narxi va muddati",
         "metaDescription": "Kompaniya, doʻkon yoki mahsulot uchun logotip: gʻoyani topamiz, belgini peshlavha, ijtimoiy tarmoq va bosmada sinaymiz, kerakli fayllarni topshiramiz.",
         "title": "Logotip yaratish",
         "h1": "Toshkentda logotip yaratish",
@@ -896,7 +897,7 @@
         "metaDescription": "Logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun roliklar, tushuntiruvchi videolar — brendingiz uslubida va kerakli formatlarda.",
         "title": "Motion-dizayn",
         "tagline": "Brendingiz uslubidagi animatsiya.",
-        "intro": "Videoni rasmdan koʻra tezroq payqashadi, ayniqsa ijtimoiy tarmoqlarda. Biz logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun qisqa roliklar hamda mahsulot yoki xizmat haqida tushuntiruvchi videolar tayyorlaymiz. Hammasi — brendingiz uslubida, oʻsha ranglar, shriftlar va xarakter bilan, rolik kimniki ekani darhol bilinishi uchun. Avval ssenariy va raskadrovkani kelishib olamiz, keyingina animatsiyaga oʻtamiz: shunda tuzatishlar arzonroq tushadi.",
+        "intro": "Videoni rasmdan koʻra tezroq payqashadi, ayniqsa ijtimoiy tarmoqlarda. Biz logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun qisqa roliklar hamda mahsulot yoki xizmat haqida tushuntiruvchi videolar tayyorlaymiz. Hammasi — brendingiz uslubida, oʻsha ranglar, shriftlar va xarakter bilan, rolik kimniki ekani darhol bilinishi uchun. Avval ssenariy va raskadrovkani kelishib olamiz, keyingina animatsiyaga oʻtamiz: shunda biror narsani oʻzgartirish osonroq boʻladi.",
         "approach": [
           {
             "title": "Vazifa",

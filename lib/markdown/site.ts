@@ -25,7 +25,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { SITE_URL, localeHref } from '@/lib/seo'
 import { isServiceSlug, RELATED_SERVICES, SERVICE_SLUGS, type ServiceSlug } from '@/lib/services'
-import { logoBlocks, serviceContent } from '@/lib/serviceContent'
+import { generalFaq, logoBlocks, serviceContent } from '@/lib/serviceContent'
 import { logoWorks } from '@/lib/logoWork'
 import { getPublishedProjects, clientSlugsOf, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getSettings } from '@/lib/settings'
@@ -342,7 +342,7 @@ async function servicesIndex(page: MdPage): Promise<string> {
       const c = m.cluster[s]
       return `## ${link(c.title, mdUrl(l, `services/${s}`))}\n\n${line(c.tagline)} ${line(c.metaDescription)}`
     }).join('\n\n'),
-    `## ${W[l].faq}\n\n${(m.faqItems as Array<{ q: string; a: string }>).map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
+    `## ${W[l].faq}\n\n${generalFaq(l).map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
     footer(l, [link(msg(l).portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
   )
 }

@@ -3,6 +3,10 @@ import ru from '@/messages/ru.json'
 import uz from '@/messages/uz.json'
 import { siteLocale } from './locale'
 import type { ServiceSlug } from './services'
+import {
+  PRICES, REVISIONS, priceOf, priceQuestion, priceSentence, revisionsSentence, termSentence,
+  type PricedService, type Prices, type Revisions,
+} from './prices'
 
 /**
  * What a service's page says, for everything that says it: the page, its
@@ -37,10 +41,14 @@ export interface ServiceContent {
   timeline:        string | null
   pricing:         string | null
   faq:             ServiceFaq[]
+  /** The lowest price in US dollars, for the structured data. */
+  priceFrom:       number | null
 }
 
-type RawService = Omit<ServiceContent, 'h1' | 'faq' | 'timeline' | 'pricing'> & {
+type RawService = Omit<ServiceContent, 'h1' | 'faq' | 'timeline' | 'pricing' | 'priceFrom'> & {
   h1?: string
+  /** The title once the page has both a price and a term. */
+  metaTitlePriced?: string
   timeline: string
   pricing: string
   faq: Array<ServiceFaq & { about?: string }>
@@ -54,17 +62,39 @@ export interface LogoBlocks {
 }
 
 const messages = { en, ru, uz } as unknown as Record<'en' | 'ru' | 'uz', {
-  servicesPage: { cluster: Record<string, RawService> }
+  servicesPage: { cluster: Record<string, RawService>; faqItems: ServiceFaq[] }
 }>
 
 /** Pages that leave the price and the term out until there are figures (lib/prices). */
 const FIGURES_ONLY: ReadonlySet<ServiceSlug> = new Set<ServiceSlug>(['logo'])
 
-export function serviceContent(locale: string, slug: ServiceSlug): ServiceContent {
-  const raw = messages[siteLocale(locale)].servicesPage.cluster[slug]
-  const hide = FIGURES_ONLY.has(slug)
+const INCLUDED = { en: 'Included', ru: 'В работу входит', uz: 'Ishga kiradi' }
+
+/** "Several ideas; the finished logo; …": the list of what you get, in a sentence. */
+const inOneLine = (items: string[]) =>
+  items.map((s) => (/^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s)).join('; ')
+
+/**
+ * A service in one language, with its price and term when there are some:
+ * the figure comes first, then what the text says it depends on, and the
+ * first question on the page is the one about the price.
+ */
+export function serviceContent(locale: string, slug: ServiceSlug, prices: Prices = PRICES): ServiceContent {
+  const raw   = messages[siteLocale(locale)].servicesPage.cluster[slug]
+  const price = priceOf(slug, prices)
+  const cost  = priceSentence(locale, slug, price)
+  const term  = termSentence(locale, price)
+  const block = (figure: string | null, text: string) =>
+    figure ? `${figure} ${text}` : FIGURES_ONLY.has(slug) ? null : text
+
+  const questions = raw.faq.filter((f) => !(cost && f.about === 'price')).map(({ q, a }) => ({ q, a }))
+  if (cost) questions.unshift({
+    q: priceQuestion(locale, slug as PricedService),
+    a: [cost, term, `${INCLUDED[siteLocale(locale)]}: ${inOneLine(raw.deliverables)}.`, raw.pricing].filter(Boolean).join(' '),
+  })
+
   return {
-    metaTitle:       raw.metaTitle,
+    metaTitle:       cost && term && raw.metaTitlePriced ? raw.metaTitlePriced : raw.metaTitle,
     metaDescription: raw.metaDescription,
     title:           raw.title,
     h1:              raw.h1 ?? raw.title,
@@ -72,10 +102,17 @@ export function serviceContent(locale: string, slug: ServiceSlug): ServiceConten
     intro:           raw.intro,
     approach:        raw.approach,
     deliverables:    raw.deliverables,
-    timeline:        hide ? null : raw.timeline,
-    pricing:         hide ? null : raw.pricing,
-    faq:             raw.faq.map(({ q, a }) => ({ q, a })),
+    timeline:        block(term, raw.timeline),
+    pricing:         block(cost, raw.pricing),
+    faq:             questions,
+    priceFrom:       price.from,
   }
+}
+
+/** The questions on /services, with the rule about revisions put in. */
+export function generalFaq(locale: string, revisions: Revisions = REVISIONS): ServiceFaq[] {
+  return messages[siteLocale(locale)].servicesPage.faqItems
+    .map(({ q, a }) => ({ q, a: a.replace('{revisions}', revisionsSentence(locale, revisions)) }))
 }
 
 export function logoBlocks(locale: string): LogoBlocks {

@@ -21,7 +21,7 @@ import type { SiteSettings } from './settings'
 import type { Project } from './types'
 
 import { SERVICE_SLUGS } from './services'
-import { serviceContent } from './serviceContent'
+import { generalFaq, serviceContent } from './serviceContent'
 export { SERVICE_SLUGS }
 
 export type LlmsLocale = 'en' | 'ru' | 'uz'
@@ -35,7 +35,6 @@ interface Cluster {
 const messages = { en, ru, uz } as unknown as Record<LlmsLocale, {
   servicesPage: {
     metaDesc?: string
-    faqItems?: Array<{ q: string; a: string }>
     cluster?: Record<string, Cluster>
   }
 }>
@@ -135,14 +134,12 @@ export function servicesDetail(locale: LlmsLocale): string {
 
 /**
  * The site-wide FAQ, verbatim. This is the highest-value block in the file:
- * it is the only place the fee ranges, project durations, revision policy
- * and IP terms are stated, and it is exactly what an assistant needs in
+ * it is the only place project durations, the rule about revisions and the
+ * IP terms are stated, and it is exactly what an assistant needs in
  * order to answer for the studio rather than about it.
  */
 export function faqSection(locale: LlmsLocale, heading = '###'): string {
-  const items = messages[locale]?.servicesPage?.faqItems ?? []
-  if (!items.length) return ''
-  return items.map((f) => `${heading} ${clean(f.q)}\n${clean(f.a)}`).join('\n\n')
+  return generalFaq(locale).map((f) => `${heading} ${clean(f.q)}\n${clean(f.a)}`).join('\n\n')
 }
 
 /* ── work ───────────────────────────────────────────────────────────────── */

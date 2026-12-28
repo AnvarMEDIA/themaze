@@ -380,7 +380,7 @@
       },
       {
         "q": "What if I don't like the first round?",
-        "a": "Tell us plainly. We start with several different directions so there is a real choice, then refine the one you pick based on your comments. How many rounds of changes are included, we agree before we start."
+        "a": "Tell us plainly. We start with several different directions so there is a real choice, then refine the one you pick based on your comments. {revisions}"
       },
       {
         "q": "Where is the studio based, and can we meet in person?",
@@ -573,6 +573,7 @@
       },
       "logo": {
         "metaTitle": "Logo Design in Tashkent",
+        "metaTitlePriced": "Logo Design in Tashkent: Price and Timeline",
         "metaDescription": "A logo for your company, shop or product: we find the idea, test the mark on a sign, on social media and in print, and hand over files for every use.",
         "title": "Logo Design",
         "h1": "Logo Design in Tashkent",
@@ -896,7 +897,7 @@
         "metaDescription": "Logo animation, videos for social media and ads, explainer videos, in your brand's style and in the formats you need.",
         "title": "Motion Design",
         "tagline": "Animation in your brand's style.",
-        "intro": "Video gets noticed faster than a still image, especially on social media. We make logo animations, short videos for social media and ads, and explainer videos about a product or service. All in your brand's style, with the same colours, typefaces and character, so it's clear at once whose video it is. We agree on the script and storyboard first and animate after: that way changes cost less.",
+        "intro": "Video gets noticed faster than a still image, especially on social media. We make logo animations, short videos for social media and ads, and explainer videos about a product or service. All in your brand's style, with the same colours, typefaces and character, so it's clear at once whose video it is. We agree on the script and storyboard first and animate after: that way changes are easier to make.",
         "approach": [
           {
             "title": "The task",

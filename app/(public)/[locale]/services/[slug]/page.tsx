@@ -96,6 +96,14 @@ export default async function ServiceClusterPage({ params }: Props) {
     areaServed: ['Uzbekistan', 'Kazakhstan', 'Kyrgyzstan', 'Tajikistan'],
     inLanguage: locale,
     url: `${SITE_URL}${locale === 'en' ? '' : '/' + locale}/services/${slug}`,
+    // Only when the page itself names the price (lib/prices).
+    ...(content.priceFrom !== null ? {
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'USD',
+        priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: content.priceFrom },
+      },
+    } : {}),
   }
 
   const approach = (
