@@ -163,6 +163,9 @@ export default function AdminInsightsPage() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-white truncate">{postName(p)}</p>
                   <p className="text-xs text-[#444] mt-0.5 truncate">
+                    <span className={`md:hidden ${p.status === 'published' ? 'text-[#C8FF47]' : 'text-yellow-300'}`}>
+                      {p.status === 'published' ? 'Published' : 'Draft'} ·{' '}
+                    </span>
                     /{p.slug} · {languages.length ? languages.join(', ').toUpperCase() : 'no text yet'}
                   </p>
                 </div>

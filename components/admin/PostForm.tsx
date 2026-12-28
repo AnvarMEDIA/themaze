@@ -99,6 +99,8 @@ export function PostForm({ post }: Props) {
   const lbl      = 'label-sm text-maze-muted block mb-2'
 
   const languages = postLocales(form)
+  /** The switch only fills in the form: until it is saved, the site keeps the old status. */
+  const statusUnsaved = form.status !== (post?.status ?? 'draft')
 
   return (
     <form onSubmit={submit} className="space-y-8 max-w-4xl">
@@ -191,6 +193,23 @@ export function PostForm({ post }: Props) {
             </div>
           </div>
         </div>
+
+        {statusUnsaved && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-yellow-400/40 bg-yellow-400/10 px-4 py-3">
+            <p className="text-sm text-yellow-200">
+              {form.status === 'published'
+                ? 'Not on the site yet. Save to publish it.'
+                : 'Still on the site. Save to take it off.'}
+            </p>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-5 py-2.5 rounded-full bg-[#C8FF47] text-sm font-bold text-[#0A0A0A] hover:bg-[#F0EEE6] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-60"
+            >
+              {loading ? 'Saving…' : form.status === 'published' ? 'Publish now' : 'Take off the site'}
+            </button>
+          </div>
+        )}
 
         <div>
           <label className={lbl}>Tags (comma-separated)</label>

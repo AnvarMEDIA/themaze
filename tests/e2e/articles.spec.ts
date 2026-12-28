@@ -188,3 +188,24 @@ test('the list of drafts to import fits the screen, phone or not', async ({ page
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
+
+test('choosing Published says it is not saved yet, and saves from there', async ({ page }) => {
+  test.skip(!LOCAL || !SECRET, 'needs a local server and its JWT_SECRET')
+  await page.setExtraHTTPHeaders(await headers())
+  // Answered here, so nothing is written.
+  let sent: { status?: string } = {}
+  await page.route('**/api/insights', (r) => {
+    if (r.request().method() !== 'POST') return r.fallback()
+    sent = r.request().postDataJSON()
+    return r.fulfill({ status: 201, json: {} })
+  })
+  await page.goto('/admin/insights/new')
+  await page.getByPlaceholder('why-we-rebrand').fill('e2e-unsaved')
+  const publish = page.getByRole('button', { name: 'Publish now' })
+  await expect(publish).toHaveCount(0)
+  await page.getByRole('button', { name: 'Published', exact: true }).click()
+  await expect(page.getByText('Not on the site yet')).toBeVisible()
+  await expect(publish).toBeInViewport({ ratio: 1 })
+  await publish.click()
+  await expect.poll(() => sent.status).toBe('published')
+})
