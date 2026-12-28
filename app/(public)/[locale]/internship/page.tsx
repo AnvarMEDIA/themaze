@@ -11,7 +11,6 @@ import { InternshipForm } from '@/components/internship/InternshipForm'
 import { breadcrumbJsonLd, homeCrumb, internshipJsonLd } from '@/lib/jsonLd'
 import { pageMeta, SITE_URL } from '@/lib/seo'
 import { getInternshipSettings } from '@/lib/internshipStore'
-import { getSettings } from '@/lib/settings'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -43,10 +42,9 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 export default async function InternshipPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
-  const [t, internship, settings] = await Promise.all([
+  const [t, internship] = await Promise.all([
     getTranslations({ locale, namespace: 'internship' }),
     getInternshipSettings(),
-    getSettings(),
   ])
   const open = internship.open
 
@@ -73,7 +71,6 @@ export default async function InternshipPage({ params: { locale } }: Props) {
           { heading: t('stepsHeading'), items: steps.map((s) => `${s.title}: ${s.body}`) },
         ],
         datePosted: internship.openedAt,
-        settings,
       })
     : null
 

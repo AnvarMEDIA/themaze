@@ -565,9 +565,8 @@ export function internshipJsonLd(input: {
   intro: string
   sections: Array<{ heading: string; items: string[] }>
   datePosted: string
-  settings: SiteSettings | null
-}) {
-  const { locale, title, intro, sections, datePosted, settings } = input
+}, office: Office | null = OFFICE) {
+  const { locale, title, intro, sections, datePosted } = input
   const description = [
     `<p>${escapeHtmlText(intro)}</p>`,
     ...sections.map((s) =>
@@ -597,13 +596,7 @@ export function internshipJsonLd(input: {
     },
     jobLocation: {
       '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        ...(settings?.addressDetail ? { streetAddress: settings.addressDetail } : {}),
-        addressLocality: 'Tashkent',
-        addressRegion:   'Tashkent',
-        addressCountry:  'UZ',
-      },
+      address: postalAddress(office),
     },
   }
 }

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { COMPANY, companyOf, OFFICE, withoutStudioName, type Office } from '../../lib/company'
-import { localBusinessJsonLd, organizationJsonLd } from '../../lib/jsonLd'
+import { internshipJsonLd, localBusinessJsonLd, organizationJsonLd } from '../../lib/jsonLd'
 import { projectMetaTitle } from '../../lib/projectMeta'
 import { resolveTitle } from '../../lib/seo'
 import type { SiteSettings } from '../../lib/settings'
@@ -50,6 +50,13 @@ test('once it is, all of them appear together', () => {
   expect((ld.openingHoursSpecification as Ld).opens).toBe('10:00')
   // A pin nobody has checked stays out even then.
   expect((localBusinessJsonLd(ADMIN, { ...OPEN, geo: undefined }) as Ld).geo).toBeUndefined()
+})
+
+test('the internship posting has the same address as every other page', () => {
+  const posting = (office?: Office) =>
+    internshipJsonLd({ locale: 'ru', title: 't', intro: 'i', sections: [], datePosted: '2026-12-28' }, office).jobLocation.address
+  expect(posting()).toEqual((organizationJsonLd(ADMIN) as Ld).address)
+  expect(posting(OPEN)).toEqual((localBusinessJsonLd(ADMIN, OPEN) as Ld).address)
 })
 
 test('the admin wins over the file; a profile cleared there leaves the site', () => {
