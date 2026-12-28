@@ -82,7 +82,7 @@ export function ImportPosts({ onDone }: { onDone: () => void }) {
         <div
           role="dialog"
           aria-label="Import drafts"
-          className="absolute right-0 top-full z-20 mt-2 w-[min(26rem,calc(100vw-4rem))] rounded-xl border border-[#252525] bg-[#0D0D0D] p-5 shadow-2xl"
+          className="fixed inset-x-4 top-20 z-20 max-h-[calc(100dvh-6rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[26rem] rounded-xl border border-[#252525] bg-[#0D0D0D] p-5 shadow-2xl"
         >
           <p className="text-sm font-semibold text-white">
             {fresh ? `${fresh} will be added as drafts` : 'Nothing new in this file'}

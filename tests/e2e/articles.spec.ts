@@ -15,6 +15,13 @@ const SECRET = process.env.JWT_SECRET
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${process.env.PLAYWRIGHT_PORT ?? 3100}`
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(BASE)
 
+const headers = async () => ({
+  cookie: `maze_admin_token=${await new SignJWT({ role: 'admin' })
+    .setProtectedHeader({ alg: 'HS256' }).setIssuedAt()
+    .setIssuer('maze.uz/admin').setAudience('maze.uz/admin-ui').setSubject('admin').setExpirationTime('10m')
+    .sign(new TextEncoder().encode(SECRET))}`,
+})
+
 const words = (p: Partial<Post>): Post => ({
   id: 'x', slug: 'x', title: '', excerpt: '', body: '', coverImage: '', author: 'MAZE Studio', tags: [],
   status: 'draft', publishedAt: '2026-12-01T00:00:00.000Z', createdAt: '', updatedAt: '2026-12-01T00:00:00.000Z', ...p,
@@ -67,12 +74,6 @@ test.describe('The section', () => {
   }
   let id = ''
 
-  const headers = async () => ({
-    cookie: `maze_admin_token=${await new SignJWT({ role: 'admin' })
-      .setProtectedHeader({ alg: 'HS256' }).setIssuedAt()
-      .setIssuer('maze.uz/admin').setAudience('maze.uz/admin-ui').setSubject('admin').setExpirationTime('10m')
-      .sign(new TextEncoder().encode(SECRET))}`,
-  })
   const status = async (request: APIRequestContext, path: string) =>
     (await request.get(path, { headers: { cookie: '' } })).status()
 
@@ -170,4 +171,20 @@ test.describe('The section', () => {
     await request.patch(`/api/insights/${id}`, { headers: await headers(), data: { status: 'draft' } })
     await expect.poll(() => status(request, `/ru/insights/${SLUG}`)).toBe(404)
   })
+})
+
+test('the list of drafts to import fits the screen, phone or not', async ({ page }) => {
+  test.skip(!LOCAL || !SECRET, 'needs a local server and its JWT_SECRET')
+  await page.setExtraHTTPHeaders(await headers())
+  // Answered here, so nothing is written.
+  await page.route('**/api/insights/import?dry=1', (r) => r.fulfill({ json: { dry: true, posts: [
+    { slug: 'one', added: true, name: 'Логотип, фирменный стиль и брендбук: в чём разница', languages: ['ru', 'uz'] },
+  ] } }))
+  await page.goto('/admin/insights')
+  await page.locator('input[type=file]').setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from('[]') })
+  const panel = page.getByRole('dialog', { name: 'Import drafts' })
+  await expect(panel.getByRole('button', { name: 'Add drafts' })).toBeInViewport({ ratio: 1 })
+  const box = (await panel.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
