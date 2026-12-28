@@ -16,6 +16,7 @@ import { getAdminSession } from '@/lib/auth'
 import { imageAlt, projectMetaTitle, projectMetaDescription } from '@/lib/projectMeta'
 import { slugify } from '@/lib/utils'
 import { pick, localized } from '@/lib/locale'
+import { serviceOf } from '@/lib/serviceLinks'
 import { projectText } from '@/lib/projectText'
 
 interface Props {
@@ -213,12 +214,25 @@ export default async function ProjectPage({ params }: Props) {
             <div className="sticky top-28">
               <h3 className="label-sm text-maze-muted mb-4">{t('servicesDelivered')}</h3>
               <ul className="space-y-3">
-                {services.map((s) => (
-                  <li key={s} className="flex items-center gap-3">
-                    <span className="w-1.5 h-1.5 rounded-full bg-maze-lime shrink-0" />
-                    <span className="body-lg text-maze-cream">{s}</span>
-                  </li>
-                ))}
+                {services.map((s) => {
+                  // The service has a page of its own: the line leads to it.
+                  const page = serviceOf(s)
+                  return (
+                    <li key={s} className="flex items-center gap-3">
+                      <span className="w-1.5 h-1.5 rounded-full bg-maze-lime shrink-0" />
+                      {page ? (
+                        <Link
+                          href={`/services/${page}`}
+                          className="body-lg text-maze-cream underline decoration-maze-border decoration-1 underline-offset-[6px] transition-colors duration-200 hover:text-maze-lime hover:decoration-maze-lime"
+                        >
+                          {s}
+                        </Link>
+                      ) : (
+                        <span className="body-lg text-maze-cream">{s}</span>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
 
               <div className="mt-10 pt-8 border-t border-maze-border">

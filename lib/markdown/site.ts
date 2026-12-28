@@ -27,6 +27,7 @@ import { SITE_URL, localeHref } from '@/lib/seo'
 import { isServiceSlug, RELATED_SERVICES, SERVICE_SLUGS, type ServiceSlug } from '@/lib/services'
 import { generalFaq, logoBlocks, serviceContent } from '@/lib/serviceContent'
 import { logoWorks } from '@/lib/logoWork'
+import { casesByService, NAME_GENERATOR_URL, serviceOf } from '@/lib/serviceLinks'
 import { getPublishedProjects, clientSlugsOf, indexedTagsOf, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
 import { getSettings } from '@/lib/settings'
 import { getTeam } from '@/lib/team'
@@ -350,7 +351,10 @@ async function servicesIndex(page: MdPage): Promise<string> {
 async function service(page: MdPage, slug: ServiceSlug): Promise<string> {
   const l = page.locale, w = W[l], c = serviceContent(l, slug)
   const all = await projectsOf()
-  const projects = all.filter((p) => (p.categories as string[]).includes(slug))
+  // The cases the page shows, then the rest of the category of the same name.
+  const shown = casesByService(all)[slug]
+  const filed = all.filter((p) => (p.categories as string[]).includes(slug))
+  const projects = [...shown, ...filed.filter((p) => !shown.includes(p))]
   const logo = slug === 'logo' ? logoBlocks(l) : null
   const approach = `## ${w.approach}\n\n${c.approach.map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`
   const deliverables = `## ${w.deliverables}\n\n${list(c.deliverables.map(line))}`
@@ -360,6 +364,7 @@ async function service(page: MdPage, slug: ServiceSlug): Promise<string> {
     ...(logo ? [deliverables, approach] : [approach, deliverables]),
     c.timeline ? `## ${w.timeline}\n\n${line(c.timeline)}` : '',
     c.pricing ? `## ${w.pricing}\n\n${line(c.pricing)}` : '',
+    slug === 'naming' ? `${line(msg(l).servicesPage.cluster._labels.generatorLead)} ${link(msg(l).servicesPage.cluster._labels.generator, NAME_GENERATOR_URL)}` : '',
     logo ? `## ${logo.works.heading}\n\n${line(logo.works.sub)}\n\n${list(logoWorks(all).map(({ project, kind }) =>
       `${link(pTitle(project, l), mdUrl(l, `portfolio/${project.slug}`))}${kind ? ` — ${logo.works.kinds[kind].toLowerCase()}` : ''}`))}` : '',
     logo ? `## ${logo.compare.heading}\n\n${line(logo.compare.lead)}\n\n${[
@@ -433,7 +438,7 @@ async function project(page: MdPage, p: Project): Promise<string> {
       `**${w.client}:** ${clientPage ? link(p.client, mdUrl(l, `portfolio/client/${clientSlug}`)) : p.client}`,
       showsYear(p) ? `**${w.year}:** ${p.year}` : '',
       p.categories.length ? `**${w.disciplines}:** ${p.categories.map((c) => link(categoryLabel(c, l), mdUrl(l, `portfolio/category/${c}`))).join(', ')}` : '',
-      pServices(p, l).length ? `**${w.services}:** ${pServices(p, l).join(', ')}` : '',
+      pServices(p, l).length ? `**${w.services}:** ${pServices(p, l).map((s) => { const to = serviceOf(s); return to ? link(s, mdUrl(l, `services/${to}`)) : s }).join(', ')}` : '',
     ]),
     t(pLong(p, l)) || t(pShort(p, l)),
     results ? `## ${w.results}\n\n${t(results)}` : '',

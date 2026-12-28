@@ -18,6 +18,7 @@ import type { ProjectCategory } from '@/lib/types'
 import { SERVICE_SLUGS, isServiceSlug } from '@/lib/services'
 import { logoBlocks, serviceContent } from '@/lib/serviceContent'
 import { logoWorks } from '@/lib/logoWork'
+import { casesByService, NAME_GENERATOR_URL } from '@/lib/serviceLinks'
 import { LogoCompare, LogoWorks } from '@/components/services/LogoSections'
 import { RelatedServices } from '@/components/services/RelatedServices'
 import { RequestForm } from '@/components/services/RequestForm'
@@ -70,9 +71,9 @@ export default async function ServiceClusterPage({ params }: Props) {
   // the cases, sets a logo against an identity, and ends with the form.
   const logo = slug === 'logo' ? logoBlocks(locale) : null
 
-  const related = projects
-    .filter((p) => p.categories.includes(slug as ProjectCategory))
-    .slice(0, 3)
+  const related = casesByService(projects)[slug]
+  // The category of the same name, once there is a case in it.
+  const inCategory = projects.some((p) => p.categories.includes(slug as ProjectCategory))
 
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
@@ -244,10 +245,26 @@ export default async function ServiceClusterPage({ params }: Props) {
       {/* A logo: what you get first, then how it is made. */}
       {logo ? <>{deliverables}{approach}</> : <>{approach}{deliverables}</>}
 
+      {slug === 'naming' && (
+        <section className="px-6 md:px-10 py-12 md:py-16 border-b border-maze-border">
+          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-10 gap-y-6">
+            <p className="body-lg text-maze-muted max-w-xl leading-relaxed">{tLabels('generatorLead')}</p>
+            <a
+              href={NAME_GENERATOR_URL}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex shrink-0 items-center gap-2 self-start sm:self-auto px-6 py-3 border border-maze-lime/40 rounded-full label-sm text-maze-lime transition-[color,background-color,transform] duration-150 hover:bg-maze-lime hover:text-maze-ink active:scale-[0.97]"
+            >
+              {tLabels('generator')} <Arrow direction="up-right" className="text-base" />
+            </a>
+          </div>
+        </section>
+      )}
+
       {logo && <LogoWorks works={logoWorks(projects)} text={logo.works} locale={locale} />}
       {logo && <LogoCompare text={logo.compare} />}
 
-      {/* Related work — pulls projects from the matching portfolio category */}
+      {/* Cases that show this service; each page has its own (lib/serviceLinks) */}
       {related.length > 0 && (
         <section className="px-6 md:px-10 py-16 md:py-24 border-b border-maze-border">
           <div className="max-w-[1440px] mx-auto">
@@ -255,13 +272,13 @@ export default async function ServiceClusterPage({ params }: Props) {
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 mb-10">
               <h2 className="display-md text-maze-cream">{tLabels('selectedWork')}</h2>
               <Link
-                href={`/portfolio/category/${slug}`}
+                href={inCategory ? `/portfolio/category/${slug}` : '/portfolio'}
                 className="label-sm text-maze-muted hover:text-maze-lime transition-colors sm:whitespace-nowrap"
               >
                 {tLabels('seePortfolio')} →
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10">
               {related.map((project) => {
                 const title = projectText(project, locale).title
                 return (
@@ -277,7 +294,7 @@ export default async function ServiceClusterPage({ params }: Props) {
                           src={project.coverImage}
                           alt={title}
                           fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"
                         />
                       )}

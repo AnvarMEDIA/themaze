@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { addressLine, COMPANY, type Company } from '@/lib/company'
 import { pick } from '@/lib/locale'
+import { SERVICE_SLUGS } from '@/lib/services'
 import { resetConsent } from '@/lib/consent'
 import { Arrow } from '@/components/ui/Arrow'
 
@@ -75,22 +76,22 @@ export function Footer({ company, internship = false }: Props) {
   const locale      = useLocale()
   const t           = useTranslations('footer')
   const tLegal      = useTranslations('legal')
+  const tService    = useTranslations('servicesPage.cluster')
   const currentYear = new Date().getFullYear()
 
-  // Work links split into 2 columns — point at the indexed category
-  // landing pages so every page on the site flows PageRank to them.
-  const workLinksA = [
+  // Every service by its own name: whatever page a visitor or a crawler is on,
+  // each of them is one step away.
+  const serviceLinks = SERVICE_SLUGS.map((slug) => ({ href: `/services/${slug}`, label: tService(`${slug}.title`) }))
+
+  // The portfolio and its indexed categories, apart from the services: these
+  // show the work done, those say what the studio does.
+  const workLinks = [
     { href: '/portfolio',                       label: t('nav.portfolio') },
     { href: '/portfolio/category/branding',     label: t('nav.branding') },
     { href: '/portfolio/category/identity',     label: t('nav.identity') },
     { href: '/portfolio/category/naming',       label: t('nav.naming') },
-  ]
-  const workLinksB = [
     { href: '/portfolio/category/packaging',    label: t('nav.packaging') },
     { href: '/portfolio/category/print',        label: t('nav.print') },
-    // The service, not the portfolio category: that one has no project yet, and
-    // this link sent every page of the site to a 404.
-    { href: '/services/motion',                 label: t('nav.motion') },
   ]
 
   const studioLinks = [
@@ -182,47 +183,24 @@ export function Footer({ company, internship = false }: Props) {
           )}
         </div>
 
-        {/* Work — column A */}
-        <div>
-          <p className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase">{t('groups.Work')}</p>
-          <ul className="space-y-3">
-            {workLinksA.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="link-underline text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Work — column B (no heading, continues the list) */}
-        <div>
-          <p className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase opacity-0 select-none">–</p>
-          <ul className="space-y-3">
-            {workLinksB.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="link-underline text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Studio */}
-        <div>
-          <p className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase">{t('groups.Studio')}</p>
-          <ul className="space-y-3">
-            {studioLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="link-underline text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {([
+          ['services', t('nav.services'), serviceLinks],
+          ['work',     t('groups.Work'),   workLinks],
+          ['studio',   t('groups.Studio'), studioLinks],
+        ] as const).map(([id, heading, links]) => (
+          <nav key={id} aria-labelledby={`footer-${id}`}>
+            <p id={`footer-${id}`} className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase">{heading}</p>
+            <ul className="space-y-3">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="link-underline text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
 
         {/* Social — with icons */}
         <div>
