@@ -4,6 +4,7 @@ import { clampDescription } from './seo'
 import { withoutStudioName } from './company'
 import { siteLocale } from './locale'
 import { projectText } from './projectText'
+import { captionOf } from './imageCaptions'
 
 /**
  * "{discipline} for {client}" in each language. Uzbek puts the client first
@@ -18,16 +19,19 @@ function forClient(locale: string, discipline: string, client: string, withWord 
 }
 
 /**
- * Resolve the alt text for a project image:
- *   1. admin-supplied override from project.imageAlts[url]
- *   2. descriptive default: "{title} — {category} project for {client}"
+ * What a project image shows, in the page's language:
+ *   1. the caption written in the admin
+ *   2. the one written from the picture itself (content/image-alts.json)
+ *   3. for a picture nobody has described yet: "{title} — {category} project for {client}"
  *
- * The default carries the project title, primary category and client so
- * Google Image Search has meaningful context even before captions are set.
+ * The third is the same for every such picture of a case, so it is the last
+ * resort: it names the case, not the picture.
  */
 export function imageAlt(project: Project, url: string, locale = 'en'): string {
-  const custom = project.imageAlts?.[url]?.trim()
-  if (custom) return custom
+  const l = siteLocale(locale)
+  const own = l === 'uz' ? project.imageAltsUz : l === 'ru' ? project.imageAltsRu : project.imageAlts
+  const caption = own?.[url]?.trim() || captionOf(url, l)
+  if (caption) return caption
 
   const title     = projectText(project, locale).title
   const first     = project.categories[0]

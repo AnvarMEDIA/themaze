@@ -85,6 +85,8 @@ export const ReorderSchema = z.object({
 })
 
 export type ProjectInput = z.infer<typeof ProjectSchema>
+  imageAltsRu:          z.record(z.string().max(500), safeString(200)).optional(),
+  imageAltsUz:          z.record(z.string().max(500), safeString(200)).optional(),
 
 /* ── Settings ────────────────────────────────────────────────────────────── */
 

@@ -61,3 +61,5 @@ export interface PortfolioData {
 
 export type CreateProjectInput = Omit<Project, 'id' | 'createdAt' | 'updatedAt'>
 export type UpdateProjectInput = Partial<CreateProjectInput>
+  imageAltsRu?: Record<string, string>
+  imageAltsUz?: Record<string, string>

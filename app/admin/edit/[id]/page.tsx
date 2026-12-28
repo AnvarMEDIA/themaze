@@ -1,6 +1,8 @@
 import { notFound }    from 'next/navigation'
 import { ProjectForm } from '@/components/admin/ProjectForm'
 import { getProjectById } from '@/lib/portfolio'
+import { captionOf } from '@/lib/imageCaptions'
+import { SITE_LOCALES } from '@/lib/locale'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +20,12 @@ export default async function EditProjectPage({ params }: Props) {
         <h1 className="text-2xl font-bold text-white tracking-tight">Edit Project</h1>
         <p className="text-sm text-[#555] mt-1">{project.title}</p>
       </div>
-      <ProjectForm project={project} />
+      <ProjectForm
+        project={project}
+        // What the site says about each picture while the form's own field is empty.
+        captions={Object.fromEntries([project.coverImage, ...project.images].map((url) =>
+          [url, Object.fromEntries(SITE_LOCALES.map((l) => [l, captionOf(url, l)]))]))}
+      />
     </div>
   )
 }

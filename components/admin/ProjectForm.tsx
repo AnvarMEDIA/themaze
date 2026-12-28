@@ -33,7 +33,7 @@ const EMPTY: FormState = {
   results: '', resultsRu: '', resultsUz: '',
   status: 'published',
   showYear: true,
-  imageAlts: {},
+  imageAlts: {}, imageAltsRu: {}, imageAltsUz: {},
   metaTitle: '', metaTitleRu: '', metaTitleUz: '',
   metaDescription: '', metaDescriptionRu: '', metaDescriptionUz: '',
 }
@@ -42,10 +42,30 @@ interface Props {
   project?: Project
 }
 
-export function ProjectForm({ project }: Props) {
+export function ProjectForm({ project, captions = {} }: Props) {
   const router    = useRouter()
+/** The optional facts of a case: one row of the form each, in the form's order of languages. */
+const FACTS = [
+  { key: 'task',        label: ['Задача', 'Task', 'Задача (UZ)'],                 rows: 3, max: 2000, hint: ['С чем пришёл клиент', 'What the client came with', 'Mijoz nima bilan kelgan'] },
+  { key: 'solution',    label: ['Решение', 'Solution', 'Решение (UZ)'],           rows: 4, max: 3000, hint: ['Что сделали и почему так', 'What was done, and why', 'Nima qilindi va nega shunday'] },
+  { key: 'duration',    label: ['Срок', 'Timeline', 'Срок (UZ)'],                 rows: 0, max: 100,  hint: ['Например: 6 недель', 'e.g. 6 weeks', 'Masalan: 6 hafta'] },
+  { key: 'quote',       label: ['Отзыв клиента', 'Client quote', 'Отзыв (UZ)'],   rows: 3, max: 1500, hint: ['Слова клиента, без правок смысла', 'In the client’s own words', 'Mijozning oʻz soʻzlari'] },
+  { key: 'quoteAuthor', label: ['Имя', 'Name', 'Имя (UZ)'],                       rows: 0, max: 100,  hint: ['Кто это сказал', 'Who said it', 'Kim aytgan'] },
+  { key: 'quoteRole',   label: ['Должность', 'Position', 'Должность (UZ)'],       rows: 0, max: 150,  hint: ['Должность и компания', 'Position and company', 'Lavozimi va kompaniyasi'] },
+] as const
+
+const FACT_LANGS = ['Ru', '', 'Uz'] as const
+
+const ALT_LANGS = [
+  { key: 'imageAltsRu', lang: 'ru', label: 'RU' },
+  { key: 'imageAlts',   lang: 'en', label: 'EN' },
+  { key: 'imageAltsUz', lang: 'uz', label: 'UZ' },
+] as const
+
   const isEdit    = !!project
   const [form, setForm]         = useState<FormState>(project ? { ...EMPTY, ...project } : EMPTY)
+  /** What the site already says about each picture, by URL and language. */
+  captions?: Record<string, Partial<Record<string, string>>>
   const [loading, setLoading]   = useState(false)
   const [translating, setTranslating] = useState(false)
   const [generatingSeo, setGeneratingSeo] = useState(false)
@@ -599,32 +619,38 @@ export function ProjectForm({ project }: Props) {
             <summary className="px-4 py-3 cursor-pointer label-sm text-maze-muted hover:text-maze-cream transition-colors select-none">
               Image alt text
               <span className="ml-2 text-[10px] text-maze-muted">
-                ({form.images.length + (form.coverImage ? 1 : 0)} images — leave blank for smart defaults)
+                ({form.images.length + (form.coverImage ? 1 : 0)} images)
               </span>
             </summary>
-            <div className="px-4 pb-4 space-y-3">
+            <div className="px-4 pb-4 space-y-4">
+              <p className="text-[11px] text-maze-muted">
+                What the picture shows, for search and for people who cannot see it. The grey text is what the site says now; type to replace it.
+              </p>
               {[
                 ...(form.coverImage ? [{ url: form.coverImage, label: 'Cover' }] : []),
                 ...form.images.map((url, i) => ({ url, label: `Gallery ${i + 1}` })),
               ].map(({ url, label }) => (
-                <div key={url} className="flex items-center gap-3">
+                <div key={url} className="flex items-start gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={url} alt="" className="w-16 h-9 rounded object-cover bg-maze-gray shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="label-sm text-maze-muted mb-1">{label}</p>
-                    <input
-                      type="text"
-                      maxLength={200}
-                      placeholder='e.g. "Centromed brand mark on a navy notebook"'
-                      value={form.imageAlts?.[url] ?? ''}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          imageAlts: { ...(prev.imageAlts ?? {}), [url]: e.target.value },
-                        }))
-                      }
-                      className={input + ' text-xs'}
-                    />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                      {ALT_LANGS.map(({ key, lang, label: language }) => (
+                        <input
+                          key={key}
+                          type="text"
+                          maxLength={200}
+                          aria-label={`${label}, ${language}`}
+                          placeholder={captions[url]?.[lang] || `${language}: nobody has described it yet`}
+                          value={form[key]?.[url] ?? ''}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, [key]: { ...(prev[key] ?? {}), [url]: e.target.value } }))
+                          }
+                          className={input + ' text-xs'}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}
