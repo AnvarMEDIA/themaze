@@ -231,16 +231,16 @@ export function PostForm({ post }: Props) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="label-sm text-maze-muted border-b border-maze-border pb-2">Answer in short</h2>
+        <h2 className="label-sm text-maze-muted border-b border-maze-border pb-2">In short</h2>
         <p className="text-[11px] text-maze-muted">
-          The first thing on the page, under the title: 40–60 words that answer the question. Search results show its first sentences.
+          What the article is about, in one or two sentences: under its title, in the list and in search results. The answer itself, 40–60 words, opens the text below.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <label className={lbl}>Excerpt (EN)</label>
             <textarea
               rows={3}
-              placeholder="The answer, in two or three sentences."
+              placeholder="One or two sentences."
               value={form.excerpt}
               onChange={(e) => set('excerpt', e.target.value)}
               className={input + ' resize-none'}
@@ -270,7 +270,8 @@ export function PostForm({ post }: Props) {
       <section className="space-y-4">
         <h2 className="label-sm text-maze-muted border-b border-maze-border pb-2">Body (Markdown)</h2>
         <div className="grid grid-cols-1 gap-4">
-          <details open>
+          {/* Open where there is a text already; a new article starts in English. */}
+          <details open={!!post?.body || !post}>
             <summary className="label-sm text-maze-muted cursor-pointer mb-2">English body</summary>
             <ImageInsertButton onInsert={(url) => insertImage('body', bodyRef, url)} />
             <textarea
@@ -282,7 +283,7 @@ export function PostForm({ post }: Props) {
               className={textarea}
             />
           </details>
-          <details>
+          <details open={!!post?.bodyRu}>
             <summary className="label-sm text-maze-muted cursor-pointer mb-2">Russian body</summary>
             <ImageInsertButton onInsert={(url) => insertImage('bodyRu', bodyRuRef, url)} />
             <textarea
@@ -294,7 +295,7 @@ export function PostForm({ post }: Props) {
               className={textarea}
             />
           </details>
-          <details>
+          <details open={!post?.bodyRu && !!post?.bodyUz}>
             <summary className="label-sm text-maze-muted cursor-pointer mb-2">Uzbek body</summary>
             <ImageInsertButton onInsert={(url) => insertImage('bodyUz', bodyUzRef, url)} />
             <textarea

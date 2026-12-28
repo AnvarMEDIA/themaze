@@ -68,6 +68,10 @@ interface Props {
   captions?: Record<string, Partial<Record<string, string>>>
 }
 
+/** Whether anything the client confirmed is already filled in, in any language. */
+const hasFacts = (p?: Project) => !!p && (['task', 'solution', 'duration', 'quote'] as const)
+  .some((k) => [p[k], p[`${k}Ru`], p[`${k}Uz`]].some((x) => x?.trim()))
+
 export function ProjectForm({ project, captions = {} }: Props) {
   const router    = useRouter()
   const isEdit    = !!project
@@ -559,7 +563,7 @@ export function ProjectForm({ project, captions = {} }: Props) {
         </div>
 
         {/* What the client confirmed: optional, field by field */}
-        <details className="rounded-xl bg-maze-dark/30 border border-maze-border">
+        <details open={hasFacts(project)} className="rounded-xl bg-maze-dark/30 border border-maze-border">
           <summary className="px-4 py-3 cursor-pointer label-sm text-maze-muted hover:text-maze-cream transition-colors select-none">
             Задача, срок, решение и отзыв клиента
           </summary>
