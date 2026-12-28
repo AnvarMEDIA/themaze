@@ -33,8 +33,22 @@ const REFRESH = 300 // seconds
 // Kept values outlive a deployment; a new one may read them differently.
 const DEPLOYMENT = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'local'
 
-const kept = <T>(key: PublicKey, read: () => Promise<T>): (() => Promise<T>) =>
-  unstable_cache(() => readForKeeps(read), [key, DEPLOYMENT], { tags: [storeTag(key)], revalidate: REFRESH })
+// A build makes some two hundred pages at a time, and before the first of them
+// has a value to share, each would ask the store for its own. The store
+// answers so many requests with a refusal, and it is the one the live site
+// reads from. So a build asks once, and all its pages show the same moment.
+const BUILDING = process.env.NEXT_PHASE === 'phase-production-build'
+
+function oncePerBuild<T>(read: () => Promise<T>): () => Promise<T> {
+  if (!BUILDING) return read
+  let asked: Promise<T> | undefined
+  return () => asked ??= read().catch((err) => { asked = undefined; throw err })
+}
+
+const kept = <T>(key: PublicKey, read: () => Promise<T>): (() => Promise<T>) => {
+  const fromStore = oncePerBuild(() => readForKeeps(read))
+  return unstable_cache(() => fromStore(), [key, DEPLOYMENT], { tags: [storeTag(key)], revalidate: REFRESH })
+}
 
 export const publishedProjects   = kept('portfolio',           () => getPublishedProjects())
 export const publishedPosts      = kept('posts',               () => getPublishedPosts())

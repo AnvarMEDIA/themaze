@@ -124,7 +124,10 @@ async function readBlob<T>(name: string, fallback: T): Promise<T> {
       const newest = mine.reduce((a, b) =>
         new Date(b.uploadedAt).getTime() > new Date(a.uploadedAt).getTime() ? b : a,
       )
-      const res = await fetch(newest.downloadUrl, { cache: 'no-store' })
+      // Never a cached copy. For a page that is kept, Next sees to that itself
+      // (nothing inside unstable_cache is cached twice), and asking for it
+      // here would fail the page: "Dynamic server usage: no-store fetch".
+      const res = await fetch(newest.downloadUrl, forKeeps.getStore() ? {} : { cache: 'no-store' })
       // A CDN 404/500 returns an HTML body — without this check the JSON parse
       // error is what surfaces, and callers can't tell "absent" from "broken".
       if (!res.ok) throw new Error(`blob read failed: ${res.status}`)

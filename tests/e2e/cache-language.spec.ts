@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import http from 'http'
+import path from 'path'
+import { execFile } from 'child_process'
 import en from '../../messages/en.json'
 import ru from '../../messages/ru.json'
 
@@ -153,4 +155,58 @@ test('the contact form arrives with the service named in the address', async ({ 
   await page.goto('/services/print')
   await page.locator('a[href="/contact?service=print"]').first().click()
   await expect(page.locator('#cf-service')).toHaveValue(en.servicesPage.cluster.print.title)
+})
+
+test('a page loads only itself: the pages it links to wait for the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'has no pointer')
+  const fetched: string[] = []
+  page.on('request', (r) => { if (r.url().includes('_rsc=')) fetched.push(new URL(r.url()).pathname) })
+  await page.goto('/ru')
+  await page.locator('footer').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(800)
+  expect(fetched).toEqual([])
+
+  const link = page.locator('footer a[href="/ru/services/naming"]').first()
+  await link.hover()
+  await expect.poll(() => fetched).toEqual(['/ru/services/naming'])
+  await link.click()
+  await expect(page).toHaveURL(/\/ru\/services\/naming$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
+})
+
+test('a kept page can be built from Blob: its reads do not forbid keeping', async ({ isMobile }) => {
+  test.skip(isMobile, 'no browser involved: once is enough')
+  // Next refuses to build a page with a `no-store` fetch in it, and only on
+  // Vercel is the content fetched. In a process of its own, because the store
+  // picks its backend as it loads.
+  const file = `maze-data/team-abc.json`
+  const blob = http.createServer((req, res) => {
+    const here = `http://${req.headers.host}/f/${file}`
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify(req.url?.startsWith('/f/') ? ['read'] : {
+      blobs: [{ url: here, downloadUrl: here, pathname: file, size: 8, uploadedAt: new Date().toISOString() }], hasMore: false,
+    }))
+  })
+  await new Promise<void>((up) => { blob.listen(0, '127.0.0.1', up) })
+  const { port } = blob.address() as { port: number }
+  const script = `
+    const seen = [], real = globalThis.fetch
+    globalThis.fetch = (url, init) => { if (String(url).includes('/f/')) seen.push(init?.cache ?? 'unset'); return real(url, init) }
+    const { readForKeeps, readStoreStrict } = require('./lib/store')
+    ;(async () => {
+      const kept = await readForKeeps(() => readStoreStrict('team', []))
+      const direct = await readStoreStrict('team', [])
+      console.log(JSON.stringify({ kept, direct, seen }))
+    })()`
+  try {
+    const out = await new Promise<string>((done, fail) => {
+      execFile(path.resolve('node_modules/.bin/tsx'), ['-e', script], {
+        env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'test',
+          BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_test_none', VERCEL_BLOB_API_URL: `http://127.0.0.1:${port}` },
+      }, (err, stdout, stderr) => err ? fail(new Error(stderr)) : done(stdout))
+    })
+    expect(JSON.parse(out)).toEqual({ kept: ['read'], direct: ['read'], seen: ['unset', 'no-store'] })
+  } finally {
+    blob.close()
+  }
 })
