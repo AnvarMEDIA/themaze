@@ -174,13 +174,14 @@ test('a page loads only itself: the pages it links to wait for the pointer', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
 })
 
-test('a kept page can be built from Blob: its reads do not forbid keeping', async ({ isMobile }) => {
+test('a kept page can be built from Blob, and does not wait for one that is silent', async ({ isMobile }) => {
   test.skip(isMobile, 'no browser involved: once is enough')
   // Next refuses to build a page with a `no-store` fetch in it, and only on
   // Vercel is the content fetched. In a process of its own, because the store
   // picks its backend as it loads.
   const file = `maze-data/team-abc.json`
   const blob = http.createServer((req, res) => {
+    if (req.url?.includes('settings')) return // never answers
     const here = `http://${req.headers.host}/f/${file}`
     res.setHeader('content-type', 'application/json')
     res.end(JSON.stringify(req.url?.startsWith('/f/') ? ['read'] : {
@@ -196,7 +197,10 @@ test('a kept page can be built from Blob: its reads do not forbid keeping', asyn
     ;(async () => {
       const kept = await readForKeeps(() => readStoreStrict('team', []))
       const direct = await readStoreStrict('team', [])
-      console.log(JSON.stringify({ kept, direct, seen }))
+      const from = Date.now()
+      const silent = await readForKeeps(() => readStoreStrict('settings', {})).catch((err) => err.message)
+      console.log(JSON.stringify({ kept, direct, seen, silent, waited: Date.now() - from < 12000 }))
+      process.exit()
     })()`
   try {
     const out = await new Promise<string>((done, fail) => {
@@ -205,8 +209,10 @@ test('a kept page can be built from Blob: its reads do not forbid keeping', asyn
           BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_test_none', VERCEL_BLOB_API_URL: `http://127.0.0.1:${port}` },
       }, (err, stdout, stderr) => err ? fail(new Error(stderr)) : done(stdout))
     })
-    expect(JSON.parse(out)).toEqual({ kept: ['read'], direct: ['read'], seen: ['unset', 'no-store'] })
+    expect(JSON.parse(out)).toEqual({ kept: ['read'], direct: ['read'], seen: ['unset', 'no-store'],
+      silent: 'Blob read failed for "settings": no answer in 10 s', waited: true })
   } finally {
+    blob.closeAllConnections()
     blob.close()
   }
 })

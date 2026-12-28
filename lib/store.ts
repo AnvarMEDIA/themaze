@@ -101,6 +101,45 @@ export function isBlobForKey(pathname: string, name: string): boolean {
 /** The backend could not be read: different from "nothing stored yet". */
 export class StoreReadError extends Error {}
 
+/* A request without an answer the Blob client repeats ten times, each wait
+ * twice the last: a quarter of an hour, with a visitor or a build waiting. */
+const BLOB_PATIENCE = 10_000 // ms, for a listing and the file together
+
+class NoAnswer extends Error {}
+
+async function inTime<T>(ms: number, ask: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const stop = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => { stop.abort(); fail(new NoAnswer(`no answer in ${ms / 1000} s`)) }, ms)
+  })
+  try {
+    return await Promise.race([ask(stop.signal), late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function newestInBlob<T>(name: string, fallback: T, signal: AbortSignal): Promise<T> {
+  const { list } = await import('@vercel/blob')
+  const { blobs } = await list({ prefix: `${BLOB_DIR}/${name}`, abortSignal: signal })
+  // Prefix-match can catch neighbouring keys, so filter exactly; a write
+  // leaves exactly one object, but take the newest if a cleanup lagged.
+  const mine = blobs.filter((b) => isBlobForKey(b.pathname, name))
+  if (mine.length === 0) return readLocal(name, fallback)
+  const newest = mine.reduce((a, b) =>
+    new Date(b.uploadedAt).getTime() > new Date(a.uploadedAt).getTime() ? b : a,
+  )
+  // Never a cached copy. For a page that is kept, Next sees to that itself
+  // (nothing inside unstable_cache is cached twice), and asking for it
+  // here would fail the page: "Dynamic server usage: no-store fetch".
+  const res = await fetch(newest.downloadUrl, forKeeps.getStore() ? { signal } : { signal, cache: 'no-store' })
+  // A CDN 404/500 returns an HTML body — without this check the JSON parse
+  // error is what surfaces, and callers can't tell "absent" from "broken".
+  if (!res.ok) throw new Error(`blob read failed: ${res.status}`)
+  return await res.json() as T
+}
+
 /**
  * The newest stored copy of `name` from Blob, or `fallback` (or the bundled
  * seed file) when nothing is stored yet. Throws StoreReadError when the store
@@ -112,28 +151,13 @@ export class StoreReadError extends Error {}
  * listing has the new one.
  */
 async function readBlob<T>(name: string, fallback: T): Promise<T> {
-  const { list } = await import('@vercel/blob')
   let lastError: unknown
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const { blobs } = await list({ prefix: `${BLOB_DIR}/${name}` })
-      // Prefix-match can catch neighbouring keys, so filter exactly; a write
-      // leaves exactly one object, but take the newest if a cleanup lagged.
-      const mine = blobs.filter((b) => isBlobForKey(b.pathname, name))
-      if (mine.length === 0) return readLocal(name, fallback)
-      const newest = mine.reduce((a, b) =>
-        new Date(b.uploadedAt).getTime() > new Date(a.uploadedAt).getTime() ? b : a,
-      )
-      // Never a cached copy. For a page that is kept, Next sees to that itself
-      // (nothing inside unstable_cache is cached twice), and asking for it
-      // here would fail the page: "Dynamic server usage: no-store fetch".
-      const res = await fetch(newest.downloadUrl, forKeeps.getStore() ? {} : { cache: 'no-store' })
-      // A CDN 404/500 returns an HTML body — without this check the JSON parse
-      // error is what surfaces, and callers can't tell "absent" from "broken".
-      if (!res.ok) throw new Error(`blob read failed: ${res.status}`)
-      return await res.json() as T
+      return await inTime(BLOB_PATIENCE, (signal) => newestInBlob(name, fallback, signal))
     } catch (err) {
       lastError = err
+      if (err instanceof NoAnswer) break
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)))
     }
   }
