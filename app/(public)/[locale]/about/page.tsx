@@ -2,9 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { AboutStats } from '@/components/about/AboutStats'
 import { Link } from '@/i18n/navigation'
-import { getTeam } from '@/lib/team'
-import { getPartners } from '@/lib/partners'
-import { getHomeStats } from '@/lib/homeStatsStore'
+import { sitePartners, siteStats, siteTeam } from '@/lib/published'
 import { ABOUT_PAGE_STAT_IDS, localizeStats } from '@/lib/homeStats'
 import Image from 'next/image'
 import { JsonLd } from '@/components/JsonLd'
@@ -29,8 +27,6 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   })
 }
 
-export const dynamic = 'force-dynamic'
-
 export default async function AboutPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   // The client list is the partners managed in the admin — the same list
@@ -38,9 +34,9 @@ export default async function AboutPage({ params: { locale } }: Props) {
   // half of them the sample projects the site shipped with.
   const [t, team, partners, numbers] = await Promise.all([
     getTranslations({ locale, namespace: 'aboutPage' }),
-    getTeam().catch(() => [] as import('@/lib/team').TeamMember[]),
-    getPartners().catch(() => []),
-    getHomeStats(),
+    siteTeam(),
+    sitePartners(),
+    siteStats(),
   ])
   const values = t.raw('values') as { title: string; body: string }[]
   const crumbs = breadcrumbJsonLd([

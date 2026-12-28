@@ -1,6 +1,6 @@
 # Cookie Policy
 
-_Last updated: 12 November 2026_
+_Last updated: 28 December 2026_
 
 This policy explains what cookies and similar technologies are used on
 `www.maze.uz`.
@@ -15,6 +15,8 @@ preferences and help us understand how the Site is used.
 ### Strictly necessary
 
 - **Theme preference** — stores your dark/light choice.
+- **Site language** (`NEXT_LOCALE`) — remembers the language you chose with
+  the switcher; kept for one year.
 - **Session cookie** (`maze_admin`) — only set after admin login; keeps
   you signed in.
 - **Consent choice** — remembers whether you accepted analytics cookies.

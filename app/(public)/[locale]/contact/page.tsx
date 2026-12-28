@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { ContactForm } from '@/components/contact/ContactForm'
-import { getSettings } from '@/lib/settings'
+import { siteSettings } from '@/lib/published'
 import { addressLine, companyOf } from '@/lib/company'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, contactPageJsonLd, homeCrumb } from '@/lib/jsonLd'
@@ -11,11 +11,8 @@ import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
 import { pick } from '@/lib/locale'
 
-export const dynamic = 'force-dynamic'
-
 interface Props {
   params: { locale: string }
-  searchParams?: { service?: string | string[] }
 }
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
@@ -29,11 +26,11 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 }
 
 
-export default async function ContactPage({ params: { locale }, searchParams }: Props) {
+export default async function ContactPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const [t, settings] = await Promise.all([
     getTranslations({ locale, namespace: 'contactPage' }),
-    getSettings(),
+    siteSettings(),
   ])
 
   const { email, phone, telegram, whatsapp, office, socials } = companyOf(settings)
@@ -136,7 +133,7 @@ export default async function ContactPage({ params: { locale }, searchParams }: 
           </div>
 
           <Reveal delay={0.12}>
-            <ContactForm initialService={typeof searchParams?.service === 'string' ? searchParams.service : undefined} />
+            <ContactForm serviceFromAddress />
           </Reveal>
         </div>
       </div>

@@ -15,14 +15,10 @@ import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { InsightsSection } from '@/components/home/InsightsSection'
 import { JsonLd } from '@/components/JsonLd'
 import { testimonialsJsonLd } from '@/lib/jsonLd'
-import { getPublishedProjects } from '@/lib/portfolio'
-import { getPublishedPosts } from '@/lib/posts'
+import {
+  publishedPosts, publishedProjects, sitePartners, siteSettings, siteStats, siteTestimonials, siteWorldMap,
+} from '@/lib/published'
 import { INSIGHTS_ENABLED } from '@/lib/features'
-import { getPartners } from '@/lib/partners'
-import { getTestimonials } from '@/lib/testimonials'
-import { getSettings } from '@/lib/settings'
-import { getWorldMap } from '@/lib/worldMap'
-import { getHomeStats } from '@/lib/homeStatsStore'
 import { localizeStats } from '@/lib/homeStats'
 import { sectionCountries } from '@/lib/geo/mapData'
 import { pageMeta } from '@/lib/seo'
@@ -30,8 +26,6 @@ import { pageMeta } from '@/lib/seo'
 interface Props {
   params: { locale: string }
 }
-
-export const dynamic = 'force-dynamic'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -81,10 +75,10 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 /**
  * Six of the published projects, freshly shuffled. The draw happens here, on
- * the server, once per request (the page is force-dynamic) — the homepage
- * still shows a different six on every load, but the server HTML and the
- * hydrated DOM now agree on which six. Doing it inside the client component
- * meant two different draws and a hydration error on the busiest page.
+ * the server, each time the page is built anew (every few minutes, see
+ * lib/published), so the server HTML and the hydrated DOM agree on which six.
+ * Doing it inside the client component meant two different draws and a
+ * hydration error on the busiest page.
  */
 function pickSix(projects: Project[]): Project[] {
   const copy = [...projects]
@@ -98,14 +92,13 @@ function pickSix(projects: Project[]): Project[] {
 export default async function HomePage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const [featuredProjects, partners, testimonials, posts, settings, worldMap, homeStats, tp, tm, tt] = await Promise.all([
-    // Without them the page still stands; the section is left out.
-    getPublishedProjects().catch(() => []),
-    getPartners(),
-    getTestimonials(),
-    INSIGHTS_ENABLED ? getPublishedPosts() : Promise.resolve([]),
-    getSettings(),
-    getWorldMap(),
-    getHomeStats(),
+    publishedProjects(),
+    sitePartners(),
+    siteTestimonials(),
+    INSIGHTS_ENABLED ? publishedPosts() : Promise.resolve([]),
+    siteSettings(),
+    siteWorldMap(),
+    siteStats(),
     getTranslations({ locale, namespace: 'partners' }),
     getTranslations({ locale, namespace: 'worldMap' }),
     getTranslations({ locale, namespace: 'testimonialsSection' }),

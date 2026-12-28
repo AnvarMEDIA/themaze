@@ -17,9 +17,8 @@ import { DocumentLang }      from '@/components/layout/DocumentLang'
 import { MotionProvider } from '@/components/motion/MotionProvider'
 import { SiteToaster } from '@/components/ui/SiteToaster'
 import { clientMessages } from '@/lib/clientMessages'
-import { getSettings }  from '@/lib/settings'
+import { internshipSettings, siteSettings } from '@/lib/published'
 import { companyOf } from '@/lib/company'
-import { getInternshipSettings } from '@/lib/internshipStore'
 import { organizationJsonLd, websiteJsonLd, localBusinessJsonLd } from '@/lib/jsonLd'
 
 interface Props {
@@ -41,7 +40,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale)
 
   const [messages, settings, internship] = await Promise.all([
-    getMessages(), getSettings(), getInternshipSettings(),
+    getMessages(), siteSettings(), internshipSettings(),
   ])
   const company = companyOf(settings)
 

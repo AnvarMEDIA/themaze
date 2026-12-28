@@ -190,22 +190,17 @@ export async function getClientSlugs(): Promise<Array<{ slug: string; name: stri
   return clientSlugsOf(await getPublishedProjects())
 }
 
-/** Unique tag slugs across published projects (only tags used on ≥2 projects, to avoid orphan pages). */
-export async function getTagSlugs(minCount = MIN_PROJECTS_TO_INDEX): Promise<Array<{ slug: string; tag: string; count: number }>> {
-  return tagSlugsOf(await getPublishedProjects(), minCount)
-}
-
-export async function getProjectsByClientSlug(clientSlug: string): Promise<{ projects: Project[]; clientName: string } | null> {
-  const all = await getPublishedProjects()
-  const list = all.filter((p) => slugify(p.client) === clientSlug)
+/** One client's projects, out of a list. */
+export function workForClient(projects: Project[], clientSlug: string): { projects: Project[]; clientName: string } | null {
+  const list = projects.filter((p) => slugify(p.client) === clientSlug)
   if (list.length === 0) return null
   return { projects: list, clientName: list[0].client }
 }
 
-export async function getProjectsByTagSlug(tagSlug: string): Promise<{ projects: Project[]; tag: string } | null> {
-  const all = await getPublishedProjects()
+/** The projects with one tag, out of a list, and the tag as it is written on them. */
+export function workWithTag(projects: Project[], tagSlug: string): { projects: Project[]; tag: string } | null {
   let tagName = ''
-  const list = all.filter((p) => {
+  const list = projects.filter((p) => {
     for (const t of p.tags ?? []) {
       if (slugify(t) === tagSlug) {
         if (!tagName) tagName = t

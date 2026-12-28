@@ -1,4 +1,4 @@
-import { getProjectBySlug } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { categoryLabel } from '@/lib/utils'
 import { renderOg, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/og'
 import { pick } from '@/lib/locale'
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default async function Image({ params }: Props) {
-  const project = await getProjectBySlug(params.slug).catch(() => null)
+  const project = await publishedProjects().then((all) => all.find((p) => p.slug === params.slug)).catch(() => null)
 
   if (!project) {
     return renderOg({

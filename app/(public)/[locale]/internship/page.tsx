@@ -10,7 +10,7 @@ import { ApplyLink } from '@/components/internship/ApplyLink'
 import { InternshipForm } from '@/components/internship/InternshipForm'
 import { breadcrumbJsonLd, homeCrumb, internshipJsonLd } from '@/lib/jsonLd'
 import { pageMeta, SITE_URL } from '@/lib/seo'
-import { getInternshipSettings } from '@/lib/internshipStore'
+import { internshipSettings } from '@/lib/published'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -27,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const [t, internship] = await Promise.all([
     getTranslations({ locale, namespace: 'internship' }),
-    getInternshipSettings(),
+    internshipSettings(),
   ])
   return pageMeta({
     locale,
@@ -44,7 +44,7 @@ export default async function InternshipPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const [t, internship] = await Promise.all([
     getTranslations({ locale, namespace: 'internship' }),
-    getInternshipSettings(),
+    internshipSettings(),
   ])
   const open = internship.open
 

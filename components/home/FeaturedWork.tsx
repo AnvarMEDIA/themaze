@@ -139,8 +139,8 @@ export function FeaturedWork({ projects }: Props) {
   // useState initialiser — which runs once on the server and again during
   // hydration, drawing a different six each time. React saw the mismatch,
   // threw error #425 and repainted the whole section; the HTML a crawler
-  // indexed listed different projects from the DOM it rendered. Randomising
-  // per request on the server (the page is force-dynamic) keeps the variety
+  // indexed listed different projects from the DOM it rendered. Drawing
+  // the six on the server, whenever the page is built anew, keeps the variety
   // and makes both renders agree. See app/(public)/[locale]/page.tsx.
   const featured = projects
 

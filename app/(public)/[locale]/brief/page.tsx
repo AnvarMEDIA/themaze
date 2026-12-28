@@ -3,7 +3,8 @@ import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { BriefForm } from '@/components/brief/BriefForm'
 import { BriefMessages } from '@/components/brief/BriefMessages'
-import { getBriefContent, localizeBrief } from '@/lib/briefContent'
+import { localizeBrief } from '@/lib/briefContent'
+import { briefContent } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { pageMeta, SITE_URL } from '@/lib/seo'
@@ -12,10 +13,6 @@ import { pick, siteLocale } from '@/lib/locale'
 interface Props {
   params: { locale: string }
 }
-
-// The questions are the admin's (/admin/briefs/form): a save revalidates
-// this page at once, and this is the backstop if that ever misses.
-export const revalidate = 600
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -34,7 +31,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 export default async function BriefPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
-  const brief = localizeBrief(await getBriefContent(), siteLocale(locale))
+  const brief = localizeBrief(await briefContent(), siteLocale(locale))
   const homeLabel = pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })
 
   const crumbs = breadcrumbJsonLd([

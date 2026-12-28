@@ -1,20 +1,35 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
-import { SERVICE_SLUGS, isServiceSlug } from '@/lib/services'
+import { SERVICE_SLUGS, isServiceSlug, type ServiceSlug } from '@/lib/services'
 import { FormNeedsScript } from '@/components/ui/FormNeedsScript'
 import { reportLead } from '@/lib/leadEvent'
 
 /**
- * @param initialService  a service slug from `/contact?service=<slug>` — the
- *   "Enquire" links on the service pages send one; the form now arrives with
- *   that service already chosen instead of ignoring it.
+ * The service named in the address, `/contact?service=<slug>`: the "Enquire"
+ * links on the service pages send one. It is read here, in the browser, as
+ * the page itself is built once for every visitor and has no address query.
  */
-export function ContactForm({ initialService }: { initialService?: string }) {
+function ServiceFromAddress({ onService }: { onService: (slug: ServiceSlug) => void }) {
+  const slug = useSearchParams().get('service')
+  useEffect(() => {
+    if (slug && isServiceSlug(slug)) onService(slug)
+    // Once per address: a service the visitor picks later is theirs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug])
+  return null
+}
+
+/**
+ * @param initialService      the service to arrive with, on that service's page
+ * @param serviceFromAddress  take it from the address instead (/contact)
+ */
+export function ContactForm({ initialService, serviceFromAddress }: { initialService?: ServiceSlug; serviceFromAddress?: boolean }) {
   const t       = useTranslations('contactPage.form')
   const tc      = useTranslations('servicesPage.cluster')
   const budgets = t.raw('budgets') as string[]
@@ -23,7 +38,7 @@ export function ContactForm({ initialService }: { initialService?: string }) {
   // The list used to be the homepage's old six, two of which weren't services
   // the studio has a page for.
   const serviceOptions = SERVICE_SLUGS.map((slug) => tc(`${slug}.title`))
-  const preset = initialService && isServiceSlug(initialService) ? tc(`${initialService}.title`) : ''
+  const preset = initialService ? tc(`${initialService}.title`) : ''
 
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
@@ -123,6 +138,12 @@ export function ContactForm({ initialService }: { initialService?: string }) {
       </div>
 
       <FormNeedsScript />
+      {serviceFromAddress && (
+        // The boundary keeps the rest of the form in the page's HTML.
+        <Suspense fallback={null}>
+          <ServiceFromAddress onService={(slug) => set('service', tc(`${slug}.title`))} />
+        </Suspense>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>

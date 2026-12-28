@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { getLocale } from 'next-intl/server'
 import { Manrope, Space_Mono } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
-import { unstable_noStore as noStore } from 'next/cache'
-import { getSettings } from '@/lib/settings'
+import { siteSettings } from '@/lib/published'
 import { INSIGHTS_ENABLED } from '@/lib/features'
 import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/GoogleTagManager'
 import './globals.css'
@@ -32,8 +31,7 @@ const spaceMono = Space_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'
 
 export async function generateMetadata(): Promise<Metadata> {
-  noStore()
-  const settings = await getSettings().catch(() => null)
+  const settings = await siteSettings().catch(() => null)
   const customFavicon = settings?.favicon?.trim()
 
   // Cache-bust using the uploaded filename so browsers refetch when the admin

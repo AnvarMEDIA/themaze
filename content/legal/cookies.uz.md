@@ -1,6 +1,6 @@
 # Cookie siyosati
 
-_Oxirgi yangilanish: 2026-yil 12-noyabr_
+_Oxirgi yangilanish: 2026-yil 28-dekabr_
 
 Ushbu siyosat `www.maze.uz` saytida qanday cookie fayllar va shunga oʻxshash
 texnologiyalar ishlatilishini tushuntiradi.
@@ -16,6 +16,8 @@ fayllar.
 ### Qatʼiy zarur
 
 - **Sayt mavzusi** — yorugʻ/qorongʻi mavzu tanlovini saqlaydi.
+- **Sayt tili** (`NEXT_LOCALE`) — almashtirgich orqali tanlagan tilingizni
+  eslab qoladi; bir yil saqlanadi.
 - **Admin panel seansi** (`maze_admin`) — faqat administrator tizimga
   kirganidan keyin oʻrnatiladi; avtorizatsiyani saqlab turadi.
 - **Rozilik tanlovi** — analitik cookie fayllarga rozilik bergan yoki

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
-import { getPublishedProjects } from '@/lib/portfolio'
+import { publishedProjects, serviceCovers } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import {
   breadcrumbJsonLd,
@@ -22,7 +22,7 @@ import { casesByService, NAME_GENERATOR_URL } from '@/lib/serviceLinks'
 import { LogoCompare, LogoWorks } from '@/components/services/LogoSections'
 import { RelatedServices } from '@/components/services/RelatedServices'
 import { RequestForm } from '@/components/services/RequestForm'
-import { coverAltFor, getServiceCover } from '@/lib/serviceCovers'
+import { coverAltFor } from '@/lib/serviceCovers'
 import { ServiceCover } from '@/components/services/ServiceCover'
 import { pick } from '@/lib/locale'
 import { projectText } from '@/lib/projectText'
@@ -39,7 +39,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isServiceSlug(params.slug)) return notFoundMetadata
-  const cover = await getServiceCover(params.slug)
+  const cover = (await serviceCovers())[params.slug]
   const { metaTitle, metaDescription: metaDesc } = serviceContent(params.locale, params.slug)
   // The link preview: the cover, cut to 1200×630 when it was uploaded; else the service's card.
   const image = cover.coverDesktop && cover.coverOg
@@ -59,12 +59,13 @@ export default async function ServiceClusterPage({ params }: Props) {
   setRequestLocale(params.locale)
   const { locale, slug } = params
 
-  const [tLabels, tCommon, projects, cover] = await Promise.all([
+  const [tLabels, tCommon, projects, covers] = await Promise.all([
     getTranslations({ locale, namespace: 'servicesPage.cluster._labels' }),
     getTranslations({ locale, namespace: 'servicesPage' }),
-    getPublishedProjects().catch(() => []),
-    getServiceCover(slug),
+    publishedProjects(),
+    serviceCovers(),
   ])
+  const cover = covers[slug]
 
   const content = serviceContent(locale, slug)
   // The logo is not a portfolio category: its page shows logos picked from

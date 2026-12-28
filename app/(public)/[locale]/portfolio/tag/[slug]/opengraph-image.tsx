@@ -1,5 +1,6 @@
 import { renderOg, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/og'
-import { getProjectsByTagSlug } from '@/lib/portfolio'
+import { workWithTag } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { pick } from '@/lib/locale'
 
 export const runtime     = 'nodejs'
@@ -15,7 +16,7 @@ export default async function Image({
   const { locale, slug } = params
   // The stored tag keeps its own capitalisation ("B2B", not "b2b"); the slug
   // is only the fallback for a tag that has since been removed.
-  const data = await getProjectsByTagSlug(slug).catch(() => null)
+  const data = await publishedProjects().then((all) => workWithTag(all, slug)).catch(() => null)
   return renderOg({
     eyebrow:  pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' }),
     title:    data?.tag ?? slug,

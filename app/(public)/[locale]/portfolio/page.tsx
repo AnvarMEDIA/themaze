@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
-import { getPublishedProjects } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/seo'
@@ -12,8 +12,6 @@ import { pick } from '@/lib/locale'
 interface Props {
   params: { locale: string }
 }
-
-export const dynamic = 'force-dynamic'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -32,7 +30,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 export default async function PortfolioPage({ params: { locale } }: Props) {
   setRequestLocale(locale)
   const t        = await getTranslations({ locale, namespace: 'portfolio' })
-  const projects = await getPublishedProjects()
+  const projects = await publishedProjects()
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     portfolioCrumb(locale, pick(locale, { en: 'Portfolio', ru: 'Портфолио', uz: 'Portfolio' })),

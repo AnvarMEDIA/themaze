@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { routing } from '@/i18n/routing'
 import { permanentRedirect } from '@/i18n/navigation'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
-import { getClientSlugs, getProjectsByClientSlug, MIN_PROJECTS_TO_INDEX } from '@/lib/portfolio'
+import { MIN_PROJECTS_TO_INDEX, workForClient } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb, clientWorkJsonLd } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
@@ -14,17 +14,16 @@ interface Props {
   params: { locale: string; slug: string }
 }
 
+/**
+ * Made for each visit, unlike the rest of the site: most of these addresses
+ * redirect to the client's one project, and Next 14 answers a redirect that
+ * it has kept without saying where to (no Location). The projects themselves
+ * come from the kept copy, so there is little to wait for.
+ */
 export const dynamic = 'force-dynamic'
 
-export async function generateStaticParams() {
-  const clients = await getClientSlugs().catch(() => [])
-  return routing.locales.flatMap((locale) =>
-    clients.map(({ slug }) => ({ locale, slug })),
-  )
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await getProjectsByClientSlug(params.slug)
+  const data = workForClient(await publishedProjects(), params.slug)
   if (!data) return notFoundMetadata
   const title = pick(params.locale, {
     en: `Work for ${data.clientName}`,
@@ -45,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PortfolioClientPage({ params }: Props) {
-  const data = await getProjectsByClientSlug(params.slug)
+  const data = workForClient(await publishedProjects(), params.slug)
   if (!data) notFound()
   setRequestLocale(params.locale)
 

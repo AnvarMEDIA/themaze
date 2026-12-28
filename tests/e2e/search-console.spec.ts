@@ -73,9 +73,10 @@ test('a category with no project leads to the service of that name, for now', as
   const empty = VALID_CATEGORIES.find((c) => !used.has(c))
   test.skip(!empty, 'every category has a project here')
   for (const prefix of ['', '/ru', '/uz']) {
-    const { code, to } = await status(baseURL, `${prefix}/portfolio/category/${empty}`)
-    expect(code).toBe(307)
-    expect(pathOf(to)).toBe(`${prefix}/services/${empty}`)
+    // The page itself sends the browser on, and search engines with it.
+    const html = await (await request.get(`${prefix}/portfolio/category/${empty}`, { maxRedirects: 0 })).text()
+    expect(html).toContain(`<meta http-equiv="refresh" content="0;url=${prefix}/services/${empty}"/>`)
+    expect(html).toMatch(/<meta name="robots" content="noindex, follow"\/>/)
   }
   expect((await status(baseURL, '/portfolio/category/no-such')).code).toBe(404)
 })
@@ -146,7 +147,7 @@ test('when the store does not answer, projects are the last ones read, never the
   const env = { BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_test_test', VERCEL_BLOB_API_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, VERCEL_BLOB_RETRIES: '0' }
   const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]))
   // The store picks its backend as it loads: load it afresh, with Blob on.
-  const drop = () => { for (const k of Object.keys(require.cache)) if (/[\\/]lib[\\/](store|portfolio)\.ts$/.test(k)) delete require.cache[k] }
+  const drop = () => { for (const k of Object.keys(require.cache)) if (/[\\/]lib[\\/](store|portfolio|settings)\.ts$/.test(k)) delete require.cache[k] }
   Object.assign(process.env, env)
   drop()
   try {
@@ -157,6 +158,11 @@ test('when the store does not answer, projects are the last ones read, never the
     expect((await p.getPublishedProjects()).map((x) => x.slug)).toEqual(['real-case'])
     up = false
     expect((await p.getProjectBySlug('real-case'))?.title).toBe('Real')
+    // A page that will be kept takes neither: it is built once the store answers.
+    const { readForKeeps } = require('../../lib/store') as typeof import('../../lib/store')
+    const { getSettings } = require('../../lib/settings') as typeof import('../../lib/settings')
+    await expect(readForKeeps(() => p.getPublishedProjects())).rejects.toThrow('Blob read failed')
+    await expect(readForKeeps(() => getSettings())).rejects.toThrow('Blob read failed')
     await expect(p.updateProject('real', { title: 'Changed' } as never)).rejects.toThrow('Blob read failed')
     await expect(p.createProject({ slug: 'new', title: 'New', client: 'New', categories: ['naming'] } as never)).rejects.toThrow('Blob read failed')
     expect(writes).toBe(0)

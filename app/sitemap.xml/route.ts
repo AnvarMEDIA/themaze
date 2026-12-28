@@ -50,7 +50,7 @@ const TEXT_CHANGED = {
   brief:    '2026-11-11',
   privacy:  '2026-11-13',
   terms:    '2026-10-14',
-  cookies:  '2026-11-11',
+  cookies:  '2026-12-28', // the language cookie
 } as const
 const changed = (page: keyof typeof TEXT_CHANGED) => new Date(`${TEXT_CHANGED[page]}T00:00:00Z`)
 

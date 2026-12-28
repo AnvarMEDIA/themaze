@@ -3,6 +3,9 @@ import { Toaster } from 'react-hot-toast'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { KeyboardShortcuts } from '@/components/admin/KeyboardShortcuts'
 
+// The public pages are built once and kept; the panel is made for each request.
+export const dynamic = 'force-dynamic'
+
 /**
  * The panel is disallowed in robots.txt, but a Disallow only stops crawling —
  * a URL that leaks into a link or a browser extension can still be indexed

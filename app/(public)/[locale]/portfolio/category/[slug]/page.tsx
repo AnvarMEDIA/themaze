@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
-import { Link, redirect } from '@/i18n/navigation'
+import { getPathname, Link } from '@/i18n/navigation'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
-import { getPublishedProjects } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
@@ -16,8 +16,6 @@ interface Props {
   params: { locale: string; slug: string }
 }
 
-export const dynamic = 'force-dynamic'
-
 function isCategory(s: string): s is ProjectCategory {
   return VALID_CATEGORIES.includes(s)
 }
@@ -28,8 +26,13 @@ export function generateStaticParams() {
   )
 }
 
+const inCategory = async (slug: string) =>
+  (await publishedProjects()).filter((p) => p.categories.includes(slug as ProjectCategory))
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isCategory(params.slug)) return notFoundMetadata
+  // Empty: only a step on the way to the service (see below).
+  if ((await inCategory(params.slug)).length === 0) return { robots: { index: false, follow: true } }
   const label = categoryLabel(params.slug, params.locale)
   const title = pick(params.locale, {
     en: `${label} — Portfolio Work in Tashkent`,
@@ -53,15 +56,11 @@ export default async function PortfolioCategoryPage({ params }: Props) {
   if (!isCategory(params.slug)) notFound()
   setRequestLocale(params.locale)
 
-  const [t, allProjects] = await Promise.all([
+  const [t, allProjects, matching] = await Promise.all([
     getTranslations({ locale: params.locale, namespace: 'portfolio' }),
-    getPublishedProjects(),
+    publishedProjects(),
+    inCategory(params.slug),
   ])
-  const matching = allProjects.filter((p) => p.categories.includes(params.slug as ProjectCategory))
-  // No project in it yet (motion): the service of the same name says what the
-  // studio does there. Temporary: the first project opens the page.
-  if (matching.length === 0) redirect({ href: `/services/${params.slug}`, locale: params.locale })
-
   const label = categoryLabel(params.slug, params.locale)
 
   // Every category slug has a service page of the same name; if that ever
@@ -70,6 +69,22 @@ export default async function PortfolioCategoryPage({ params }: Props) {
     locale: params.locale,
     namespace: `servicesPage.cluster.${params.slug}`,
   }).then((tc) => tc('title')).catch(() => '')
+  const serviceLink = pick(params.locale, { en: `Service: ${serviceName}`, ru: `Услуга: ${serviceName}`, uz: `Xizmat: ${serviceName}` })
+
+  // No project in it yet (motion): on to the service of the same name, which
+  // says what the studio does there; the first project opens the page. The
+  // browser is sent on by the page itself: it is kept, and Next 14 forgets
+  // where a kept redirect leads.
+  if (matching.length === 0) {
+    const service = getPathname({ href: `/services/${params.slug}`, locale: params.locale })
+    return (
+      <section className="pt-28 pb-24 px-6 md:px-10 min-h-screen">
+        <meta httpEquiv="refresh" content={`0;url=${service}`} />
+        <h1 className="display-md text-maze-cream mb-8">{label}</h1>
+        <Link href={`/services/${params.slug}`} className="body-lg text-maze-lime underline underline-offset-4">{serviceLink}</Link>
+      </section>
+    )
+  }
 
   const crumbs = breadcrumbJsonLd([
     homeCrumb(params.locale, pick(params.locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
@@ -128,7 +143,7 @@ export default async function PortfolioCategoryPage({ params }: Props) {
               href={`/services/${params.slug}`}
               className="inline-flex items-center gap-2 mt-8 label-sm px-5 py-3 border border-maze-lime/40 rounded-full text-maze-lime transition-colors duration-200 hover:bg-maze-lime hover:text-maze-ink active:scale-[0.97]"
             >
-              {pick(params.locale, { en: `Service: ${serviceName}`, ru: `Услуга: ${serviceName}`, uz: `Xizmat: ${serviceName}` })} →
+              {serviceLink} →
             </Link>
           )}
         </div>

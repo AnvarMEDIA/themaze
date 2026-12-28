@@ -3,29 +3,27 @@ import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
-import { getTagSlugs, getProjectsByTagSlug, indexedTagsOf } from '@/lib/portfolio'
-import { permanentRedirect } from '@/i18n/navigation'
-import { VALID_CATEGORIES } from '@/lib/utils'
+import { indexedTagsOf, tagSlugsOf, workWithTag } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta, notFoundMetadata, SITE_URL } from '@/lib/seo'
+import { VALID_CATEGORIES } from '@/lib/utils'
 import { pick } from '@/lib/locale'
 
 interface Props {
   params: { locale: string; slug: string }
 }
 
-export const dynamic = 'force-dynamic'
-
 export async function generateStaticParams() {
-  const tags = await getTagSlugs(2).catch(() => [])
+  const tags = tagSlugsOf(await publishedProjects()).filter(({ slug }) => !VALID_CATEGORIES.includes(slug))
   return routing.locales.flatMap((locale) =>
     tags.map(({ slug }) => ({ locale, slug })),
   )
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await getProjectsByTagSlug(params.slug)
+  const data = workWithTag(await publishedProjects(), params.slug)
   if (!data) return notFoundMetadata
   const title = pick(params.locale, {
     en: `${data.tag} — Selected Projects`,
@@ -50,16 +48,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
+/** A tag named as a category ("rebranding") never gets here: middleware.ts sends it to the category's page. */
 export default async function PortfolioTagPage({ params }: Props) {
-  const data = await getProjectsByTagSlug(params.slug)
+  const data = workWithTag(await publishedProjects(), params.slug)
   if (!data) notFound()
   setRequestLocale(params.locale)
-
-  // A tag named as a category ("rebranding"): the category's page is the
-  // same list with an introduction, so it answers for both.
-  if (VALID_CATEGORIES.includes(params.slug) && data.projects.some((p) => (p.categories as string[]).includes(params.slug))) {
-    permanentRedirect({ href: `/portfolio/category/${params.slug}`, locale: params.locale })
-  }
 
   const t = await getTranslations({ locale: params.locale, namespace: 'portfolio' })
 

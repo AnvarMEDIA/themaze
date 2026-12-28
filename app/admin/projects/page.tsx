@@ -554,11 +554,11 @@ function ProjectCard({
       {/* Action footer — 4 big tap targets */}
       <div className="grid grid-cols-4 border-t border-[#1E1E1E] divide-x divide-[#1E1E1E]">
         <a
-          href={`/portfolio/${project.slug}`}
+          href={`/portfolio/${project.slug}${project.status === 'draft' ? '/preview' : ''}`}
           target="_blank"
           rel="noopener noreferrer"
           className="py-3 text-[11px] font-semibold tracking-wide uppercase text-[#888] hover:text-[#47C8FF] hover:bg-[#111] transition-colors text-center"
-          title="Open public page in new tab"
+          title={project.status === 'draft' ? 'Open the draft in a new tab: only you can see it' : 'Open public page in new tab'}
         >
           Preview
         </a>

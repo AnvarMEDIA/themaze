@@ -16,6 +16,8 @@
 
 import fs   from 'fs'
 import path from 'path'
+import { AsyncLocalStorage } from 'async_hooks'
+import { revalidateTag } from 'next/cache'
 
 const USE_POSTGRES =
   !!process.env.POSTGRES_URL ||
@@ -168,16 +170,51 @@ export async function readStoreOrLast<T>(name: string, fallback: T): Promise<T> 
     lastRead.set(name, value)
     return value
   } catch (err) {
-    if (!(err instanceof StoreReadError) || !lastRead.has(name)) throw err
+    if (!(err instanceof StoreReadError) || !lastRead.has(name) || forKeeps.getStore()) throw err
     console.warn(`[store] ${err.message} — serving the last value read`)
     return lastRead.get(name) as T
   }
 }
 
-async function readStoreFrom<T>(name: string, fallback: T, strict: boolean): Promise<T> {
+/* ── Reads for pages that are kept ───────────────────────────────────────
+ * The public pages are built once and served from the CDN until something
+ * they show changes (lib/published). What goes into them has to be what is
+ * stored: not this instance's own last write, which another instance may
+ * have overtaken since, and never the seed file or an empty list standing in
+ * for a store that did not answer. Such a page would be served for minutes.
+ */
+const forKeeps = new AsyncLocalStorage<true>()
+
+/** Runs `read` with every store read inside it taken from the backend, or failing. */
+export const readForKeeps = <T>(read: () => Promise<T>): Promise<T> => forKeeps.run(true, read)
+
+/** What the public pages show. A write to any of these rebuilds the pages that use it. */
+export const PUBLIC_KEYS = [
+  'portfolio', 'settings', 'team', 'partners', 'testimonials', 'homestats',
+  'worldmap', 'internship_settings', 'service-covers', 'briefcontent', 'posts',
+] as const
+export type PublicKey = (typeof PUBLIC_KEYS)[number]
+
+/** The tag of the pages and the cached reads that use this key. */
+export const storeTag = (name: PublicKey) => `store:${name}`
+
+/** After a write: the pages that show it are to be built anew. */
+function announce(name: string): void {
+  if (!(PUBLIC_KEYS as readonly string[]).includes(name)) return
+  try {
+    revalidateTag(storeTag(name as PublicKey))
+  } catch {
+    // Outside a request (a script, a test) there are no pages to rebuild.
+  }
+}
+
+async function readStoreFrom<T>(name: string, fallback: T, strictly: boolean): Promise<T> {
+  const keep   = forKeeps.getStore() === true
+  const strict = strictly || keep
+
   // Read-your-writes: serve the value this instance just wrote, bypassing
   // any Blob/CDN propagation lag.
-  const cached = writeCache.get(name)
+  const cached = keep ? undefined : writeCache.get(name)
   if (cached && Date.now() - cached.ts < WRITE_CACHE_TTL) {
     return cached.data as T
   }
@@ -196,6 +233,7 @@ async function readStoreFrom<T>(name: string, fallback: T, strict: boolean): Pro
       return rows[0].value as T
     } catch (err) {
       console.warn(`[store] Postgres read failed for "${name}"`, err)
+      if (keep) throw new StoreReadError(`Postgres read failed for "${name}"`)
       // fall through to Blob / local
     }
   }
@@ -214,6 +252,11 @@ async function readStoreFrom<T>(name: string, fallback: T, strict: boolean): Pro
 }
 
 export async function writeStore<T>(name: string, data: T): Promise<void> {
+  await write(name, data)
+  announce(name)
+}
+
+async function write<T>(name: string, data: T): Promise<void> {
   // Populate the read-your-writes cache before the (possibly slow /
   // eventually-consistent) backend write so an immediate re-read is fresh.
   writeCache.set(name, { data, ts: Date.now() })

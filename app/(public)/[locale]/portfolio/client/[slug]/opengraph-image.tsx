@@ -1,5 +1,6 @@
 import { renderOg, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/og'
-import { getProjectsByClientSlug } from '@/lib/portfolio'
+import { workForClient } from '@/lib/portfolio'
+import { publishedProjects } from '@/lib/published'
 import { pick } from '@/lib/locale'
 
 export const runtime     = 'nodejs'
@@ -13,7 +14,7 @@ export default async function Image({
   params: { locale: string; slug: string }
 }) {
   const { locale, slug } = params
-  const data = await getProjectsByClientSlug(slug).catch(() => null)
+  const data = await publishedProjects().then((all) => workForClient(all, slug)).catch(() => null)
   const name = data?.clientName ?? slug
   return renderOg({
     eyebrow:  pick(locale, { en: 'Client', ru: 'Клиент', uz: 'Mijoz' }),

@@ -1,9 +1,27 @@
 import createMiddleware from 'next-intl/middleware'
-import { routing } from './i18n/routing'
+import { LANGUAGE_COOKIE_AGE, routing } from './i18n/routing'
 import { type NextRequest, NextResponse } from 'next/server'
 import { jwtVerify } from 'jose'
+import { VALID_CATEGORIES } from './lib/utils'
 
-const intlMiddleware = createMiddleware(routing)
+/**
+ * The language of a page is the one in its address: /portfolio is English
+ * whatever the visitor's browser speaks, so a link sent in English opens in
+ * English, and one address always means one page (which is what lets the CDN
+ * keep it).
+ */
+const byAddress = createMiddleware({ ...routing, localeDetection: false, localeCookie: false })
+
+/** Only the bare `/` picks a language: the one chosen before, else the browser's. */
+const byVisitor = createMiddleware(routing)
+
+/**
+ * Somebody arriving at `/`, from a search, a bookmark or by typing it. Going
+ * there from another page of the site (the logo, the switcher) is asking for
+ * the English homepage, which is what the address says.
+ */
+const arrivesAtRoot = (req: NextRequest) =>
+  req.nextUrl.pathname === '/' && req.headers.get('sec-fetch-site') !== 'same-origin'
 
 function getSecret(): Uint8Array {
   const s = process.env.JWT_SECRET
@@ -117,13 +135,34 @@ export async function middleware(req: NextRequest) {
     url.pathname = english[1] || '/'
     const res = NextResponse.redirect(url, 301)
     res.headers.set('Cache-Control', 'no-store')
-    res.cookies.set('NEXT_LOCALE', 'en', { path: '/', sameSite: 'lax' })
+    res.cookies.set('NEXT_LOCALE', 'en', { path: '/', sameSite: 'lax', maxAge: LANGUAGE_COOKIE_AGE })
     return addSecurityHeaders(res)
   }
 
+  // ── A tag named as a category ("rebranding") ────────────────────
+  // The category's page is the same list with an introduction, so it answers
+  // for both. Here and not in the page: a page is built once and kept, and
+  // Next 14 forgets where a kept redirect leads.
+  const tag = /^((?:\/(?:ru|uz))?\/portfolio)\/tag\/([^/]+)$/.exec(pathname)
+  if (tag && VALID_CATEGORIES.includes(tag[2]!)) {
+    const url = req.nextUrl.clone()
+    url.pathname = `${tag[1]}/category/${tag[2]}`
+    return addSecurityHeaders(NextResponse.redirect(url, 308))
+  }
+
   // ── i18n locale routing for all public routes ───────────────────
-  const res = await intlMiddleware(req) as NextResponse
-  return addSecurityHeaders(res)
+  if (arrivesAtRoot(req)) {
+    const res = byVisitor(req)
+    // next-intl would write down the language it guessed, too. Only one the
+    // visitor chose is remembered (the switcher, or an /en address).
+    res.headers.delete('set-cookie')
+    res.headers.delete('x-middleware-set-cookie')
+    // The one address whose answer depends on the visitor: say so to
+    // anything on the way that might keep it for the next one.
+    res.headers.append('Vary', 'Accept-Language, Cookie, Sec-Fetch-Site')
+    return addSecurityHeaders(res)
+  }
+  return addSecurityHeaders(byAddress(req))
 }
 
 export const config = {
