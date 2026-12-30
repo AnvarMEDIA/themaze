@@ -5,9 +5,12 @@
  * Deletes cascade by NULLING references rather than removing rows: a paid
  * invoice must survive its client being archived/removed, it just loses the
  * link. This keeps the ledger intact and audit-friendly.
+ *
+ * Every read is strict: when the store does not answer, the reader gets an
+ * error to report. An empty ledger would be believed.
  */
 import { v4 as uuid } from 'uuid'
-import { readStore, readStoreStrict, updateStore } from '../store'
+import { readStoreStrict, updateStore } from '../store'
 import { withLocks, type PendingLock } from './fxLock'
 import { roundMoney } from './money'
 import type {
@@ -43,12 +46,12 @@ export async function brokenLink(
 /* ── Clients ─────────────────────────────────────────────────────────────── */
 
 export async function listClients(): Promise<FinanceClient[]> {
-  const rows = await readStore<FinanceClient[]>(K_CLIENTS, [])
+  const rows = await readStoreStrict<FinanceClient[]>(K_CLIENTS, [])
   return [...rows].sort((a, b) => a.name.localeCompare(b.name))
 }
 
 export async function getClient(id: string): Promise<FinanceClient | null> {
-  const rows = await readStore<FinanceClient[]>(K_CLIENTS, [])
+  const rows = await readStoreStrict<FinanceClient[]>(K_CLIENTS, [])
   return rows.find((c) => c.id === id) ?? null
 }
 
@@ -100,14 +103,14 @@ export async function deleteClient(id: string): Promise<boolean> {
 /* ── Projects ────────────────────────────────────────────────────────────── */
 
 export async function listProjects(): Promise<FinanceProject[]> {
-  const rows = await readStore<FinanceProject[]>(K_PROJECTS, [])
+  const rows = await readStoreStrict<FinanceProject[]>(K_PROJECTS, [])
   return [...rows].sort(
     (a, b) => new Date(b.startDate || b.createdAt).getTime() - new Date(a.startDate || a.createdAt).getTime(),
   )
 }
 
 export async function getProject(id: string): Promise<FinanceProject | null> {
-  const rows = await readStore<FinanceProject[]>(K_PROJECTS, [])
+  const rows = await readStoreStrict<FinanceProject[]>(K_PROJECTS, [])
   return rows.find((p) => p.id === id) ?? null
 }
 
@@ -162,16 +165,15 @@ export async function deleteProject(id: string): Promise<boolean> {
 
 /* ── Transactions ────────────────────────────────────────────────────────── */
 
-/** `strict` throws when the ledger could not be read, instead of answering "empty". */
-export async function listTransactions({ strict = false } = {}): Promise<FinanceTransaction[]> {
-  const rows = await (strict ? readStoreStrict : readStore)<FinanceTransaction[]>(K_TXNS, [])
+export async function listTransactions(): Promise<FinanceTransaction[]> {
+  const rows = await readStoreStrict<FinanceTransaction[]>(K_TXNS, [])
   return [...rows].sort(
     (a, b) => new Date(b.date || b.createdAt).getTime() - new Date(a.date || a.createdAt).getTime(),
   )
 }
 
 export async function getTransaction(id: string): Promise<FinanceTransaction | null> {
-  const rows = await readStore<FinanceTransaction[]>(K_TXNS, [])
+  const rows = await readStoreStrict<FinanceTransaction[]>(K_TXNS, [])
   return rows.find((t) => t.id === id) ?? null
 }
 
@@ -236,13 +238,13 @@ export async function lockTransactionRates(locks: Map<string, PendingLock>): Pro
 /* ── Recurring payments ──────────────────────────────────────────────────── */
 
 export async function listRecurring(): Promise<FinanceRecurring[]> {
-  const rows = await readStore<FinanceRecurring[]>(K_RECUR, [])
+  const rows = await readStoreStrict<FinanceRecurring[]>(K_RECUR, [])
   // Soonest due first; ended series (no nextDate) sink to the bottom.
   return [...rows].sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'))
 }
 
 export async function getRecurring(id: string): Promise<FinanceRecurring | null> {
-  const rows = await readStore<FinanceRecurring[]>(K_RECUR, [])
+  const rows = await readStoreStrict<FinanceRecurring[]>(K_RECUR, [])
   return rows.find((r) => r.id === id) ?? null
 }
 

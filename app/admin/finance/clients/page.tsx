@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
@@ -8,24 +8,20 @@ import type { FinanceClient } from '@/lib/finance/types'
 import { ClientForm } from '@/components/admin/finance/ClientForm'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
+import { send, unlockHref } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 
 export default function ClientsPage() {
   const router = useRouter()
   const { t } = useFinanceLang()
   const undoToast = useUndoDelete()
   const [clients, setClients] = useState<FinanceClient[]>([])
-  const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<FinanceClient | null>(null)
 
-  const load = useCallback(async () => {
-    const res = await fetch('/api/finance/clients', { cache: 'no-store' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    setClients(await res.json())
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[FinanceClient[]]>(['/api/finance/clients'], setClients)
+  const loading = state === 'loading'
   useEffect(() => { if (new URLSearchParams(window.location.search).get('new')) openNew() }, [])
 
   const openNew = () => { setEditing(null); setFormOpen(true) }
@@ -33,11 +29,13 @@ export default function ClientsPage() {
 
   const del = async (c: FinanceClient) => {
     if (!window.confirm(t('clients.confirmDelete', { name: c.company || c.name }))) return
-    const res = await fetch(`/api/finance/clients/${c.id}`, { method: 'DELETE' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+    const res = await send(`/api/finance/clients/${c.id}`, { method: 'DELETE' })
+    if (res.status === 401) { router.push(unlockHref()); return }
     if (res.ok) { setClients((x) => x.filter((r) => r.id !== c.id)); await undoToast(res, load) }
     else toast.error(t('toast.deleteFail'))
   }
+
+  if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
     <div className="px-6 py-8 max-w-[1400px] mx-auto">

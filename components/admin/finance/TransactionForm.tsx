@@ -9,6 +9,7 @@ import {
   type FinanceClient, type FinanceProject, type FinanceTransaction,
 } from '@/lib/finance/types'
 import { isSure, suggestKind } from '@/lib/finance/expenseKind'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
 import { todayStudio } from '@/lib/finance/date'
 
@@ -106,11 +107,11 @@ export function TransactionForm({
         expenseKind: (f.type === 'expense' && f.expenseKind) || null,
         payee: f.type === 'expense' ? f.payee.trim() : '',
       }
-      const res = await fetch(
+      const res = await send(
         initial ? `/api/finance/transactions/${initial.id}` : '/api/finance/transactions',
         { method: initial ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) },
       )
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('tf.saveFail')); setBusy(false); return }
       toast.success(initial ? t('tf.updated') : f.type === 'income' ? t('tf.paymentRecorded') : t('tf.expenseRecorded'))
       onSaved()

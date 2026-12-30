@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { send } from './access'
 import { useFinanceLang, LangToggle } from './lang'
 
 const TABS = [
@@ -34,7 +35,9 @@ export function FinanceNav() {
 
   const lock = async () => {
     setLocking(true)
-    await fetch('/api/finance/lock', { method: 'POST' })
+    const res = await send('/api/finance/lock', { method: 'POST' })
+    // Never say "locked" over an area that is still open.
+    if (!res.ok) { toast.error(t('toast.lockFail')); setLocking(false); return }
     toast.success(t('toast.locked'))
     router.push('/admin/finance/unlock')
     router.refresh()

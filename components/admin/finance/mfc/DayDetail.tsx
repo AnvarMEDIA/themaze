@@ -1,10 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatMoney, txBase } from '@/lib/finance/money'
 import type { FinanceSettings } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { useFinanceLang } from '../lang'
+import { useLoad } from '../useLoad'
+import { LoadError } from '../LoadError'
 import { ExpenseList } from './ExpenseList'
 import { friendlyDate } from './shared'
 
@@ -33,38 +35,33 @@ export function bucketRange(key: string, granularity: 'day' | 'month'): { from: 
  * Tapping a row hands it to the edit sheet and closes this one. Two stacked
  * sheets would leave the person unsure which Escape closes what.
  */
-export function DayDetail({
-  open,
+export function DayDetail({ open, bucketKey, ...rest }: SheetProps & { open: boolean; bucketKey: string | null }) {
+  return open && bucketKey ? <Sheet key={bucketKey} bucketKey={bucketKey} {...rest} /> : null
+}
+
+interface SheetProps {
+  granularity: 'day' | 'month'
+  categories: MfcCategory[]
+  settings: FinanceSettings
+  onClose: () => void
+  onEdit: (e: MfcExpense) => void
+}
+
+function Sheet({
   bucketKey,
   granularity,
   categories,
   settings,
   onClose,
   onEdit,
-}: {
-  open: boolean
-  bucketKey: string | null
-  granularity: 'day' | 'month'
-  categories: MfcCategory[]
-  settings: FinanceSettings
-  onClose: () => void
-  onEdit: (e: MfcExpense) => void
-}) {
+}: SheetProps & { bucketKey: string }) {
   const { t, locale } = useFinanceLang()
   const [rows, setRows] = useState<MfcExpense[] | null>(null)
 
-  const load = useCallback(async () => {
-    if (!bucketKey) return
-    setRows(null)
-    const { from, to } = bucketRange(bucketKey, granularity)
-    const res = await fetch(`/api/finance/mfc/expenses?from=${from}&to=${to}`, { cache: 'no-store' })
-    setRows(res.ok ? await res.json() : [])
-  }, [bucketKey, granularity])
-
-  useEffect(() => { if (open) load() }, [open, load])
+  const { from, to } = bucketRange(bucketKey, granularity)
+  const { state, load } = useLoad<[MfcExpense[]]>([`/api/finance/mfc/expenses?from=${from}&to=${to}`], setRows)
 
   useEffect(() => {
-    if (!open) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -72,9 +69,7 @@ export function DayDetail({
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, onClose])
-
-  if (!open || !bucketKey) return null
+  }, [onClose])
 
   const title = granularity === 'month'
     ? new Date(Number(bucketKey.slice(0, 4)), Number(bucketKey.slice(5, 7)) - 1, 1)
@@ -104,7 +99,7 @@ export function DayDetail({
               {title}
             </p>
             <p className="text-[26px] leading-none font-bold text-white tabular-nums">
-              {formatMoney(total, settings.baseCurrency, { locale })}
+              {rows ? formatMoney(total, settings.baseCurrency, { locale }) : '…'}
             </p>
             {rows && (
               <p className="text-[11px] text-[#5A5A5A] mt-1.5">
@@ -124,7 +119,7 @@ export function DayDetail({
         </div>
 
         <div className="overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {rows === null ? (
+          {state === 'failed' ? <LoadError onRetry={load} /> : rows === null ? (
             <div className="h-24 rounded-xl bg-[#111] animate-pulse" />
           ) : (
             <ExpenseList

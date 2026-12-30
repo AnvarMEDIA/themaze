@@ -21,12 +21,12 @@ const WEEKDAY_KEYS = ['cal.mon', 'cal.tue', 'cal.wed', 'cal.thu', 'cal.fri', 'ca
  * month on a grid instead of in a list.
  */
 export function Calendar({
-  ledger, month, onMonthChange, loading = false,
+  ledger, month, onMonthChange,
 }: {
+  /** Null while this month is still on its way. */
   ledger: MonthLedger | null
   month: string
   onMonthChange: (month: string) => void
-  loading?: boolean
 }) {
   const { t, locale, month: monthName } = useFinanceLang()
   const [selected, setSelected] = useState<string | null>(null)
@@ -58,7 +58,7 @@ export function Calendar({
   )
 
   const cur = ledger?.baseCurrency ?? 'UZS'
-  const compact = (v: number) => formatMoney(v, cur, { compact: true, locale })
+  const compact = (v: number | undefined) => (v === undefined ? '…' : formatMoney(v, cur, { compact: true, locale }))
 
   const title = `${monthName(Number(month.slice(5, 7)) - 1)} ${month.slice(0, 4)}`
 
@@ -89,10 +89,10 @@ export function Calendar({
         </div>
 
         <div className="flex items-center gap-x-4 gap-y-1 flex-wrap text-[12px] tabular-nums">
-          <span className="text-[#8FC748]">{t('cal.in')} {compact(ledger?.income ?? 0)}</span>
-          <span className="text-[#E27A5C]">{t('cal.out')} {compact(ledger?.expense ?? 0)}</span>
+          <span className="text-[#8FC748]">{t('cal.in')} {compact(ledger?.income)}</span>
+          <span className="text-[#E27A5C]">{t('cal.out')} {compact(ledger?.expense)}</span>
           <span className={`font-semibold ${(ledger?.net ?? 0) >= 0 ? 'text-white' : 'text-[#E27A5C]'}`}>
-            {t('cal.net')} {compact(ledger?.net ?? 0)}
+            {t('cal.net')} {compact(ledger?.net)}
           </span>
         </div>
       </div>
@@ -107,7 +107,7 @@ export function Calendar({
       </div>
 
       {/* Grid */}
-      <div className={`grid grid-cols-7 gap-1 transition-opacity ${loading ? 'opacity-50' : 'opacity-100'}`}>
+      <div className={`grid grid-cols-7 gap-1 transition-opacity ${ledger ? 'opacity-100' : 'opacity-50'}`}>
         {cells.map((cell) => {
           const day = byDay.get(cell.date)
           const deadlines = deadlinesByDay.get(cell.date) ?? []

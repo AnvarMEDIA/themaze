@@ -28,7 +28,7 @@ interface RatedRow extends Partial<FxLock> {
 }
 
 async function ratedRows(): Promise<RatedRow[]> {
-  const [txns, expenses] = await Promise.all([listTransactions({ strict: true }), listExpenses({ strict: true })])
+  const [txns, expenses] = await Promise.all([listTransactions(), listExpenses()])
   const pick = (r: Partial<FxLock> & Pick<RatedRow, 'id' | 'date' | 'currency' | 'amount'>) => ({
     id: r.id, date: r.date, currency: r.currency, amount: r.amount,
     fxRate: r.fxRate, fxBase: r.fxBase, fxDate: r.fxDate, fxSource: r.fxSource,
@@ -63,7 +63,7 @@ export interface UnlockedOverview {
 }
 
 export async function unlockedOverview(): Promise<UnlockedOverview> {
-  const [rows, settings] = await Promise.all([ratedRows(), getFinanceSettings({ strict: true })])
+  const [rows, settings] = await Promise.all([ratedRows(), getFinanceSettings()])
   const open = unlockedRows(rows, settings)
   const byCurrency: Partial<Record<Currency, number>> = {}
   for (const r of open) byCurrency[r.currency] = (byCurrency[r.currency] ?? 0) + 1
@@ -89,7 +89,7 @@ export interface LockResult {
 
 /** Give every row without a rate the one of its own day, oldest first. */
 export async function lockOpenRows(deadline: number): Promise<LockResult> {
-  const [rows, settings] = await Promise.all([ratedRows(), getFinanceSettings({ strict: true })])
+  const [rows, settings] = await Promise.all([ratedRows(), getFinanceSettings()])
   const open = unlockedRows(rows, settings).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
   const find = await computeFxLocks(open, settings, deadline)
 
@@ -143,7 +143,7 @@ const inDoubt = (r: RatedRow, settings: FinanceSettings): boolean =>
 const refOf = (r: Pick<RatedRow, 'ledger' | 'id'>) => `${r.ledger}:${r.id}`
 
 async function review(deadline: number, only?: Set<string>) {
-  const [rows, settings] = await Promise.all([ratedRows(), getFinanceSettings({ strict: true })])
+  const [rows, settings] = await Promise.all([ratedRows(), getFinanceSettings()])
   const doubtful = rows
     .filter((r) => inDoubt(r, settings) && (!only || only.has(refOf(r))))
     .sort((a, b) => b.date.localeCompare(a.date))

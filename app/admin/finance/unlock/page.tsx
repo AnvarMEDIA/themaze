@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { send } from '@/components/admin/finance/access'
 import { useFinanceLang, LangToggle } from '@/components/admin/finance/lang'
+import { LoadError } from '@/components/admin/finance/LoadError'
 
-type Mode = 'loading' | 'set' | 'enter'
+type Mode = 'loading' | 'failed' | 'set' | 'enter'
 
 /**
  * Where to go once the vault is open.
@@ -29,60 +31,64 @@ export default function FinanceUnlockPage() {
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    fetch('/api/finance/status', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { passwordSet: false, unlocked: false }))
-      .then((d: { passwordSet: boolean; unlocked: boolean }) => {
-        if (d.unlocked) { window.location.href = destination(); return }
-        setMode(d.passwordSet ? 'enter' : 'set')
-      })
-      .catch(() => setMode('enter'))
+  const check = useCallback(async () => {
+    setMode('loading')
+    const res = await send('/api/finance/status', { cache: 'no-store' })
+    if (res.status === 401) { window.location.href = '/admin/login'; return }
+    const d = res.ok ? (await res.json().catch(() => null)) as { passwordSet: boolean; unlocked: boolean } | null : null
+    // Not knowing whether there is a password is not the same as there being
+    // none: offering to set one here would lock the owner out of their own.
+    if (!d) { setMode('failed'); return }
+    if (d.unlocked) { window.location.href = destination(); return }
+    setMode(d.passwordSet ? 'enter' : 'set')
   }, [])
+  useEffect(() => { check() }, [check])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (mode === 'set' && pw !== confirm) { toast.error(t('unlock.mismatch')); return }
     setBusy(true)
-    try {
-      const res =
-        mode === 'set'
-          ? await fetch('/api/finance/password', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ password: pw, adminPassword: adminPw }),
-            })
-          : await fetch('/api/finance/unlock', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ password: pw }),
-            })
+    const res = await send(mode === 'set' ? '/api/finance/password' : '/api/finance/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mode === 'set' ? { password: pw, adminPassword: adminPw } : { password: pw }),
+    })
+    if (res.ok) { window.location.href = destination(); return }
+    setBusy(false)
 
-      if (res.ok) { window.location.href = destination(); return }
-
-      const data = await res.json().catch(() => ({})) as { error?: string }
-      if (res.status === 429) toast.error(t('unlock.tooMany'))
-      else if (mode === 'set') {
-        toast.error(
-          data.error === 'admin_password_required' ? t('unlock.adminPwWrong')
-          : data.error === 'Invalid data'          ? t('unlock.min6')
-          : t('unlock.setFail'),
-        )
-      }
-      else toast.error(t('unlock.incorrect'))
-      setPw('')
-      setAdminPw('')
-      setConfirm('')
-      setBusy(false)
-    } catch {
-      toast.error(t('unlock.generic'))
-      setBusy(false)
+    const { error } = await res.json().catch(() => ({})) as { error?: string }
+    if (error === 'Unauthorised') { window.location.href = '/admin/login'; return }
+    if (res.status === 409) { check(); return }
+    // Nobody looked at the password, so it is neither wrong nor to be retyped.
+    if (res.status === 0 || res.status >= 500) {
+      toast.error(t(mode === 'set' ? 'unlock.setFail' : 'unlock.noCheck'))
+      return
     }
+    toast.error(t(
+      res.status === 429                    ? 'unlock.tooMany'
+      : mode === 'enter'                    ? 'unlock.incorrect'
+      : error === 'admin_password_required' ? 'unlock.adminPwWrong'
+      : error === 'Invalid data'            ? 'unlock.min8'
+      : 'unlock.setFail',
+    ))
+    setPw('')
+    setAdminPw('')
+    setConfirm('')
   }
 
   if (mode === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#080808]">
         <div className="w-6 h-6 rounded-full border-2 border-[#252525] border-t-[#C8FF47] animate-spin" />
+      </div>
+    )
+  }
+
+  if (mode === 'failed') {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-6 bg-[#080808]">
+        <div className="absolute top-5 right-5"><LangToggle /></div>
+        <div className="w-full max-w-sm"><LoadError onRetry={check} /></div>
       </div>
     )
   }

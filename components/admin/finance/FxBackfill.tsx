@@ -1,8 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
+import { useLoad } from './useLoad'
+import { LoadError } from './LoadError'
 
 interface Pending {
   total: number
@@ -25,19 +28,13 @@ export function FxBackfill() {
   const [pending, setPending] = useState<Pending | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const load = useCallback(async () => {
-    const res = await fetch('/api/finance/fx/backfill', { cache: 'no-store' })
-    if (!res.ok) return
-    setPending(await res.json())
-  }, [])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[Pending]>(['/api/finance/fx/backfill'], setPending)
 
   const run = async () => {
     setBusy(true)
     try {
-      const res = await fetch('/api/finance/fx/backfill', { method: 'POST' })
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      const res = await send('/api/finance/fx/backfill', { method: 'POST' })
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('fx.fail')); return }
       const data = (await res.json()) as { locked: number; unavailableDates: string[]; remaining: number }
       toast.success(t('fx.done', { n: data.locked }))
@@ -51,6 +48,7 @@ export function FxBackfill() {
     }
   }
 
+  if (state === 'failed') return <LoadError onRetry={load} />
   if (!pending) return null
   const settled = pending.total === 0
 

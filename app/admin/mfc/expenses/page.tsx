@@ -13,8 +13,12 @@ import { PeriodPicker, type PeriodValue } from '@/components/admin/finance/Perio
 import { AddButton } from '@/components/admin/finance/mfc/MfcNav'
 import { QuickAdd } from '@/components/admin/finance/mfc/QuickAdd'
 import { ExpenseList } from '@/components/admin/finance/mfc/ExpenseList'
+import { send, unlockHref } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
+import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 import { ExpenseTable } from '@/components/admin/finance/mfc/ExpenseTable'
-import { catLabel, resolveWindow, unlockHref, windowQuery } from '@/components/admin/finance/mfc/shared'
+import { catLabel, resolveWindow, windowQuery } from '@/components/admin/finance/mfc/shared'
 
 const PERIOD_KEY = 'maze_mfc_period'
 const DEFAULT_PERIOD: PeriodValue = { preset: 'month', from: '', to: '' }
@@ -31,7 +35,6 @@ export default function MfcExpensesPage() {
   const { t, lang, locale } = useFinanceLang()
   const undoToast = useUndoDelete()
   const [data, setData] = useState<Ledger | null>(null)
-  const [loading, setLoading] = useState(true)
   const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
   const [ready, setReady] = useState(false)
   const [category, setCategory] = useState('')
@@ -50,17 +53,10 @@ export default function MfcExpensesPage() {
     setReady(true)
   }, [])
 
-  const load = useCallback(async () => {
-    const res = await fetch('/api/finance/mfc/ledger', { cache: 'no-store' })
-    if (res.status === 401) { router.push(unlockHref()); return }
-    setData(await res.json())
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { if (ready) load() }, [ready, load])
+  const { state, load } = useLoad<[Ledger]>(ready ? ['/api/finance/mfc/ledger'] : null, setData)
 
   const remove = useCallback(async (e: MfcExpense) => {
-    const res = await fetch(`/api/finance/mfc/expenses/${e.id}`, { method: 'DELETE' })
+    const res = await send(`/api/finance/mfc/expenses/${e.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push(unlockHref()); return }
     if (!res.ok) { toast.error(t('toast.deleteFail')); return }
     await undoToast(res, load)
@@ -106,7 +102,8 @@ export default function MfcExpensesPage() {
     [filtered, settings],
   )
 
-  if (loading || !data || !settings) {
+  if (state === 'failed') return <LoadError page onRetry={load} />
+  if (state === 'loading' || !data || !settings) {
     return (
       <div className="px-4 sm:px-6 py-6 max-w-[1000px] mx-auto">
         <div className="h-8 w-40 bg-[#141414] rounded animate-pulse mb-6" />
@@ -158,12 +155,12 @@ export default function MfcExpensesPage() {
             ))}
             <option value="none" className="bg-[#111]">{t('mfc.uncategorised')}</option>
           </select>
-          <a
+          <DownloadLink
             href={`/api/finance/mfc/export?${exportQuery.toString()}`}
             className="px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
           >
             {t('mfc.export')}
-          </a>
+          </DownloadLink>
         </div>
       </div>
 

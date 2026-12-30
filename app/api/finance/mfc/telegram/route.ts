@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
   // turning the message away for it would lose the message.
   let cfg: MfcTelegramConfig
   try {
-    cfg = await getTgConfig({ strict: true })
+    cfg = await getTgConfig()
   } catch (err) {
     console.error('[mfc-tg] link not read —', err instanceof Error ? err.message : 'unknown')
     return AGAIN()
@@ -195,7 +195,7 @@ async function handle(msg: TgMessage, text: string, cfg: MfcTelegramConfig, upda
   }
 
   const [categories, settings] = await Promise.all([
-    listCategories(), getEffectiveFinanceSettings({ strict: true }),
+    listCategories(), getEffectiveFinanceSettings(),
   ])
   const today = todayIn(cfg.timeZone)
 
@@ -268,7 +268,7 @@ async function handle(msg: TgMessage, text: string, cfg: MfcTelegramConfig, upda
 
 async function sendDay(chatId: number, date: string, title: string): Promise<void> {
   const [rows, categories, settings] = await Promise.all([
-    listExpenses({ strict: true }), listCategories(), getEffectiveFinanceSettings({ strict: true }),
+    listExpenses(), listCategories(), getEffectiveFinanceSettings(),
   ])
   const byId = new Map(categories.map((c) => [c.id, c]))
   const day = rows.filter((e) => e.date === date)
@@ -283,7 +283,7 @@ async function sendDay(chatId: number, date: string, title: string): Promise<voi
 
 async function sendMonth(chatId: number, today: string): Promise<void> {
   const [rows, categories, settings] = await Promise.all([
-    listExpenses({ strict: true }), listCategories(), getEffectiveFinanceSettings({ strict: true }),
+    listExpenses(), listCategories(), getEffectiveFinanceSettings(),
   ])
   // Resolved from the OWNER's today, not this process's — the month they are
   // living in is the one they are asking about.
@@ -307,7 +307,7 @@ async function sendMonth(chatId: number, today: string): Promise<void> {
 }
 
 async function undoLast(chatId: number): Promise<void> {
-  const rows = await listExpenses({ strict: true })
+  const rows = await listExpenses()
   // listExpenses is newest-date-first, but "last recorded" is by entry time —
   // a row backdated to last week is still the one just typed.
   const last = [...rows].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0]
@@ -333,7 +333,7 @@ async function pressed(cb: TgCallback, cfg: MfcTelegramConfig): Promise<void> {
   if (!chatId || chatId !== cfg.chatId) { await answerCallback(cb.id); return }
 
   const data = cb.data ?? ''
-  const rows = await listExpenses({ strict: true })
+  const rows = await listExpenses()
 
   if (data.startsWith('d:')) {
     const row = byPrefix(rows, data.slice(2))

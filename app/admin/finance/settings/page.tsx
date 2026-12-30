@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { CURRENCIES, type Currency } from '@/lib/finance/types'
@@ -10,6 +10,9 @@ import { useFinanceLang, LangToggle } from '@/components/admin/finance/lang'
 import { FxBackfill } from '@/components/admin/finance/FxBackfill'
 import { FxReview } from '@/components/admin/finance/FxReview'
 import { BackupCard } from '@/components/admin/finance/BackupCard'
+import { send, unlockHref } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 
 interface SettingsResponse {
   baseCurrency: Currency
@@ -29,7 +32,6 @@ export default function FinanceSettingsPage() {
   const [effective, setEffective] = useState<Partial<Record<Currency, number>>>({})
   const [source, setSource] = useState<'cbu' | 'manual'>('cbu')
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
   const [savingS, setSavingS] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   /** Bumped by a restore: every card then starts again from the restored data. */
@@ -50,14 +52,7 @@ export default function FinanceSettingsPage() {
     setUpdatedAt(s.ratesUpdatedAt ?? null)
   }
 
-  const load = useCallback(async () => {
-    const res = await fetch('/api/finance/settings', { cache: 'no-store' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    apply((await res.json()) as SettingsResponse)
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[SettingsResponse]>(['/api/finance/settings'], apply)
 
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -69,12 +64,12 @@ export default function FinanceSettingsPage() {
         const v = Number(rates[c] || 0)
         if (v > 0) cleanRates[c] = v
       }
-      const res = await fetch('/api/finance/settings', {
+      const res = await send('/api/finance/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ baseCurrency: base, rates: cleanRates, autoRates }),
       })
-      if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+      if (res.status === 401) { router.push(unlockHref()); return }
       if (!res.ok) { toast.error(t('toast.saveFail')); return }
       apply((await res.json()) as SettingsResponse)
       toast.success(t('set.saved'))
@@ -86,8 +81,8 @@ export default function FinanceSettingsPage() {
   const refresh = async () => {
     setRefreshing(true)
     try {
-      const res = await fetch('/api/finance/rates/refresh', { method: 'POST' })
-      if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+      const res = await send('/api/finance/rates/refresh', { method: 'POST' })
+      if (res.status === 401) { router.push(unlockHref()); return }
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean }
       if (res.ok && data.ok) toast.success(t('set.refreshed'))
       else toast.error(t('set.refreshFail'))
@@ -102,12 +97,16 @@ export default function FinanceSettingsPage() {
     if (nw !== confirm) { toast.error(t('set.pwMismatch')); return }
     setSavingP(true)
     try {
-      const res = await fetch('/api/finance/password', {
+      const res = await send('/api/finance/password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ current: cur, password: nw }),
       })
+      const { error } = await res.json().catch(() => ({})) as { error?: string }
+      // The admin session is what lapsed: that says nothing about the password.
+      if (error === 'Unauthorised') { router.push(unlockHref()); return }
       if (res.status === 401) { toast.error(t('set.pwWrong')); return }
+      if (error === 'Invalid data') { toast.error(t('unlock.min8')); return }
       if (!res.ok) { toast.error(t('set.pwFail')); return }
       toast.success(t('set.pwChanged'))
       setCur(''); setNw(''); setConfirm('')
@@ -125,7 +124,8 @@ export default function FinanceSettingsPage() {
     } catch { return iso }
   }
 
-  if (loading) {
+  if (state === 'failed') return <LoadError page onRetry={load} />
+  if (state === 'loading') {
     return <div className="px-4 sm:px-6 py-8 max-w-[720px] mx-auto"><div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" /></div>
   }
 

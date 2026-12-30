@@ -1,20 +1,18 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { formatMoney, DEFAULT_FINANCE_SETTINGS } from '@/lib/finance/money'
 import { projectRollup, type ProjectRollup } from '@/lib/finance/rollup'
-import type { Currency, FinanceClient, FinanceProject, FinanceSettings, FinanceTransaction } from '@/lib/finance/types'
+import type { FinanceClient, FinanceProject, FinanceSettings, FinanceTransaction } from '@/lib/finance/types'
 import { ProjectForm } from '@/components/admin/finance/ProjectForm'
 import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
-
-interface SettingsResponse {
-  baseCurrency: Currency
-  effectiveRates: Partial<Record<Currency, number>>
-}
+import { convertingAt, send, unlockHref, type EffectiveRates } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 
 export default function ProjectsPage() {
   const router = useRouter()
@@ -24,33 +22,17 @@ export default function ProjectsPage() {
   const [clients, setClients] = useState<FinanceClient[]>([])
   const [txns, setTxns] = useState<FinanceTransaction[]>([])
   const [settings, setSettings] = useState<FinanceSettings>(DEFAULT_FINANCE_SETTINGS)
-  const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<FinanceProject | null>(null)
 
-  const load = useCallback(async () => {
-    const [pRes, cRes, tRes, sRes] = await Promise.all([
-      fetch('/api/finance/projects', { cache: 'no-store' }),
-      fetch('/api/finance/clients', { cache: 'no-store' }),
-      fetch('/api/finance/transactions', { cache: 'no-store' }),
-      fetch('/api/finance/settings', { cache: 'no-store' }),
-    ])
-    if ([pRes, cRes, tRes, sRes].some((r) => r.status === 401)) { router.push('/admin/finance/unlock'); return }
-    setProjects(await pRes.json())
-    setClients(await cRes.json())
-    setTxns(await tRes.json())
-    // Use the EFFECTIVE rates (Central Bank when auto-rates is on) — the same
-    // ones the dashboard converts with, so both screens agree.
-    const s = (await sRes.json()) as SettingsResponse
-    setSettings({
-      ...DEFAULT_FINANCE_SETTINGS,
-      baseCurrency: s.baseCurrency,
-      rates: s.effectiveRates ?? {},
-    })
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[FinanceProject[], FinanceClient[], FinanceTransaction[], EffectiveRates]>([
+    '/api/finance/projects', '/api/finance/clients', '/api/finance/transactions', '/api/finance/settings',
+  ], (projs, clis, rows, rates) => {
+    setProjects(projs)
+    setClients(clis)
+    setTxns(rows)
+    setSettings(convertingAt(rates))
+  })
   useEffect(() => { if (new URLSearchParams(window.location.search).get('new')) openNew() }, [])
 
   const cliName = useMemo(() => new Map(clients.map((c) => [c.id, c.company || c.name])), [clients])
@@ -68,11 +50,13 @@ export default function ProjectsPage() {
 
   const del = async (p: FinanceProject) => {
     if (!window.confirm(t('projs.confirmDelete', { name: p.title }))) return
-    const res = await fetch(`/api/finance/projects/${p.id}`, { method: 'DELETE' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+    const res = await send(`/api/finance/projects/${p.id}`, { method: 'DELETE' })
+    if (res.status === 401) { router.push(unlockHref()); return }
     if (res.ok) { setProjects((x) => x.filter((r) => r.id !== p.id)); await undoToast(res, load) }
     else toast.error(t('toast.deleteFail'))
   }
+
+  if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
     <div className="px-6 py-8 max-w-[1400px] mx-auto">
@@ -86,7 +70,7 @@ export default function ProjectsPage() {
         </button>
       </div>
 
-      {loading ? (
+      {state === 'loading' ? (
         <div className="space-y-3">{[...Array(5)].map((_, i) => <div key={i} className="h-24 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />)}</div>
       ) : projects.length === 0 ? (
         <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] py-16 text-center">

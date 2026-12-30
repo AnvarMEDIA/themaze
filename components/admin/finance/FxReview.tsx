@@ -4,6 +4,7 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import type { RateProblem, RateReview } from '@/lib/finance/fxReview'
 import { formatMoney } from '@/lib/finance/money'
+import { unlockHref } from './access'
 import { useFinanceLang } from './lang'
 
 const refOf = (p: RateProblem) => `${p.ledger}:${p.id}`
@@ -23,7 +24,7 @@ export function FxReview() {
     setBusy('checking')
     try {
       const res = await fetch('/api/finance/fx/review', { cache: 'no-store' })
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) throw new Error(String(res.status))
       const found = (await res.json()) as RateReview
       setReview(found)
@@ -44,7 +45,7 @@ export function FxReview() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rows: [...ticked] }),
       })
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) throw new Error(String(res.status))
       const { corrected, missed } = (await res.json()) as { corrected: number; missed: number }
       toast.success(t('fx.review.fixed', { n: corrected }))

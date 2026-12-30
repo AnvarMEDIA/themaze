@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Modal } from './Modal'
 import { Field, Text, Area, Select, FormActions } from './fields'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
 import type { FinanceClient } from '@/lib/finance/types'
 
@@ -34,7 +35,7 @@ export function ClientForm({
     e.preventDefault()
     setBusy(true)
     try {
-      const res = await fetch(
+      const res = await send(
         initial ? `/api/finance/clients/${initial.id}` : '/api/finance/clients',
         {
           method: initial ? 'PATCH' : 'POST',
@@ -42,7 +43,7 @@ export function ClientForm({
           body: JSON.stringify(f),
         },
       )
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('cf.saveFail')); setBusy(false); return }
       toast.success(initial ? t('cf.updated') : t('cf.added'))
       onSaved()

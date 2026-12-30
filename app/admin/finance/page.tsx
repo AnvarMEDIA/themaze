@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { formatMoney, convert } from '@/lib/finance/money'
@@ -12,6 +12,9 @@ import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/
 import { Delta } from '@/components/admin/finance/Delta'
 import { calendarHref, readCalMonth, writeCalMonth } from '@/components/admin/finance/calendarMonth'
 import { rangeLabel } from '@/lib/finance/date'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
+import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 
 const PERIOD_KEY = 'maze_finance_period'
 const DEFAULT_PERIOD: PeriodValue = { preset: 'year', from: '', to: '' }
@@ -20,7 +23,6 @@ export default function FinanceDashboard() {
   const router = useRouter()
   const { t, locale, tStatus, tKind } = useFinanceLang()
   const [sum, setSum] = useState<FinanceSummary | null>(null)
-  const [loading, setLoading] = useState(true)
   const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
   const [ready, setReady] = useState(false)
   // "Show in other currencies" — remembered like the language choice.
@@ -44,14 +46,9 @@ export default function FinanceDashboard() {
     setReady(true)
   }, [])
 
-  const load = useCallback(async () => {
-    const res = await fetch(`/api/finance/summary?${periodQuery(period)}`, { cache: 'no-store' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    setSum(await res.json())
-    setLoading(false)
-  }, [router, period])
-
-  useEffect(() => { if (ready) load() }, [ready, load])
+  const { state, load } = useLoad<[FinanceSummary]>(
+    ready ? [`/api/finance/summary?${periodQuery(period)}`] : null, setSum,
+  )
 
   // Picking a month on the chart opens it in the Calendar tab. Remembering it
   // first means the tab lands on that month even if the link is followed later.
@@ -74,7 +71,8 @@ export default function FinanceDashboard() {
     })
   }
 
-  if (loading || !sum) {
+  if (state === 'failed') return <LoadError page onRetry={load} />
+  if (state === 'loading' || !sum) {
     return (
       <div className="px-6 py-8 max-w-[1400px] mx-auto">
         <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
@@ -205,13 +203,13 @@ export default function FinanceDashboard() {
       {/* Reporting period */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <PeriodPicker value={period} onChange={changePeriod} />
-        <a
+        <DownloadLink
           href={exportHref}
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
         >
           <IconDownload size={14} />
           {t('dash.export')}
-        </a>
+        </DownloadLink>
       </div>
 
       {sum.unratedCurrencies?.length > 0 && (

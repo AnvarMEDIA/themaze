@@ -86,7 +86,7 @@ export async function computeFxLocks(
 /** The locks for several rows about to be written, by the studio's settings. */
 export async function locksFor(rows: RateFor[]): Promise<Array<FxLock | null>> {
   // Strictly: settings that could not be read would mean another base currency.
-  const find = await computeFxLocks(rows, await getFinanceSettings({ strict: true }))
+  const find = await computeFxLocks(rows, await getFinanceSettings())
   return rows.map((r) => find(r) ?? null)
 }
 

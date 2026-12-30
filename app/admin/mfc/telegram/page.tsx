@@ -1,10 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { useFinanceLang } from '@/components/admin/finance/lang'
-import { unlockHref } from '@/components/admin/finance/mfc/shared'
+import { send, unlockHref } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 
 interface Status {
   hasToken: boolean
@@ -25,22 +27,17 @@ export default function MfcTelegramPage() {
   const [st, setSt] = useState<Status | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    const res = await fetch('/api/finance/mfc/telegram/setup', { cache: 'no-store' })
-    if (res.status === 401) { router.push(unlockHref()); return }
-    setSt(await res.json())
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[Status]>(['/api/finance/mfc/telegram/setup'], setSt)
 
   const act = async (action: string, extra: Record<string, unknown> = {}) => {
     setBusy(action)
     try {
-      const res = await fetch('/api/finance/mfc/telegram/setup', {
+      const res = await send('/api/finance/mfc/telegram/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...extra }),
       })
+      if (res.status === 401) { router.push(unlockHref()); return }
       const body = await res.json().catch(() => ({}))
       if (!res.ok) { toast.error(t(`tg.err.${body.error ?? 'failed'}`)); return }
       if (action === 'test') toast.success(t('tg.testSent'))
@@ -52,6 +49,7 @@ export default function MfcTelegramPage() {
     }
   }
 
+  if (state === 'failed') return <LoadError page onRetry={load} />
   if (!st) {
     return (
       <div className="px-4 sm:px-6 py-6 max-w-[760px] mx-auto">

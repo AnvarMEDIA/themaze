@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { formatMoney, txBase, DEFAULT_FINANCE_SETTINGS } from '@/lib/finance/money'
@@ -13,6 +13,10 @@ import { TransactionForm } from '@/components/admin/finance/TransactionForm'
 import { ClassifyExpenses } from '@/components/admin/finance/ClassifyExpenses'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
+import { convertingAt, send, unlockHref, type EffectiveRates } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
+import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
 
 type Filter = 'all' | TransactionType
@@ -24,7 +28,6 @@ export default function TransactionsPage() {
   const [txns, setTxns] = useState<FinanceTransaction[]>([])
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
-  const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<Filter>('all')
   const [period, setPeriod] = useState<PeriodValue>({ preset: 'all', from: '', to: '' })
   const [clientId, setClientId] = useState('')
@@ -38,24 +41,15 @@ export default function TransactionsPage() {
   const [editing, setEditing] = useState<FinanceTransaction | null>(null)
   const [classifyOpen, setClassifyOpen] = useState(false)
 
-  const load = useCallback(async () => {
-    const [tRes, pRes, cRes, sRes] = await Promise.all([
-      fetch('/api/finance/transactions', { cache: 'no-store' }),
-      fetch('/api/finance/projects', { cache: 'no-store' }),
-      fetch('/api/finance/clients', { cache: 'no-store' }),
-      fetch('/api/finance/settings', { cache: 'no-store' }),
-    ])
-    if ([tRes, pRes, cRes, sRes].some((r) => r.status === 401)) { router.push('/admin/finance/unlock'); return }
-    setTxns(await tRes.json())
-    setProjects(await pRes.json())
-    setClients(await cRes.json())
-    // Effective rates, so the totals row matches the dashboard's conversion.
-    const sj = (await sRes.json()) as { baseCurrency: Currency; effectiveRates?: Partial<Record<Currency, number>> }
-    setSettings({ ...DEFAULT_FINANCE_SETTINGS, baseCurrency: sj.baseCurrency, rates: sj.effectiveRates ?? {} })
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[FinanceTransaction[], FinanceProject[], FinanceClient[], EffectiveRates]>([
+    '/api/finance/transactions', '/api/finance/projects', '/api/finance/clients', '/api/finance/settings',
+  ], (rows, projs, clis, rates) => {
+    setTxns(rows)
+    setProjects(projs)
+    setClients(clis)
+    setSettings(convertingAt(rates))
+  })
+  const loading = state === 'loading'
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search)
     if (qs.get('new')) openNew()
@@ -74,8 +68,8 @@ export default function TransactionsPage() {
   const del = async (tx: FinanceTransaction): Promise<boolean> => {
     // Off the screen at once, so that a second click has nothing to hit.
     setTxns((x) => x.filter((r) => r.id !== tx.id))
-    const res = await fetch(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return false }
+    const res = await send(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' })
+    if (res.status === 401) { router.push(unlockHref()); return false }
     if (res.ok) { await undoToast(res, load); return true }
     toast.error(t('toast.deleteFail'))
     load()
@@ -175,6 +169,8 @@ export default function TransactionsPage() {
     if (payee) qs.set('payee', payee)
     return qs.toString()
   }
+
+  if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
     <div className="px-6 py-8 max-w-[1400px] mx-auto">
@@ -296,12 +292,12 @@ export default function TransactionsPage() {
               {t('txns.clearFilters')}
             </button>
           )}
-          <a
+          <DownloadLink
             href={`/api/finance/export?${exportQuery()}`}
             className="ml-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
           >
             {t('txns.export')}
-          </a>
+          </DownloadLink>
         </div>
 
         {/* Totals for the current view — the number that actually answers

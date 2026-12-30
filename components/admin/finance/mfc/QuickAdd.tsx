@@ -7,6 +7,7 @@ import { CURRENCY_META, formatMoney } from '@/lib/finance/money'
 import { categoryColor } from '@/lib/mfc/palette'
 import { MFC_DEFAULT_METHOD } from '@/lib/mfc/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
+import { send, unlockHref } from '../access'
 import { useFinanceLang } from '../lang'
 import { LeavePrompt, keepFocus, useLeaveGuard } from '../leaveGuard'
 import { activeCategories, catLabel, friendlyDate, todayIso, yesterdayIso } from './shared'
@@ -136,10 +137,11 @@ export function QuickAdd({
     setBusy(true)
     try {
       const body = JSON.stringify({ categoryId, amount, currency, date, note, method })
-      const res = await fetch(
+      const res = await send(
         editing ? `/api/finance/mfc/expenses/${editing.id}` : '/api/finance/mfc/expenses',
         { method: editing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body },
       )
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) throw new Error('save failed')
       toast.success(t('mfc.saved'))
       onSaved()

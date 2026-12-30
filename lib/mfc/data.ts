@@ -5,9 +5,11 @@
  * Deleting a category NULLS the link on its expenses rather than removing
  * them: the money was still spent. Archiving is the softer option and keeps
  * the history grouped.
+ *
+ * Reads are strict, as in lib/finance/data.ts: an error, never an empty ledger.
  */
 import { v4 as uuid } from 'uuid'
-import { readStore, readStoreStrict, updateStore } from '../store'
+import { readStoreStrict, updateStore } from '../store'
 import { withLocks, type PendingLock } from '../finance/fxLock'
 import { roundMoney } from '../finance/money'
 import { DEFAULT_CATEGORIES } from './defaults'
@@ -64,7 +66,7 @@ function seedCategories(): MfcCategory[] {
  * the callback, so two simultaneous first loads cannot both seed.
  */
 export async function listCategories(): Promise<MfcCategory[]> {
-  const rows = await readStore<MfcCategory[]>(K_CATEGORIES, [])
+  const rows = await readStoreStrict<MfcCategory[]>(K_CATEGORIES, [])
   if (rows.length === 0) {
     let seeded: MfcCategory[] = []
     await updateStore<MfcCategory[]>(K_CATEGORIES, [], (cur) => {
@@ -87,7 +89,7 @@ function sortCategories(rows: MfcCategory[]): MfcCategory[] {
 }
 
 export async function getCategory(id: string): Promise<MfcCategory | null> {
-  const rows = await readStore<MfcCategory[]>(K_CATEGORIES, [])
+  const rows = await readStoreStrict<MfcCategory[]>(K_CATEGORIES, [])
   return rows.find((c) => c.id === id) ?? null
 }
 
@@ -151,12 +153,9 @@ export async function reorderCategories(ids: string[]): Promise<void> {
 
 /* ── Expenses ────────────────────────────────────────────────────────────── */
 
-/**
- * Newest first; ties broken by entry time so a day's rows keep their order.
- * `strict` throws when the ledger could not be read, instead of answering "empty".
- */
-export async function listExpenses({ strict = false } = {}): Promise<MfcExpense[]> {
-  const rows = await (strict ? readStoreStrict : readStore)<MfcExpense[]>(K_EXPENSES, [])
+/** Newest first; ties broken by entry time so a day's rows keep their order. */
+export async function listExpenses(): Promise<MfcExpense[]> {
+  const rows = await readStoreStrict<MfcExpense[]>(K_EXPENSES, [])
   return [...rows].sort(
     (a, b) => (b.date || '').localeCompare(a.date || '') ||
               (b.createdAt || '').localeCompare(a.createdAt || ''),
@@ -164,7 +163,7 @@ export async function listExpenses({ strict = false } = {}): Promise<MfcExpense[
 }
 
 export async function getExpense(id: string): Promise<MfcExpense | null> {
-  const rows = await readStore<MfcExpense[]>(K_EXPENSES, [])
+  const rows = await readStoreStrict<MfcExpense[]>(K_EXPENSES, [])
   return rows.find((e) => e.id === id) ?? null
 }
 

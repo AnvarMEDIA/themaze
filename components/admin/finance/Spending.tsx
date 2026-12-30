@@ -1,12 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { formatMoney } from '@/lib/finance/money'
 import type { ExpenseBreakdown } from '@/lib/finance/expenseBreakdown'
 import { useFinanceLang } from './lang'
 import { FIN_COLORS } from './tokens'
 import { periodQuery, type PeriodValue } from './PeriodPicker'
+import { useLoad } from './useLoad'
+import { LoadError } from './LoadError'
 
 /**
  * Where the money went, by kind and by who was paid.
@@ -21,15 +23,10 @@ export function Spending({ period }: { period: PeriodValue }) {
   const [data, setData] = useState<ExpenseBreakdown | null>(null)
   const [open, setOpen] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    const res = await fetch(`/api/finance/expenses?${periodQuery(period)}`, { cache: 'no-store' })
-    if (!res.ok) return
-    setData(await res.json())
-  }, [period])
+  const { state, load } = useLoad<[ExpenseBreakdown]>([`/api/finance/expenses?${periodQuery(period)}`], setData)
 
-  useEffect(() => { load() }, [load])
-
-  if (!data) return <div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
+  if (state === 'failed') return <LoadError onRetry={load} />
+  if (state === 'loading' || !data) return <div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
 
   const cur = data.baseCurrency
   const money = (v: number) => formatMoney(v, cur, { locale })

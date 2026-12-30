@@ -10,6 +10,7 @@ import type { MfcCategory } from '@/lib/mfc/types'
 import { Modal } from '../Modal'
 import { Field, FormActions, Text, Area, NumberField } from '../fields'
 import { keywordList } from '@/lib/mfc/keywords'
+import { send, unlockHref } from '../access'
 import { useFinanceLang } from '../lang'
 import { useUndoDelete } from '../useUndoDelete'
 
@@ -74,10 +75,11 @@ export function CategoryForm({
         color: HEX_RE.test(color.trim()) ? expandHex(color.trim()) : '',
         monthlyLimit: Number(limit) || 0,
       })
-      const res = await fetch(
+      const res = await send(
         editing ? `/api/finance/mfc/categories/${editing.id}` : '/api/finance/mfc/categories',
         { method: editing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body },
       )
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) throw new Error('save failed')
       toast.success(t('mfc.saved'))
       onSaved()
@@ -94,7 +96,8 @@ export function CategoryForm({
     if (!window.confirm(t('mfc.deleteCatConfirm'))) return
     setBusy(true)
     try {
-      const res = await fetch(`/api/finance/mfc/categories/${editing.id}`, { method: 'DELETE' })
+      const res = await send(`/api/finance/mfc/categories/${editing.id}`, { method: 'DELETE' })
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) throw new Error('delete failed')
       await undoToast(res, onSaved)
       onSaved()

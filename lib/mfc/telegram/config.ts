@@ -16,7 +16,7 @@
  * already uses for inquiry alerts.
  */
 import { randomBytes } from 'crypto'
-import { readStore, readStoreStrict, updateStore } from '../../store'
+import { readStoreStrict, updateStore } from '../../store'
 
 const STORE_KEY = 'mfc_telegram'
 
@@ -47,9 +47,9 @@ export interface MfcTelegramConfig {
 
 const DEFAULTS: MfcTelegramConfig = { timeZone: 'Asia/Tashkent', seen: [] }
 
-/** `strict` throws when the link could not be read, instead of answering "not linked". */
-export async function getTgConfig({ strict = false } = {}): Promise<MfcTelegramConfig> {
-  const stored = await (strict ? readStoreStrict : readStore)<Partial<MfcTelegramConfig>>(STORE_KEY, {})
+/** Throws when the link could not be read: that is not the same as "not linked". */
+export async function getTgConfig(): Promise<MfcTelegramConfig> {
+  const stored = await readStoreStrict<Partial<MfcTelegramConfig>>(STORE_KEY, {})
   return { ...DEFAULTS, ...stored, seen: stored.seen ?? [] }
 }
 

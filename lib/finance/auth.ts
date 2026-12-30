@@ -14,7 +14,7 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import { scryptSync, randomBytes, timingSafeEqual } from 'crypto'
-import { readStore, writeStore } from '../store'
+import { readStoreStrict, writeStore } from '../store'
 
 const STORE_KEY = 'finance_auth'
 
@@ -39,8 +39,9 @@ interface FinanceAuthConfig {
   updatedAt?: string
 }
 
+/** Strict: a store that did not answer must never pass for "no password yet". */
 async function getConfig(): Promise<FinanceAuthConfig> {
-  return readStore<FinanceAuthConfig>(STORE_KEY, {})
+  return readStoreStrict<FinanceAuthConfig>(STORE_KEY, {})
 }
 
 export async function isFinancePasswordSet(): Promise<boolean> {

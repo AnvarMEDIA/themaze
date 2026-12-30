@@ -6,6 +6,7 @@ import { Modal } from './Modal'
 import { Field, Text, Area, Select, NumberField, FormActions } from './fields'
 import { CURRENCIES, PROJECT_STATUSES, type Currency, type FinanceClient, type FinanceProject } from '@/lib/finance/types'
 import { formatMoney } from '@/lib/finance/money'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
 import { todayStudio } from '@/lib/finance/date'
 
@@ -58,11 +59,11 @@ export function ProjectForm({
         endDate: f.endDate,
         description: f.description,
       }
-      const res = await fetch(
+      const res = await send(
         initial ? `/api/finance/projects/${initial.id}` : '/api/finance/projects',
         { method: initial ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) },
       )
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('pf.saveFail')); setBusy(false); return }
 
       const saved = (await res.json()) as FinanceProject
@@ -70,7 +71,7 @@ export function ProjectForm({
       // the ledger, dashboard and "received/outstanding" all stay consistent.
       const prepay = Number(f.prepayment || 0)
       if (!initial && prepay > 0) {
-        const txnRes = await fetch('/api/finance/transactions', {
+        const txnRes = await send('/api/finance/transactions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

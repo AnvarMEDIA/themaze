@@ -43,6 +43,14 @@ const en: Dict = {
   'toast.undone': 'Brought back',
   'toast.undoFail': 'Could not bring it back',
   'toast.saveFail': 'Could not save',
+  'toast.lockFail': 'Could not lock the area',
+  'toast.downloadFail': 'Could not download the file',
+  'load.failTitle': 'Could not load',
+  'load.failBody': 'The server did not answer, so there is nothing to show here. The records themselves have not changed.',
+  'load.retry': 'Try again',
+  'load.stale': 'Could not refresh. This is what was loaded before.',
+  'load.crashTitle': 'This screen did not open',
+  'load.crashBody': 'Something on it broke. Try again, or open another tab.',
 
   // Statuses
   'status.lead': 'Lead',
@@ -77,10 +85,10 @@ const en: Dict = {
   'unlock.back': '← Back to admin',
   'unlock.mismatch': 'Passwords do not match',
   'unlock.tooMany': 'Too many attempts — try again later',
-  'unlock.min6': 'Use at least 6 characters',
+  'unlock.min8': 'Use at least 8 characters',
   'unlock.setFail': 'Could not set password',
   'unlock.incorrect': 'Incorrect password',
-  'unlock.generic': 'Something went wrong',
+  'unlock.noCheck': 'The server did not answer, so the password was not checked. Try again.',
 
   // Dashboard
   'dash.title': 'Financial overview',
@@ -581,7 +589,6 @@ const en: Dict = {
   'bk.noNightly': 'No nightly copy yet. It is made every morning after 08:17 Tashkent time.',
   'bk.stale': 'The last nightly copy is old: {when}. Download the data and check the backups.',
   'bk.loadFail': 'Could not load the list of copies.',
-  'bk.retry': 'Try again',
   'bk.fromFile': 'Restore from a file',
   'bk.stored': 'Copies on the server',
   'bk.showAll': 'Show all ({n})',
@@ -789,6 +796,14 @@ const ru: Dict = {
   'toast.undone': 'Возвращено',
   'toast.undoFail': 'Не удалось вернуть',
   'toast.saveFail': 'Не удалось сохранить',
+  'toast.lockFail': 'Не удалось заблокировать раздел',
+  'toast.downloadFail': 'Не удалось скачать файл',
+  'load.failTitle': 'Не удалось загрузить',
+  'load.failBody': 'Сервер не ответил, поэтому здесь ничего не показано. Сами записи не изменились.',
+  'load.retry': 'Повторить',
+  'load.stale': 'Не удалось обновить. На экране то, что загрузилось раньше.',
+  'load.crashTitle': 'Экран не открылся',
+  'load.crashBody': 'Здесь что-то сломалось. Попробуйте ещё раз или откройте другую вкладку.',
 
   // Statuses
   'status.lead': 'Лид',
@@ -823,10 +838,10 @@ const ru: Dict = {
   'unlock.back': '← Назад в админку',
   'unlock.mismatch': 'Пароли не совпадают',
   'unlock.tooMany': 'Слишком много попыток — попробуйте позже',
-  'unlock.min6': 'Используйте минимум 6 символов',
+  'unlock.min8': 'Нужно не меньше 8 символов',
   'unlock.setFail': 'Не удалось задать пароль',
   'unlock.incorrect': 'Неверный пароль',
-  'unlock.generic': 'Что-то пошло не так',
+  'unlock.noCheck': 'Сервер не ответил, пароль не проверен. Попробуйте ещё раз.',
 
   // Dashboard
   'dash.title': 'Финансовый обзор',
@@ -1327,7 +1342,6 @@ const ru: Dict = {
   'bk.noNightly': 'Ночной копии ещё нет. Она делается каждое утро после 08:17 по Ташкенту.',
   'bk.stale': 'Последняя ночная копия старая: {when}. Скачайте данные и проверьте копирование.',
   'bk.loadFail': 'Не удалось загрузить список копий.',
-  'bk.retry': 'Повторить',
   'bk.fromFile': 'Восстановить из файла',
   'bk.stored': 'Копии на сервере',
   'bk.showAll': 'Показать все ({n})',

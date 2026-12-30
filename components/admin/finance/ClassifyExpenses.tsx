@@ -6,7 +6,10 @@ import { Modal } from './Modal'
 import { formatMoney } from '@/lib/finance/money'
 import { EXPENSE_KINDS, type Currency, type ExpenseKind } from '@/lib/finance/types'
 import { isSure } from '@/lib/finance/expenseKind'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
+import { LoadError } from './LoadError'
+import type { LoadState } from './useLoad'
 
 interface Row {
   id: string
@@ -44,14 +47,15 @@ export function ClassifyExpenses({
   const { t, locale, tKind } = useFinanceLang()
   const [rows, setRows] = useState<Row[]>([])
   const [chosen, setChosen] = useState<Record<string, { kind: ExpenseKind; payee: string; on: boolean }>>({})
-  const [loading, setLoading] = useState(true)
+  const [state, setState] = useState<LoadState>('loading')
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    setLoading(true)
-    const res = await fetch('/api/finance/expenses/classify', { cache: 'no-store' })
-    if (!res.ok) { setLoading(false); return }
-    const data = (await res.json()) as { rows: Row[] }
+    setState('loading')
+    const res = await send('/api/finance/expenses/classify', { cache: 'no-store' })
+    if (res.status === 401) { window.location.href = unlockHref(); return }
+    const data = res.ok ? (await res.json().catch(() => null)) as { rows: Row[] } | null : null
+    if (!data) { setState('failed'); return }
     setRows(data.rows)
     setChosen(Object.fromEntries(data.rows.map((r) => [
       r.id,
@@ -59,7 +63,7 @@ export function ClassifyExpenses({
       // "It looks like a name" is for the person to agree to, not to notice.
       { kind: r.suggestedKind, payee: r.suggestedPayee, on: isSure(r.reason) },
     ])))
-    setLoading(false)
+    setState('ready')
   }, [])
 
   useEffect(() => { if (open) load() }, [open, load])
@@ -73,7 +77,7 @@ export function ClassifyExpenses({
     if (selected.length === 0) return
     setBusy(true)
     try {
-      const res = await fetch('/api/finance/expenses/classify', {
+      const res = await send('/api/finance/expenses/classify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -84,7 +88,7 @@ export function ClassifyExpenses({
           })),
         }),
       })
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('cls.applyFail')); return }
       const data = (await res.json()) as { applied: number }
       toast.success(t('cls.applied', { n: data.applied }))
@@ -99,7 +103,7 @@ export function ClassifyExpenses({
     <Modal open={open} onClose={onClose} title={t('cls.title')}>
       <p className="text-[12px] text-[#666] leading-relaxed mb-4">{t('cls.intro')}</p>
 
-      {loading ? (
+      {state === 'failed' ? <LoadError onRetry={load} /> : state === 'loading' ? (
         <div className="space-y-2">
           {[...Array(4)].map((_, i) => <div key={i} className="h-14 rounded-lg bg-[#111] animate-pulse" />)}
         </div>

@@ -1,31 +1,22 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { formatMoney } from '@/lib/finance/money'
 import type { ClientSummary } from '@/lib/finance/clientSummary'
 import { MonthlyBars } from '@/components/admin/finance/Charts'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
+import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 
 export default function ClientDetailPage({ params }: { params: { id: string } }) {
-  const router = useRouter()
   const { t, locale, tStatus, tMethod } = useFinanceLang()
   const [sum, setSum] = useState<ClientSummary | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [missing, setMissing] = useState(false)
+  const { state, load } = useLoad<[ClientSummary]>([`/api/finance/clients/${params.id}/summary`], setSum)
 
-  const load = useCallback(async () => {
-    const res = await fetch(`/api/finance/clients/${params.id}/summary`, { cache: 'no-store' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    if (res.status === 404) { setMissing(true); setLoading(false); return }
-    setSum(await res.json())
-    setLoading(false)
-  }, [router, params.id])
-
-  useEffect(() => { load() }, [load])
-
-  if (loading) {
+  if (state === 'failed') return <LoadError page onRetry={load} />
+  if (state === 'loading') {
     return (
       <div className="px-6 py-8 max-w-[1400px] mx-auto">
         <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
@@ -37,7 +28,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
     )
   }
 
-  if (missing || !sum) {
+  if (!sum) {
     return (
       <div className="px-6 py-8 max-w-[1400px] mx-auto">
         <Link href="/admin/finance/clients" className="text-[13px] text-[#666] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
@@ -64,12 +55,12 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
             {c.phone && <> · {c.phone}</>}
           </p>
         </div>
-        <a
+        <DownloadLink
           href={`/api/finance/export?preset=all&clientId=${c.id}`}
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97] flex-shrink-0"
         >
           {t('cd.statement')}
-        </a>
+        </DownloadLink>
       </div>
 
       {sum.unratedCurrencies?.length > 0 && (

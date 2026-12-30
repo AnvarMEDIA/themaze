@@ -1,10 +1,12 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import type { MonthLedger } from '@/lib/finance/calendar'
 import { Calendar } from '@/components/admin/finance/Calendar'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 import {
   calendarHref, isValidMonth, readCalMonth, writeCalMonth,
 } from '@/components/admin/finance/calendarMonth'
@@ -19,13 +21,11 @@ export default function CalendarPage() {
 }
 
 function CalendarTab() {
-  const router = useRouter()
   const params = useSearchParams()
   const { t } = useFinanceLang()
 
   const [month, setMonth] = useState('')
   const [ledger, setLedger] = useState<MonthLedger | null>(null)
-  const [loading, setLoading] = useState(true)
 
   // A `?month=` link wins over the remembered month; otherwise pick up where
   // the studio left off. Resolved after mount because localStorage is
@@ -36,16 +36,9 @@ function CalendarTab() {
     setMonth(isValidMonth(fromUrl) ? fromUrl : readCalMonth())
   }, [params])
 
-  const load = useCallback(async () => {
-    if (!month) return
-    setLoading(true)
-    const res = await fetch(`/api/finance/calendar?month=${month}`, { cache: 'no-store' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    setLedger(await res.json())
-    setLoading(false)
-  }, [router, month])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[MonthLedger]>(
+    month ? [`/api/finance/calendar?month=${month}`] : null, setLedger,
+  )
 
   const changeMonth = (m: string) => {
     setMonth(m)
@@ -64,12 +57,14 @@ function CalendarTab() {
         <p className="text-sm text-[#555] mt-1">{t('cal.subtitle')}</p>
       </div>
 
-      <Calendar
-        ledger={ledger}
-        month={month}
-        onMonthChange={changeMonth}
-        loading={loading}
-      />
+      {state === 'failed' ? <LoadError onRetry={load} /> : (
+        <Calendar
+          // Another month's figures are not this one's, not even for a moment.
+          ledger={ledger?.month === month ? ledger : null}
+          month={month}
+          onMonthChange={changeMonth}
+        />
+      )}
     </div>
   )
 }

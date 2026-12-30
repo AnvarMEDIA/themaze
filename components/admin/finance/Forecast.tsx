@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { formatMoney } from '@/lib/finance/money'
 import type { Forecast as ForecastData } from '@/lib/finance/forecast'
 import { useFinanceLang } from './lang'
+import { useLoad } from './useLoad'
+import { LoadError } from './LoadError'
 
 const SPANS = [3, 6, 12] as const
 const SPAN_KEY: Record<number, string> = { 3: 'fc.months3', 6: 'fc.months6', 12: 'fc.months12' }
@@ -18,11 +19,9 @@ const STORAGE_KEY = 'maze_finance_forecast_months'
  * bank, and a forecast that reads as fact is worse than no forecast.
  */
 export function Forecast() {
-  const router = useRouter()
   const { t, locale, month: monthName } = useFinanceLang()
   const [months, setMonths] = useState<number>(6)
   const [data, setData] = useState<ForecastData | null>(null)
-  const [loading, setLoading] = useState(true)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -33,22 +32,17 @@ export function Forecast() {
     setReady(true)
   }, [])
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    const res = await fetch(`/api/finance/forecast?months=${months}`, { cache: 'no-store' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    setData(await res.json())
-    setLoading(false)
-  }, [router, months])
-
-  useEffect(() => { if (ready) load() }, [ready, load])
+  const { state, load } = useLoad<[ForecastData]>(
+    ready ? [`/api/finance/forecast?months=${months}`] : null, setData,
+  )
 
   const changeSpan = (n: number) => {
     setMonths(n)
     try { window.localStorage.setItem(STORAGE_KEY, String(n)) } catch { /* ignore */ }
   }
 
-  if (!data) {
+  if (state === 'failed') return <LoadError onRetry={load} />
+  if (state === 'loading' || !data) {
     return <div className="h-72 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
   }
 
@@ -102,7 +96,7 @@ export function Forecast() {
             />
           </div>
 
-          <div className={`overflow-x-auto transition-opacity ${loading ? 'opacity-50' : ''}`}>
+          <div className={`overflow-x-auto transition-opacity ${data.months.length === months ? '' : 'opacity-50'}`}>
             <table className="w-full text-[13px] min-w-[720px]">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wider text-[#555] border-b border-[#1E1E1E]">

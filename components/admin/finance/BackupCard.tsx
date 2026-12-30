@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { RestorePreview, StoredCopy } from '@/lib/finance/backup'
 import { formatSiteTime } from '@/lib/siteTime'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
 
 interface Copies { lastNightly: string | null; copies: StoredCopy[] }
@@ -19,7 +20,7 @@ const OLD_AFTER = 48 * 60 * 60 * 1000
 
 const quiet = 'rounded-lg bg-[#161616] border border-[#2A2A2A] text-white font-semibold hover:border-[#333] transition-colors active:scale-[0.97] disabled:opacity-60'
 
-const ask = (body: object) => fetch('/api/finance/backup/restore', {
+const ask = (body: object) => send('/api/finance/backup/restore', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
@@ -60,7 +61,7 @@ export function BackupCard({ onRestored }: { onRestored: () => void }) {
     setLook(null)
     try {
       const res = await ask(source)
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (res.status === 400) { toast.error(t('bk.badFile')); return }
       if (!res.ok) { toast.error(t('bk.fail')); return }
       setLook({ source, name, preview: (await res.json()) as RestorePreview })
@@ -88,7 +89,7 @@ export function BackupCard({ onRestored }: { onRestored: () => void }) {
     setBusy('restore')
     try {
       const res = await ask({ ...source, state: preview.state })
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       const { error } = (await res.json().catch(() => ({}))) as { error?: string }
       if (res.ok) {
         toast.success(t('bk.done'))
@@ -127,7 +128,7 @@ export function BackupCard({ onRestored }: { onRestored: () => void }) {
       {stored === 'failed' && (
         <p className="text-[13px] text-[#FFD447] mt-3">
           {t('bk.loadFail')}{' '}
-          <button type="button" onClick={() => { setStored(null); load() }} className="underline underline-offset-2">{t('bk.retry')}</button>
+          <button type="button" onClick={() => { setStored(null); load() }} className="underline underline-offset-2">{t('load.retry')}</button>
         </p>
       )}
 

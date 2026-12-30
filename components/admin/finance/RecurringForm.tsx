@@ -8,6 +8,7 @@ import {
   CURRENCIES, PAYMENT_METHODS, RECUR_INTERVALS, TRANSACTION_TYPES,
   type FinanceClient, type FinanceProject, type FinanceRecurring,
 } from '@/lib/finance/types'
+import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
 import { todayStudio } from '@/lib/finance/date'
 
@@ -93,7 +94,7 @@ export function RecurringForm({
         note: f.note,
         active: f.active,
       }
-      const res = await fetch(
+      const res = await send(
         initial ? `/api/finance/recurring/${initial.id}` : '/api/finance/recurring',
         {
           method: initial ? 'PATCH' : 'POST',
@@ -101,7 +102,7 @@ export function RecurringForm({
           body: JSON.stringify(payload),
         },
       )
-      if (res.status === 401) { window.location.href = '/admin/finance/unlock'; return }
+      if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('rec.saveFail')); setBusy(false); return }
       toast.success(initial ? t('rec.updated') : t('rec.added'))
       onSaved()

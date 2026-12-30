@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { formatMoney } from '@/lib/finance/money'
@@ -9,6 +9,9 @@ import { dueDates, MAX_CATCH_UP } from '@/lib/finance/recurring'
 import { todayStudio } from '@/lib/finance/date'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
+import { send, unlockHref } from '@/components/admin/finance/access'
 import { RecurringForm } from '@/components/admin/finance/RecurringForm'
 
 export default function RecurringPage() {
@@ -18,25 +21,17 @@ export default function RecurringPage() {
   const [rows, setRows] = useState<FinanceRecurring[]>([])
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
-  const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<FinanceRecurring | null>(null)
   const [posting, setPosting] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    const [rRes, pRes, cRes] = await Promise.all([
-      fetch('/api/finance/recurring', { cache: 'no-store' }),
-      fetch('/api/finance/projects', { cache: 'no-store' }),
-      fetch('/api/finance/clients', { cache: 'no-store' }),
-    ])
-    if ([rRes, pRes, cRes].some((r) => r.status === 401)) { router.push('/admin/finance/unlock'); return }
-    setRows(await rRes.json())
-    setProjects(await pRes.json())
-    setClients(await cRes.json())
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[FinanceRecurring[], FinanceProject[], FinanceClient[]]>([
+    '/api/finance/recurring', '/api/finance/projects', '/api/finance/clients',
+  ], (series, projs, clis) => {
+    setRows(series)
+    setProjects(projs)
+    setClients(clis)
+  })
 
   const today = todayStudio()
   // The same scheduling maths the server uses, so the screen and the books
@@ -57,8 +52,8 @@ export default function RecurringPage() {
 
   const del = async () => {
     if (!editing) return
-    const res = await fetch(`/api/finance/recurring/${editing.id}`, { method: 'DELETE' })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+    const res = await send(`/api/finance/recurring/${editing.id}`, { method: 'DELETE' })
+    if (res.status === 401) { router.push(unlockHref()); return }
     if (!res.ok) { toast.error(t('toast.deleteFail')); return }
     await undoToast(res, load)
     setFormOpen(false)
@@ -66,12 +61,12 @@ export default function RecurringPage() {
   }
 
   const togglePause = async (r: FinanceRecurring) => {
-    const res = await fetch(`/api/finance/recurring/${r.id}`, {
+    const res = await send(`/api/finance/recurring/${r.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !r.active }),
     })
-    if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+    if (res.status === 401) { router.push(unlockHref()); return }
     if (!res.ok) { toast.error(t('rec.saveFail')); return }
     setRows((cur) => cur.map((x) => (x.id === r.id ? { ...x, active: !x.active } : x)))
   }
@@ -82,12 +77,12 @@ export default function RecurringPage() {
     if (dates.length === 0) return
     setPosting(r.id)
     try {
-      const res = await fetch(`/api/finance/recurring/${r.id}/post`, {
+      const res = await send(`/api/finance/recurring/${r.id}/post`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dates }),
       })
-      if (res.status === 401) { router.push('/admin/finance/unlock'); return }
+      if (res.status === 401) { router.push(unlockHref()); return }
       // 409 means someone (or a double-click) already booked these. Say so
       // plainly rather than reporting a success that didn't happen.
       if (res.status === 409) { toast(t('rec.alreadyPosted')); await load(); return }
@@ -108,6 +103,8 @@ export default function RecurringPage() {
     quarterly: t('rec.intervalQuarterly'),
     yearly: t('rec.intervalYearly'),
   }
+
+  if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
     <div className="px-6 py-8 max-w-[1400px] mx-auto">
@@ -131,7 +128,7 @@ export default function RecurringPage() {
         </div>
       )}
 
-      {loading ? (
+      {state === 'loading' ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => <div key={i} className="h-24 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />)}
         </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { formatMoney } from '@/lib/finance/money'
@@ -8,8 +8,11 @@ import type { Currency } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { categoryColor } from '@/lib/mfc/palette'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { send, unlockHref } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 import { CategoryForm } from '@/components/admin/finance/mfc/CategoryForm'
-import { catLabel, moveCategory, unlockHref } from '@/components/admin/finance/mfc/shared'
+import { catLabel, moveCategory } from '@/components/admin/finance/mfc/shared'
 
 export default function MfcCategoriesPage() {
   const router = useRouter()
@@ -17,23 +20,18 @@ export default function MfcCategoriesPage() {
   const [cats, setCats] = useState<MfcCategory[]>([])
   const [expenses, setExpenses] = useState<MfcExpense[]>([])
   const [base, setBase] = useState<Currency>('UZS')
-  const [loading, setLoading] = useState(true)
   const [showArchived, setShowArchived] = useState(false)
   const [editing, setEditing] = useState<MfcCategory | null>(null)
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  const load = useCallback(async () => {
-    const res = await fetch('/api/finance/mfc/ledger', { cache: 'no-store' })
-    if (res.status === 401) { router.push(unlockHref()); return }
-    const data = await res.json()
-    setCats(data.categories)
-    setExpenses(data.expenses)
-    setBase(data.baseCurrency)
-    setLoading(false)
-  }, [router])
-
-  useEffect(() => { load() }, [load])
+  const { state, load } = useLoad<[{ categories: MfcCategory[]; expenses: MfcExpense[]; baseCurrency: Currency }]>(
+    ['/api/finance/mfc/ledger'], (ledger) => {
+      setCats(ledger.categories)
+      setExpenses(ledger.expenses)
+      setBase(ledger.baseCurrency)
+    },
+  )
 
   /** How much each category has actually been used — the reason to keep it. */
   const counts = useMemo(() => {
@@ -58,27 +56,30 @@ export default function MfcCategoriesPage() {
     if (!ordered) return
     setCats(ordered)     // optimistic
     setSaving(true)
-    const res = await fetch('/api/finance/mfc/categories', {
+    const res = await send('/api/finance/mfc/categories', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids: ordered.map((c) => c.id) }),
     })
     setSaving(false)
+    if (res.status === 401) { router.push(unlockHref()); return }
     if (res.ok) setCats(await res.json())
-    else { toast.error(t('toast.saveFail')); load() }
+    else { toast.error(t('toast.saveFail')); setCats(cats) } // back as it was: the change did not happen
   }
 
   const toggleArchive = async (c: MfcCategory) => {
-    const res = await fetch(`/api/finance/mfc/categories/${c.id}`, {
+    const res = await send(`/api/finance/mfc/categories/${c.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ archived: !c.archived }),
     })
+    if (res.status === 401) { router.push(unlockHref()); return }
     if (res.ok) { toast.success(t('mfc.saved')); load() }
     else toast.error(t('toast.saveFail'))
   }
 
-  if (loading) {
+  if (state === 'failed') return <LoadError page onRetry={load} />
+  if (state === 'loading') {
     return (
       <div className="px-4 sm:px-6 py-6 max-w-[840px] mx-auto">
         <div className="h-8 w-40 bg-[#141414] rounded animate-pulse mb-6" />

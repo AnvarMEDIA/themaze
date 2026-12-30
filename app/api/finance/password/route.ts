@@ -42,10 +42,9 @@ export async function POST(req: NextRequest) {
     }
   } else {
     // First-time provisioning. Require the ADMIN password on top of the admin
-    // session so that (a) a stolen session cookie alone cannot claim the
-    // finance factor, and (b) a transient store read error — which makes
-    // isFinancePasswordSet() report false — cannot silently re-open this path
-    // and let someone overwrite an existing finance password.
+    // session, so that a stolen session cookie alone cannot claim the finance
+    // factor. A store that does not answer never gets here: the check above
+    // throws rather than report "no password yet".
     if (!adminPassword || !checkPassword(adminPassword)) {
       return NextResponse.json({ error: 'admin_password_required' }, { status: 401 })
     }

@@ -16,10 +16,13 @@ import { AddButton } from '@/components/admin/finance/mfc/MfcNav'
 import { QuickAdd } from '@/components/admin/finance/mfc/QuickAdd'
 import { CategoryBars } from '@/components/admin/finance/mfc/CategoryBars'
 import { TrendBars } from '@/components/admin/finance/mfc/TrendBars'
+import { send, unlockHref } from '@/components/admin/finance/access'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { LoadError } from '@/components/admin/finance/LoadError'
 import { DayDetail } from '@/components/admin/finance/mfc/DayDetail'
 import { Budgets } from '@/components/admin/finance/mfc/Budgets'
 import { ExpenseList } from '@/components/admin/finance/mfc/ExpenseList'
-import { catLabel, friendlyDate, resolveWindow, unlockHref, windowQuery } from '@/components/admin/finance/mfc/shared'
+import { catLabel, friendlyDate, resolveWindow, windowQuery } from '@/components/admin/finance/mfc/shared'
 
 // Its own remembered period, deliberately not the studio dashboard's: personal
 // spending is looked at by the month, company figures by the year, and sharing
@@ -35,7 +38,6 @@ export default function MfcDashboard() {
   const [cats, setCats] = useState<MfcCategory[]>([])
   const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
   const [ready, setReady] = useState(false)
-  const [loading, setLoading] = useState(true)
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<MfcExpense | null>(null)
   /** The trend column that has been opened, as its bucket key. */
@@ -52,24 +54,18 @@ export default function MfcDashboard() {
     setReady(true)
   }, [])
 
-  const load = useCallback(async () => {
-    // Resolved here, on the user's clock — see resolveWindow.
-    const [s, c] = await Promise.all([
-      fetch(`/api/finance/mfc/summary?${windowQuery(resolveWindow(period))}`, { cache: 'no-store' }),
-      fetch('/api/finance/mfc/categories', { cache: 'no-store' }),
-    ])
-    if (s.status === 401 || c.status === 401) { router.push(unlockHref()); return }
-    setSum(await s.json())
-    setCats(await c.json())
-    setLoading(false)
-  }, [router, period])
-
-  useEffect(() => { if (ready) load() }, [ready, load])
+  // Resolved here, on the user's clock — see resolveWindow.
+  const { state, load } = useLoad<[MfcSummary, MfcCategory[]]>(ready ? [
+    `/api/finance/mfc/summary?${windowQuery(resolveWindow(period))}`, '/api/finance/mfc/categories',
+  ] : null, (summary, categories) => {
+    setSum(summary)
+    setCats(categories)
+  })
 
   // Reached from a day opened out of the trend chart: the day sheet hands the
   // row to the edit sheet, and the edit sheet is where it can be removed.
   const remove = useCallback(async (e: MfcExpense) => {
-    const res = await fetch(`/api/finance/mfc/expenses/${e.id}`, { method: 'DELETE' })
+    const res = await send(`/api/finance/mfc/expenses/${e.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push(unlockHref()); return }
     if (!res.ok) { toast.error(t('toast.deleteFail')); return }
     await undoToast(res, load)
@@ -90,7 +86,8 @@ export default function MfcDashboard() {
     [sum],
   )
 
-  if (loading || !sum || !settings) {
+  if (state === 'failed') return <LoadError page onRetry={load} />
+  if (state === 'loading' || !sum || !settings) {
     return (
       <div className="px-4 sm:px-6 py-6 max-w-[1400px] mx-auto">
         <div className="h-8 w-48 bg-[#141414] rounded animate-pulse mb-6" />
