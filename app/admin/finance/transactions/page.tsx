@@ -12,6 +12,7 @@ import { EXPENSE_KINDS } from '@/lib/finance/types'
 import { TransactionForm } from '@/components/admin/finance/TransactionForm'
 import { ClassifyExpenses } from '@/components/admin/finance/ClassifyExpenses'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
 
 type Filter = 'all' | TransactionType
@@ -19,6 +20,7 @@ type Filter = 'all' | TransactionType
 export default function TransactionsPage() {
   const router = useRouter()
   const { t, locale, tMethod, tKind } = useFinanceLang()
+  const undoToast = useUndoDelete()
   const [txns, setTxns] = useState<FinanceTransaction[]>([])
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
@@ -70,11 +72,13 @@ export default function TransactionsPage() {
   const openEdit = (tx: FinanceTransaction) => { setEditing(tx); setFormOpen(true) }
 
   const del = async (tx: FinanceTransaction): Promise<boolean> => {
-    if (!window.confirm(t('txns.confirmDelete'))) return false
+    // Off the screen at once, so that a second click has nothing to hit.
+    setTxns((x) => x.filter((r) => r.id !== tx.id))
     const res = await fetch(`/api/finance/transactions/${tx.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push('/admin/finance/unlock'); return false }
-    if (res.ok) { toast.success(t('toast.deleted')); setTxns((x) => x.filter((r) => r.id !== tx.id)); return true }
+    if (res.ok) { await undoToast(res, load); return true }
     toast.error(t('toast.deleteFail'))
+    load()
     return false
   }
 

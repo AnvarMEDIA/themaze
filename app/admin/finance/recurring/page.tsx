@@ -8,11 +8,13 @@ import type { FinanceClient, FinanceProject, FinanceRecurring } from '@/lib/fina
 import { dueDates, MAX_CATCH_UP } from '@/lib/finance/recurring'
 import { todayStudio } from '@/lib/finance/date'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 import { RecurringForm } from '@/components/admin/finance/RecurringForm'
 
 export default function RecurringPage() {
   const router = useRouter()
   const { t, locale } = useFinanceLang()
+  const undoToast = useUndoDelete()
   const [rows, setRows] = useState<FinanceRecurring[]>([])
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
@@ -55,11 +57,10 @@ export default function RecurringPage() {
 
   const del = async () => {
     if (!editing) return
-    if (!window.confirm(t('rec.confirmDelete'))) return
     const res = await fetch(`/api/finance/recurring/${editing.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push('/admin/finance/unlock'); return }
     if (!res.ok) { toast.error(t('toast.deleteFail')); return }
-    toast.success(t('toast.deleted'))
+    await undoToast(res, load)
     setFormOpen(false)
     load()
   }

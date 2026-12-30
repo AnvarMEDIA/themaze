@@ -8,6 +8,7 @@ import { categoryColor } from '@/lib/mfc/palette'
 import { MFC_DEFAULT_METHOD } from '@/lib/mfc/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { useFinanceLang } from '../lang'
+import { LeavePrompt, useLeaveGuard } from '../leaveGuard'
 import { activeCategories, catLabel, friendlyDate, todayIso, yesterdayIso } from './shared'
 
 /**
@@ -18,7 +19,8 @@ import { activeCategories, catLabel, friendlyDate, todayIso, yesterdayIso } from
  * up the OS keyboard, which covers the category grid and turns a two-tap
  * action into scrolling. Here the amount, the categories and the save button
  * are on screen together the whole time. On a desktop the physical keyboard
- * still works — digits type, Backspace deletes, Enter saves, Esc closes.
+ * still works — digits type, Backspace deletes, Enter saves, Esc closes
+ * (asking first when there is something to lose).
  *
  * Enters as a bottom sheet on a phone (where thumbs are) and a centred modal
  * on a desktop, from scale(.97)/translateY, ease-out, ≤300ms.
@@ -103,6 +105,14 @@ export function QuickAdd({
     }
   }, [open, editing, baseCurrency])
 
+  // A category on its own is one tap to pick again: not worth a question.
+  const isDirty = useCallback(() => (editing
+    ? digits !== String(editing.amount) || categoryId !== editing.categoryId || currency !== editing.currency ||
+      date !== editing.date || note !== editing.note || method !== editing.method
+    : Boolean(digits || note.trim())
+  ), [editing, digits, categoryId, currency, date, note, method])
+  const { asking, tryClose, stay } = useLeaveGuard(open, isDirty, onClose)
+
   const press = useCallback((key: string) => {
     setDigits((cur) => {
       if (key === 'back') return cur.slice(0, -1)
@@ -151,7 +161,8 @@ export function QuickAdd({
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')
-      if (e.key === 'Escape') { onClose(); return }
+      if (e.key === 'Escape') { if (asking) stay(); else tryClose(); return }
+      if (asking) return // Enter and the rest belong to the question
       if (typing) return
       if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault() }
       else if (e.key === '.' || e.key === ',') { press('.'); e.preventDefault() }
@@ -164,7 +175,7 @@ export function QuickAdd({
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, onClose, press, save])
+  }, [open, asking, stay, tryClose, press, save])
 
   if (!open) return null
 
@@ -178,7 +189,7 @@ export function QuickAdd({
       aria-modal="true"
       aria-label={editing ? t('mfc.edit') : t('mfc.add')}
     >
-      <div className="fixed inset-0 bg-black/75 fin-fade" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/75 fin-fade" onClick={tryClose} />
 
       <div
         ref={panelRef}
@@ -403,8 +414,9 @@ export function QuickAdd({
           {editing ? (
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(t('mfc.confirmDelete'))) onDelete?.(editing)
+              onClick={async () => {
+                setBusy(true)
+                try { await onDelete?.(editing) } finally { setBusy(false) }
               }}
               disabled={busy || !onDelete}
               className="w-full mt-2 h-10 rounded-xl text-[13px] font-medium text-[#E27A5C]
@@ -427,6 +439,7 @@ export function QuickAdd({
           )}
         </div>
       </div>
+      {asking && <LeavePrompt onStay={stay} onLeave={onClose} />}
     </div>
   )
 }

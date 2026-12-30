@@ -15,9 +15,7 @@
  * length, which is what an anonymous custom range gets.
  */
 import { studioNow } from '../finance/date'
-import { PERIOD_PRESETS, periodFromParams, type Period, type PeriodPreset } from '../finance/period'
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+import { PERIOD_PRESETS, isCalendarDate, periodFromParams, type Period, type PeriodPreset } from '../finance/period'
 
 function isPreset(v: string | null | undefined): v is PeriodPreset {
   return Boolean(v) && (PERIOD_PRESETS as readonly string[]).includes(v as string)
@@ -28,8 +26,8 @@ export function mfcPeriodFromParams(params: {
   from?: string | null
   to?: string | null
 }): Period {
-  const from = params.from && DATE_RE.test(params.from) ? params.from : ''
-  const to = params.to && DATE_RE.test(params.to) ? params.to : ''
+  const from = isCalendarDate(params.from) ? params.from : ''
+  const to = isCalendarDate(params.to) ? params.to : ''
 
   if (from && to && isPreset(params.preset) && params.preset !== 'custom') {
     const [a, b] = from > to ? [to, from] : [from, to]
@@ -49,7 +47,7 @@ export function mfcPeriodFromParams(params: {
  * adjacent day by anything.
  */
 export function mfcNow(today: string | null | undefined): Date {
-  if (!today || !DATE_RE.test(today)) return studioNow()
+  if (!isCalendarDate(today)) return studioNow()
   const [y, m, d] = today.split('-').map(Number)
   return new Date(y, m - 1, d, 12, 0, 0)
 }

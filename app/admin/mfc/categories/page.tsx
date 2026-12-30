@@ -9,7 +9,7 @@ import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { categoryColor } from '@/lib/mfc/palette'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { CategoryForm } from '@/components/admin/finance/mfc/CategoryForm'
-import { catLabel, unlockHref } from '@/components/admin/finance/mfc/shared'
+import { catLabel, moveCategory, unlockHref } from '@/components/admin/finance/mfc/shared'
 
 export default function MfcCategoriesPage() {
   const router = useRouter()
@@ -45,7 +45,8 @@ export default function MfcCategoriesPage() {
     return m
   }, [expenses])
 
-  const visible = showArchived ? cats : cats.filter((c) => !c.archived)
+  const isShown = (c: MfcCategory) => showArchived || !c.archived
+  const visible = cats.filter(isShown)
 
   /**
    * Move one step up or down. Arrows rather than drag-and-drop: this list is
@@ -53,12 +54,9 @@ export default function MfcCategoriesPage() {
    * page's own scroll.
    */
   const move = async (id: string, dir: -1 | 1) => {
-    const ordered = [...cats].sort((a, b) => a.order - b.order)
-    const i = ordered.findIndex((c) => c.id === id)
-    const j = i + dir
-    if (i < 0 || j < 0 || j >= ordered.length) return
-    ;[ordered[i], ordered[j]] = [ordered[j], ordered[i]]
-    setCats(ordered.map((c, k) => ({ ...c, order: k })))     // optimistic
+    const ordered = moveCategory(cats, id, dir, isShown)
+    if (!ordered) return
+    setCats(ordered)     // optimistic
     setSaving(true)
     const res = await fetch('/api/finance/mfc/categories', {
       method: 'PUT',

@@ -9,6 +9,7 @@ import type { Currency, FinanceClient, FinanceProject, FinanceSettings, FinanceT
 import { ProjectForm } from '@/components/admin/finance/ProjectForm'
 import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 
 interface SettingsResponse {
   baseCurrency: Currency
@@ -18,6 +19,7 @@ interface SettingsResponse {
 export default function ProjectsPage() {
   const router = useRouter()
   const { t, locale, tStatus } = useFinanceLang()
+  const undoToast = useUndoDelete()
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
   const [txns, setTxns] = useState<FinanceTransaction[]>([])
@@ -68,7 +70,7 @@ export default function ProjectsPage() {
     if (!window.confirm(t('projs.confirmDelete', { name: p.title }))) return
     const res = await fetch(`/api/finance/projects/${p.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    if (res.ok) { toast.success(t('toast.deleted')); setProjects((x) => x.filter((r) => r.id !== p.id)) }
+    if (res.ok) { setProjects((x) => x.filter((r) => r.id !== p.id)); await undoToast(res, load) }
     else toast.error(t('toast.deleteFail'))
   }
 

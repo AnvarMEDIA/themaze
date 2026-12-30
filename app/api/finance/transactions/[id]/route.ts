@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { getTransaction, updateTransaction, deleteTransaction, type TransactionInput } from '@/lib/finance/data'
+import { brokenLink, getTransaction, updateTransaction, type TransactionInput } from '@/lib/finance/data'
 import { TransactionUpdateSchema, parsePatch } from '@/lib/finance/validation'
 import { lockFor, lockNeedsRefresh } from '@/lib/finance/fxLock'
+import { deleteWithUndo } from '@/lib/finance/trash'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +27,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   }
   const before = await getTransaction(params.id)
   if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+  const broken = await brokenLink(parsed.data, before)
+  if (broken) return NextResponse.json({ error: `No such ${broken}` }, { status: 400 })
 
   // Only a change of currency or date can change which rate applies. Editing a
   // note must never silently re-price a row that has already been reported on.
@@ -52,7 +56,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const blocked = await requireFinance()
   if (blocked) return blocked
-  const ok = await deleteTransaction(params.id)
-  if (!ok) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ ok: true })
+  const undo = await deleteWithUndo('transaction', params.id)
+  if (!undo) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  return NextResponse.json({ ok: true, undo })
 }

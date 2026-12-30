@@ -8,6 +8,7 @@ import { inPeriod } from '@/lib/finance/period'
 import type { Currency, FinanceSettings } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 import { PeriodPicker, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
 import { AddButton } from '@/components/admin/finance/mfc/MfcNav'
 import { QuickAdd } from '@/components/admin/finance/mfc/QuickAdd'
@@ -28,6 +29,7 @@ interface Ledger {
 export default function MfcExpensesPage() {
   const router = useRouter()
   const { t, lang, locale } = useFinanceLang()
+  const undoToast = useUndoDelete()
   const [data, setData] = useState<Ledger | null>(null)
   const [loading, setLoading] = useState(true)
   const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
@@ -61,11 +63,11 @@ export default function MfcExpensesPage() {
     const res = await fetch(`/api/finance/mfc/expenses/${e.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push(unlockHref()); return }
     if (!res.ok) { toast.error(t('toast.deleteFail')); return }
-    toast.success(t('mfc.deleted'))
+    await undoToast(res, load)
     setAdding(false)
     setEditing(null)
     await load()
-  }, [router, t, load])
+  }, [router, t, undoToast, load])
 
   const changePeriod = (p: PeriodValue) => {
     setPeriod(p)

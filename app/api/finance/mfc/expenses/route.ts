@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
 import { lockFor } from '@/lib/finance/fxLock'
-import { inPeriod } from '@/lib/finance/period'
-import { listExpenses, createExpense } from '@/lib/mfc/data'
+import { inPeriod, isCalendarDate } from '@/lib/finance/period'
+import { listCategories, listExpenses, createExpense } from '@/lib/mfc/data'
 import { MfcExpenseSchema } from '@/lib/mfc/validation'
 
 export const dynamic = 'force-dynamic'
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 /**
  * The ledger, optionally narrowed to a window.
@@ -24,8 +22,8 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const raw = { from: searchParams.get('from'), to: searchParams.get('to') }
-  const from = raw.from && DATE_RE.test(raw.from) ? raw.from : ''
-  const to = raw.to && DATE_RE.test(raw.to) ? raw.to : ''
+  const from = isCalendarDate(raw.from) ? raw.from : ''
+  const to = isCalendarDate(raw.to) ? raw.to : ''
 
   const rows = await listExpenses()
   if (!from && !to) return NextResponse.json(rows)
@@ -40,6 +38,10 @@ export async function POST(req: NextRequest) {
   const parsed = MfcExpenseSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
+  }
+  const { categoryId } = parsed.data
+  if (categoryId && !(await listCategories()).some((c) => c.id === categoryId)) {
+    return NextResponse.json({ error: 'No such category' }, { status: 400 })
   }
   // Lock the day's rate now — $20 spent today stays worth today's som next
   // year, so a past month's total never moves. Same rule as the company ledger.

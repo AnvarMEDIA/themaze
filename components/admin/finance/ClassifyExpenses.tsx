@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { Modal } from './Modal'
 import { formatMoney } from '@/lib/finance/money'
 import { EXPENSE_KINDS, type Currency, type ExpenseKind } from '@/lib/finance/types'
+import { isSure } from '@/lib/finance/expenseKind'
 import { useFinanceLang } from './lang'
 
 interface Row {
@@ -54,9 +55,9 @@ export function ClassifyExpenses({
     setRows(data.rows)
     setChosen(Object.fromEntries(data.rows.map((r) => [
       r.id,
-      // A row the classifier could make nothing of starts unticked: there is
-      // no suggestion to accept, only a default that would be noise.
-      { kind: r.suggestedKind, payee: r.suggestedPayee, on: r.reason !== 'none' },
+      // Ticked only where a word or a known payee speaks for the suggestion.
+      // "It looks like a name" is for the person to agree to, not to notice.
+      { kind: r.suggestedKind, payee: r.suggestedPayee, on: isSure(r.reason) },
     ])))
     setLoading(false)
   }, [])

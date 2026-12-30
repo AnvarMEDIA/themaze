@@ -28,13 +28,20 @@ const en: Dict = {
   'common.edit': 'Edit',
   'common.delete': 'Delete',
   'common.cancel': 'Cancel',
+  'common.close': 'Close',
   'common.save': 'Save',
   'common.saving': 'Saving…',
   'common.none': '— None —',
   'common.optional': 'Optional',
   'common.viewAll': 'View all →',
+  'form.leaveQ': 'Close without saving?',
+  'form.leave': 'Close',
+  'form.stay': 'Keep editing',
   'toast.deleted': 'Deleted',
   'toast.deleteFail': 'Could not delete',
+  'toast.undo': 'Undo',
+  'toast.undone': 'Brought back',
+  'toast.undoFail': 'Could not bring it back',
   'toast.saveFail': 'Could not save',
 
   // Statuses
@@ -167,7 +174,6 @@ const en: Dict = {
   'txns.sumNet': 'Net',
   'txns.clearFilters': 'Clear',
   'txns.export': 'Export CSV',
-  'txns.confirmDelete': 'Delete this transaction? This cannot be undone.',
 
   // Projects page
   'projs.title': 'Projects',
@@ -349,7 +355,6 @@ const en: Dict = {
   'rec.added': 'Schedule created',
   'rec.updated': 'Schedule updated',
   'rec.saveFail': 'Could not save the schedule',
-  'rec.confirmDelete': 'Delete this schedule? Payments already recorded stay in the ledger.',
   'rec.dueBanner': '{n} scheduled payment(s) due',
   'rec.dueBannerHint': 'Nothing is added to the books until you record it.',
   'rec.record': 'Record',
@@ -622,7 +627,7 @@ const en: Dict = {
   'mfc.tabTelegram': 'Telegram',
 
   'mfc.keywords': 'Keywords',
-  'mfc.keywordsHint': 'What you type when you mean this — "taxi", "coffee", "petrol". Used to file Telegram messages; the bot adds to them as it learns.',
+  'mfc.keywordsHint': 'What you type when you mean this: “taxi”, “coffee”, “birthday gift”. Separate them with commas; a phrase between commas stays whole. Telegram messages are filed by them, and the bot adds to them as it learns.',
 
   'tg.title': 'Recording from Telegram',
   'tg.subtitle': 'Write an expense as a message and it lands here.',
@@ -720,8 +725,6 @@ const en: Dict = {
   'mfc.save': 'Save',
   'mfc.saveAndNext': 'Save and add another',
   'mfc.saved': 'Saved',
-  'mfc.deleted': 'Deleted',
-  'mfc.confirmDelete': 'Delete this expense? This cannot be undone.',
   'mfc.needAmount': 'Enter an amount first',
   'mfc.needCategory': 'Pick a category',
   'mfc.clear': 'Clear',
@@ -771,13 +774,20 @@ const ru: Dict = {
   'common.edit': 'Изменить',
   'common.delete': 'Удалить',
   'common.cancel': 'Отмена',
+  'common.close': 'Закрыть',
   'common.save': 'Сохранить',
   'common.saving': 'Сохранение…',
   'common.none': '— Нет —',
   'common.optional': 'Необязательно',
   'common.viewAll': 'Все →',
+  'form.leaveQ': 'Закрыть без сохранения?',
+  'form.leave': 'Закрыть',
+  'form.stay': 'Продолжить',
   'toast.deleted': 'Удалено',
   'toast.deleteFail': 'Не удалось удалить',
+  'toast.undo': 'Вернуть',
+  'toast.undone': 'Возвращено',
+  'toast.undoFail': 'Не удалось вернуть',
   'toast.saveFail': 'Не удалось сохранить',
 
   // Statuses
@@ -910,7 +920,6 @@ const ru: Dict = {
   'txns.sumNet': 'Итого',
   'txns.clearFilters': 'Сбросить',
   'txns.export': 'Выгрузить CSV',
-  'txns.confirmDelete': 'Удалить операцию? Это действие необратимо.',
 
   // Projects page
   'projs.title': 'Проекты',
@@ -1092,7 +1101,6 @@ const ru: Dict = {
   'rec.added': 'График создан',
   'rec.updated': 'График обновлён',
   'rec.saveFail': 'Не удалось сохранить график',
-  'rec.confirmDelete': 'Удалить график? Уже внесённые платежи останутся в книге.',
   'rec.dueBanner': 'Наступил срок: {n} платеж(ей)',
   'rec.dueBannerHint': 'Ничего не попадёт в книгу, пока вы не внесёте платёж.',
   'rec.record': 'Внести',
@@ -1365,7 +1373,7 @@ const ru: Dict = {
   'mfc.tabTelegram': 'Телеграм',
 
   'mfc.keywords': 'Ключевые слова',
-  'mfc.keywordsHint': 'Что вы пишете, когда имеете в виду эту категорию — «такси», «кофе», «бензин». По ним раскладываются сообщения из Телеграма; бот дописывает их сам, когда учится.',
+  'mfc.keywordsHint': 'Что вы пишете, когда имеете в виду эту категорию: «такси», «кофе», «день рождения». Разделяйте запятыми: фраза между запятыми остаётся целой. По этим словам раскладываются сообщения из Телеграма, и бот дописывает их сам, когда учится.',
 
   'tg.title': 'Запись из Телеграма',
   'tg.subtitle': 'Пишете трату сообщением — она попадает сюда.',
@@ -1459,8 +1467,6 @@ const ru: Dict = {
   'mfc.save': 'Сохранить',
   'mfc.saveAndNext': 'Сохранить и добавить ещё',
   'mfc.saved': 'Сохранено',
-  'mfc.deleted': 'Удалено',
-  'mfc.confirmDelete': 'Удалить расход? Это действие необратимо.',
   'mfc.needAmount': 'Сначала введите сумму',
   'mfc.needCategory': 'Выберите категорию',
   'mfc.clear': 'Очистить',

@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { CURRENCIES, PAYMENT_METHODS, type Currency, type PaymentMethod } from '../finance/types'
+import { isCalendarDate } from '../finance/period'
+import { storedKeywords, typedKeywords } from './keywords'
 import { MFC_DEFAULT_METHOD } from './types'
 import { HEX_RE, MFC_CHIP_SLOTS, expandHex } from './palette'
 
 const str = (max: number) => z.string().trim().max(max, `Max ${max} characters`)
 const currencyEnum = z.enum([...CURRENCIES] as [Currency, ...Currency[]])
-const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+const dateStr = z.string().refine(isCalendarDate, 'Use a real date, YYYY-MM-DD')
 
 /**
  * One emoji, not a sentence. Counted in code points, so a flag or a family
@@ -45,7 +47,7 @@ export const MfcCategorySchema = z.object({
   nameRu:       str(60).default(''),
   icon,
   // Roomy: this is a list that grows every time the bot learns a word.
-  keywords:     str(600).default(''),
+  keywords:     str(1000).default('').transform((v) => storedKeywords(typedKeywords(v))),
   colorSlot:    colorSlot.default(0),
   color:        customColor.default(''),
   // Budgets are held in the base currency: a cap that moved with the dollar

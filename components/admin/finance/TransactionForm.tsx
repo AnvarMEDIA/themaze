@@ -8,7 +8,7 @@ import {
   CURRENCIES, EXPENSE_KINDS, PAYMENT_METHODS, TRANSACTION_TYPES,
   type FinanceClient, type FinanceProject, type FinanceTransaction,
 } from '@/lib/finance/types'
-import { suggestKind } from '@/lib/finance/expenseKind'
+import { isSure, suggestKind } from '@/lib/finance/expenseKind'
 import { useFinanceLang } from './lang'
 import { todayStudio } from '@/lib/finance/date'
 
@@ -18,6 +18,8 @@ const base = () => ({
   type: 'income', amount: '', currency: 'UZS', date: today(),
   projectId: '', clientId: '', method: 'bank', category: '', note: '',
   expenseKind: '', payee: '',
+  // What the category filled in by itself, to tell it from what was chosen.
+  autoKind: '', autoPayee: '',
 })
 
 export function TransactionForm({
@@ -31,7 +33,7 @@ export function TransactionForm({
   payees?: string[]
   onClose: () => void
   onSaved: () => void
-  onDelete?: () => void
+  onDelete?: () => void | Promise<void>
 }) {
   const { t, locale, tMethod, tKind } = useFinanceLang()
   const [f, setF] = useState(base())
@@ -45,6 +47,7 @@ export function TransactionForm({
           projectId: initial.projectId ?? '', clientId: initial.clientId ?? '', method: initial.method,
           category: initial.category, note: initial.note,
           expenseKind: initial.expenseKind ?? '', payee: initial.payee ?? '',
+          autoKind: '', autoPayee: '',
         }
       : base())
   }, [open, initial])
@@ -52,17 +55,18 @@ export function TransactionForm({
   const set = (k: keyof ReturnType<typeof base>) => (v: string) => setF((p) => ({ ...p, [k]: v }))
 
   /**
-   * Typing the category on a NEW expense fills in the kind and payee if they
-   * are still blank. A convenience, never an override: once either field has
-   * been touched, or on an existing row, the entry is left alone.
+   * Typing the category on a NEW expense fills in the kind and payee. A
+   * convenience, never an override: once either field has been touched, or on
+   * an existing row, the entry is left alone. It follows the typing, since
+   * "tax" is on the way to "taxi" and must not stay when the word is finished.
    */
   const onCategory = (v: string) => {
     setF((p) => {
       const next = { ...p, category: v }
-      if (initial || p.type !== 'expense' || p.expenseKind || p.payee) return next
+      if (initial || p.type !== 'expense' || p.expenseKind !== p.autoKind || p.payee !== p.autoPayee) return next
       const s = suggestKind({ category: v, note: p.note, payee: '' })
-      if (s.reason === 'none') return next
-      return { ...next, expenseKind: s.kind, payee: s.payee }
+      const [kind, payee] = isSure(s.reason) ? [s.kind, s.payee] : ['', '']
+      return { ...next, expenseKind: kind, payee, autoKind: kind, autoPayee: payee }
     })
   }
 
@@ -84,6 +88,7 @@ export function TransactionForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!(Number(f.amount) > 0)) { toast.error(t('mfc.needAmount')); return }
     setBusy(true)
     try {
       const payload = {
@@ -96,10 +101,10 @@ export function TransactionForm({
         method: f.method,
         category: f.category,
         note: f.note,
-        // Expense-only. Sent as undefined on income so a row that was flipped
-        // from expense to income doesn't keep a stale kind.
-        expenseKind: f.type === 'expense' && f.expenseKind ? f.expenseKind : undefined,
-        payee: f.type === 'expense' && f.payee.trim() ? f.payee.trim() : undefined,
+        // Expense-only, and sent even when empty: a field that is left out is
+        // a field left as it was, so clearing one never reached the ledger.
+        expenseKind: (f.type === 'expense' && f.expenseKind) || null,
+        payee: f.type === 'expense' ? f.payee.trim() : '',
       }
       const res = await fetch(
         initial ? `/api/finance/transactions/${initial.id}` : '/api/finance/transactions',

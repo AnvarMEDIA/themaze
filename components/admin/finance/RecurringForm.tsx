@@ -29,7 +29,7 @@ export function RecurringForm({
   clients: FinanceClient[]
   onClose: () => void
   onSaved: () => void
-  onDelete?: () => void
+  onDelete?: () => void | Promise<void>
 }) {
   const { t, tMethod } = useFinanceLang()
   const [f, setF] = useState(blank())
@@ -74,6 +74,7 @@ export function RecurringForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!(Number(f.amount) > 0)) { toast.error(t('mfc.needAmount')); return }
     if (f.endDate && f.endDate < f.startDate) { toast.error(t('rec.saveFail')); return }
     setBusy(true)
     try {

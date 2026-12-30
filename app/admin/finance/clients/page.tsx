@@ -7,10 +7,12 @@ import toast from 'react-hot-toast'
 import type { FinanceClient } from '@/lib/finance/types'
 import { ClientForm } from '@/components/admin/finance/ClientForm'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 
 export default function ClientsPage() {
   const router = useRouter()
   const { t } = useFinanceLang()
+  const undoToast = useUndoDelete()
   const [clients, setClients] = useState<FinanceClient[]>([])
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
@@ -33,7 +35,7 @@ export default function ClientsPage() {
     if (!window.confirm(t('clients.confirmDelete', { name: c.company || c.name }))) return
     const res = await fetch(`/api/finance/clients/${c.id}`, { method: 'DELETE' })
     if (res.status === 401) { router.push('/admin/finance/unlock'); return }
-    if (res.ok) { toast.success(t('toast.deleted')); setClients((x) => x.filter((r) => r.id !== c.id)) }
+    if (res.ok) { setClients((x) => x.filter((r) => r.id !== c.id)); await undoToast(res, load) }
     else toast.error(t('toast.deleteFail'))
   }
 

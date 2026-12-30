@@ -9,7 +9,9 @@ import type { Currency } from '@/lib/finance/types'
 import type { MfcCategory } from '@/lib/mfc/types'
 import { Modal } from '../Modal'
 import { Field, FormActions, Text, Area, NumberField } from '../fields'
+import { keywordList } from '@/lib/mfc/keywords'
 import { useFinanceLang } from '../lang'
+import { useUndoDelete } from '../useUndoDelete'
 
 /**
  * Add or edit a category.
@@ -33,6 +35,7 @@ export function CategoryForm({
   onSaved: () => void
 }) {
   const { t, locale } = useFinanceLang()
+  const undoToast = useUndoDelete()
   const [name, setName] = useState('')
   const [nameRu, setNameRu] = useState('')
   const [icon, setIcon] = useState<string>(ICON_CHOICES[0])
@@ -49,7 +52,7 @@ export function CategoryForm({
     setName(editing?.name ?? '')
     setNameRu(editing?.nameRu ?? '')
     setIcon(editing?.icon || ICON_CHOICES[0])
-    setKeywords(editing?.keywords ?? '')
+    setKeywords(keywordList(editing?.keywords).join(', '))
     setColorSlot(editing?.colorSlot ?? 0)
     setColor(editing?.color ?? '')
     setLimit(String(editing?.monthlyLimit ?? 0))
@@ -93,7 +96,7 @@ export function CategoryForm({
     try {
       const res = await fetch(`/api/finance/mfc/categories/${editing.id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error('delete failed')
-      toast.success(t('toast.deleted'))
+      await undoToast(res, onSaved)
       onSaved()
       onClose()
     } catch {
@@ -114,7 +117,12 @@ export function CategoryForm({
   const faint = custom && contrastOnSurface(color.trim()) < 3
 
   return (
-    <Modal open={open} onClose={onClose} title={editing ? t('mfc.editCategory') : t('mfc.newCategory')}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={editing ? t('mfc.editCategory') : t('mfc.newCategory')}
+      changed={icon !== (editing?.icon || ICON_CHOICES[0]) || colorSlot !== (editing?.colorSlot ?? 0) || color !== (editing?.color ?? '')}
+    >
       <form onSubmit={submit} className="space-y-4">
         {/* Live preview — the chip exactly as it will appear in the grid */}
         <div className="flex items-center gap-3 p-3 rounded-xl bg-[#111] border border-[#1E1E1E]">

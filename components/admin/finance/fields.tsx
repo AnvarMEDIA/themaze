@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useFinanceLang } from './lang'
 
 const inputCls =
@@ -103,16 +103,21 @@ export function FormActions({
   onCancel: () => void
   submitLabel?: string
   /** When provided, a Delete button appears on the left (used for editing). */
-  onDelete?: () => void
+  onDelete?: () => void | Promise<void>
 }) {
   const { t } = useFinanceLang()
+  const [deleting, setDeleting] = useState(false)
   return (
     <div className="flex items-center gap-2 pt-2">
       {onDelete && (
         <button
           type="button"
-          onClick={onDelete}
-          className="mr-auto px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors active:scale-[0.97]"
+          onClick={async () => {
+            setDeleting(true)
+            try { await onDelete() } finally { setDeleting(false) }
+          }}
+          disabled={busy || deleting}
+          className="mr-auto px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors active:scale-[0.97] disabled:opacity-60"
         >
           {t('common.delete')}
         </button>

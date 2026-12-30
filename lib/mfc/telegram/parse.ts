@@ -12,6 +12,7 @@
  */
 import { CURRENCY_META } from '../../finance/money'
 import type { Currency } from '../../finance/types'
+import { keywordList, norm } from '../keywords'
 import type { MfcCategory } from '../types'
 
 export interface ParsedExpense {
@@ -31,16 +32,6 @@ export type ParseFailure =
   /** Two or more numbers that could each be the price. */
   | { ok: false; reason: 'several'; amounts: number[] }
 export type ParseResult = { ok: true; value: ParsedExpense } | ParseFailure
-
-/** ё→е and one kind of apostrophe, so "Кафе" matches "кафе" and "so'm" "soʻm". */
-export function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/ё/g, 'е')
-    .replace(/[’ʻ`´]/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 /* ── currency ───────────────────────────────────────────────────────────── */
 
@@ -191,11 +182,6 @@ interface CategoryMatch {
 
 /** A word short enough to appear by accident: "и", "вне", "net". */
 const TOO_SHORT = 4
-
-/** Split a category's keywords field: commas, semicolons or plain spaces. */
-export function keywordList(raw: string | undefined): string[] {
-  return norm(raw ?? '').split(/[,;]+|\s+/).map((w) => w.trim()).filter(Boolean)
-}
 
 /**
  * Which category the words name.

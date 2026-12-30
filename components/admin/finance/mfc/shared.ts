@@ -51,6 +51,24 @@ export const activeCategories = (rows: MfcCategory[]): MfcCategory[] =>
   rows.filter((c) => !c.archived)
 
 /**
+ * The whole list with one category moved a step past its neighbour ON SCREEN,
+ * or null when there is nowhere to go. Archived ones hold their places in the
+ * list while hidden: a step past one of those changed nothing anyone could see.
+ */
+export function moveCategory(
+  all: MfcCategory[], id: string, dir: -1 | 1, isShown: (c: MfcCategory) => boolean,
+): MfcCategory[] | null {
+  const ordered = [...all].sort((a, b) => a.order - b.order)
+  const shown = ordered.filter(isShown)
+  const at = shown.findIndex((c) => c.id === id)
+  const neighbour = shown[at + dir]
+  if (at < 0 || !neighbour) return null
+  const rest = ordered.filter((c) => c.id !== id)
+  rest.splice(rest.indexOf(neighbour) + (dir > 0 ? 1 : 0), 0, shown[at])
+  return rest.map((c, order) => ({ ...c, order }))
+}
+
+/**
  * Where to send someone whose finance session has lapsed, and how to get them
  * back afterwards.
  *

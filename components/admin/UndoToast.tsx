@@ -5,6 +5,9 @@ import toast from 'react-hot-toast'
 interface UndoOptions {
   message:   string
   undoLabel?: string
+  /** What it says once the item is back, and when it could not be put back. */
+  doneLabel?: string
+  failLabel?: string
   /** Called when the user clicks Undo. Should restore the item. */
   onUndo:    () => Promise<void> | void
   /** How long the user has to undo, in ms. Default: 8000. */
@@ -19,7 +22,9 @@ interface UndoOptions {
  * after soft-delete operations where the backend keeps the row and can
  * restore it.
  */
-export function showUndoToast({ message, undoLabel = 'Undo', onUndo, duration = 8000 }: UndoOptions) {
+export function showUndoToast({
+  message, undoLabel = 'Undo', doneLabel = 'Restored', failLabel = 'Undo failed', onUndo, duration = 8000,
+}: UndoOptions) {
   const id = toast.custom(
     (t) => (
       <div
@@ -40,13 +45,14 @@ export function showUndoToast({ message, undoLabel = 'Undo', onUndo, duration = 
         <span style={{ fontSize: 14 }}>{message}</span>
         <button
           type="button"
+          className="transition-transform duration-150 ease-out active:scale-[0.97]"
           onClick={async () => {
             toast.dismiss(t.id)
             try {
               await onUndo()
-              toast.success('Restored')
+              toast.success(doneLabel)
             } catch {
-              toast.error('Undo failed')
+              toast.error(failLabel)
             }
           }}
           style={{

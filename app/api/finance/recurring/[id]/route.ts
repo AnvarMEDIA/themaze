@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { getRecurring, updateRecurring, deleteRecurring } from '@/lib/finance/data'
+import { brokenLink, getRecurring, updateRecurring } from '@/lib/finance/data'
+import { deleteWithUndo } from '@/lib/finance/trash'
 import { RecurringUpdateSchema, parsePatch } from '@/lib/finance/validation'
 
 export const dynamic = 'force-dynamic'
@@ -23,6 +24,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
   }
+  const before = await getRecurring(params.id)
+  if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  const broken = await brokenLink(parsed.data, before)
+  if (broken) return NextResponse.json({ error: `No such ${broken}` }, { status: 400 })
   const row = await updateRecurring(params.id, parsed.data)
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json(row)
@@ -31,7 +36,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const blocked = await requireFinance()
   if (blocked) return blocked
-  const ok = await deleteRecurring(params.id)
-  if (!ok) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ ok: true })
+  const undo = await deleteWithUndo('recurring', params.id)
+  if (!undo) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  return NextResponse.json({ ok: true, undo })
 }

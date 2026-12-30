@@ -32,56 +32,68 @@ export function payeeKey(name: string | undefined | null): string {
  * Matched against the category, note and payee together, in Russian, English
  * and Uzbek, because all three get typed in practice. Order matters: the
  * first kind whose words appear wins, so the specific rules come first.
+ *
+ * `stems` match from the beginning of a word, so that "аренд" finds "аренда"
+ * and "арендная". `words` match whole: a short one is part of too many others
+ * ("tax" of "taxi", "газ" of "газета"). Nothing matches from the middle of a
+ * word, or "магазин" would be a gas bill and "доклад" a salary.
  */
-const RULES: { kind: ExpenseKind; words: string[] }[] = [
-  { kind: 'payroll', words: [
-    'зарплат', 'зп', 'получк', 'аванс', 'оклад', 'премия', 'гонорар',
-    'salary', 'payroll', 'wage', 'advance', 'bonus',
+const RULES: { kind: ExpenseKind; stems: string[]; words?: string[] }[] = [
+  { kind: 'payroll', stems: [
+    'зарплат', 'получк', 'аванс', 'оклад', 'премия', 'гонорар',
+    'salary', 'payroll', 'advance', 'bonus',
     'maosh', 'oylik', 'ish haqi', 'avans',
-  ] },
-  { kind: 'contractor', words: [
+  ], words: ['зп', 'wage', 'wages'] },
+  { kind: 'contractor', stems: [
     'подрядчик', 'фриланс', 'аутсорс', 'субподряд', 'исполнител',
     'freelance', 'contractor', 'outsourc', 'subcontract',
   ] },
-  { kind: 'rent', words: ['аренд', 'ренда', 'rent', 'lease', 'ijara', 'ijaraga'] },
-  { kind: 'utilities', words: [
-    'интернет', 'вода', 'свет', 'электр', 'коммунал', 'связь', 'газ', 'отоплен',
+  { kind: 'rent', stems: ['аренд', 'субаренд', 'ренда', 'lease', 'ijara'], words: ['rent', 'rental'] },
+  { kind: 'utilities', stems: [
+    'интернет', 'электр', 'коммунал', 'связь', 'отоплен',
     'internet', 'water', 'electric', 'utilit', 'heating', 'phone bill',
-    'suv', 'kommunal', 'chiroq', 'gaz',
-  ] },
-  { kind: 'subscriptions', words: [
+    'kommunal', 'chiroq',
+  ], words: ['вода', 'воды', 'воду', 'свет', 'газ', 'suv', 'gaz'] },
+  { kind: 'subscriptions', stems: [
     'подписк', 'хостинг', 'домен', 'лиценз', 'облак',
-    'subscription', 'hosting', 'domain', 'licence', 'license', 'saas', 'cloud',
+    'subscription', 'hosting', 'domain', 'licence', 'license', 'cloud',
     'figma', 'adobe', 'notion', 'slack', 'dropbox', 'canva', 'framer', 'vercel',
     'github', 'openai', 'chatgpt', 'claude', 'google workspace', 'microsoft 365',
-    'spotify', 'zoom', 'linear', 'webflow', 'envato', 'shutterstock', 'freepik',
-  ] },
-  { kind: 'equipment', words: [
+    'spotify', 'webflow', 'envato', 'shutterstock', 'freepik',
+  ], words: ['saas', 'zoom', 'linear'] },
+  { kind: 'equipment', stems: [
     'техник', 'оборудован', 'ноутбук', 'монитор', 'мебель', 'принтер', 'компьютер',
     'equipment', 'hardware', 'laptop', 'macbook', 'monitor', 'furniture', 'printer',
     'texnika', 'jihoz',
   ] },
-  { kind: 'marketing', words: [
-    'реклам', 'маркетинг', 'таргет', 'продвижен', 'smm', 'блогер',
-    'marketing', 'advertis', 'ads', 'promo', 'campaign',
+  { kind: 'marketing', stems: [
+    'реклам', 'маркетинг', 'таргет', 'продвижен', 'блогер',
+    'marketing', 'advertis', 'promo', 'campaign',
     'reklama',
-  ] },
-  { kind: 'taxes', words: [
-    'налог', 'ндс', 'пошлин', 'пенсионн', 'страхов', 'штраф',
-    'tax', 'vat', 'duty', 'fine', 'insurance',
+  ], words: ['smm', 'ads'] },
+  { kind: 'taxes', stems: [
+    'налог', 'пошлин', 'пенсионн', 'страхов', 'штраф',
+    'insurance',
     'soliq',
-  ] },
-  { kind: 'travel', words: [
+  ], words: ['ндс', 'tax', 'taxes', 'vat', 'duty', 'fine', 'fines'] },
+  { kind: 'travel', stems: [
     'такси', 'командировк', 'билет', 'бензин', 'топлив', 'транспорт', 'парковк',
     'taxi', 'travel', 'flight', 'ticket', 'fuel', 'petrol', 'transport', 'parking',
     'taksi', 'benzin',
   ] },
-  { kind: 'office', words: [
-    'канцеляр', 'хозтовар', 'уборк', 'клининг', 'кофе', 'чай', 'продукт', 'обед',
+  { kind: 'office', stems: [
+    'канцеляр', 'хозтовар', 'уборк', 'клининг', 'кофе', 'продукт', 'обед',
     'office', 'stationery', 'cleaning', 'coffee', 'snack', 'lunch', 'supplies',
     'ofis', 'tozalash',
-  ] },
+  ], words: ['чай'] },
 ]
+
+/* No lookbehind: a Safari from before 2023 would refuse to run the page. */
+const EDGE = '[^\\p{L}\\d]'
+const MATCHERS = RULES.map(({ kind, stems, words = [] }) => ({
+  kind,
+  re: new RegExp(`(?:^|${EDGE})(?:${[...stems, ...words.map((w) => `${w}(?=$|${EDGE})`)].join('|')})`, 'u'),
+}))
 
 /** Looks like a person's name rather than a thing: 1–3 plain words, no digits. */
 export function looksLikeName(text: string): boolean {
@@ -126,8 +138,8 @@ export function suggestKind(
     }
   }
 
-  for (const rule of RULES) {
-    if (rule.words.some((w) => haystack.includes(w))) {
+  for (const rule of MATCHERS) {
+    if (rule.re.test(haystack)) {
       // A payroll keyword often sits next to the name ("Аванс Ислом").
       return {
         kind: rule.kind,
@@ -144,6 +156,14 @@ export function suggestKind(
 
   return { kind: 'other', payee: payee, reason: 'none' }
 }
+
+/**
+ * Whether a suggestion is good enough to be offered as the answer: ticked in
+ * the sorting list, filled in on the form. A single unknown word is as likely
+ * a haircut as a person, so "it looks like a name" is shown, but not chosen.
+ */
+export const isSure = (reason: KindSuggestion['reason']): boolean =>
+  reason === 'keyword' || reason === 'known-payee'
 
 /** Names already recorded as payees, for `suggestKind` to lean on. */
 export function knownPayees(txns: FinanceTransaction[]): Set<string> {

@@ -19,7 +19,7 @@ export type BankDay = { published: string; usd: number } | 'empty' | 'down'
 
 const ALL_KEYS = [
   'finance_settings', 'finance_clients', 'finance_projects', 'finance_transactions', 'finance_recurring',
-  'finance_cbu', 'finance_cbu_archive', 'mfc_categories', 'mfc_expenses', 'mfc_telegram',
+  'finance_cbu', 'finance_cbu_archive', 'finance_trash', 'mfc_categories', 'mfc_expenses', 'mfc_telegram',
 ]
 const EMPTY: Record<string, unknown> = { finance_settings: null, finance_cbu: null, finance_cbu_archive: {}, mfc_telegram: {} }
 

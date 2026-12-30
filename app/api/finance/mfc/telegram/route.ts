@@ -8,7 +8,7 @@ import {
   listCategories, listExpenses, createExpenses, deleteExpense,
   updateExpense, updateCategory,
 } from '@/lib/mfc/data'
-import { keywordList, parseExpenses, shiftDays, type ParseFailure, type ParsedExpense } from '@/lib/mfc/telegram/parse'
+import { parseExpenses, shiftDays, type ParseFailure, type ParsedExpense } from '@/lib/mfc/telegram/parse'
 import {
   getTgConfig, patchTgConfig, linkCodeValid, markHandled, todayIn, botToken, type MfcTelegramConfig,
 } from '@/lib/mfc/telegram/config'
@@ -16,6 +16,7 @@ import {
   answer, answerCallback, editMessage, confirmation, listConfirmation, helpText, notRecognised, skippedLines,
   dayReport, monthReport, categoriesList, ruDate, AnswerNotDelivered, type InlineButton,
 } from '@/lib/mfc/telegram/bot'
+import { keywordList, storedKeywords } from '@/lib/mfc/keywords'
 import { MFC_DEFAULT_METHOD } from '@/lib/mfc/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 
@@ -86,10 +87,9 @@ async function learnKeyword(category: MfcCategory, note: string): Promise<void> 
   const word = note.trim().toLowerCase()
   if (!word || /\s/.test(word) || word.length < 3 || word.length > 24) return
   if (!/^[\p{L}\d'-]+$/u.test(word) || !/\p{L}/u.test(word)) return
-  if (keywordList(category.keywords).includes(word)) return
-  await updateCategory(category.id, {
-    keywords: `${category.keywords ?? ''} ${word}`.trim(),
-  })
+  const known = keywordList(category.keywords)
+  if (known.includes(word)) return
+  await updateCategory(category.id, { keywords: storedKeywords([...known, word]) })
 }
 
 /* ── the webhook ────────────────────────────────────────────────────────── */

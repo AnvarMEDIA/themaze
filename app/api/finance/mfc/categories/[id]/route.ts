@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { updateCategory, deleteCategory } from '@/lib/mfc/data'
+import { deleteWithUndo } from '@/lib/finance/trash'
+import { updateCategory } from '@/lib/mfc/data'
 import { MfcCategoryUpdateSchema } from '@/lib/mfc/validation'
 import { parsePatch } from '@/lib/finance/validation'
 
@@ -30,7 +31,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const blocked = await requireFinance()
   if (blocked) return blocked
-  const ok = await deleteCategory(params.id)
-  if (!ok) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ ok: true })
+  const undo = await deleteWithUndo('mfcCategory', params.id)
+  if (!undo) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  return NextResponse.json({ ok: true, undo })
 }

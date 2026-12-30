@@ -141,7 +141,7 @@ test.describe('who can get at them', () => {
   const ROUTES = [
     ['GET', '/api/finance/backup'], ['GET', '/api/finance/backup?copy=x'], ['GET', '/api/finance/backup/copies'],
     ['POST', '/api/finance/backup/restore'], ['GET', '/api/finance/fx/review'], ['POST', '/api/finance/fx/review'],
-    ['GET', '/api/finance/fx/backfill'], ['POST', '/api/finance/fx/backfill'],
+    ['GET', '/api/finance/fx/backfill'], ['POST', '/api/finance/fx/backfill'], ['POST', '/api/finance/undo'],
   ] as const
 
   test('nothing opens without a session', async ({ request }) => {

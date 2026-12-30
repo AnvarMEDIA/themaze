@@ -24,6 +24,22 @@ const K_RECUR = 'finance_recurring'
 
 const now = () => new Date().toISOString()
 
+/**
+ * The first link that points at nothing, or null. `before` is the row being
+ * edited: a link it already had is not this edit's doing, and must not stop
+ * its note from being corrected.
+ */
+export async function brokenLink(
+  links: { projectId?: string | null; clientId?: string | null },
+  before: { projectId?: string | null; clientId?: string | null } = {},
+): Promise<'project' | 'client' | null> {
+  const missing = async (key: string, id: string | null | undefined, had: string | null | undefined) =>
+    !!id && id !== had && !(await readStoreStrict<{ id: string }[]>(key, [])).some((r) => r.id === id)
+  if (await missing(K_PROJECTS, links.projectId, before.projectId)) return 'project'
+  if (await missing(K_CLIENTS, links.clientId, before.clientId)) return 'client'
+  return null
+}
+
 /* ── Clients ─────────────────────────────────────────────────────────────── */
 
 export async function listClients(): Promise<FinanceClient[]> {
@@ -161,15 +177,21 @@ export async function getTransaction(id: string): Promise<FinanceTransaction | n
 
 export type TransactionInput = Omit<FinanceTransaction, 'id' | 'createdAt' | 'updatedAt'>
 
+/** Only spending has a kind and a payee, and one that is not set is not there. */
+function tidy({ expenseKind, payee, ...row }: FinanceTransaction): FinanceTransaction {
+  if (row.type !== 'expense') return row
+  return { ...row, ...(expenseKind && { expenseKind }), ...(payee && { payee }) }
+}
+
 export async function createTransaction(input: TransactionInput): Promise<FinanceTransaction> {
   const ts = now()
-  const txn: FinanceTransaction = {
+  const txn = tidy({
     ...input,
     amount: roundMoney(input.amount, input.currency),
     id: uuid(),
     createdAt: ts,
     updatedAt: ts,
-  }
+  })
   await updateStore<FinanceTransaction[]>(K_TXNS, [], (cur) => [...cur, txn])
   return txn
 }
@@ -182,7 +204,7 @@ export async function updateTransaction(
   await updateStore<FinanceTransaction[]>(K_TXNS, [], (cur) =>
     cur.map((t) => {
       if (t.id !== id) return t
-      const merged = { ...t, ...patch, updatedAt: now() }
+      const merged = tidy({ ...t, ...patch, updatedAt: now() })
       merged.amount = roundMoney(merged.amount, merged.currency)
       updated = merged
       return merged

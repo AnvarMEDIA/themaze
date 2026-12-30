@@ -13,6 +13,7 @@
  */
 import { readStore, updateStore, writeStore } from '../store'
 import { shiftDay, siteDay } from '../stats/time'
+import { isCalendarDate } from './period'
 import { CURRENCIES, type Currency } from './types'
 
 const CACHE_KEY = 'finance_cbu'
@@ -208,7 +209,7 @@ export async function getCbuRatesForDates(
   }
 
   const out = new Map<string, DatedRates | null>()
-  const queue = [...new Set(dates)].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && isRealDate(d))
+  const queue = [...new Set(dates)].filter(isCalendarDate)
   for (const d of dates) if (!queue.includes(d)) out.set(d, null)
   for (let i = 0; i < queue.length && Date.now() < deadline; i += AT_ONCE) {
     const batch = queue.slice(i, i + AT_ONCE)
@@ -222,12 +223,6 @@ export async function getCbuRatesForDates(
       .catch((err) => console.warn('[cbu] archive not kept:', err instanceof Error ? err.message : err))
   }
   return out
-}
-
-/** A calendar date that exists: 2026-02-31 has no rate, and never will. */
-function isRealDate(date: string): boolean {
-  const d = new Date(`${date}T00:00:00Z`)
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date
 }
 
 /** CBU rates as at one date. See getCbuRatesForDates. */

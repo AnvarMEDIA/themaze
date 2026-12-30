@@ -15,11 +15,12 @@ import {
   type RecurInterval,
   type ExpenseKind,
 } from './types'
+import { isCalendarDate } from './period'
 
 const str = (max: number) => z.string().trim().max(max, `Max ${max} characters`)
 
 const currencyEnum = z.enum([...CURRENCIES] as [Currency, ...Currency[]])
-const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+const dateStr = z.string().refine(isCalendarDate, 'Use a real date, YYYY-MM-DD')
 const dateOrEmpty = z.union([dateStr, z.literal('')]).default('')
 
 // Form selects submit '' for "none"; normalise '' | null | undefined → null.
@@ -33,6 +34,8 @@ const amount = z
   .finite()
   .min(0, 'Amount must be zero or more')
   .max(1e15, 'Amount too large')
+/** Money that moved. A project may be agreed for nothing; a payment of nothing is a slip. */
+const paidAmount = amount.refine((v) => v > 0, 'Amount must be more than zero')
 
 const emailOrEmpty = z
   .string()
@@ -76,11 +79,12 @@ export const TransactionSchema = z.object({
   kind:      z.literal('prepayment').optional(),
   recurringId: z.string().trim().max(64).optional(),
   // Expense taxonomy. Optional so income rows and older expenses stay valid.
-  expenseKind: z.enum([...EXPENSE_KINDS] as [ExpenseKind, ...ExpenseKind[]]).optional(),
+  // Null and '' clear what was there: a key left out of a PATCH changes nothing.
+  expenseKind: z.enum([...EXPENSE_KINDS] as [ExpenseKind, ...ExpenseKind[]]).nullish().transform((v) => v ?? undefined),
   payee:       str(120).optional(),
   projectId: nullableId,
   clientId:  nullableId,
-  amount,
+  amount:    paidAmount,
   currency:  currencyEnum,
   date:      dateStr,
   method:    z.enum([...PAYMENT_METHODS] as [PaymentMethod, ...PaymentMethod[]]).default('bank'),
@@ -96,7 +100,7 @@ export const TransactionUpdateSchema = TransactionSchema.partial()
 const recurringShape = z.object({
   title:     str(200).min(1, 'Title is required'),
   type:      z.enum([...TRANSACTION_TYPES] as [TransactionType, ...TransactionType[]]).default('income'),
-  amount:    amount.refine((v) => v > 0, 'Amount must be more than zero'),
+  amount:    paidAmount,
   currency:  currencyEnum,
   clientId:  nullableId,
   projectId: nullableId,

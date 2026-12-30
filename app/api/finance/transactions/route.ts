@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { listTransactions, createTransaction } from '@/lib/finance/data'
+import { brokenLink, listTransactions, createTransaction } from '@/lib/finance/data'
 import { TransactionSchema } from '@/lib/finance/validation'
 import { lockFor } from '@/lib/finance/fxLock'
 
@@ -19,6 +19,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
   }
+  const broken = await brokenLink(parsed.data)
+  if (broken) return NextResponse.json({ error: `No such ${broken}` }, { status: 400 })
   // Lock the day's rate onto the row now. What this money was worth today is
   // not a question we want re-answered by the market next year.
   const lock = await lockFor(parsed.data)

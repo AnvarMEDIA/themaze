@@ -167,7 +167,15 @@ function wholePrevious(period: Period): Period | null {
   }
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+/**
+ * A day that is on the calendar: 2026-02-31 is not, and neither is the year
+ * 0206 a date field turns out half-way through typing.
+ */
+export function isCalendarDate(v: string | null | undefined): v is string {
+  if (!v || !/^20\d{2}-\d{2}-\d{2}$/.test(v)) return false
+  const d = new Date(`${v}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+}
 
 /**
  * Build a period from request params. An explicit from/to wins and is treated
@@ -179,8 +187,8 @@ export function periodFromParams(
   params: { preset?: string | null; from?: string | null; to?: string | null },
   today: Date = studioNow(),
 ): Period {
-  const from = params.from && DATE_RE.test(params.from) ? params.from : ''
-  const to = params.to && DATE_RE.test(params.to) ? params.to : ''
+  const from = isCalendarDate(params.from) ? params.from : ''
+  const to = isCalendarDate(params.to) ? params.to : ''
   if (from || to) {
     // Tolerate a reversed range rather than returning nothing.
     const [a, b] = from && to && from > to ? [to, from] : [from, to]

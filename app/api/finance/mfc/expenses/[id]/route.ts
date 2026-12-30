@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
 import { lockFor, lockNeedsRefresh } from '@/lib/finance/fxLock'
-import { getExpense, updateExpense, deleteExpense, type ExpenseInput } from '@/lib/mfc/data'
+import { getExpense, listCategories, updateExpense, type ExpenseInput } from '@/lib/mfc/data'
+import { deleteWithUndo } from '@/lib/finance/trash'
 import { MfcExpenseUpdateSchema } from '@/lib/mfc/validation'
 import { parsePatch } from '@/lib/finance/validation'
 
@@ -31,6 +32,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   let patch: Partial<ExpenseInput> = parsed.data
+  const { categoryId } = patch
+  if (categoryId && categoryId !== before.categoryId && !(await listCategories()).some((c) => c.id === categoryId)) {
+    return NextResponse.json({ error: 'No such category' }, { status: 400 })
+  }
   if (lockNeedsRefresh(before, patch)) {
     const next = { currency: patch.currency ?? before.currency, date: patch.date ?? before.date }
     const lock = await lockFor(next)
@@ -47,7 +52,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const blocked = await requireFinance()
   if (blocked) return blocked
-  const ok = await deleteExpense(params.id)
-  if (!ok) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ ok: true })
+  const undo = await deleteWithUndo('mfcExpense', params.id)
+  if (!undo) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  return NextResponse.json({ ok: true, undo })
 }
