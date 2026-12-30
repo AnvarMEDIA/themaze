@@ -16,7 +16,7 @@
  * already uses for inquiry alerts.
  */
 import { randomBytes } from 'crypto'
-import { readStore, updateStore } from '../../store'
+import { readStore, readStoreStrict, updateStore } from '../../store'
 
 const STORE_KEY = 'mfc_telegram'
 
@@ -47,8 +47,9 @@ export interface MfcTelegramConfig {
 
 const DEFAULTS: MfcTelegramConfig = { timeZone: 'Asia/Tashkent', seen: [] }
 
-export async function getTgConfig(): Promise<MfcTelegramConfig> {
-  const stored = await readStore<Partial<MfcTelegramConfig>>(STORE_KEY, {})
+/** `strict` throws when the link could not be read, instead of answering "not linked". */
+export async function getTgConfig({ strict = false } = {}): Promise<MfcTelegramConfig> {
+  const stored = await (strict ? readStoreStrict : readStore)<Partial<MfcTelegramConfig>>(STORE_KEY, {})
   return { ...DEFAULTS, ...stored, seen: stored.seen ?? [] }
 }
 
@@ -92,19 +93,16 @@ export function linkExpiry(now: Date = new Date()): string {
 }
 
 /**
- * Record an update id, reporting whether it had already been handled.
- *
- * Telegram redelivers anything it did not get a 200 for, and a slow write on
- * the first attempt would otherwise file the same expense twice.
+ * Note that a message has been dealt with, so that a second delivery of it
+ * is not. Called once the work is DONE: noted beforehand, a message whose
+ * expense then failed to save would never be looked at again.
  */
-export async function markSeen(updateId: number): Promise<boolean> {
-  let already = false
-  await updateStore<Partial<MfcTelegramConfig>>(STORE_KEY, {}, (cur) => {
-    const seen = cur.seen ?? []
-    if (seen.includes(updateId)) { already = true; return cur }
-    return { ...cur, seen: [updateId, ...seen].slice(0, SEEN_LIMIT) }
-  })
-  return already
+export async function markHandled(updateId: number): Promise<void> {
+  await updateStore<Partial<MfcTelegramConfig>>(STORE_KEY, {}, (cur) => ({
+    ...cur,
+    seen: [updateId, ...(cur.seen ?? []).filter((id) => id !== updateId)].slice(0, SEEN_LIMIT),
+    lastMessageAt: new Date().toISOString(),
+  }))
 }
 
 /** Today's calendar date where the owner is, not where the server is. */

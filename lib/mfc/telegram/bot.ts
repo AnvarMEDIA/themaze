@@ -11,6 +11,7 @@ import { escapeHtml } from '../../notify'
 import type { Currency } from '../../finance/types'
 import type { MfcCategory, MfcExpense } from '../types'
 import { botToken } from './config'
+import type { ParseFailure } from './parse'
 
 /**
  * Overridable so the bot can be pointed at a stub — the outbound half of this
@@ -22,9 +23,15 @@ const TIMEOUT_MS = 6000
 
 export interface InlineButton { text: string; callback_data: string }
 
-async function call(method: string, body: Record<string, unknown>): Promise<boolean> {
+/**
+ * What became of a request. `refused`: Telegram answered, and will answer the
+ * same next time. `unreachable`: worth another try.
+ */
+type Outcome = 'sent' | 'refused' | 'unreachable'
+
+async function send(method: string, body: Record<string, unknown>): Promise<Outcome> {
   const token = botToken()
-  if (!token) return false
+  if (!token) return 'refused'
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
   try {
@@ -37,29 +44,45 @@ async function call(method: string, body: Record<string, unknown>): Promise<bool
     })
     if (!res.ok) {
       console.error(`[mfc-tg] ${method} failed —`, (await res.text().catch(() => '')).slice(0, 200))
-      return false
+      return res.status === 429 || res.status >= 500 ? 'unreachable' : 'refused'
     }
-    return true
+    return 'sent'
   } catch (err) {
     console.error(`[mfc-tg] ${method} failed —`, err instanceof Error ? err.message : 'unknown')
-    return false
+    return 'unreachable'
   } finally {
     clearTimeout(timer)
   }
 }
 
-export async function reply(
-  chatId: number,
-  html: string,
-  buttons?: InlineButton[][],
-): Promise<boolean> {
-  return call('sendMessage', {
-    chat_id: chatId,
-    text: html,
-    parse_mode: 'HTML',
-    disable_web_page_preview: true,
-    ...(buttons?.length ? { reply_markup: { inline_keyboard: buttons } } : {}),
-  })
+const call = async (method: string, body: Record<string, unknown>): Promise<boolean> =>
+  (await send(method, body)) === 'sent'
+
+const message = (chatId: number, html: string, buttons?: InlineButton[][]) => ({
+  chat_id: chatId,
+  text: html,
+  parse_mode: 'HTML',
+  disable_web_page_preview: true,
+  ...(buttons?.length ? { reply_markup: { inline_keyboard: buttons } } : {}),
+})
+
+export async function reply(chatId: number, html: string, buttons?: InlineButton[][]): Promise<boolean> {
+  return call('sendMessage', message(chatId, html, buttons))
+}
+
+/** The answer did not reach the chat, and may the next time. */
+export class AnswerNotDelivered extends Error {}
+
+/**
+ * An answer the person is waiting for. Throws when Telegram could not be
+ * reached, so that the message is delivered again and answered then: silence
+ * after "такси 25000" reads as "not recorded".
+ */
+export async function answer(chatId: number, html: string, buttons?: InlineButton[][]): Promise<void> {
+  const body = message(chatId, html, buttons)
+  let outcome = await send('sendMessage', body)
+  if (outcome === 'unreachable') outcome = await send('sendMessage', body)
+  if (outcome === 'unreachable') throw new AnswerNotDelivered('sendMessage')
 }
 
 /** Clears the spinner on a tapped button; the toast is optional. */
@@ -161,8 +184,11 @@ export function helpText(baseCurrency: Currency): string {
     '<code>вчера кафе 45 000 обед с Аброром</code>',
     '<code>20$ подписка</code>',
     '',
-    `Валюта по умолчанию — ${e(baseCurrency)}. Суффиксы: <code>к</code> — тысячи, <code>м</code> — миллионы.`,
-    'Дата: <code>вчера</code>, <code>позавчера</code>, <code>5.09</code>.',
+    'Несколько трат — каждую с новой строки или через запятую:',
+    '<code>такси 25000, обед 40000</code>',
+    '',
+    `Валюта по умолчанию — ${e(baseCurrency)}. <code>к</code> или <code>минг</code> — тысячи, <code>м</code> или <code>млн</code> — миллионы.`,
+    'Дата: <code>вчера</code>, <code>kecha</code>, <code>5.09</code>, <code>5 сентября</code>.',
     'Категория ищется по названию или по слову вроде «такси», «кофе», «бензин».',
     '',
     '<b>Команды</b>',
@@ -173,13 +199,54 @@ export function helpText(baseCurrency: Currency): string {
   ].join('\n')
 }
 
-export function notRecognised(reason: 'no-amount' | 'bad-amount' | 'empty'): string {
-  const why = reason === 'no-amount'
-    ? 'Не нашёл сумму.'
-    : reason === 'bad-amount'
-      ? 'Сумма не похожа на число.'
-      : 'Пустое сообщение.'
-  return `🤔 ${why}\nНапример: <code>такси 25000</code>\n/help — как ещё можно писать`
+/** Why a line was not recorded, and what to write instead. */
+export function whyNot(failure: ParseFailure, baseCurrency: Currency): string {
+  switch (failure.reason) {
+    case 'empty': return 'Пустое сообщение.'
+    case 'no-amount': return 'Не нашёл сумму.'
+    case 'bad-amount': return 'Сумма не похожа на число.'
+    case 'too-small':
+      return failure.amount > 0
+        ? `${e(money(failure.amount, baseCurrency))} — слишком мало для суммы. Если это тысячи, напишите ` +
+          `<code>${failure.amount}к</code>, если нет — <code>${failure.amount} сум</code>.`
+        : 'Сумма должна быть больше нуля.'
+    case 'several':
+      return `Не понял, где сумма: ${failure.amounts.map((a) => `<b>${e(a.toLocaleString('ru-RU'))}</b>`).join(' или ')}. ` +
+        'Если это разные траты, напишите каждую с новой строки. Если одна — оставьте одно число.'
+    case 'bad-date': return 'Такой даты нет в календаре.'
+    case 'future-date': return 'Этот день ещё не наступил. Записываю только то, что уже потрачено.'
+  }
+}
+
+export function notRecognised(failure: ParseFailure, baseCurrency: Currency): string {
+  return `🤔 <b>Не записал.</b> ${whyNot(failure, baseCurrency)}\n` +
+    'Например: <code>такси 25000</code>\n/help — как ещё можно писать'
+}
+
+const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s)
+
+/** The lines of a longer message that are NOT on the books. */
+export function skippedLines(
+  skipped: Array<{ text: string } & ParseFailure>,
+  baseCurrency: Currency,
+): string {
+  const lines = skipped.slice(0, 10).map((s) => `• «${e(clip(s.text, 60))}» — ${whyNot(s, baseCurrency)}`)
+  if (skipped.length > 10) lines.push(`…и ещё ${skipped.length - 10}`)
+  return ['⚠️ <b>Не записал:</b>', ...lines].join('\n')
+}
+
+/** One message for a long list, where a message each would be a flood. */
+export function listConfirmation(
+  rows: Array<{ row: MfcExpense; category?: MfcCategory }>,
+  today: string,
+): string {
+  const lines = rows.slice(0, 40).map(({ row, category }) =>
+    `• <b>${e(money(row.amount, row.currency))}</b> · ` +
+    (category ? `${e(category.icon)} ${e(category.nameRu?.trim() || category.name)}` : '<i>без категории</i>') +
+    (row.date !== today ? ` · ${e(ruDate(row.date))}` : '') +
+    (row.note ? ` · ${e(clip(row.note, 40))}` : ''))
+  if (rows.length > 40) lines.push(`…и ещё ${rows.length - 40}`)
+  return [`✅ <b>Записано трат: ${rows.length}</b>`, ...lines, '', 'Поправить можно в MFC.'].join('\n')
 }
 
 export function dayReport(

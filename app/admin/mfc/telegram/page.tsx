@@ -166,7 +166,7 @@ export default function MfcTelegramPage() {
       <section className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5">
         <h2 className="text-sm font-semibold text-white mb-3">{t('tg.howTitle')}</h2>
         <ul className="space-y-2 mb-4">
-          {['такси 25000', '25к продукты', 'вчера кафе 45 000 обед с Аброром', '20$ подписка'].map((ex) => (
+          {['такси 25000', '25к продукты', 'вчера кафе 45 000 обед с Аброром', '20$ подписка', 'такси 25000, обед 40000'].map((ex) => (
             <li key={ex} className="text-[13px] text-[#C8FF47] font-mono bg-[#111] rounded-lg px-3 py-2">{ex}</li>
           ))}
         </ul>
