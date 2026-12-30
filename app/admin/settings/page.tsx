@@ -23,9 +23,16 @@ export default function AdminSettingsPage() {
     setBacking(true)
     try {
       const res = await fetch('/api/backup', { cache: 'no-store' })
-      const data = await res.json().catch(() => ({})) as { ok?: boolean; url?: string; error?: string; reason?: string }
+      const data = await res.json().catch(() => ({})) as {
+        ok?: boolean; url?: string; error?: string; reason?: string; unread?: string[]; finance?: 'saved' | 'failed'
+      }
       if (!res.ok || data.ok === false) {
         toast.error(data.error ?? data.reason ?? 'Backup failed')
+        return
+      }
+      const missing = [...(data.unread ?? []), ...(data.finance === 'failed' ? ['finance'] : [])]
+      if (missing.length > 0) {
+        toast.error(`Backup saved without: ${missing.join(', ')}. Try again.`)
         return
       }
       toast.success(data.url ? 'Backup saved' : 'Backup complete')
@@ -286,6 +293,7 @@ export default function AdminSettingsPage() {
                 <p className="text-xs text-[#555] mt-1">
                   Runs daily at 03:17 UTC automatically. You can also trigger one now —
                   stored as <code className="font-mono text-[#C8FF47]">maze-backups/YYYY-MM-DD.json</code>.
+                  Finance and MFC go into a separate copy: see Finance → Settings.
                 </p>
               </div>
               <button

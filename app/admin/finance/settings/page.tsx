@@ -8,6 +8,7 @@ import { formatMoney } from '@/lib/finance/money'
 import { Field, Text, Select, NumberField } from '@/components/admin/finance/fields'
 import { useFinanceLang, LangToggle } from '@/components/admin/finance/lang'
 import { FxBackfill } from '@/components/admin/finance/FxBackfill'
+import { BackupCard } from '@/components/admin/finance/BackupCard'
 
 interface SettingsResponse {
   baseCurrency: Currency
@@ -30,6 +31,8 @@ export default function FinanceSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [savingS, setSavingS] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
+  /** Bumped by a restore: every card then starts again from the restored data. */
+  const [restored, setRestored] = useState(0)
 
   // Password change
   const [cur, setCur] = useState('')
@@ -248,19 +251,9 @@ export default function FinanceSettingsPage() {
       </form>
 
       {/* Historical rates — the fix for figures that used to move. */}
-      <FxBackfill />
-
+      <FxBackfill key={`open-${restored}`} />
       {/* Backup — so the books are never hostage to this deployment. */}
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
-        <h2 className="text-sm font-semibold text-white">{t('set.backup')}</h2>
-        <p className="text-[12px] text-[#555] mt-1 leading-relaxed">{t('set.backupBody')}</p>
-        <a
-          href="/api/finance/backup"
-          className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-lg bg-[#161616] border border-[#2A2A2A] text-white text-sm font-semibold hover:border-[#333] transition-colors active:scale-[0.97]"
-        >
-          {t('set.backupBtn')}
-        </a>
-      </div>
+      <BackupCard onRestored={() => { setRestored((n) => n + 1); load() }} />
     </div>
   )
 }

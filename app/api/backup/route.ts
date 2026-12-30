@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
 import { getAdminSession } from '@/lib/auth'
-import { readStore } from '@/lib/store'
+import { readStoreStrict } from '@/lib/store'
+import { saveFinanceCopy } from '@/lib/finance/backup'
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a)
@@ -23,6 +24,10 @@ export const maxDuration = 60
  * Produces `maze-backups/YYYY-MM-DD.json` in the same Vercel Blob the
  * live store uses; gracefully no-ops when BLOB_READ_WRITE_TOKEN is
  * missing (local dev).
+ *
+ * Finance and MFC go into a file of their own, and the answer says only
+ * whether it was made: this route opens to the admin password, and the books
+ * are behind a second one (see lib/finance/backup).
  */
 const KNOWN_KEYS = [
   'portfolio',
@@ -57,21 +62,28 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  // Snapshot every known store key into a single JSON bundle.
-  const snapshot: Record<string, unknown> = {
-    createdAt: new Date().toISOString(),
-    keys:      {},
-  }
-  for (const key of KNOWN_KEYS) {
+  const finance = saveFinanceCopy('nightly').then(
+    () => 'saved' as const,
+    (err) => {
+      console.error('[backup] finance copy failed', err)
+      return 'failed' as const
+    },
+  )
+
+  // Snapshot every known store key into a single JSON bundle. Read strictly:
+  // a key that could not be read is left out and named, never stored as the
+  // seed file or as empty, which on a restore would pass for the real thing.
+  const unread: string[] = []
+  const keys: Record<string, unknown> = {}
+  await Promise.all(KNOWN_KEYS.map(async (key) => {
     try {
-      snapshot.keys = {
-        ...(snapshot.keys as Record<string, unknown>),
-        [key]: await readStore(key, null),
-      }
+      keys[key] = await readStoreStrict(key, null)
     } catch (err) {
-      console.warn(`[backup] failed to read "${key}"`, err)
+      unread.push(key)
+      console.error(`[backup] failed to read "${key}"`, err)
     }
-  }
+  }))
+  const snapshot = { createdAt: new Date().toISOString(), keys, unread }
 
   try {
     const { put } = await import('@vercel/blob')
@@ -91,9 +103,9 @@ export async function GET(req: NextRequest) {
         contentType:     'application/json',
       },
     )
-    return NextResponse.json({ ok: true, url: blob.url, date: today })
+    return NextResponse.json({ ok: true, url: blob.url, date: today, unread, finance: await finance })
   } catch (err) {
     console.error('[backup] put failed', err)
-    return NextResponse.json({ ok: false, error: 'Backup upload failed' }, { status: 500 })
+    return NextResponse.json({ ok: false, error: 'Backup upload failed', finance: await finance }, { status: 500 })
   }
 }
