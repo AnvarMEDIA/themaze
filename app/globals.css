@@ -987,6 +987,13 @@ html.lenis, html.lenis body {
   to   { opacity: 1; transform: scale(1); }
 }
 
+/* On a phone messages stand above the MFC add bar, and at the top of the screen
+   while the entry sheet is open: its Save button is where they usually are. */
+@media (max-width: 639px) {
+  body:has(.mfc-add-bar) { --toast-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body:has(.mfc-sheet) { --toast-bottom: calc(100dvh - 4rem - env(safe-area-inset-top)); }
+}
+
 /* ─── MFC entry sheet ──────────────────────────────────────────────────────
    A phone gets a sheet that rises from the bottom edge it is anchored to;
    translateY(100%) is its own height, so the distance is right whatever the

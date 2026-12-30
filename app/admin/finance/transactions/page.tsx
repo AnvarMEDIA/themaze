@@ -21,6 +21,9 @@ import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/
 
 type Filter = 'all' | TransactionType
 
+/** Half a phone, or as wide as it needs up to a limit: a client's name can be a line long. */
+const FILTER = 'w-full min-w-0 sm:w-auto sm:max-w-[220px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors cursor-pointer'
+
 export default function TransactionsPage() {
   const router = useRouter()
   const { t, locale, tMethod, tKind } = useFinanceLang()
@@ -173,11 +176,11 @@ export default function TransactionsPage() {
   if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
-    <div className="px-6 py-8 max-w-[1400px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
       <div className="flex items-center justify-between gap-4 mb-6">
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-white tracking-tight">{t('txns.title')}</h1>
-          <p className="text-sm text-[#555] mt-0.5">{t('txns.subtitle')}</p>
+          <p className="text-sm text-[#8A8A8A] mt-0.5">{t('txns.subtitle')}</p>
         </div>
         <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
           <span className="text-base leading-none">+</span> {t('txns.record')}
@@ -188,7 +191,7 @@ export default function TransactionsPage() {
           disappears the moment there is nothing left to sort. */}
       {unsortedCount > 0 && (
         <div className="mb-4 rounded-xl border border-[#FFD447]/25 bg-[#FFD447]/[0.05] px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-[200px]">
             <p className="text-[13px] font-semibold text-[#FFD447]">{t('cls.banner', { n: unsortedCount })}</p>
             <p className="text-[12px] text-[#8a8272] mt-0.5">{t('cls.bannerHint')}</p>
           </div>
@@ -210,7 +213,7 @@ export default function TransactionsPage() {
                 key={k}
                 onClick={() => setFilter(k)}
                 className={`px-3 py-1.5 rounded-lg text-[13px] font-medium capitalize transition-colors ${
-                  filter === k ? 'bg-[#161616] text-white border border-[#2A2A2A]' : 'text-[#777] hover:text-white border border-transparent'
+                  filter === k ? 'bg-[#161616] text-white border border-[#2A2A2A]' : 'text-[#8A8A8A] hover:text-white border border-transparent'
                 }`}
               >
                 {filterLabel[k]}
@@ -220,18 +223,18 @@ export default function TransactionsPage() {
           <PeriodPicker value={period} onChange={setPeriod} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('txns.search')}
-            className="flex-1 min-w-[200px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+            className="col-span-2 sm:flex-1 sm:min-w-[200px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
           />
           <select
             value={clientId}
             onChange={(e) => setClientId(e.target.value)}
-            className="bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors cursor-pointer"
+            className={FILTER}
           >
             <option value="">{t('txns.filterClient')}</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.company || c.name}</option>)}
@@ -239,7 +242,7 @@ export default function TransactionsPage() {
           <select
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors cursor-pointer max-w-[220px]"
+            className={FILTER}
           >
             <option value="">{t('txns.filterProject')}</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
@@ -250,7 +253,7 @@ export default function TransactionsPage() {
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value)}
-              className="bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors cursor-pointer"
+              className={FILTER}
             >
               <option value="">{t('exp.filterKind')}</option>
               {EXPENSE_KINDS.map((k) => <option key={k} value={k}>{tKind(k)}</option>)}
@@ -261,7 +264,7 @@ export default function TransactionsPage() {
             <select
               value={payee}
               onChange={(e) => setPayee(e.target.value)}
-              className="bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors cursor-pointer max-w-[200px]"
+              className={FILTER}
             >
               <option value="">{t('exp.filterPayee')}</option>
               {payeeOptions.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
@@ -294,7 +297,7 @@ export default function TransactionsPage() {
           )}
           <DownloadLink
             href={`/api/finance/export?${exportQuery()}`}
-            className="ml-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
+            className="col-span-2 sm:ml-auto inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
           >
             {t('txns.export')}
           </DownloadLink>
@@ -304,7 +307,7 @@ export default function TransactionsPage() {
             "how much did this client pay us in Q2". */}
         {!loading && rows.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 rounded-lg bg-[#0D0D0D] border border-[#1E1E1E]">
-            <span className="text-[11px] text-[#555]">{t('txns.showing', { n: rows.length, total: txns.length })}</span>
+            <span className="text-[11px] text-[#8A8A8A]">{t('txns.showing', { n: rows.length, total: txns.length })}</span>
             <span className="text-[13px] tabular-nums text-[#8FC748]">
               {t('txns.sumIn')}: {formatMoney(totals.inc, settings.baseCurrency, { locale })}
             </span>
@@ -328,14 +331,14 @@ export default function TransactionsPage() {
           <div className="p-4 space-y-2">{[...Array(6)].map((_, i) => <div key={i} className="h-12 rounded bg-[#141414] animate-pulse" />)}</div>
         ) : rows.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-sm text-[#666] mb-3">{filtersActive ? t('txns.emptyFiltered', { f: filterLabel[filter] }) : t('txns.emptyAll')}</p>
+            <p className="text-sm text-[#8A8A8A] mb-3">{filtersActive ? t('txns.emptyFiltered', { f: filterLabel[filter] }) : t('txns.emptyAll')}</p>
             <button onClick={openNew} className="text-sm text-[#C8FF47] hover:underline">{t('txns.recordFirst')}</button>
           </div>
         ) : (
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-[#555] border-b border-[#1A1A1A]">
+              <tr className="text-left text-[11px] uppercase tracking-wide text-[#8A8A8A] border-b border-[#1A1A1A]">
                 <th className="font-medium px-3 sm:px-5 py-3 hidden sm:table-cell">{t('txns.colDate')}</th>
                 <th className="font-medium px-3 py-3">{t('txns.colCategory')}</th>
                 <th className="font-medium px-3 py-3 hidden md:table-cell">{t('txns.colProject')}</th>
@@ -361,11 +364,11 @@ export default function TransactionsPage() {
                           {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
                         </p>
                         {/* Date moves under the category on mobile (its own column is hidden). */}
-                        <p className="text-[11px] text-[#666] tabular-nums sm:hidden">{tx.date}</p>
+                        <p className="text-[11px] text-[#8A8A8A] tabular-nums sm:hidden">{tx.date}</p>
                         {/* A flag, never a verdict: an identical payment days
                             apart can be perfectly real. */}
                         {dupes.has(tx.id) && (
-                          <span className="inline-block mt-0.5 text-[10px] font-medium text-[#FFD447] bg-[#FFD447]/10 border border-[#FFD447]/25 rounded px-1.5 py-0.5">
+                          <span className="inline-block mt-0.5 text-[11px] font-medium text-[#FFD447] bg-[#FFD447]/10 border border-[#FFD447]/25 rounded px-1.5 py-0.5">
                             {t('dup.badge')}
                           </span>
                         )}
@@ -374,12 +377,12 @@ export default function TransactionsPage() {
                   </td>
                   <td className="px-3 py-3 text-[#888] hidden md:table-cell truncate max-w-[160px]">{tx.projectId ? projName.get(tx.projectId) ?? '—' : '—'}</td>
                   <td className="px-3 py-3 text-[#888] hidden lg:table-cell truncate max-w-[140px]">{tx.clientId ? cliName.get(tx.clientId) ?? '—' : '—'}</td>
-                  <td className="px-3 py-3 text-[#777] hidden sm:table-cell">{tMethod(tx.method)}</td>
+                  <td className="px-3 py-3 text-[#8A8A8A] hidden sm:table-cell">{tMethod(tx.method)}</td>
                   <td className="px-3 py-3 text-right tabular-nums font-medium whitespace-nowrap" style={{ color: tx.type === 'income' ? '#8FC748' : '#E27A5C' }}>
                     {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
                   </td>
                   <td className="px-3 sm:px-5 py-3 text-right whitespace-nowrap hidden sm:table-cell">
-                    <span className="transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100">
+                    <span className="transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
                       <button onClick={(e) => { e.stopPropagation(); openEdit(tx) }} className="text-xs text-[#888] hover:text-[#C8FF47] mr-3">{t('common.edit')}</button>
                       <button onClick={(e) => { e.stopPropagation(); del(tx) }} className="text-xs text-[#888] hover:text-red-400">{t('common.delete')}</button>
                     </span>

@@ -59,7 +59,7 @@ export function Forecast() {
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-white">{t('fc.title')}</h2>
-          <p className="text-[12px] text-[#555] mt-0.5">
+          <p className="text-[12px] text-[#8A8A8A] mt-0.5">
             {t('fc.subtitle', { n: data.months.length, currency: cur })}
           </p>
         </div>
@@ -83,11 +83,11 @@ export function Forecast() {
       {!hasAnything ? (
         <div className="py-10 text-center">
           <p className="text-white font-semibold mb-1 text-sm">{t('fc.empty')}</p>
-          <p className="text-[13px] text-[#666]">{t('fc.emptyHint')}</p>
+          <p className="text-[13px] text-[#8A8A8A]">{t('fc.emptyHint')}</p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-3 mb-5">
+          <div className="grid sm:grid-cols-3 gap-2 sm:gap-3 mb-5">
             <Summary label={t('fc.expectedIn')} value={compact(data.totals.expectedIn)} tone="#8FC748" />
             <Summary label={t('fc.expectedOut')} value={compact(data.totals.expectedOut)} tone="#E27A5C" />
             <Summary
@@ -97,9 +97,9 @@ export function Forecast() {
           </div>
 
           <div className={`overflow-x-auto transition-opacity ${data.months.length === months ? '' : 'opacity-50'}`}>
-            <table className="w-full text-[13px] min-w-[720px]">
+            <table className="w-full text-[13px] sm:min-w-[720px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-[#555] border-b border-[#1E1E1E]">
+                <tr className="text-left text-[11px] uppercase tracking-wider text-[#8A8A8A] border-b border-[#1E1E1E]">
                   <th className="py-3 pr-3 font-medium">{t('fc.month')}</th>
                   <th className="px-3 py-3 font-medium text-right">{t('fc.receivables')}</th>
                   <th className="px-3 py-3 font-medium text-right">{t('fc.overdue')}</th>
@@ -134,8 +134,8 @@ export function Forecast() {
           {/* Where the numbers come from. An estimate presented without its
               basis is indistinguishable from a measurement. */}
           <div className="mt-4 pt-4 border-t border-[#1A1A1A] space-y-1.5">
-            <p className="text-[11px] text-[#666] leading-relaxed">{t('fc.notBalance')}</p>
-            <p className="text-[11px] text-[#666] leading-relaxed">
+            <p className="text-[11px] text-[#8A8A8A] leading-relaxed">{t('fc.notBalance')}</p>
+            <p className="text-[11px] text-[#8A8A8A] leading-relaxed">
               {data.runRate.hasHistory
                 ? t('fc.runRate', { v: money(data.runRate.monthlyAverage), n: data.runRate.months })
                 : t('fc.noHistory')}
@@ -154,8 +154,9 @@ export function Forecast() {
 
 function Summary({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
-    <div className="rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] px-4 py-3">
-      <p className="text-[11px] text-[#666] mb-1">{label}</p>
+    // A line on a phone, where three columns are narrower than the amounts.
+    <div className="flex sm:block items-baseline justify-between gap-3 rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] px-4 py-3">
+      <p className="text-[11px] text-[#8A8A8A] sm:mb-1">{label}</p>
       <p className="text-[17px] font-bold tabular-nums leading-none" style={{ color: tone }}>{value}</p>
     </div>
   )
@@ -164,7 +165,7 @@ function Summary({ label, value, tone }: { label: string; value: string; tone: s
 /** A zero reads as a dash: an empty month should look empty, not like a total. */
 function Cell({ value, money, tone }: { value: number; money: (v: number) => string; tone: string }) {
   return (
-    <td className="px-3 py-3 text-right tabular-nums" style={{ color: value > 0 ? tone : '#444' }}>
+    <td className="px-3 py-3 text-right tabular-nums" style={{ color: value > 0 ? tone : '#8A8A8A' }}>
       {value > 0 ? money(value) : '—'}
     </td>
   )

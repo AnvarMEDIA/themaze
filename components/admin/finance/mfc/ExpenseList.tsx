@@ -66,7 +66,7 @@ export function ExpenseList({
     return (
       <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-14 text-center">
         <p className="text-white font-semibold mb-1">{emptyTitle}</p>
-        <p className="text-sm text-[#666]">{emptyHint}</p>
+        <p className="text-sm text-[#8A8A8A]">{emptyHint}</p>
       </div>
     )
   }
@@ -95,7 +95,7 @@ export function ExpenseList({
               stickyDays ? 'sticky top-[113px] lg:top-[57px] z-10' : ''
             } ${gi === 0 ? 'rounded-t-xl border-t-0' : ''}`}
           >
-            <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#6A6A6A]">
+            <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#8A8A8A]">
               {friendlyDate(g.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') })}
             </span>
             <span className="text-[11px] text-[#8A8A8A] tabular-nums">
@@ -140,8 +140,8 @@ export function ExpenseList({
                           puts it in the same place on every row, so the
                           column can be read straight down. */}
                       <p className="text-[11px] truncate">
-                        <span className="text-[#7C7C7C]">{t(`method.${e.method}`)}</span>
-                        {e.note && <span className="text-[#5F5F5F]"> · {e.note}</span>}
+                        <span className="text-[#8A8A8A]">{t(`method.${e.method}`)}</span>
+                        {e.note && <span className="text-[#8A8A8A]"> · {e.note}</span>}
                       </p>
                     </div>
 
@@ -151,7 +151,7 @@ export function ExpenseList({
                       </p>
                       {foreign && (
                         <p
-                          className="text-[10px] text-[#5A5A5A] tabular-nums"
+                          className="text-[11px] text-[#8A8A8A] tabular-nums"
                           title={locked
                             ? t('tf.fxLocked', { rate: e.fxRate ?? '—', date: e.fxDate ?? '—' })
                             : t('tf.fxFloating')}

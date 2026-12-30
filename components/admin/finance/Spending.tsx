@@ -37,10 +37,10 @@ export function Spending({ period }: { period: PeriodValue }) {
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-white">{t('exp.title')}</h2>
-          <p className="text-[12px] text-[#555] mt-0.5">{t('exp.subtitle', { currency: cur })}</p>
+          <p className="text-[12px] text-[#8A8A8A] mt-0.5">{t('exp.subtitle', { currency: cur })}</p>
         </div>
-        <div className="text-right">
-          <p className="text-[11px] text-[#666]">{t('exp.total')}</p>
+        <div className="sm:text-right">
+          <p className="text-[11px] text-[#8A8A8A]">{t('exp.total')}</p>
           <p className="text-[17px] font-bold text-[#E27A5C] tabular-nums leading-none">{compact(data.total)}</p>
         </div>
       </div>
@@ -54,7 +54,7 @@ export function Spending({ period }: { period: PeriodValue }) {
       {data.kinds.length === 0 ? (
         <div className="py-10 text-center">
           <p className="text-white font-semibold mb-1 text-sm">{t('exp.empty')}</p>
-          <p className="text-[13px] text-[#666]">{t('exp.emptyHint')}</p>
+          <p className="text-[13px] text-[#8A8A8A]">{t('exp.emptyHint')}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -76,16 +76,10 @@ export function Spending({ period }: { period: PeriodValue }) {
                       <span className={`text-[13px] truncate ${unsorted ? 'text-[#888]' : 'text-white'}`}>
                         {tKind(k.kind)}
                       </span>
-                      <span className="text-[11px] text-[#555] whitespace-nowrap">
-                        {t('exp.payments', { n: k.count })}
-                      </span>
                     </span>
                     <span className="flex items-center gap-3 flex-shrink-0">
-                      <span className="text-[11px] text-[#666] tabular-nums">
-                        {t('exp.share', { p: Math.round(k.share * 100) })}
-                      </span>
                       <span className="text-[13px] tabular-nums font-semibold text-white">{money(k.total)}</span>
-                      <span className={`text-[#555] text-xs transition-transform ${isOpen ? 'rotate-90' : ''}`} aria-hidden="true">›</span>
+                      <span className={`text-[#8A8A8A] text-xs transition-transform ${isOpen ? 'rotate-90' : ''}`} aria-hidden="true">›</span>
                     </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-[#1A1A1A] overflow-hidden">
@@ -94,19 +88,23 @@ export function Spending({ period }: { period: PeriodValue }) {
                       style={{ width: `${Math.max(k.share * 100, k.total > 0 ? 2 : 0)}%`, background: colour }}
                     />
                   </div>
+                  {/* Under the bar: beside the name they left it no room on a phone. */}
+                  <p className="mt-2 text-[11px] text-[#8A8A8A] tabular-nums">
+                    {t('exp.share', { p: Math.round(k.share * 100) })} · {t('exp.payments', { n: k.count })}
+                  </p>
                 </button>
 
                 {isOpen && (
                   <div className="px-4 pb-3 fin-fade">
                     {k.payees.length === 0 ? (
-                      <p className="text-[12px] text-[#555] pt-2">{t('exp.emptyHint')}</p>
+                      <p className="text-[12px] text-[#8A8A8A] pt-2">{t('exp.emptyHint')}</p>
                     ) : (
                       <div className="pt-1 border-t border-[#1A1A1A]">
                         {k.payees.map((p) => (
                           <div key={p.key} className="flex items-center justify-between gap-3 py-2 border-b border-[#151515] last:border-b-0">
                             <span className="min-w-0">
                               <span className="block text-[13px] text-white truncate">{p.name}</span>
-                              <span className="block text-[11px] text-[#666] tabular-nums">
+                              <span className="block text-[11px] text-[#8A8A8A] tabular-nums">
                                 {t('exp.payments', { n: p.count })} · {t('exp.lastPaid', { date: p.lastDate })}
                               </span>
                             </span>
@@ -115,7 +113,7 @@ export function Spending({ period }: { period: PeriodValue }) {
                               {/* Straight from a total to the rows behind it. */}
                               <Link
                                 href={`/admin/finance/transactions?kind=${encodeURIComponent(k.kind)}&payee=${encodeURIComponent(p.key)}`}
-                                className="text-[11px] text-[#666] hover:text-[#C8FF47] transition-colors whitespace-nowrap"
+                                className="text-[11px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors whitespace-nowrap"
                               >
                                 {t('exp.viewRows')}
                               </Link>

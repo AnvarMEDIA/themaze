@@ -112,7 +112,7 @@ export default function MfcDashboard() {
       <div className="flex items-start justify-between gap-4 mb-5">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mfc.title')}</h1>
-          <p className="text-sm text-[#555] mt-1">{t('mfc.subtitle', { currency: cur })}</p>
+          <p className="text-sm text-[#8A8A8A] mt-1">{t('mfc.subtitle', { currency: cur })}</p>
         </div>
         <AddButton onClick={() => setAdding(true)} />
       </div>
@@ -148,11 +148,11 @@ export default function MfcDashboard() {
 
       {/* The one number this screen is opened for. */}
       <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 sm:p-6 mb-4">
-        <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] mb-2">
+        <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-2">
           {t('mfc.spentIn')}
         </p>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p className="text-[38px] sm:text-[46px] leading-none font-bold text-white">
+          <p className="text-[clamp(28px,9.4vw,46px)] leading-none font-bold text-white">
             {money(sum.total)}
           </p>
           {sum.previous ? (
@@ -168,7 +168,7 @@ export default function MfcDashboard() {
           ) : null}
         </div>
         {sum.previous && (
-          <p className="text-[11px] text-[#5A5A5A] mt-2">
+          <p className="text-[11px] text-[#8A8A8A] mt-2">
             {prevLabel}: {money(sum.previous.total)}
           </p>
         )}
@@ -191,7 +191,7 @@ export default function MfcDashboard() {
       {sum.count === 0 ? (
         <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-16 text-center">
           <p className="text-white font-semibold mb-1">{t('mfc.emptyPeriod')}</p>
-          <p className="text-sm text-[#666]">{t('mfc.emptyPeriodHint')}</p>
+          <p className="text-sm text-[#8A8A8A]">{t('mfc.emptyPeriodHint')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -230,8 +230,8 @@ export default function MfcDashboard() {
         </div>
       )}
 
-      <p className="text-[11px] text-[#4A4A4A] leading-relaxed mt-6 max-w-[640px]">
-        <span className="text-[#666]">{t('mfc.aboutTitle')}.</span> {t('mfc.aboutBody')}
+      <p className="text-[11px] text-[#8A8A8A] leading-relaxed mt-6 max-w-[640px]">
+        <span className="text-[#8A8A8A]">{t('mfc.aboutTitle')}.</span> {t('mfc.aboutBody')}
       </p>
 
       {/* What a column of the trend chart was made of. */}
@@ -261,9 +261,9 @@ export default function MfcDashboard() {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div>
-      <p className="text-[11px] text-[#666] mb-1">{label}</p>
+      <p className="text-[11px] text-[#8A8A8A] mb-1">{label}</p>
       <p className="text-[17px] font-semibold text-white tabular-nums leading-none">{value}</p>
-      {hint && <p className="text-[10px] text-[#4F4F4F] mt-1.5 leading-snug">{hint}</p>}
+      {hint && <p className="text-[11px] text-[#8A8A8A] mt-1.5 leading-snug">{hint}</p>}
     </div>
   )
 }

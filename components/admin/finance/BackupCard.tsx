@@ -116,7 +116,7 @@ export function BackupCard({ onRestored }: { onRestored: () => void }) {
   return (
     <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
       <h2 className="text-sm font-semibold text-white">{t('set.backup')}</h2>
-      <p className="text-[12px] text-[#777] mt-1 leading-relaxed">{t('set.backupBody')}</p>
+      <p className="text-[12px] text-[#8A8A8A] mt-1 leading-relaxed">{t('set.backupBody')}</p>
 
       {listed && (
         <p className={`text-[13px] mt-3 ${!listed.lastNightly || old ? 'text-[#FFD447]' : 'text-[#8FC748]'}`}>

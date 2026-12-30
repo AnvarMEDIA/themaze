@@ -35,14 +35,14 @@ export function Budgets({
       <div className="flex items-baseline justify-between gap-3 mb-1">
         <h2 className="text-sm font-semibold text-white">{t('mfc.budgets')}</h2>
       </div>
-      <p className="text-[11px] text-[#5A5A5A] leading-snug mb-4">
+      <p className="text-[11px] text-[#8A8A8A] leading-snug mb-4">
         {t('mfc.budgetsHint', { month: monthLabel })}
       </p>
 
       {budgets.length === 0 ? (
         <div className="py-6 text-center">
-          <p className="text-[13px] text-[#777] mb-1">{t('mfc.noBudgets')}</p>
-          <p className="text-[11px] text-[#555]">{t('mfc.noBudgetsHint')}</p>
+          <p className="text-[13px] text-[#8A8A8A] mb-1">{t('mfc.noBudgets')}</p>
+          <p className="text-[11px] text-[#8A8A8A]">{t('mfc.noBudgetsHint')}</p>
         </div>
       ) : (
         <ul className="space-y-3.5">
@@ -76,8 +76,8 @@ export function Budgets({
                   />
                 </div>
                 <div className="flex items-baseline justify-between mt-1">
-                  <span className="text-[10px] text-[#5A5A5A] tabular-nums">{money(b.spent)}</span>
-                  <span className="text-[10px] text-[#5A5A5A] tabular-nums">{money(b.limit)}</span>
+                  <span className="text-[11px] text-[#8A8A8A] tabular-nums">{money(b.spent)}</span>
+                  <span className="text-[11px] text-[#8A8A8A] tabular-nums">{money(b.limit)}</span>
                 </div>
               </li>
             )

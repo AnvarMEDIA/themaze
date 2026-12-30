@@ -58,7 +58,7 @@ export function ExpenseTable({
     return (
       <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-14 text-center">
         <p className="text-white font-semibold mb-1">{emptyTitle}</p>
-        <p className="text-sm text-[#666]">{emptyHint}</p>
+        <p className="text-sm text-[#8A8A8A]">{emptyHint}</p>
       </div>
     )
   }
@@ -69,7 +69,7 @@ export function ExpenseTable({
     <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E]">
       <table className="w-full text-[13px] border-collapse">
         <thead>
-          <tr className="text-left text-[11px] uppercase tracking-wide text-[#555]">
+          <tr className="text-left text-[11px] uppercase tracking-wide text-[#8A8A8A]">
             {/* Sticky on the cells rather than the row — the row-level version
                 is ignored by parts of Safari, and a header that scrolls away
                 takes the meaning of the columns with it.
@@ -97,7 +97,7 @@ export function ExpenseTable({
               <th
                 scope="colgroup"
                 colSpan={3}
-                className="text-left font-semibold px-5 py-2 text-[11px] tracking-[0.08em] uppercase text-[#6A6A6A]"
+                className="text-left font-semibold px-5 py-2 text-[11px] tracking-[0.08em] uppercase text-[#8A8A8A]"
               >
                 {friendlyDate(g.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') })}
               </th>
@@ -140,7 +140,7 @@ export function ExpenseTable({
 
                   <td className="px-3 py-3 text-[#8A8A8A] whitespace-nowrap">{t(`method.${e.method}`)}</td>
 
-                  <td className="px-3 py-3 text-[#6F6F6F]">
+                  <td className="px-3 py-3 text-[#8A8A8A]">
                     <span className="block truncate max-w-[280px]">{e.note || '—'}</span>
                   </td>
 
@@ -150,7 +150,7 @@ export function ExpenseTable({
                     </span>
                     {foreign && (
                       <span
-                        className="block text-[11px] text-[#5A5A5A] tabular-nums"
+                        className="block text-[11px] text-[#8A8A8A] tabular-nums"
                         title={locked
                           ? t('tf.fxLocked', { rate: e.fxRate ?? '—', date: e.fxDate ?? '—' })
                           : t('tf.fxFloating')}

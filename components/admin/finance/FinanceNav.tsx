@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { send } from './access'
 import { useFinanceLang, LangToggle } from './lang'
+import { TabStrip } from './TabStrip'
 
 const TABS = [
   { href: '/admin/finance',              key: 'nav.dashboard' },
@@ -30,9 +30,6 @@ export function FinanceNav() {
   // The unlock screen renders without the nav (user isn't in yet).
   if (pathname.startsWith('/admin/finance/unlock')) return null
 
-  const isActive = (href: string) =>
-    href === '/admin/finance' ? pathname === href : pathname.startsWith(href)
-
   const lock = async () => {
     setLocking(true)
     const res = await send('/api/finance/lock', { method: 'POST' })
@@ -46,31 +43,18 @@ export function FinanceNav() {
   return (
     <div className="sticky top-14 lg:top-0 z-30 bg-[#080808]/85 backdrop-blur border-b border-[#1A1A1A]">
       <div className="flex items-center gap-1 px-4 lg:px-6 h-14 max-w-[1400px] mx-auto">
-        <div className="flex items-center gap-2 mr-2 sm:mr-4 flex-shrink-0">
+        {/* Not on a phone: there every pixel is a tab's, and the menu says where you are. */}
+        <div className="hidden sm:flex items-center gap-2 mr-4 flex-shrink-0">
           <span className="w-6 h-6 flex items-center justify-center rounded-md bg-[#C8FF47]/12 text-[#C8FF47]">
             <IconVault size={14} />
           </span>
-          <span className="text-[13px] font-semibold text-white tracking-tight hidden sm:block">{t('nav.finance')}</span>
+          <span className="text-[13px] font-semibold text-white tracking-tight">{t('nav.finance')}</span>
         </div>
 
-        <nav className="flex items-center gap-0.5 overflow-x-auto scrollbar-none min-w-0 flex-1">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={`px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                isActive(tab.href)
-                  ? 'bg-[#C8FF47]/10 text-[#C8FF47]'
-                  : 'text-[#888] hover:text-white hover:bg-[#161616]'
-              }`}
-            >
-              {t(tab.key)}
-            </Link>
-          ))}
-        </nav>
+        <TabStrip tabs={TABS} />
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 flex-shrink-0 pl-1.5">
-          <LangToggle />
+          <LangToggle compact />
           <button
             onClick={lock}
             disabled={locking}
@@ -78,7 +62,8 @@ export function FinanceNav() {
             title={t('nav.lockTitle')}
           >
             <IconLock size={14} />
-            <span className="hidden sm:inline">{t('nav.lock')}</span>
+            {/* The word gives way to the tabs until all of them fit. */}
+            <span className="hidden min-[1360px]:inline">{t('nav.lock')}</span>
           </button>
         </div>
       </div>

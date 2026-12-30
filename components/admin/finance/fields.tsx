@@ -4,14 +4,14 @@ import { useState, type ReactNode } from 'react'
 import { useFinanceLang } from './lang'
 
 const inputCls =
-  'w-full bg-[#111] border border-[#252525] rounded-lg px-3.5 py-2.5 text-sm text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47] transition-colors'
+  'w-full bg-[#111] border border-[#252525] rounded-lg px-3.5 py-2.5 text-sm text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors'
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] block mb-1.5">{label}</span>
+      <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] block mb-1.5">{label}</span>
       {children}
-      {hint && <span className="text-[11px] text-[#555] mt-1 block">{hint}</span>}
+      {hint && <span className="text-[11px] text-[#8A8A8A] mt-1 block">{hint}</span>}
     </label>
   )
 }

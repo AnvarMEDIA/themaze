@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 import { useFinanceLang } from './lang'
+import { useDialogFocus } from './useDialogFocus'
 import { LeavePrompt, keepFocus, useLeaveGuard } from './leaveGuard'
 
 /**
@@ -27,6 +28,8 @@ export function Modal({
 }) {
   const { t } = useFinanceLang()
   const touched = useRef(false)
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialogFocus(open, dialog)
   useEffect(() => { touched.current = false }, [open])
   const isDirty = useCallback(() => touched.current || changed, [changed])
   const { asking, tryClose, stay } = useLeaveGuard(open, isDirty, onClose)
@@ -50,7 +53,9 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto p-4 sm:p-6"
+      ref={dialog}
+      tabIndex={-1}
+      className="outline-none fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -67,7 +72,7 @@ export function Modal({
           <h2 className="text-sm font-semibold text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center rounded-md text-[#777] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
+            className="w-7 h-7 flex items-center justify-center rounded-md text-[#8A8A8A] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
             aria-label={t('common.close')}
           >
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none">

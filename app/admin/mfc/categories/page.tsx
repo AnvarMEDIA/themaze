@@ -90,11 +90,8 @@ export default function MfcCategoriesPage() {
 
   return (
     <div className="px-4 sm:px-6 py-6 pb-16 max-w-[840px] mx-auto">
-      <div className="flex items-start justify-between gap-4 mb-2">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mfc.tabCats')}</h1>
-          <p className="text-sm text-[#555] mt-1">{t('mfc.orderHint')}</p>
-        </div>
+      <div className="flex items-center justify-between gap-4 mb-2">
+        <h1 className="min-w-0 text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mfc.tabCats')}</h1>
         <button
           type="button"
           onClick={() => { setEditing(null); setOpen(true) }}
@@ -103,8 +100,9 @@ export default function MfcCategoriesPage() {
           + {t('mfc.newCategory')}
         </button>
       </div>
+      <p className="text-sm text-[#8A8A8A] max-w-[60ch]">{t('mfc.orderHint')}</p>
 
-      <label className="inline-flex items-center gap-2 my-4 cursor-pointer select-none">
+      <label className="inline-flex items-center gap-2 py-2 my-2 cursor-pointer select-none">
         <input
           type="checkbox"
           checked={showArchived}
@@ -118,11 +116,11 @@ export default function MfcCategoriesPage() {
         {visible.map((c, i) => (
           <li
             key={c.id}
-            className={`flex items-center gap-3 px-3 sm:px-4 py-3 border-b border-[#141414] last:border-b-0 transition-colors ${
+            className={`flex items-center gap-2 sm:gap-3 pl-1 pr-3 sm:px-4 py-1.5 border-b border-[#141414] last:border-b-0 transition-colors ${
               c.archived ? 'opacity-50' : 'hover:bg-[#111]'
             }`}
           >
-            <div className="flex flex-col gap-0.5 shrink-0">
+            <div className="flex flex-col shrink-0">
               <ArrowBtn dir="up"   label={t('mfc.moveUp')}   onClick={() => move(c.id, -1)} disabled={saving || i === 0} />
               <ArrowBtn dir="down" label={t('mfc.moveDown')} onClick={() => move(c.id, 1)}  disabled={saving || i === visible.length - 1} />
             </div>
@@ -142,9 +140,9 @@ export default function MfcCategoriesPage() {
             >
               <p className="text-[13px] text-white truncate">
                 {catLabel(c, lang, c.name)}
-                {c.archived && <span className="ml-2 text-[10px] text-[#777]">· {t('mfc.archived')}</span>}
+                {c.archived && <span className="ml-2 text-[11px] text-[#8A8A8A]">· {t('mfc.archived')}</span>}
               </p>
-              <p className="text-[11px] text-[#666] truncate">
+              <p className="text-[11px] text-[#8A8A8A] truncate">
                 {t('mfc.catCount', { n: counts.get(c.id) ?? 0 })}
                 {c.monthlyLimit > 0 && ` · ${formatMoney(c.monthlyLimit, base, { locale })}/${t('mfc.perMonthShort')}`}
               </p>
@@ -154,7 +152,7 @@ export default function MfcCategoriesPage() {
               type="button"
               onClick={() => toggleArchive(c)}
               title={c.archived ? t('mfc.unarchive') : t('mfc.archiveHint')}
-              className="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[#777] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-[0.97]"
+              className="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[#8A8A8A] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-[0.97]"
             >
               {c.archived ? t('mfc.unarchive') : t('mfc.archive')}
             </button>
@@ -187,7 +185,7 @@ function ArrowBtn({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="w-6 h-5 flex items-center justify-center rounded text-[#666] hover:text-[#C8FF47] hover:bg-[#1A1A1A] transition-colors active:scale-90 disabled:opacity-25 disabled:pointer-events-none"
+      className="w-11 h-8 flex items-center justify-center rounded-md text-[#8A8A8A] hover:text-[#C8FF47] hover:bg-[#1A1A1A] transition-colors active:scale-95 disabled:opacity-25 disabled:pointer-events-none"
     >
       <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <path

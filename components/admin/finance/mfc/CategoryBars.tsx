@@ -69,9 +69,9 @@ export function CategoryBars({
       <div className="px-5 pt-5 pb-4">
         <div className="flex items-baseline justify-between gap-3 mb-1">
           <h2 className="text-sm font-semibold text-white">{t('mfc.whereItGoes')}</h2>
-          <span className="text-[11px] text-[#5A5A5A] tabular-nums">{categories.length}</span>
+          <span className="text-[11px] text-[#8A8A8A] tabular-nums">{categories.length}</span>
         </div>
-        <p className="text-[11px] text-[#5A5A5A] leading-snug">{t('mfc.whereItGoesHint')}</p>
+        <p className="text-[11px] text-[#8A8A8A] leading-snug">{t('mfc.whereItGoesHint')}</p>
 
         {/* Composition strip */}
         <div className="mt-4 flex gap-[2px] h-3 rounded-full overflow-hidden" role="img"
@@ -99,7 +99,7 @@ export function CategoryBars({
           )}
         </div>
         {leadCount > 1 && (
-          <p className="text-[11px] text-[#777] mt-2.5">
+          <p className="text-[11px] text-[#8A8A8A] mt-2.5">
             {t('mfc.topShare', { n: leadCount, pct: pct(leadShare) })}
           </p>
         )}
@@ -143,7 +143,7 @@ export function CategoryBars({
                         style={{ width: `${Math.max((c.total / max) * 100, 1.5)}%`, background: tone(c) }}
                       />
                     </div>
-                    <span className="text-[11px] text-[#6A6A6A] tabular-nums shrink-0 w-20 text-right">
+                    <span className="text-[11px] text-[#8A8A8A] tabular-nums shrink-0 w-20 text-right">
                       {pct(c.share)} · {t('mfc.times', { n: c.count })}
                     </span>
                   </div>

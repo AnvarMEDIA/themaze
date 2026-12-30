@@ -197,7 +197,7 @@ export function TransactionForm({
                 onChange={(e) => set('payee')(e.target.value)}
                 maxLength={120}
                 placeholder={t('tf.payeePlaceholder')}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-3.5 py-2.5 text-sm text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+                className="w-full bg-[#111] border border-[#252525] rounded-lg px-3.5 py-2.5 text-sm text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
               />
               <datalist id="fin-payees">
                 {payees.map((p) => <option key={p} value={p} />)}

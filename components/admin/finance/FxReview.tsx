@@ -75,7 +75,7 @@ export function FxReview() {
   return (
     <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
       <h2 className="text-sm font-semibold text-white">{t('fx.review.title')}</h2>
-      <p className="text-[12px] text-[#777] mt-1 leading-relaxed">{t('fx.review.body')}</p>
+      <p className="text-[12px] text-[#8A8A8A] mt-1 leading-relaxed">{t('fx.review.body')}</p>
 
       <div aria-live="polite">
         {review && review.problems.length === 0 && (
@@ -93,7 +93,7 @@ export function FxReview() {
         <>
           <p className="text-[13px] font-semibold text-[#FFD447] mt-4">{t('fx.review.found', { n: review.problems.length })}</p>
           {review.problems.some((p) => p.reason === 'settings') && (
-            <p className="text-[12px] text-[#777] mt-1">{t('fx.review.manualHint')}</p>
+            <p className="text-[12px] text-[#8A8A8A] mt-1">{t('fx.review.manualHint')}</p>
           )}
           <ul className="mt-3 max-h-[420px] overflow-y-auto rounded-lg border border-[#1E1E1E] divide-y divide-[#1A1A1A]">
             {review.problems.map((p) => {
@@ -134,7 +134,7 @@ export function FxReview() {
               })}
             </p>
           )}
-          <p className="text-[12px] text-[#777] mt-1">{t('fx.review.copy')}</p>
+          <p className="text-[12px] text-[#8A8A8A] mt-1">{t('fx.review.copy')}</p>
         </>
       )}
 

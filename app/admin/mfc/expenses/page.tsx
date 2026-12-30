@@ -123,7 +123,7 @@ export default function MfcExpensesPage() {
       <div className="flex items-start justify-between gap-4 mb-5">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mfc.allExpenses')}</h1>
-          <p className="text-sm text-[#555] mt-1">
+          <p className="text-sm text-[#8A8A8A] mt-1">
             {t('mfc.showing', { n: filtered.length, total: data.expenses.length })} ·{' '}
             <span className="text-[#8FC748] tabular-nums">{formatMoney(total, cur, { locale })}</span>
           </p>
@@ -139,7 +139,7 @@ export default function MfcExpensesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('mfc.search')}
-            className="flex-1 min-w-[180px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+            className="flex-1 min-w-[180px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
           />
           <select
             value={category}

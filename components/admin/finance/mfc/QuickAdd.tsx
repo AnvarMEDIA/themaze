@@ -9,6 +9,7 @@ import { MFC_DEFAULT_METHOD } from '@/lib/mfc/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { send, unlockHref } from '../access'
 import { useFinanceLang } from '../lang'
+import { useDialogFocus } from '../useDialogFocus'
 import { LeavePrompt, keepFocus, useLeaveGuard } from '../leaveGuard'
 import { activeCategories, catLabel, friendlyDate, todayIso, yesterdayIso } from './shared'
 
@@ -59,7 +60,8 @@ export function QuickAdd({
   const [method, setMethod] = useState<PaymentMethod>(MFC_DEFAULT_METHOD)
   const [busy, setBusy] = useState(false)
   const [showDetail, setShowDetail] = useState(false)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialogFocus(open, dialog)
 
   const pickable = useMemo(() => activeCategories(categories), [categories])
   const decimals = CURRENCY_META[currency].decimals
@@ -160,21 +162,28 @@ export function QuickAdd({
   // the note doesn't also add a digit to the amount.
   useEffect(() => {
     if (!open) return
+    // Enter saves, unless Tab has brought the person to a button: then it
+    // presses that one. After a click it saves again, wherever focus stayed.
+    let tabbed = false
+    const onPointer = () => { tabbed = false }
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')
+      const typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)
+      if (e.key === 'Tab') { tabbed = true; return }
       if (e.key === 'Escape') { if (asking) stay(); else tryClose(); return }
       if (asking) return // Enter and the rest belong to the question
       if (typing) return
       if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault() }
       else if (e.key === '.' || e.key === ',') { press('.'); e.preventDefault() }
       else if (e.key === 'Backspace') { press('back'); e.preventDefault() }
-      else if (e.key === 'Enter') { save(false); e.preventDefault() }
+      else if (e.key === 'Enter' && !(tabbed && el?.tagName === 'BUTTON')) { save(false); e.preventDefault() }
     }
     document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
       document.body.style.overflow = ''
     }
   }, [open, asking, stay, tryClose, press, save])
@@ -186,7 +195,9 @@ export function QuickAdd({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-6"
+      ref={dialog}
+      tabIndex={-1}
+      className="outline-none fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={editing ? t('mfc.edit') : t('mfc.add')}
@@ -194,7 +205,6 @@ export function QuickAdd({
       <div className="fixed inset-0 bg-black/75 fin-fade" onMouseDown={keepFocus} onClick={tryClose} />
 
       <div
-        ref={panelRef}
         // A column, not one long scroll. The whole sheet used to scroll, and
         // with eighteen categories the grid alone filled a phone — the keypad,
         // Save and Delete all sat below the fold, so every entry began by
@@ -213,7 +223,7 @@ export function QuickAdd({
         <div className="px-5 pt-3 sm:pt-5 pb-4 border-b border-[#1A1A1A] shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] mb-1.5">
+              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-1.5">
                 {editing ? t('mfc.edit') : t('mfc.amount')}
               </p>
               <p
@@ -221,14 +231,14 @@ export function QuickAdd({
                 aria-live="polite"
               >
                 {digits || '0'}
-                <span className="text-[#3A3A3A] text-[20px] ml-2 align-middle">
+                <span className="text-[#8A8A8A] text-[20px] ml-2 align-middle">
                   {currency === 'UZS' ? (lang === 'ru' ? 'сум' : 'so’m') : CURRENCY_META[currency].symbol}
                 </span>
               </p>
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-[#777] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
+              className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-[#8A8A8A] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
               aria-label={t('common.cancel')}
             >
               <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
@@ -246,7 +256,7 @@ export function QuickAdd({
                 onClick={() => setCurrency(c)}
                 aria-pressed={currency === c}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide transition-colors active:scale-[0.97] ${
-                  currency === c ? 'bg-[#C8FF47]/12 text-[#C8FF47]' : 'text-[#666] hover:text-white'
+                  currency === c ? 'bg-[#C8FF47]/12 text-[#C8FF47]' : 'text-[#8A8A8A] hover:text-white'
                 }`}
               >
                 {c}
@@ -263,11 +273,11 @@ export function QuickAdd({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
 
         <div className="px-5 py-4 border-b border-[#1A1A1A]">
-          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] mb-3">
+          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-3">
             {t('mfc.category')}
           </p>
           {pickable.length === 0 ? (
-            <p className="text-[13px] text-[#666]">{t('mfc.pickCategory')}</p>
+            <p className="text-[13px] text-[#8A8A8A]">{t('mfc.pickCategory')}</p>
           ) : (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
               {pickable.map((c) => {
@@ -291,7 +301,7 @@ export function QuickAdd({
                     >
                       {c.icon}
                     </span>
-                    <span className={`text-[10px] leading-tight text-center line-clamp-2 ${on ? 'text-[#C8FF47]' : 'text-[#8A8A8A]'}`}>
+                    <span className={`text-[11px] leading-tight text-center line-clamp-2 ${on ? 'text-[#C8FF47]' : 'text-[#8A8A8A]'}`}>
                       {catLabel(c, lang, '—')}
                     </span>
                   </button>
@@ -314,7 +324,7 @@ export function QuickAdd({
                 onClick={() => setDate(d.key)}
                 aria-pressed={date === d.key}
                 className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors active:scale-[0.97] ${
-                  date === d.key ? 'bg-[#C8FF47]/12 text-[#C8FF47]' : 'text-[#777] hover:text-white hover:bg-[#161616]'
+                  date === d.key ? 'bg-[#C8FF47]/12 text-[#C8FF47]' : 'text-[#8A8A8A] hover:text-white hover:bg-[#161616]'
                 }`}
               >
                 {d.label}
@@ -325,7 +335,7 @@ export function QuickAdd({
               onClick={() => setShowDetail((v) => !v)}
               aria-expanded={showDetail}
               className={`ml-auto px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors active:scale-[0.97] ${
-                showDetail ? 'text-[#C8FF47]' : 'text-[#777] hover:text-white hover:bg-[#161616]'
+                showDetail ? 'text-[#C8FF47]' : 'text-[#8A8A8A] hover:text-white hover:bg-[#161616]'
               }`}
             >
               {date !== todayIso() && date !== yesterdayIso()
@@ -342,7 +352,7 @@ export function QuickAdd({
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={500}
                 placeholder={t('mfc.notePlaceholder')}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+                className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
               />
               <div className="flex items-center gap-2">
                 <input
@@ -400,7 +410,7 @@ export function QuickAdd({
             disabled={!ready || busy}
             className="w-full mt-3 h-12 rounded-xl bg-[#C8FF47] text-[#0A0A0A] text-[15px] font-bold
                        transition-colors duration-150 hover:bg-[#D6FF6E] active:scale-[0.98]
-                       disabled:bg-[#1A1A1A] disabled:text-[#4A4A4A] disabled:active:scale-100"
+                       disabled:bg-[#1A1A1A] disabled:text-[#8A8A8A] disabled:active:scale-100"
           >
             {busy
               ? t('common.saving')

@@ -20,8 +20,7 @@ export function Delta({
   label: string
   /**
    * What to say when the previous period was zero and a percentage would be a
-   * lie. The default speaks of revenue, which is right on the studio dashboard
-   * and wrong anywhere measuring something else.
+   * lie.
    */
   fromNothingKey?: string
 }) {

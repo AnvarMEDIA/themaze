@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { send } from '../access'
 import { useFinanceLang, LangToggle } from '../lang'
+import { TabStrip } from '../TabStrip'
 
 const TABS = [
   { href: '/admin/mfc',            key: 'mfc.tabDash' },
@@ -25,13 +25,9 @@ const TABS = [
  * says "lock" to do.
  */
 export function MfcNav() {
-  const pathname = usePathname()
   const router = useRouter()
   const { t } = useFinanceLang()
   const [locking, setLocking] = useState(false)
-
-  const isActive = (href: string) =>
-    href === '/admin/mfc' ? pathname === href : pathname.startsWith(href)
 
   const lock = async () => {
     setLocking(true)
@@ -61,24 +57,10 @@ export function MfcNav() {
           </span>
         </div>
 
-        <nav className="flex items-center gap-0.5 overflow-x-auto scrollbar-none min-w-0 flex-1">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={`px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                isActive(tab.href)
-                  ? 'bg-[#C8FF47]/10 text-[#C8FF47]'
-                  : 'text-[#888] hover:text-white hover:bg-[#161616]'
-              }`}
-            >
-              {t(tab.key)}
-            </Link>
-          ))}
-        </nav>
+        <TabStrip tabs={TABS} />
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 flex-shrink-0 pl-1.5">
-          <LangToggle />
+          <LangToggle compact />
           <button
             onClick={lock}
             disabled={locking}
@@ -114,27 +96,24 @@ function IconLock({ size = 16 }: { size?: number }) {
 }
 
 /**
- * The add button. Fixed bottom-right on a phone — where a thumb already is,
- * and clear of the browser chrome via the safe-area inset — and a normal
- * button in the page header on a desktop.
+ * The add button: across the bottom of a phone, where a thumb already is, and
+ * a normal button in the page header on a desktop. A bar rather than a round
+ * button over the list: that one stood on the amounts. `mfc-add-bar` lifts the
+ * messages above it (globals.css).
  */
 export function AddButton({ onClick }: { onClick: () => void }) {
   const { t } = useFinanceLang()
   return (
     <>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={t('mfc.add')}
-        className="sm:hidden fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40
-                   w-14 h-14 rounded-full bg-[#C8FF47] text-[#0A0A0A] shadow-lg shadow-black/40
-                   flex items-center justify-center transition-transform duration-150
-                   active:scale-[0.94] hover:bg-[#D6FF6E]"
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </button>
+      <div className="mfc-add-bar sm:hidden fixed inset-x-0 bottom-0 z-40 px-4 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#080808] from-75% to-transparent pointer-events-none">
+        <button
+          type="button"
+          onClick={onClick}
+          className="pointer-events-auto w-full h-12 rounded-xl bg-[#C8FF47] text-[#0A0A0A] text-[15px] font-bold transition-transform duration-150 ease-out active:scale-[0.98]"
+        >
+          + {t('mfc.add')}
+        </button>
+      </div>
 
       <button
         type="button"

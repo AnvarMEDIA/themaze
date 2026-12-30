@@ -142,7 +142,6 @@ const en: Dict = {
   'dash.convertedManual': 'converted at your set rates',
   'dash.unrated': 'No exchange rate for {list} — amounts in {list} are counted as zero. Set a rate in Settings.',
   'dash.revLast12': 'Revenue — last 12 months',
-  'dash.hoverHint': 'Hover a bar for detail',
   'dash.topClients': 'Top clients by revenue',
   'dash.unassignedClient': 'Unassigned',
   'dash.noIncome': 'No income recorded yet',
@@ -324,7 +323,7 @@ const en: Dict = {
   'dash.vsPrevQuarter': 'vs last quarter',
   'dash.vsPrevYear': 'vs last year',
   'dash.vsRange': 'vs {range}',
-  'dash.vsFromNothing': 'no revenue in the previous period',
+  'dash.vsFromNothing': 'it was 0 in the previous period',
   'dash.prevRange': '{from} – {to}',
 
   // Recurring
@@ -685,6 +684,7 @@ const en: Dict = {
   'mfc.topShare': 'Top {n} categories are {pct} of everything spent',
   'mfc.byDay': 'By day',
   'mfc.byMonth': 'By month',
+  'mfc.peak': 'the most',
   'mfc.tapDay': 'Tap a day',
   'mfc.tapMonth': 'Tap a month',
   'mfc.uncategorised': 'Uncategorised',
@@ -895,7 +895,6 @@ const ru: Dict = {
   'dash.convertedManual': 'по вашим курсам',
   'dash.unrated': 'Нет курса для {list} — суммы в {list} считаются нулём. Задайте курс в настройках.',
   'dash.revLast12': 'Выручка — последние 12 месяцев',
-  'dash.hoverHint': 'Наведите на столбец',
   'dash.topClients': 'Топ клиентов по выручке',
   'dash.unassignedClient': 'Без клиента',
   'dash.noIncome': 'Поступлений пока нет',
@@ -1077,7 +1076,7 @@ const ru: Dict = {
   'dash.vsPrevQuarter': 'к прошлому кварталу',
   'dash.vsPrevYear': 'к прошлому году',
   'dash.vsRange': 'к {range}',
-  'dash.vsFromNothing': 'в прошлом периоде выручки не было',
+  'dash.vsFromNothing': 'в прошлом периоде было 0',
   'dash.prevRange': '{from} – {to}',
 
   // Recurring
@@ -1438,6 +1437,7 @@ const ru: Dict = {
   'mfc.topShare': 'Топ-{n} категорий — это {pct} всех трат',
   'mfc.byDay': 'По дням',
   'mfc.byMonth': 'По месяцам',
+  'mfc.peak': 'больше всего',
   'mfc.tapDay': 'Нажмите на день',
   'mfc.tapMonth': 'Нажмите на месяц',
   'mfc.uncategorised': 'Без категории',

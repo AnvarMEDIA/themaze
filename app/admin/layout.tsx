@@ -50,6 +50,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
       <KeyboardShortcuts />
       <Toaster
         position="bottom-right"
+        containerStyle={{ bottom: 'var(--toast-bottom, 16px)' }}
         toastOptions={{
           style: {
             background: '#1A1A1A',

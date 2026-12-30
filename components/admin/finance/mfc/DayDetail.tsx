@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatMoney, txBase } from '@/lib/finance/money'
 import type { FinanceSettings } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { useFinanceLang } from '../lang'
+import { useDialogFocus } from '../useDialogFocus'
 import { useLoad } from '../useLoad'
 import { LoadError } from '../LoadError'
 import { ExpenseList } from './ExpenseList'
@@ -58,6 +59,9 @@ function Sheet({
   const { t, locale } = useFinanceLang()
   const [rows, setRows] = useState<MfcExpense[] | null>(null)
 
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialogFocus(true, dialog)
+
   const { from, to } = bucketRange(bucketKey, granularity)
   const { state, load } = useLoad<[MfcExpense[]]>([`/api/finance/mfc/expenses?from=${from}&to=${to}`], setRows)
 
@@ -80,7 +84,9 @@ function Sheet({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-6"
+      ref={dialog}
+      tabIndex={-1}
+      className="outline-none fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -95,21 +101,21 @@ function Sheet({
 
         <div className="flex items-start justify-between gap-3 px-5 pt-3 sm:pt-5 pb-4 border-b border-[#1A1A1A] shrink-0">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] mb-1.5">
+            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-1.5">
               {title}
             </p>
             <p className="text-[26px] leading-none font-bold text-white tabular-nums">
               {rows ? formatMoney(total, settings.baseCurrency, { locale }) : '…'}
             </p>
             {rows && (
-              <p className="text-[11px] text-[#5A5A5A] mt-1.5">
+              <p className="text-[11px] text-[#8A8A8A] mt-1.5">
                 {t('mfc.times', { n: rows.length })}
               </p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-[#777] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
+            className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-[#8A8A8A] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
             aria-label={t('common.cancel')}
           >
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none">

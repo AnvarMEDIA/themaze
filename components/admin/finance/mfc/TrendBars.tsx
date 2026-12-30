@@ -50,7 +50,8 @@ export function TrendBars({
 
   // Enough columns to be worth a tick every so often, not on every one.
   const tickEvery = Math.max(1, Math.ceil(buckets.length / 10))
-  const active = hover === null ? null : buckets[hover]
+  // Nothing under the pointer: the highest column, named, rather than a bare number.
+  const active = hover === null ? buckets.find((b) => b.total === max && max > 0) : buckets[hover]
 
   return (
     <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5">
@@ -63,7 +64,7 @@ export function TrendBars({
           {granularity === 'day' ? t('mfc.byDay') : t('mfc.byMonth')}
         </h2>
         {onSelect && (
-          <span className="text-[11px] text-[#5A5A5A]">
+          <span className="text-[11px] text-[#8A8A8A]">
             {granularity === 'day' ? t('mfc.tapDay') : t('mfc.tapMonth')}
           </span>
         )}
@@ -72,13 +73,13 @@ export function TrendBars({
       {/* The readout sits above the chart so a finger on a phone never covers
           the value it just asked for. */}
       <div className="h-9 flex items-baseline gap-2" aria-live="polite">
-        {active ? (
+        {active && (
           <>
             <span className="text-[17px] font-bold text-white tabular-nums">{money(active.total)}</span>
-            <span className="text-[12px] text-[#777]">{fullLabel(active.key)}</span>
+            <span className="text-[12px] text-[#8A8A8A]">
+              {fullLabel(active.key)}{hover === null && ` · ${t('mfc.peak')}`}
+            </span>
           </>
-        ) : (
-          <span className="text-[12px] text-[#4A4A4A]">{max > 0 ? money(max) : ''}</span>
         )}
       </div>
 
@@ -132,7 +133,7 @@ export function TrendBars({
       <div className="flex gap-[2px] mt-2">
         {buckets.map((b, i) => (
           <span key={b.key} className="flex-1 min-w-[3px] flex justify-center">
-            <span className="text-[9px] text-[#4A4A4A] tabular-nums whitespace-nowrap">
+            <span className="text-[11px] text-[#8A8A8A] tabular-nums whitespace-nowrap">
               {i % tickEvery === 0 ? label(b.key) : ''}
             </span>
           </span>

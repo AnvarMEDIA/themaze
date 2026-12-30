@@ -138,7 +138,7 @@ export function CategoryForm({
           </span>
           <div className="min-w-0">
             <p className="text-sm text-white truncate">{name || t('mfc.name')}</p>
-            <p className="text-[11px] text-[#666] truncate">
+            <p className="text-[11px] text-[#8A8A8A] truncate">
               {limitNum > 0 ? formatMoney(limitNum, baseCurrency, { locale }) : t('mfc.noBudgets')}
             </p>
           </div>
@@ -225,14 +225,14 @@ export function CategoryForm({
               maxLength={7}
               spellCheck={false}
               aria-label={t('mfc.colorCustom')}
-              className="w-[104px] bg-[#111] border border-[#252525] rounded-lg px-2.5 py-1.5 text-[12px] font-mono text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+              className="w-[104px] bg-[#111] border border-[#252525] rounded-lg px-2.5 py-1.5 text-[12px] font-mono text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
             />
 
             {custom && (
               <button
                 type="button"
                 onClick={() => setColor('')}
-                className="text-[12px] text-[#777] hover:text-white px-1.5 py-1 rounded transition-colors active:scale-[0.97]"
+                className="text-[12px] text-[#8A8A8A] hover:text-white px-1.5 py-1 rounded transition-colors active:scale-[0.97]"
               >
                 {t('mfc.colorReset')}
               </button>

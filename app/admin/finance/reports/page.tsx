@@ -8,6 +8,7 @@ import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/
 import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { Forecast } from '@/components/admin/finance/Forecast'
 import { Spending } from '@/components/admin/finance/Spending'
+import { Tile } from '@/components/admin/finance/Tile'
 import { useLoad } from '@/components/admin/finance/useLoad'
 import { LoadError } from '@/components/admin/finance/LoadError'
 import { DownloadLink } from '@/components/admin/finance/DownloadLink'
@@ -46,7 +47,7 @@ export default function ReportsPage() {
   if (state === 'failed') return <LoadError page onRetry={load} />
   if (state === 'loading' || !rep) {
     return (
-      <div className="px-6 py-8 max-w-[1400px] mx-auto">
+      <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
         <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
         <div className="h-72 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
       </div>
@@ -59,11 +60,11 @@ export default function ReportsPage() {
   const rows = rep.projects
 
   return (
-    <div className="px-6 py-8 max-w-[1400px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
       <div className="flex items-start justify-between gap-4 mb-5">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('rep.title')}</h1>
-          <p className="text-sm text-[#555] mt-1">{t('rep.subtitle', { currency: cur })}</p>
+          <p className="text-sm text-[#8A8A8A] mt-1">{t('rep.subtitle', { currency: cur })}</p>
         </div>
       </div>
 
@@ -89,7 +90,7 @@ export default function ReportsPage() {
       {/* Bottom line first — the number an accountant opens this page for.
           The "other income" tile appears only when there is any, so the row
           stays four across in the common case. */}
-      <div className={`grid grid-cols-2 gap-4 mb-6 ${rep.totals.otherIncome > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+      <div className={`grid grid-cols-2 gap-3 sm:gap-4 mb-6 ${rep.totals.otherIncome > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
         <Tile label={t('rep.totalReceived')} value={compact(rep.totals.received)} accent="#C8FF47" />
         {rep.totals.otherIncome > 0 && (
           <Tile
@@ -112,15 +113,15 @@ export default function ReportsPage() {
       {rows.length === 0 ? (
         <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-14 text-center">
           <p className="text-white font-semibold mb-1">{t('rep.empty')}</p>
-          <p className="text-sm text-[#666]">{t('rep.emptyHint')}</p>
+          <p className="text-sm text-[#8A8A8A]">{t('rep.emptyHint')}</p>
         </div>
       ) : (
         <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
           {/* The table scrolls inside its own box; the page never does. */}
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px] min-w-[720px]">
+            <table className="w-full text-[13px] sm:min-w-[720px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-[#555] border-b border-[#1E1E1E]">
+                <tr className="text-left text-[11px] uppercase tracking-wider text-[#8A8A8A] border-b border-[#1E1E1E]">
                   <th className="px-5 py-3 font-medium">{t('rep.project')}</th>
                   <th className="px-3 py-3 font-medium text-right">{t('rep.received')}</th>
                   <th className="px-3 py-3 font-medium text-right">{t('rep.directCost')}</th>
@@ -133,25 +134,25 @@ export default function ReportsPage() {
                 {rows.map((p) => (
                   <tr key={p.id} className="border-b border-[#151515] last:border-b-0 hover:bg-[#111] transition-colors">
                     <td className="px-5 py-3">
-                      <p className="text-white truncate max-w-[260px]">{p.title}</p>
-                      <p className="text-[11px] text-[#666] truncate max-w-[260px]">
+                      <p className="text-white truncate max-w-[150px] sm:max-w-[260px]">{p.title}</p>
+                      <p className="text-[11px] text-[#8A8A8A] truncate max-w-[150px] sm:max-w-[260px]">
                         {p.client || t('dash.unassignedClient')} · {tStatus(p.status)}
                       </p>
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums text-[#8FC748]">{money(p.received)}</td>
                     <td className="px-3 py-3 text-right tabular-nums text-[#E27A5C]">
-                      {p.directCost > 0 ? money(p.directCost) : <span className="text-[#444]">—</span>}
+                      {p.directCost > 0 ? money(p.directCost) : <span className="text-[#8A8A8A]">—</span>}
                     </td>
                     <td className={`px-3 py-3 text-right tabular-nums font-semibold ${p.profit >= 0 ? 'text-white' : 'text-[#E27A5C]'}`}>
                       {money(p.profit)}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums text-[#999]">
                       {p.margin === null
-                        ? <span className="text-[#444]">{t('rep.noMargin')}</span>
+                        ? <span className="text-[#8A8A8A]">{t('rep.noMargin')}</span>
                         : `${Math.round(p.margin * 100)}%`}
                     </td>
                     <td className="px-5 py-3 text-right tabular-nums text-[#FFD447]">
-                      {p.outstanding > 0 ? money(p.outstanding) : <span className="text-[#444]">—</span>}
+                      {p.outstanding > 0 ? money(p.outstanding) : <span className="text-[#8A8A8A]">—</span>}
                     </td>
                   </tr>
                 ))}
@@ -173,7 +174,7 @@ export default function ReportsPage() {
 
       {/* How the numbers are arrived at — an accountant will ask, and guessing
           at an overhead allocation would look authoritative and be wrong. */}
-      <p className="text-[11px] text-[#555] leading-relaxed mt-4 max-w-[760px]">{t('rep.basis')}</p>
+      <p className="text-[11px] text-[#8A8A8A] leading-relaxed mt-4 max-w-[760px]">{t('rep.basis')}</p>
 
       {/* Where the money went — same period as the profit table above. */}
       <div className="mt-8">
@@ -185,21 +186,6 @@ export default function ReportsPage() {
       <div className="mt-8">
         <Forecast />
       </div>
-    </div>
-  )
-}
-
-function Tile({ label, value, accent, hint }: { label: string; value: string; accent: string; hint?: string }) {
-  return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5">
-      <div className="flex items-center gap-2 mb-3">
-        <span className="w-1.5 h-1.5 rounded-full" style={{ background: accent }} />
-        <p className="text-[11px] text-[#666]">{label}</p>
-      </div>
-      <p className="text-[22px] font-bold text-white tabular-nums leading-none">{value}</p>
-      {/* Wraps rather than truncates: "matches the dashboard" is the reassurance
-          an accountant is looking for, and it lands at the end of the line. */}
-      {hint && <p className="text-[11px] text-[#555] mt-2 leading-snug">{hint}</p>}
     </div>
   )
 }

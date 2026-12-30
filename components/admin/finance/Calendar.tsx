@@ -100,7 +100,7 @@ export function Calendar({
       {/* Weekday header */}
       <div className="grid grid-cols-7 gap-1 mb-1">
         {WEEKDAY_KEYS.map((k) => (
-          <span key={k} className="text-[10px] uppercase tracking-wide text-[#4A4A4A] text-center py-1">
+          <span key={k} className="text-[11px] uppercase tracking-wide text-[#8A8A8A] text-center py-1">
             {t(k)}
           </span>
         ))}
@@ -134,7 +134,7 @@ export function Calendar({
             >
               <span className={`text-[11px] tabular-nums leading-none ${
                 isToday ? 'text-[#0A0A0A] bg-[#C8FF47] rounded px-1 py-0.5 font-bold self-start'
-                : cell.inMonth ? 'text-[#999]' : 'text-[#555]'
+                : cell.inMonth ? 'text-[#999]' : 'text-[#8A8A8A]'
               }`}>
                 {dayNum}
               </span>
@@ -176,7 +176,7 @@ export function Calendar({
       {/* Day detail */}
       <div className="mt-4">
         {!selected ? (
-          <p className="text-[12px] text-[#555]">{t('cal.selectHint')}</p>
+          <p className="text-[12px] text-[#8A8A8A]">{t('cal.selectHint')}</p>
         ) : (
           <DayPanel
             date={selected}
@@ -214,22 +214,22 @@ function DayPanel({
         <button
           type="button"
           onClick={onClose}
-          className="text-[11px] text-[#666] hover:text-white transition-colors"
+          className="text-[11px] text-[#8A8A8A] hover:text-white transition-colors"
         >
           {t('cal.close')}
         </button>
       </div>
 
-      {empty && <p className="text-[12px] text-[#555]">{t('cal.nothingDay')}</p>}
+      {empty && <p className="text-[12px] text-[#8A8A8A]">{t('cal.nothingDay')}</p>}
 
       {deadlines.length > 0 && (
         <div className="mb-3">
-          <p className="text-[10px] uppercase tracking-wide text-[#666] mb-1.5">{t('cal.deadlines')}</p>
+          <p className="text-[11px] uppercase tracking-wide text-[#8A8A8A] mb-1.5">{t('cal.deadlines')}</p>
           {deadlines.map((d) => (
             <div key={d.projectId} className="flex items-center gap-2 py-1">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FFD447] flex-shrink-0" />
               <span className="text-[12px] text-white truncate">{d.title}</span>
-              {d.client && <span className="text-[11px] text-[#666] truncate">{d.client}</span>}
+              {d.client && <span className="text-[11px] text-[#8A8A8A] truncate">{d.client}</span>}
               {d.outstanding > 0 && (
                 <span className="text-[11px] text-[#FFD447] tabular-nums ml-auto whitespace-nowrap">
                   {t('cal.owed', { v: formatMoney(d.outstanding, d.currency, { locale }) })}
@@ -242,7 +242,7 @@ function DayPanel({
 
       {scheduled.length > 0 && (
         <div className="mb-3">
-          <p className="text-[10px] uppercase tracking-wide text-[#666] mb-1.5">{t('cal.scheduled')}</p>
+          <p className="text-[11px] uppercase tracking-wide text-[#8A8A8A] mb-1.5">{t('cal.scheduled')}</p>
           {scheduled.map((s, i) => (
             <div key={`${s.recurringId}-${i}`} className="flex items-start gap-2 py-1">
               <span className="w-1.5 h-1.5 rounded-full bg-[#3E92C8] flex-shrink-0 mt-2" />
@@ -250,7 +250,7 @@ function DayPanel({
                 <span className="block text-[12px] text-white truncate">
                   {s.title}
                   {/* These are plans, not entries — say so, or the day looks paid. */}
-                  <span className="text-[11px] text-[#666] ml-1.5">{t('cal.notRecorded')}</span>
+                  <span className="text-[11px] text-[#8A8A8A] ml-1.5">{t('cal.notRecorded')}</span>
                 </span>
                 <Attribution projectId={s.projectId} clientId={s.clientId} names={names} />
               </span>
@@ -264,7 +264,7 @@ function DayPanel({
 
       {transactions.length > 0 && (
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-[#666] mb-1.5">{t('cal.transactions')}</p>
+          <p className="text-[11px] uppercase tracking-wide text-[#8A8A8A] mb-1.5">{t('cal.transactions')}</p>
           {transactions.map((tx) => (
             <div key={tx.id} className="flex items-start gap-2 py-1">
               <span
@@ -290,7 +290,7 @@ function DayPanel({
           ))}
           <Link
             href="/admin/finance/transactions"
-            className="inline-block mt-2 text-[11px] text-[#666] hover:text-[#C8FF47] transition-colors"
+            className="inline-block mt-2 text-[11px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors"
           >
             {t('cal.openLedger')}
           </Link>
@@ -318,7 +318,7 @@ function Attribution({
   const client = clientId ? names.clients[clientId] : ''
   const label = project || client
   if (!label) return null
-  return <span className="block text-[11px] text-[#777] truncate">{label}</span>
+  return <span className="block text-[11px] text-[#8A8A8A] truncate">{label}</span>
 }
 
 function NavButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {

@@ -64,7 +64,7 @@ export default function MfcTelegramPage() {
   return (
     <div className="px-4 sm:px-6 py-6 pb-16 max-w-[760px] mx-auto">
       <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('tg.title')}</h1>
-      <p className="text-sm text-[#555] mt-1 mb-6">{t('tg.subtitle')}</p>
+      <p className="text-sm text-[#8A8A8A] mt-1 mb-6">{t('tg.subtitle')}</p>
 
       {/* State, in one line, before any of the machinery. */}
       <div className={`rounded-xl border px-5 py-4 mb-4 flex items-start gap-3 ${
@@ -75,9 +75,9 @@ export default function MfcTelegramPage() {
           <p className="text-[13px] text-white font-medium">
             {ready ? t('tg.ready') : !st.hasToken ? t('tg.noToken') : !st.webhook.registered ? t('tg.notRegistered') : t('tg.notLinked')}
           </p>
-          {!st.hasToken && <p className="text-[12px] text-[#777] mt-1">{t('tg.noTokenHint')}</p>}
+          {!st.hasToken && <p className="text-[12px] text-[#8A8A8A] mt-1">{t('tg.noTokenHint')}</p>}
           {ready && st.lastMessageAt && (
-            <p className="text-[12px] text-[#777] mt-1">
+            <p className="text-[12px] text-[#8A8A8A] mt-1">
               {t('tg.lastMessage', { when: new Date(st.lastMessageAt).toLocaleString(locale) })}
             </p>
           )}
@@ -90,7 +90,7 @@ export default function MfcTelegramPage() {
       {/* Pairing */}
       <section className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 mb-4">
         <h2 className="text-sm font-semibold text-white mb-1">{t('tg.connectTitle')}</h2>
-        <p className="text-[12px] text-[#777] leading-relaxed mb-4">{t('tg.connectBody')}</p>
+        <p className="text-[12px] text-[#8A8A8A] leading-relaxed mb-4">{t('tg.connectBody')}</p>
 
         {st.pendingCode ? (
           <div className="rounded-lg border border-[#C8FF47]/30 bg-[#C8FF47]/[0.06] p-4 mb-4">
@@ -98,7 +98,7 @@ export default function MfcTelegramPage() {
             <p className="text-[22px] font-bold text-[#C8FF47] tabular-nums tracking-[0.2em] select-all">
               /link {st.pendingCode.code}
             </p>
-            <p className="text-[11px] text-[#777] mt-2">
+            <p className="text-[11px] text-[#8A8A8A] mt-2">
               {t('tg.codeExpires', { when: new Date(st.pendingCode.expiresAt).toLocaleTimeString(locale) })}
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function MfcTelegramPage() {
       {/* Which calendar "today" means */}
       <section className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 mb-4">
         <h2 className="text-sm font-semibold text-white mb-1">{t('tg.tzTitle')}</h2>
-        <p className="text-[12px] text-[#777] leading-relaxed mb-3">
+        <p className="text-[12px] text-[#8A8A8A] leading-relaxed mb-3">
           {t('tg.tzBody')} <span className="text-[#999]">{t('tg.tzToday', { date: st.todayThere })}</span>
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -168,8 +168,8 @@ export default function MfcTelegramPage() {
             <li key={ex} className="text-[13px] text-[#C8FF47] font-mono bg-[#111] rounded-lg px-3 py-2">{ex}</li>
           ))}
         </ul>
-        <p className="text-[12px] text-[#777] leading-relaxed">{t('tg.howBody')}</p>
-        <p className="text-[12px] text-[#777] leading-relaxed mt-2">{t('tg.learnBody')}</p>
+        <p className="text-[12px] text-[#8A8A8A] leading-relaxed">{t('tg.howBody')}</p>
+        <p className="text-[12px] text-[#8A8A8A] leading-relaxed mt-2">{t('tg.learnBody')}</p>
       </section>
     </div>
   )

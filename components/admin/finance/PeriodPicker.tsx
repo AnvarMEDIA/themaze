@@ -99,7 +99,7 @@ export function PeriodPicker({
             aria-label={t('dash.periodFrom')}
             className="bg-[#111] border border-[#252525] rounded-lg px-2.5 py-1.5 text-[12px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors"
           />
-          <span className="text-[#555] text-xs">–</span>
+          <span className="text-[#8A8A8A] text-xs">–</span>
           <input
             type="date"
             value={value.to}

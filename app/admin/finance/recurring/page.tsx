@@ -107,11 +107,11 @@ export default function RecurringPage() {
   if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
-    <div className="px-6 py-8 max-w-[1400px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
       <div className="flex items-start justify-between gap-4 mb-6">
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-white tracking-tight">{t('rec.title')}</h1>
-          <p className="text-sm text-[#555] mt-0.5">{t('rec.subtitle')}</p>
+          <p className="text-sm text-[#8A8A8A] mt-0.5">{t('rec.subtitle')}</p>
         </div>
         <button
           onClick={openNew}
@@ -135,7 +135,7 @@ export default function RecurringPage() {
       ) : rows.length === 0 ? (
         <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-14 text-center">
           <p className="text-white font-semibold mb-1">{t('rec.empty')}</p>
-          <p className="text-sm text-[#666]">{t('rec.emptyHint')}</p>
+          <p className="text-sm text-[#8A8A8A]">{t('rec.emptyHint')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -149,9 +149,9 @@ export default function RecurringPage() {
                   due.dates.length > 0 ? 'border-[#C8FF47]/30' : 'border-[#1E1E1E]'
                 }`}
               >
-                <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  <div className="min-w-0 flex-1 basis-[220px]">
+                    <div className="flex items-baseline gap-2">
                       <span
                         className="text-xs flex-shrink-0"
                         style={{ color: r.type === 'income' ? '#8FC748' : '#E27A5C' }}
@@ -161,26 +161,26 @@ export default function RecurringPage() {
                       </span>
                       <button
                         onClick={() => openEdit(r)}
-                        className="text-sm font-semibold text-white hover:text-[#C8FF47] transition-colors text-left truncate"
+                        className="min-w-0 text-sm font-semibold text-white hover:text-[#C8FF47] transition-colors text-left"
                       >
                         {r.title}
                       </button>
                       {!r.active && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#1A1A1A] text-[#777]">{t('rec.paused')}</span>
+                        <span className="flex-shrink-0 px-2 py-0.5 rounded text-[11px] font-medium bg-[#1A1A1A] text-[#8A8A8A]">{t('rec.paused')}</span>
                       )}
                       {ended && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#1A1A1A] text-[#777]">{t('rec.ended')}</span>
+                        <span className="flex-shrink-0 px-2 py-0.5 rounded text-[11px] font-medium bg-[#1A1A1A] text-[#8A8A8A]">{t('rec.ended')}</span>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#666] mt-1 truncate">
+                    <p className="text-[11px] text-[#8A8A8A] mt-1 truncate">
                       {intervalLabel[r.interval]}
+                      {!ended && ` · ${t('rec.nextDue', { date: r.nextDate })}`}
                       {r.clientId && ` · ${cliName.get(r.clientId) ?? ''}`}
                       {r.projectId && ` · ${projName.get(r.projectId) ?? ''}`}
-                      {!ended && ` · ${t('rec.nextDue', { date: r.nextDate })}`}
                     </p>
                   </div>
 
-                  <div className="text-right flex-shrink-0">
+                  <div className="mr-auto sm:mr-0 sm:text-right flex-shrink-0">
                     <p className={`text-sm font-semibold tabular-nums ${r.type === 'income' ? 'text-[#8FC748]' : 'text-[#E27A5C]'}`}>
                       {r.type === 'income' ? '+' : '−'}{formatMoney(r.amount, r.currency, { locale })}
                     </p>

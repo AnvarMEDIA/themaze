@@ -101,20 +101,20 @@ export function ClassifyExpenses({
 
   return (
     <Modal open={open} onClose={onClose} title={t('cls.title')}>
-      <p className="text-[12px] text-[#666] leading-relaxed mb-4">{t('cls.intro')}</p>
+      <p className="text-[12px] text-[#8A8A8A] leading-relaxed mb-4">{t('cls.intro')}</p>
 
       {state === 'failed' ? <LoadError onRetry={load} /> : state === 'loading' ? (
         <div className="space-y-2">
           {[...Array(4)].map((_, i) => <div key={i} className="h-14 rounded-lg bg-[#111] animate-pulse" />)}
         </div>
       ) : rows.length === 0 ? (
-        <p className="py-8 text-center text-sm text-[#555]">{t('cls.nothing')}</p>
+        <p className="py-8 text-center text-sm text-[#8A8A8A]">{t('cls.nothing')}</p>
       ) : (
         <>
           <div className="flex items-center gap-2 mb-2">
             <button type="button" onClick={() => setAll(true)} className="text-[11px] text-[#888] hover:text-white px-2 py-1 rounded border border-[#252525]">{t('cls.selectAll')}</button>
             <button type="button" onClick={() => setAll(false)} className="text-[11px] text-[#888] hover:text-white px-2 py-1 rounded border border-[#252525]">{t('cls.selectNone')}</button>
-            <span className="ml-auto text-[11px] text-[#555] tabular-nums">{selected.length} / {rows.length}</span>
+            <span className="ml-auto text-[11px] text-[#8A8A8A] tabular-nums">{selected.length} / {rows.length}</span>
           </div>
 
           <div className="max-h-[46vh] overflow-y-auto space-y-1.5 pr-1 -mr-1">
@@ -138,7 +138,7 @@ export function ClassifyExpenses({
                           {formatMoney(r.amount, r.currency, { locale })}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#666] tabular-nums">
+                      <p className="text-[11px] text-[#8A8A8A] tabular-nums">
                         {r.date} · {t(REASON_KEY[r.reason])}
                       </p>
 
@@ -155,7 +155,7 @@ export function ClassifyExpenses({
                           onChange={(e) => setChosen((s) => ({ ...s, [r.id]: { ...c, payee: e.target.value } }))}
                           placeholder={t('tf.payeePlaceholder')}
                           maxLength={120}
-                          className="bg-[#111] border border-[#252525] rounded-md px-2 py-1.5 text-[12px] text-[#EDEBE3] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#C8FF47]"
+                          className="bg-[#111] border border-[#252525] rounded-md px-2 py-1.5 text-[12px] text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47]"
                         />
                       </div>
                     </div>

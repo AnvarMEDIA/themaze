@@ -30,7 +30,7 @@ export function LoadError({
       </button>
     </div>
   )
-  return page ? <div className="px-4 sm:px-6 py-8 max-w-[1400px] mx-auto">{card}</div> : card
+  return page ? <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">{card}</div> : card
 }
 
 /** For a section's error.tsx: the screen itself broke, whatever the reason. */

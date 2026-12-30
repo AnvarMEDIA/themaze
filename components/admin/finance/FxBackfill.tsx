@@ -55,7 +55,7 @@ export function FxBackfill() {
   return (
     <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
       <h2 className="text-sm font-semibold text-white">{t('fx.title')}</h2>
-      <p className="text-[12px] text-[#555] mt-1 leading-relaxed">{t('fx.body')}</p>
+      <p className="text-[12px] text-[#8A8A8A] mt-1 leading-relaxed">{t('fx.body')}</p>
 
       {settled ? (
         <p className="text-[13px] text-[#8FC748] mt-4">{t('fx.allLocked')}</p>

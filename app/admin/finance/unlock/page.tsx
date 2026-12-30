@@ -107,14 +107,14 @@ export default function FinanceUnlockPage() {
             </svg>
           </div>
           <p className="text-lg font-bold text-[#EDEBE3] tracking-tight">{t('unlock.title')}</p>
-          <p className="text-[13px] text-[#5A5A5A] mt-1">
+          <p className="text-[13px] text-[#8A8A8A] mt-1">
             {setting ? t('unlock.subSet') : t('unlock.subEnter')}
           </p>
         </div>
 
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#5A5A5A] block mb-2">
+            <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8A8A] block mb-2">
               {setting ? t('unlock.newLabel') : t('unlock.enterLabel')}
             </label>
             <input
@@ -126,13 +126,13 @@ export default function FinanceUnlockPage() {
               placeholder={setting ? t('unlock.newPlaceholder') : t('unlock.enterPlaceholder')}
               value={pw}
               onChange={(e) => setPw(e.target.value)}
-              className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#5A5A5A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+              className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
             />
           </div>
 
           {setting && (
             <div>
-              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#5A5A5A] block mb-2">{t('unlock.confirm')}</label>
+              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8A8A] block mb-2">{t('unlock.confirm')}</label>
               <input
                 type="password"
                 required
@@ -140,14 +140,14 @@ export default function FinanceUnlockPage() {
                 placeholder={t('unlock.confirmPlaceholder')}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#5A5A5A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
               />
             </div>
           )}
 
           {setting && (
             <div className="pt-1">
-              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#5A5A5A] block mb-2">{t('unlock.adminPw')}</label>
+              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8A8A] block mb-2">{t('unlock.adminPw')}</label>
               <input
                 type="password"
                 required
@@ -155,9 +155,9 @@ export default function FinanceUnlockPage() {
                 placeholder={t('unlock.adminPwPlaceholder')}
                 value={adminPw}
                 onChange={(e) => setAdminPw(e.target.value)}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#5A5A5A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
               />
-              <p className="text-[11px] text-[#5A5A5A] mt-1.5">{t('unlock.adminPwHint')}</p>
+              <p className="text-[11px] text-[#8A8A8A] mt-1.5">{t('unlock.adminPwHint')}</p>
             </div>
           )}
 
@@ -171,12 +171,12 @@ export default function FinanceUnlockPage() {
         </form>
 
         {setting && (
-          <p className="text-[11px] text-[#4A4A4A] mt-4 text-center leading-relaxed">
+          <p className="text-[11px] text-[#8A8A8A] mt-4 text-center leading-relaxed">
             {t('unlock.note')}
           </p>
         )}
 
-        <a href="/admin" className="block text-center text-xs text-[#5A5A5A] hover:text-[#EDEBE3] transition-colors mt-6">
+        <a href="/admin" className="block text-center text-xs text-[#8A8A8A] hover:text-[#EDEBE3] transition-colors mt-6">
           {t('unlock.back')}
         </a>
       </div>

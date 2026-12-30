@@ -51,10 +51,10 @@ function CalendarTab() {
   if (!month) return <CalendarSkeleton />
 
   return (
-    <div className="px-6 py-8 max-w-[1400px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
       <div className="mb-6">
         <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('cal.title')}</h1>
-        <p className="text-sm text-[#555] mt-1">{t('cal.subtitle')}</p>
+        <p className="text-sm text-[#8A8A8A] mt-1">{t('cal.subtitle')}</p>
       </div>
 
       {state === 'failed' ? <LoadError onRetry={load} /> : (
@@ -71,7 +71,7 @@ function CalendarTab() {
 
 function CalendarSkeleton() {
   return (
-    <div className="px-6 py-8 max-w-[1400px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
       <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
       <div className="h-[560px] rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
     </div>

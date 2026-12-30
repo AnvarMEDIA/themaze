@@ -59,11 +59,11 @@ export default function ProjectsPage() {
   if (state === 'failed') return <LoadError page onRetry={load} />
 
   return (
-    <div className="px-6 py-8 max-w-[1400px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
       <div className="flex items-center justify-between gap-4 mb-6">
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-white tracking-tight">{t('projs.title')}</h1>
-          <p className="text-sm text-[#555] mt-0.5">{t('projs.subtitle')}</p>
+          <p className="text-sm text-[#8A8A8A] mt-0.5">{t('projs.subtitle')}</p>
         </div>
         <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
           <span className="text-base leading-none">+</span> {t('projs.add')}
@@ -75,7 +75,7 @@ export default function ProjectsPage() {
       ) : projects.length === 0 ? (
         <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] py-16 text-center">
           <p className="text-white font-semibold mb-1">{t('projs.emptyTitle')}</p>
-          <p className="text-sm text-[#666] mb-5">{t('projs.emptyBody')}</p>
+          <p className="text-sm text-[#8A8A8A] mb-5">{t('projs.emptyBody')}</p>
           <button onClick={openNew} className="px-4 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]">{t('projs.addFirst')}</button>
         </div>
       ) : (
@@ -91,20 +91,20 @@ export default function ProjectsPage() {
             const color = FIN_COLORS.status[p.status]
             return (
               <div key={p.id} className="group rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 hover:border-[#2A2A2A] transition-colors">
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
-                      <h3 className="text-[15px] font-semibold text-white truncate">{p.title}</h3>
+                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-3">
+                  <div className="min-w-0 flex-1 basis-[240px]">
+                    <div className="flex items-start gap-2.5 mb-1">
+                      <span className="w-2 h-2 mt-[7px] rounded-full flex-shrink-0" style={{ background: color }} />
+                      <h3 className="text-[15px] font-semibold text-white">{p.title}</h3>
                     </div>
-                    <p className="text-[12px] text-[#777]">
+                    <p className="text-[12px] text-[#8A8A8A]">
                       {p.clientId ? cliName.get(p.clientId) ?? t('projs.unknownClient') : t('projs.noClient')}
-                      {p.startDate && <span className="text-[#444]"> · {p.startDate}{p.endDate ? ` → ${p.endDate}` : ''}</span>}
+                      {p.startDate && <span className="text-[#8A8A8A]"> · {p.startDate}{p.endDate ? ` → ${p.endDate}` : ''}</span>}
                     </p>
                   </div>
-                  <div className="text-right flex-shrink-0">
+                  <div className="w-full sm:w-auto flex sm:block items-center justify-between gap-3 sm:text-right flex-shrink-0">
                     <p className="text-[15px] font-bold text-white tabular-nums">{formatMoney(p.amount, p.currency, { locale })}</p>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ color, background: `${color}1A` }}>{tStatus(p.status)}</span>
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ color, background: `${color}1A` }}>{tStatus(p.status)}</span>
                   </div>
                 </div>
 
@@ -115,16 +115,16 @@ export default function ProjectsPage() {
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-[11px] tabular-nums">
                       <div>
-                        <p className="text-[#555] mb-0.5">{t('projs.prepaid')}</p>
+                        <p className="text-[#8A8A8A] mb-0.5">{t('projs.prepaid')}</p>
                         <p className="text-[#bbb]">{prepay ? formatMoney(prepay.amount, prepay.currency, { locale }) : '—'}</p>
-                        {prepay && <p className="text-[#444] mt-0.5">{prepay.date}</p>}
+                        {prepay && <p className="text-[#8A8A8A] mt-0.5">{prepay.date}</p>}
                       </div>
                       <div>
-                        <p className="text-[#555] mb-0.5">{t('projs.received')}</p>
+                        <p className="text-[#8A8A8A] mb-0.5">{t('projs.received')}</p>
                         <p className="text-[#8FC748]">{formatMoney(paid, p.currency, { locale })}</p>
                       </div>
                       <div>
-                        <p className="text-[#555] mb-0.5">{t('projs.outstanding')}</p>
+                        <p className="text-[#8A8A8A] mb-0.5">{t('projs.outstanding')}</p>
                         {/* Nothing owed is not the same as paid: a lead and a
                             cancelled job owe nothing because nothing was agreed. */}
                         {outstanding > 0 ? (
@@ -132,7 +132,7 @@ export default function ProjectsPage() {
                         ) : paid > 0 && paid >= p.amount ? (
                           <p className="text-[#6FA02E]">{t('projs.paidInFull')}</p>
                         ) : (
-                          <p className="text-[#777]">{t(p.status === 'lead' ? 'projs.notAgreed' : 'projs.nothingOwed')}</p>
+                          <p className="text-[#8A8A8A]">{t(p.status === 'lead' ? 'projs.notAgreed' : 'projs.nothingOwed')}</p>
                         )}
                       </div>
                     </div>
@@ -144,9 +144,9 @@ export default function ProjectsPage() {
                   </>
                 )}
 
-                <div className="flex items-center gap-4 pt-3 mt-2 border-t border-[#161616] transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100">
-                  <button onClick={() => openEdit(p)} className="text-xs text-[#888] hover:text-[#C8FF47] py-0.5">{t('common.edit')}</button>
-                  <button onClick={() => del(p)} className="text-xs text-[#888] hover:text-red-400 py-0.5">{t('common.delete')}</button>
+                <div className="flex items-center gap-4 pt-1.5 -mb-1.5 mt-2 border-t border-[#161616] transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
+                  <button onClick={() => openEdit(p)} className="text-xs text-[#888] hover:text-[#C8FF47] py-2">{t('common.edit')}</button>
+                  <button onClick={() => del(p)} className="text-xs text-[#888] hover:text-red-400 py-2">{t('common.delete')}</button>
                 </div>
               </div>
             )

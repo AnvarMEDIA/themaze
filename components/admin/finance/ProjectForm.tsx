@@ -139,7 +139,7 @@ export function ProjectForm({
               <Field label={t('pf.prepaymentDate')}><Text value={f.prepaymentDate} onChange={set('prepaymentDate')} type="date" /></Field>
             </div>
             {Number(f.prepayment || 0) > 0 && Number(f.amount || 0) > 0 && (
-              <p className="text-[11px] text-[#666] mt-2 tabular-nums">
+              <p className="text-[11px] text-[#8A8A8A] mt-2 tabular-nums">
                 {t('pf.remainingAfter', { v: formatMoney(Math.max(0, Number(f.amount) - Number(f.prepayment)), f.currency as Currency, { locale }) })}
               </p>
             )}

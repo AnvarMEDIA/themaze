@@ -126,23 +126,23 @@ export default function FinanceSettingsPage() {
 
   if (state === 'failed') return <LoadError page onRetry={load} />
   if (state === 'loading') {
-    return <div className="px-4 sm:px-6 py-8 max-w-[720px] mx-auto"><div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" /></div>
+    return <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[720px] mx-auto"><div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" /></div>
   }
 
   const others = CURRENCIES.filter((c) => c !== base)
 
   return (
-    <div className="px-4 sm:px-6 py-8 max-w-[720px] mx-auto space-y-6">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[720px] mx-auto space-y-6">
       <div>
         <h1 className="text-xl font-bold text-white tracking-tight">{t('set.title')}</h1>
-        <p className="text-sm text-[#555] mt-0.5">{t('set.subtitle')}</p>
+        <p className="text-sm text-[#8A8A8A] mt-0.5">{t('set.subtitle')}</p>
       </div>
 
       {/* Language */}
       <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-sm font-semibold text-white">{t('set.language')}</h2>
-          <p className="text-[12px] text-[#555] mt-0.5">EN · RU</p>
+          <p className="text-[12px] text-[#8A8A8A] mt-0.5">EN · RU</p>
         </div>
         <LangToggle />
       </div>
@@ -158,7 +158,7 @@ export default function FinanceSettingsPage() {
         <div className="flex items-start justify-between gap-4 rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] p-4">
           <div className="min-w-0">
             <p className="text-sm font-medium text-white">{t('set.autoRates')}</p>
-            <p className="text-[12px] text-[#666] mt-0.5">{t('set.autoRatesHint')}</p>
+            <p className="text-[12px] text-[#8A8A8A] mt-0.5">{t('set.autoRatesHint')}</p>
           </div>
           <button
             type="button"
@@ -172,7 +172,7 @@ export default function FinanceSettingsPage() {
         </div>
 
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] mb-2">{t('set.rates')}</p>
+          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-2">{t('set.rates')}</p>
 
           {autoRates ? (
             <>
@@ -188,7 +188,7 @@ export default function FinanceSettingsPage() {
                 ))}
               </div>
               <div className="flex items-center justify-between gap-3 mt-3 flex-wrap">
-                <p className="text-[11px] text-[#666]">
+                <p className="text-[11px] text-[#8A8A8A]">
                   {source === 'cbu'
                     ? `${t('set.cbuSource')} · ${t('set.ratesUpdated', { date: fmtDate(updatedAt) })}`
                     : t('set.cbuUnavailable')}
@@ -213,7 +213,7 @@ export default function FinanceSettingsPage() {
                 {others.map((c) => (
                   <div key={c} className="flex items-center gap-3">
                     <span className="text-sm text-[#999] w-16 tabular-nums">1 {c}</span>
-                    <span className="text-[#555]">=</span>
+                    <span className="text-[#8A8A8A]">=</span>
                     <div className="flex-1">
                       <NumberField value={rates[c] ?? ''} onChange={(v) => setRates((p) => ({ ...p, [c]: v }))} placeholder="0" />
                     </div>
@@ -221,7 +221,7 @@ export default function FinanceSettingsPage() {
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-[#555] mt-2">{t('set.ratesHint')}</p>
+              <p className="text-[11px] text-[#8A8A8A] mt-2">{t('set.ratesHint')}</p>
             </>
           )}
         </div>
@@ -237,7 +237,7 @@ export default function FinanceSettingsPage() {
       <form onSubmit={changePassword} className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6 space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-white">{t('set.pwTitle')}</h2>
-          <p className="text-[12px] text-[#555] mt-0.5">{t('set.pwSub')}</p>
+          <p className="text-[12px] text-[#8A8A8A] mt-0.5">{t('set.pwSub')}</p>
         </div>
         <Field label={t('set.pwCurrent')}><Text value={cur} onChange={setCur} type="password" required /></Field>
         <div className="grid grid-cols-2 gap-3">

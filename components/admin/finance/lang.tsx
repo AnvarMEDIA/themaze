@@ -57,7 +57,8 @@ export function useFinanceLang(): Ctx {
 }
 
 /** EN/RU segmented toggle. */
-export function LangToggle({ className = '' }: { className?: string }) {
+/** `compact`: a phone gets only the language to switch to, the tabs need the room. */
+export function LangToggle({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { lang, setLang } = useFinanceLang()
   return (
     <div className={`inline-flex items-center rounded-lg border border-[#252525] bg-[#0D0D0D] p-0.5 ${className}`}>
@@ -68,7 +69,7 @@ export function LangToggle({ className = '' }: { className?: string }) {
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
           className={`px-2.5 py-1 rounded-md text-[12px] font-semibold uppercase tracking-wide transition-colors active:scale-[0.97] ${
-            lang === l ? 'bg-[#C8FF47] text-[#0A0A0A]' : 'text-[#888] hover:text-white'
+            lang === l ? `bg-[#C8FF47] text-[#0A0A0A] ${compact ? 'max-sm:hidden' : ''}` : 'text-[#888] hover:text-white'
           }`}
         >
           {l}
