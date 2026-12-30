@@ -14,6 +14,8 @@ export function useUndoDelete() {
     const { undo } = (await res.json()) as { undo: string }
     showUndoToast({
       message: t('toast.deleted'),
+      // In the corner it would sit on MFC's add button for as long as it stays.
+      position: 'bottom-center',
       undoLabel: t('toast.undo'),
       doneLabel: t('toast.undone'),
       failLabel: t('toast.undoFail'),

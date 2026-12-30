@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 import { useFinanceLang } from './lang'
-import { LeavePrompt, useLeaveGuard } from './leaveGuard'
+import { LeavePrompt, keepFocus, useLeaveGuard } from './leaveGuard'
 
 /**
  * Minimal centered modal. Enters from scale(0.97)+opacity (never scale(0)),
@@ -58,6 +58,7 @@ export function Modal({
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/70 fin-fade"
+        onMouseDown={keepFocus}
         onClick={tryClose}
       />
       {/* Panel. Every field's change bubbles up to it. */}

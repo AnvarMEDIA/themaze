@@ -8,7 +8,7 @@ import { categoryColor } from '@/lib/mfc/palette'
 import { MFC_DEFAULT_METHOD } from '@/lib/mfc/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { useFinanceLang } from '../lang'
-import { LeavePrompt, useLeaveGuard } from '../leaveGuard'
+import { LeavePrompt, keepFocus, useLeaveGuard } from '../leaveGuard'
 import { activeCategories, catLabel, friendlyDate, todayIso, yesterdayIso } from './shared'
 
 /**
@@ -189,7 +189,7 @@ export function QuickAdd({
       aria-modal="true"
       aria-label={editing ? t('mfc.edit') : t('mfc.add')}
     >
-      <div className="fixed inset-0 bg-black/75 fin-fade" onClick={tryClose} />
+      <div className="fixed inset-0 bg-black/75 fin-fade" onMouseDown={keepFocus} onClick={tryClose} />
 
       <div
         ref={panelRef}

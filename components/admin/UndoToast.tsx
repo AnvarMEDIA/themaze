@@ -1,6 +1,6 @@
 'use client'
 
-import toast from 'react-hot-toast'
+import toast, { type ToastPosition } from 'react-hot-toast'
 
 interface UndoOptions {
   message:   string
@@ -12,6 +12,8 @@ interface UndoOptions {
   onUndo:    () => Promise<void> | void
   /** How long the user has to undo, in ms. Default: 8000. */
   duration?: number
+  /** Where, if not where the other toasts are. */
+  position?: ToastPosition
 }
 
 /**
@@ -23,7 +25,7 @@ interface UndoOptions {
  * restore it.
  */
 export function showUndoToast({
-  message, undoLabel = 'Undo', doneLabel = 'Restored', failLabel = 'Undo failed', onUndo, duration = 8000,
+  message, undoLabel = 'Undo', doneLabel = 'Restored', failLabel = 'Undo failed', onUndo, duration = 8000, position,
 }: UndoOptions) {
   const id = toast.custom(
     (t) => (
@@ -72,7 +74,7 @@ export function showUndoToast({
         </button>
       </div>
     ),
-    { duration },
+    { duration, position },
   )
   return id
 }
