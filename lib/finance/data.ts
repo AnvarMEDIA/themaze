@@ -7,7 +7,8 @@
  * link. This keeps the ledger intact and audit-friendly.
  */
 import { v4 as uuid } from 'uuid'
-import { readStore, updateStore } from '../store'
+import { readStore, readStoreStrict, updateStore } from '../store'
+import { withLocks, type PendingLock } from './fxLock'
 import { roundMoney } from './money'
 import type {
   FinanceClient,
@@ -145,8 +146,9 @@ export async function deleteProject(id: string): Promise<boolean> {
 
 /* ── Transactions ────────────────────────────────────────────────────────── */
 
-export async function listTransactions(): Promise<FinanceTransaction[]> {
-  const rows = await readStore<FinanceTransaction[]>(K_TXNS, [])
+/** `strict` throws when the ledger could not be read, instead of answering "empty". */
+export async function listTransactions({ strict = false } = {}): Promise<FinanceTransaction[]> {
+  const rows = await (strict ? readStoreStrict : readStore)<FinanceTransaction[]>(K_TXNS, [])
   return [...rows].sort(
     (a, b) => new Date(b.date || b.createdAt).getTime() - new Date(a.date || a.createdAt).getTime(),
   )
@@ -196,6 +198,17 @@ export async function deleteTransaction(id: string): Promise<boolean> {
     return cur.filter((t) => t.id !== id)
   })
   return existed
+}
+
+/** Put exchange rates on several rows in ONE store write. Returns how many took theirs. */
+export async function lockTransactionRates(locks: Map<string, PendingLock>): Promise<number> {
+  let applied = 0
+  await updateStore<FinanceTransaction[]>(K_TXNS, [], (cur) => {
+    const next = withLocks(cur, locks)
+    applied = next.applied
+    return next.rows
+  })
+  return applied
 }
 
 /* ── Recurring payments ──────────────────────────────────────────────────── */

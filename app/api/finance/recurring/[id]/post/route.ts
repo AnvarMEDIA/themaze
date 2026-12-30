@@ -3,7 +3,7 @@ import { requireFinance } from '@/lib/finance/guard'
 import { getRecurring, createTransactions, setRecurringNextDate } from '@/lib/finance/data'
 import { RecurringPostSchema } from '@/lib/finance/validation'
 import { dueDates, advanceAfter } from '@/lib/finance/recurring'
-import { lockFor } from '@/lib/finance/fxLock'
+import { locksFor } from '@/lib/finance/fxLock'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 
   // Each occurrence is locked to ITS OWN date: a retainer posted for three
   // catch-up months must use each month's rate, not today's for all three.
-  const locks = await Promise.all(dates.map((date) => lockFor({ currency: rec.currency, date })))
+  const locks = await locksFor(dates.map((date) => ({ currency: rec.currency, date })))
 
   const created = await createTransactions(
     dates.map((date, i) => ({

@@ -126,6 +126,22 @@ export default function MfcDashboard() {
         </div>
       )}
 
+      {/* Until every foreign-currency row carries its own day's rate, the
+          totals below can still move. Settled in Finance, for both ledgers. */}
+      {sum.unlockedFxCount > 0 && (
+        <div className="mb-4 rounded-xl border border-[#FFD447]/30 bg-[#FFD447]/[0.06] px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-[12px] text-[#E8D9A0] min-w-0 flex-1 basis-56">
+            {t('dash.fxUnlocked', { n: sum.unlockedFxCount })}
+          </p>
+          <Link
+            href="/admin/finance/settings"
+            className="px-3 py-2 rounded-lg bg-[#FFD447] text-[#0A0A0A] text-[13px] font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap"
+          >
+            {t('fx.run')}
+          </Link>
+        </div>
+      )}
+
       {/* The one number this screen is opened for. */}
       <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 sm:p-6 mb-4">
         <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5A5A5A] mb-2">

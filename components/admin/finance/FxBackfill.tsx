@@ -9,7 +9,7 @@ interface Pending {
   byCurrency: Record<string, number>
   earliest: string | null
   latest: string | null
-  maxPerRun: number
+  ledgers: { finance: number; mfc: number }
 }
 
 /**
@@ -66,6 +66,7 @@ export function FxBackfill() {
           <div className="mt-4 rounded-lg border border-[#FFD447]/25 bg-[#FFD447]/[0.05] px-4 py-3">
             <p className="text-[13px] font-semibold text-[#FFD447]">{t('fx.pending', { n: pending.total })}</p>
             <p className="text-[11px] text-[#8a8272] mt-0.5 tabular-nums">
+              {`Finance ${pending.ledgers.finance} · MFC ${pending.ledgers.mfc} · `}
               {Object.entries(pending.byCurrency).map(([c, n]) => `${c} ${n}`).join(' · ')}
               {pending.earliest && pending.latest && ` · ${t('fx.range', { from: pending.earliest, to: pending.latest })}`}
             </p>
@@ -79,9 +80,6 @@ export function FxBackfill() {
             >
               {busy ? t('fx.running') : t('fx.run')}
             </button>
-            {pending.total > pending.maxPerRun && (
-              <span className="text-[11px] text-[#666]">{t('fx.capped', { n: pending.maxPerRun })}</span>
-            )}
           </div>
         </>
       )}

@@ -8,6 +8,7 @@ import { formatMoney } from '@/lib/finance/money'
 import { Field, Text, Select, NumberField } from '@/components/admin/finance/fields'
 import { useFinanceLang, LangToggle } from '@/components/admin/finance/lang'
 import { FxBackfill } from '@/components/admin/finance/FxBackfill'
+import { FxReview } from '@/components/admin/finance/FxReview'
 import { BackupCard } from '@/components/admin/finance/BackupCard'
 
 interface SettingsResponse {
@@ -252,6 +253,8 @@ export default function FinanceSettingsPage() {
 
       {/* Historical rates — the fix for figures that used to move. */}
       <FxBackfill key={`open-${restored}`} />
+      <FxReview key={`review-${restored}`} />
+
       {/* Backup — so the books are never hostage to this deployment. */}
       <BackupCard onRestored={() => { setRestored((n) => n + 1); load() }} />
     </div>

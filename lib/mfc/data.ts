@@ -7,7 +7,8 @@
  * the history grouped.
  */
 import { v4 as uuid } from 'uuid'
-import { readStore, updateStore } from '../store'
+import { readStore, readStoreStrict, updateStore } from '../store'
+import { withLocks, type PendingLock } from '../finance/fxLock'
 import { roundMoney } from '../finance/money'
 import { DEFAULT_CATEGORIES } from './defaults'
 import type { MfcCategory, MfcExpense } from './types'
@@ -150,9 +151,12 @@ export async function reorderCategories(ids: string[]): Promise<void> {
 
 /* ── Expenses ────────────────────────────────────────────────────────────── */
 
-/** Newest first; ties broken by entry time so a day's rows keep their order. */
-export async function listExpenses(): Promise<MfcExpense[]> {
-  const rows = await readStore<MfcExpense[]>(K_EXPENSES, [])
+/**
+ * Newest first; ties broken by entry time so a day's rows keep their order.
+ * `strict` throws when the ledger could not be read, instead of answering "empty".
+ */
+export async function listExpenses({ strict = false } = {}): Promise<MfcExpense[]> {
+  const rows = await (strict ? readStoreStrict : readStore)<MfcExpense[]>(K_EXPENSES, [])
   return [...rows].sort(
     (a, b) => (b.date || '').localeCompare(a.date || '') ||
               (b.createdAt || '').localeCompare(a.createdAt || ''),
@@ -166,17 +170,29 @@ export async function getExpense(id: string): Promise<MfcExpense | null> {
 
 export type ExpenseInput = Omit<MfcExpense, 'id' | 'createdAt' | 'updatedAt'>
 
+/**
+ * Record several expenses in ONE store write: all of them or none. One whose
+ * `source` is on the books already is not added again; the row that is there
+ * is returned in its place.
+ */
+export async function createExpenses(inputs: ExpenseInput[]): Promise<MfcExpense[]> {
+  // A millisecond apart, so that "the last one recorded" is the last one said.
+  const start = Date.now()
+  const rows = inputs.map((input, i): MfcExpense => {
+    const ts = new Date(start + i).toISOString()
+    return { ...input, amount: roundMoney(input.amount, input.currency), id: uuid(), createdAt: ts, updatedAt: ts }
+  })
+  let recorded = rows
+  await updateStore<MfcExpense[]>(K_EXPENSES, [], (cur) => {
+    const known = new Map(cur.filter((e) => e.source).map((e) => [e.source, e]))
+    recorded = rows.map((row) => (row.source && known.get(row.source)) || row)
+    return [...cur, ...rows.filter((row, i) => recorded[i] === row)]
+  })
+  return recorded
+}
+
 export async function createExpense(input: ExpenseInput): Promise<MfcExpense> {
-  const ts = now()
-  const row: MfcExpense = {
-    ...input,
-    amount: roundMoney(input.amount, input.currency),
-    id: uuid(),
-    createdAt: ts,
-    updatedAt: ts,
-  }
-  await updateStore<MfcExpense[]>(K_EXPENSES, [], (cur) => [...cur, row])
-  return row
+  return (await createExpenses([input]))[0]
 }
 
 export async function updateExpense(
@@ -203,4 +219,15 @@ export async function deleteExpense(id: string): Promise<boolean> {
     return cur.filter((e) => e.id !== id)
   })
   return existed
+}
+
+/** Put exchange rates on several rows in ONE store write. Returns how many took theirs. */
+export async function lockExpenseRates(locks: Map<string, PendingLock>): Promise<number> {
+  let applied = 0
+  await updateStore<MfcExpense[]>(K_EXPENSES, [], (cur) => {
+    const next = withLocks(cur, locks)
+    applied = next.applied
+    return next.rows
+  })
+  return applied
 }

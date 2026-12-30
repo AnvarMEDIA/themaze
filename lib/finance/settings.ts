@@ -1,12 +1,16 @@
-import { readStore, writeStore } from '../store'
+import { readStore, readStoreStrict, writeStore } from '../store'
 import { DEFAULT_FINANCE_SETTINGS } from './money'
 import { getCbuRates } from './cbuRates'
 import { CURRENCIES, type Currency, type FinanceSettings } from './types'
 
 const STORE_KEY = 'finance_settings'
 
-export async function getFinanceSettings(): Promise<FinanceSettings> {
-  const stored = await readStore<FinanceSettings | null>(STORE_KEY, null)
+/**
+ * `strict` throws when the settings could not be read, instead of answering
+ * with the defaults: for anything about to be written on the strength of them.
+ */
+export async function getFinanceSettings({ strict = false } = {}): Promise<FinanceSettings> {
+  const stored = await (strict ? readStoreStrict : readStore)<FinanceSettings | null>(STORE_KEY, null)
   if (!stored) return DEFAULT_FINANCE_SETTINGS
   const baseCurrency = stored.baseCurrency ?? DEFAULT_FINANCE_SETTINGS.baseCurrency
   // Once settings exist, the stored rates are the whole truth. The seed rates
@@ -48,8 +52,8 @@ export interface EffectiveSettings extends FinanceSettings {
  * a total CBU outage, falls back to the manual rate. This is what stats/summary
  * consume, so the dashboard always reflects the Central Bank when available.
  */
-export async function getEffectiveFinanceSettings(): Promise<EffectiveSettings> {
-  const settings = await getFinanceSettings()
+export async function getEffectiveFinanceSettings(opts: { strict?: boolean } = {}): Promise<EffectiveSettings> {
+  const settings = await getFinanceSettings(opts)
   if (!settings.autoRates) {
     return { ...settings, ratesSource: 'manual', ratesUpdatedAt: null }
   }

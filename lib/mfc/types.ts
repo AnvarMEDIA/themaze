@@ -111,6 +111,12 @@ export interface MfcExpense {
   fxBase?: Currency
   fxDate?: string
   fxSource?: 'cbu' | 'manual'
+  /**
+   * Which message it came from, for a row recorded by the bot. Telegram
+   * delivers again whatever it got no answer about, and this is how the second
+   * delivery finds the row already there. Never shown.
+   */
+  source?: string
   createdAt: string
   updatedAt: string
 }

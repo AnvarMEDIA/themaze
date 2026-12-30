@@ -11,7 +11,8 @@
  * user's manual rates upstream), so the dashboard never breaks when CBU is
  * briefly unreachable.
  */
-import { readStore, writeStore } from '../store'
+import { readStore, updateStore, writeStore } from '../store'
+import { shiftDay, siteDay } from '../stats/time'
 import { CURRENCIES, type Currency } from './types'
 
 const CACHE_KEY = 'finance_cbu'
@@ -70,16 +71,44 @@ async function fetchCbuLive(timeoutMs = 8000): Promise<Partial<Record<Currency, 
 
 /* ── Historical rates ─────────────────────────────────────────────────────
  * CBU serves an archive at .../json/all/YYYY-MM-DD/. Rates published for a
- * given day are FIXED — so once fetched they are cached forever under their
- * own key and never re-requested.
+ * given day are FIXED, so once a day is settled it is kept forever under its
+ * own key and never asked for again.
+ *
+ * Not `finance_cbu_days`: that older key kept a day that was asked about
+ * before the bank had published it as "no rate", for good.
  */
 
-const DAY_KEY = 'finance_cbu_days'
+const DAY_KEY = 'finance_cbu_archive'
 const MAX_LOOKBACK_DAYS = 7
+/** How long an answer about a day that may still change is worth keeping. */
+const UNSETTLED_FOR = 60 * 60 * 1000
+/** Requests to the bank at one time. */
+const AT_ONCE = 4
 
-type DayCache = Record<string, Partial<Record<Currency, number>>>
+type Rates = Partial<Record<Currency, number>>
 
-async function fetchCbuOnDate(date: string, timeoutMs = 8000): Promise<Partial<Record<Currency, number>>> {
+interface ArchiveDay {
+  rates: Rates
+  /** The date the bank itself puts on these rates, when it says. */
+  published: string | null
+  fetchedAt: string
+}
+
+/** The date on the tracked rows of a feed, "29.12.2026" → 2026-12-29. */
+export function publishedOn(rows: unknown): string | null {
+  if (!Array.isArray(rows)) return null
+  let latest: string | null = null
+  for (const row of rows as Array<{ Ccy?: string; Date?: string }>) {
+    if (!row?.Ccy || !(TRACKED as string[]).includes(row.Ccy)) continue
+    const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(row.Date ?? ''))
+    if (!m) continue
+    const day = `${m[3]}-${m[2]}-${m[1]}`
+    if (!latest || day > latest) latest = day
+  }
+  return latest
+}
+
+async function fetchCbuOnDate(date: string, timeoutMs = 8000): Promise<ArchiveDay> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
@@ -89,63 +118,121 @@ async function fetchCbuOnDate(date: string, timeoutMs = 8000): Promise<Partial<R
       signal: ctrl.signal,
     })
     if (!res.ok) throw new Error(`CBU responded ${res.status}`)
-    return parseCbuRows(await res.json())
+    const rows = await res.json()
+    return { rates: parseCbuRows(rows), published: publishedOn(rows), fetchedAt: new Date().toISOString() }
   } finally {
     clearTimeout(timer)
   }
 }
 
-const shiftDay = (date: string, by: number): string => {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + by)
-  return d.toISOString().slice(0, 10)
+/** The bank's calendar: a day in Tashkent, whatever the server's clock is on. */
+const bankDay = siteDay
+
+/**
+ * Whether what we hold about a day will never change: the bank put that very
+ * date on it, or the question was asked when the day was well over. Anything
+ * else may have been asked too early, and is asked again.
+ */
+function settled(day: string, entry: ArchiveDay): boolean {
+  if (entry.published === day) return true
+  return bankDay(new Date(entry.fetchedAt)) >= shiftDay(day, 2)
 }
 
 export interface DatedRates {
   /** Value of 1 unit in UZS, as published. */
-  rates: Partial<Record<Currency, number>>
+  rates: Rates
   /** The day the rates were actually published — see the walk-back below. */
   date: string
 }
 
 /**
- * CBU rates as at a date.
+ * CBU rates as at each of the dates.
  *
  * The bank does not publish at weekends or on holidays, so a payment dated a
  * Sunday has no rate of its own. Accounting practice is to use the last rate
  * published on or before the date, so we walk back up to a week and report
- * which day the figure actually came from — never silently attributing a
- * Monday rate to the Saturday before it.
+ * which day the figure actually came from.
  *
- * Returns null when CBU cannot be reached: a rate we could not obtain must
- * stay unknown rather than become a guess written into the books.
+ * The date itself is always asked about FIRST, and an earlier day is used only
+ * when the bank answered that this one has none. Having some rate from last
+ * week at hand is not a reason to use it: that is how a payment of the 29th
+ * was once written down at the rate of the 22nd.
+ *
+ * Null for a date means the rate is unknown (the bank could not be reached, or
+ * the day has not come yet): it must stay unknown rather than become a guess
+ * written into the books. A date missing from the map was not reached before
+ * `deadline` (a time in ms) and can be asked about again.
  */
-export async function getCbuRatesOn(date: string): Promise<DatedRates | null> {
-  const cache = await readStore<DayCache>(DAY_KEY, {})
-  for (let i = 0; i <= MAX_LOOKBACK_DAYS; i++) {
-    const day = shiftDay(date, -i)
-    const hit = cache[day]
-    if (hit && Object.keys(hit).length > 0) return { rates: hit, date: day }
+export async function getCbuRatesForDates(
+  dates: string[],
+  deadline = Infinity,
+): Promise<Map<string, DatedRates | null>> {
+  const known = await readStore<Record<string, ArchiveDay>>(DAY_KEY, {})
+  const fetched: Record<string, ArchiveDay> = {}
+  const asked = new Map<string, Promise<ArchiveDay | null>>()
+
+  const about = (day: string): Promise<ArchiveDay | null> => {
+    const have = known[day]
+    if (have && (settled(day, have) || Date.now() - Date.parse(have.fetchedAt) < UNSETTLED_FOR)) {
+      return Promise.resolve(have)
+    }
+    let answer = asked.get(day)
+    if (!answer) {
+      answer = fetchCbuOnDate(day).then(
+        (entry) => { fetched[day] = entry; return entry },
+        (err) => {
+          console.warn(`[cbu] no answer about ${day}:`, err instanceof Error ? err.message : err)
+          return null
+        },
+      )
+      asked.set(day, answer)
+    }
+    return answer
   }
 
-  const fetched: DayCache = {}
-  try {
+  const today = bankDay()
+  const rateFor = async (date: string): Promise<DatedRates | null> => {
     for (let i = 0; i <= MAX_LOOKBACK_DAYS; i++) {
       const day = shiftDay(date, -i)
-      if (cache[day]) continue
-      const rates = await fetchCbuOnDate(day)
-      fetched[day] = rates
-      if (Object.keys(rates).length > 0) {
-        await writeStore(DAY_KEY, { ...cache, ...fetched })
-        return { rates, date: day }
+      const entry = await about(day)
+      if (!entry) return null
+      const published = entry.published ?? day
+      if (Object.keys(entry.rates).length > 0 && published <= date) {
+        // A day still to come has a rate only if the bank dated it so already.
+        if (date > today && published !== date) return null
+        return { rates: entry.rates, date: published }
       }
+      if (date > today) return null
     }
-  } catch (err) {
-    console.warn('[cbu] historical fetch failed:', err instanceof Error ? err.message : err)
+    return null
   }
-  // Remember the empty days too, so a holiday isn't re-fetched every time.
-  if (Object.keys(fetched).length > 0) await writeStore(DAY_KEY, { ...cache, ...fetched })
-  return null
+
+  const out = new Map<string, DatedRates | null>()
+  const queue = [...new Set(dates)].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && isRealDate(d))
+  for (const d of dates) if (!queue.includes(d)) out.set(d, null)
+  for (let i = 0; i < queue.length && Date.now() < deadline; i += AT_ONCE) {
+    const batch = queue.slice(i, i + AT_ONCE)
+    const rates = await Promise.all(batch.map(rateFor))
+    batch.forEach((d, k) => out.set(d, rates[k]))
+  }
+
+  if (Object.keys(fetched).length > 0) {
+    // Only a cache: failing to keep it must not lose the rates just found.
+    await updateStore<Record<string, ArchiveDay>>(DAY_KEY, {}, (cur) => ({ ...cur, ...fetched }))
+      .catch((err) => console.warn('[cbu] archive not kept:', err instanceof Error ? err.message : err))
+  }
+  return out
+}
+
+/** A calendar date that exists: 2026-02-31 has no rate, and never will. */
+function isRealDate(date: string): boolean {
+  const d = new Date(`${date}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date
+}
+
+/** CBU rates as at one date. See getCbuRatesForDates. */
+export async function getCbuRatesOn(date: string): Promise<DatedRates | null> {
+  return (await getCbuRatesForDates([date])).get(date) ?? null
 }
 
 /** Cached CBU rates, refreshing from the live feed when older than maxAgeMs. */
