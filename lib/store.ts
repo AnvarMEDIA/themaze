@@ -74,8 +74,16 @@ async function ensureTable() {
 
 /* ── Public API ──────────────────────────────────────────────────────── */
 
+/**
+ * Where the local backend keeps its files. STORE_DEV_DIR points it elsewhere,
+ * so a test can write without touching the project's own data.
+ */
+export function localDataDir(): string {
+  return process.env.STORE_DEV_DIR || path.join(process.cwd(), 'data')
+}
+
 function localPath(name: string) {
-  return path.join(process.cwd(), 'data', `${name}.json`)
+  return path.join(localDataDir(), `${name}.json`)
 }
 
 /* ── Blob object naming ──────────────────────────────────────────────────
@@ -287,7 +295,16 @@ async function write<T>(name: string, data: T): Promise<void> {
   // Populate the read-your-writes cache before the (possibly slow /
   // eventually-consistent) backend write so an immediate re-read is fresh.
   writeCache.set(name, { data, ts: Date.now() })
+  try {
+    await writeBackend(name, data)
+  } catch (err) {
+    // Not saved after all: kept here, it would be read back as if it were.
+    writeCache.delete(name)
+    throw err
+  }
+}
 
+async function writeBackend<T>(name: string, data: T): Promise<void> {
   if (USE_POSTGRES) {
     try {
       await ensureTable()
