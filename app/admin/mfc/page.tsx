@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { formatMoney } from '@/lib/finance/money'
+import { rangeLabel } from '@/lib/finance/date'
 import type { FinanceSettings } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense, MfcSummary } from '@/lib/mfc/types'
 import { useFinanceLang } from '@/components/admin/finance/lang'
@@ -99,6 +100,10 @@ export default function MfcDashboard() {
 
   const cur = sum.baseCurrency
   const money = (v: number) => formatMoney(v, cur, { locale })
+  // A period still under way is held against the same days of the one before.
+  const prevLabel = sum.previous?.partial
+    ? t('dash.vsRange', { range: rangeLabel(sum.previous.from, sum.previous.to, locale) })
+    : t('mfc.vsPrev')
   const largestCat = sum.largest?.categoryId
     ? cats.find((c) => c.id === sum.largest?.categoryId)
     : undefined
@@ -158,14 +163,14 @@ export default function MfcDashboard() {
               current={sum.total}
               previous={sum.previous.total}
               goodWhen="down"
-              label={t('mfc.vsPrev')}
+              label={prevLabel}
               fromNothingKey="mfc.vsFromNothing"
             />
           ) : null}
         </div>
         {sum.previous && (
           <p className="text-[11px] text-[#5A5A5A] mt-2">
-            {t('mfc.vsPrev')}: {money(sum.previous.total)}
+            {prevLabel}: {money(sum.previous.total)}
           </p>
         )}
 

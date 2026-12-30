@@ -182,6 +182,8 @@ const en: Dict = {
   'projs.received': 'Received',
   'projs.outstanding': 'Outstanding',
   'projs.paidInFull': 'Paid in full',
+  'projs.notAgreed': 'Not agreed yet',
+  'projs.nothingOwed': 'Nothing owed',
   'projs.unconverted': 'Payments in {list} are not counted — set an exchange rate in Settings.',
   'projs.confirmDelete': 'Delete “{name}”? Linked payments stay but lose the link.',
 
@@ -307,6 +309,7 @@ const en: Dict = {
   'dash.vsMonthBefore': 'vs the month before',
   'dash.vsPrevQuarter': 'vs last quarter',
   'dash.vsPrevYear': 'vs last year',
+  'dash.vsRange': 'vs {range}',
   'dash.vsFromNothing': 'no revenue in the previous period',
   'dash.prevRange': '{from} – {to}',
 
@@ -517,7 +520,7 @@ const en: Dict = {
   'fc.net': 'Net',
   'fc.cumulative': 'Running',
   'fc.unscheduled': '{v} is owed on work with no end date, so it has no month to sit in.',
-  'fc.runRate': 'Other spending is estimated at {v} a month, the average of the last {n} complete months excluding scheduled payments.',
+  'fc.runRate': 'Other spending is estimated at {v} a month: the average of complete months, scheduled payments excluded (months counted: {n}). This month counts only the days left.',
   'fc.noHistory': 'No completed months yet, so other spending is estimated at zero.',
   'fc.notBalance': 'Running shows expected movement, not a bank balance — the module does not know your opening balance.',
   'fc.months3': '3 months',
@@ -922,6 +925,8 @@ const ru: Dict = {
   'projs.received': 'Получено',
   'projs.outstanding': 'Остаток',
   'projs.paidInFull': 'Оплачено полностью',
+  'projs.notAgreed': 'Пока не согласован',
+  'projs.nothingOwed': 'Долга нет',
   'projs.unconverted': 'Платежи в {list} не учтены — задайте курс в настройках.',
   'projs.confirmDelete': 'Удалить «{name}»? Связанные платежи останутся, но потеряют привязку.',
 
@@ -1047,6 +1052,7 @@ const ru: Dict = {
   'dash.vsMonthBefore': 'к предыдущему месяцу',
   'dash.vsPrevQuarter': 'к прошлому кварталу',
   'dash.vsPrevYear': 'к прошлому году',
+  'dash.vsRange': 'к {range}',
   'dash.vsFromNothing': 'в прошлом периоде выручки не было',
   'dash.prevRange': '{from} – {to}',
 
@@ -1257,7 +1263,7 @@ const ru: Dict = {
   'fc.net': 'Итого',
   'fc.cumulative': 'Накопл.',
   'fc.unscheduled': '{v} должны по работам без даты окончания — их некуда поставить в календаре.',
-  'fc.runRate': 'Прочие траты оценены в {v} в месяц — среднее за последние {n} полных месяца без плановых платежей.',
+  'fc.runRate': 'Прочие траты оценены в {v} в месяц — среднее по полным месяцам без плановых платежей (учтено месяцев: {n}). За текущий месяц взяты только оставшиеся дни.',
   'fc.noHistory': 'Полных месяцев ещё нет, поэтому прочие траты оценены нулём.',
   'fc.notBalance': '«Накопл.» — это ожидаемое движение денег, а не остаток на счёте: начальный остаток системе неизвестен.',
   'fc.months3': '3 месяца',

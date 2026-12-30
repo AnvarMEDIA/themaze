@@ -139,9 +139,15 @@ export default function ProjectsPage() {
                       </div>
                       <div>
                         <p className="text-[#555] mb-0.5">{t('projs.outstanding')}</p>
-                        <p className={outstanding > 0 ? 'text-[#ddd]' : 'text-[#6FA02E]'}>
-                          {outstanding > 0 ? formatMoney(outstanding, p.currency, { locale }) : t('projs.paidInFull')}
-                        </p>
+                        {/* Nothing owed is not the same as paid: a lead and a
+                            cancelled job owe nothing because nothing was agreed. */}
+                        {outstanding > 0 ? (
+                          <p className="text-[#ddd]">{formatMoney(outstanding, p.currency, { locale })}</p>
+                        ) : paid > 0 && paid >= p.amount ? (
+                          <p className="text-[#6FA02E]">{t('projs.paidInFull')}</p>
+                        ) : (
+                          <p className="text-[#777]">{t(p.status === 'lead' ? 'projs.notAgreed' : 'projs.nothingOwed')}</p>
+                        )}
                       </div>
                     </div>
                     {unconverted.length > 0 && (

@@ -11,6 +11,7 @@ import { useFinanceLang } from '@/components/admin/finance/lang'
 import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
 import { Delta } from '@/components/admin/finance/Delta'
 import { calendarHref, readCalMonth, writeCalMonth } from '@/components/admin/finance/calendarMonth'
+import { rangeLabel } from '@/lib/finance/date'
 
 const PERIOD_KEY = 'maze_finance_period'
 const DEFAULT_PERIOD: PeriodValue = { preset: 'year', from: '', to: '' }
@@ -120,7 +121,11 @@ export default function FinanceDashboard() {
   }
   // Short label on the tile; the exact window it compares against goes in the
   // tooltip, where it informs without crowding the number.
-  const prevLabel = prev ? COMPARE_LABEL[period.preset] ?? t('dash.vsPrev') : ''
+  // A period still under way is held against the same days of the one before,
+  // so the label names those days: "last month" would not be true.
+  const prevLabel = !prev ? '' : prev.partial
+    ? t('dash.vsRange', { range: rangeLabel(prev.from, prev.to, locale) })
+    : COMPARE_LABEL[period.preset] ?? t('dash.vsPrev')
   const prevHint = prev ? `${prevLabel} · ${prev.from} – ${prev.to}` : ''
 
   const clientItems = (sum.clients ?? []).map((c) => ({

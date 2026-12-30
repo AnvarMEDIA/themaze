@@ -7,13 +7,22 @@
  * A payment whose currency has no usable rate is not silently counted as
  * zero: it is reported in `unconverted` so the UI can say so out loud.
  */
-import { rateOf, txBase } from './money'
+import { rateOf, roundMoney, txBase } from './money'
 import type {
   Currency,
   FinanceProject,
   FinanceSettings,
   FinanceTransaction,
+  ProjectStatus,
 } from './types'
+
+/**
+ * Whether a project's price has been agreed: work under way or delivered. A
+ * lead has not said yes, and a cancelled job will not be paid for, so neither
+ * counts towards what a client was billed or still owes.
+ */
+export const isAgreed = (status: ProjectStatus): boolean =>
+  status === 'active' || status === 'completed'
 
 export interface ProjectRollup {
   /** Total received, in the project's currency. */
@@ -85,13 +94,14 @@ export function projectRollup(
   const marked = payments.find((t) => t.kind === 'prepayment')
   const pre = marked ?? payments.find(isPrepayment) ?? null
 
-  const outstanding = Math.max(0, project.amount - received)
-  const collectable = project.status === 'active' || project.status === 'completed'
+  // Rounded to what the currency can actually hold: a payment converted from
+  // another currency leaves a remainder of 0.0000001, which is not a debt.
+  const outstanding = Math.max(0, roundMoney(project.amount - received, project.currency))
 
   return {
     received,
     outstanding,
-    owed: collectable ? outstanding : 0,
+    owed: isAgreed(project.status) ? outstanding : 0,
     prepayment: pre ? { amount: pre.amount, currency: pre.currency, date: pre.date } : null,
     unconverted: Array.from(new Set(unconverted)),
   }

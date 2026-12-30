@@ -20,6 +20,13 @@ const MONTHS_PER: Record<RecurInterval, number> = {
  */
 export const MAX_CATCH_UP = 24
 
+/**
+ * The same guard for screens that look AHEAD (the calendar, the forecast).
+ * They list a plan, not a backlog: cut at 24, a monthly rent vanished from any
+ * month more than two years out, and from the end of a long forecast.
+ */
+export const PLAN_AHEAD = 600
+
 /** The occurrence after `date` for this series. */
 export function nextOccurrence(date: string, interval: RecurInterval, anchorDay: number): string {
   return addMonths(date, MONTHS_PER[interval], anchorDay)
@@ -34,11 +41,12 @@ export function anchorDayOf(rec: Pick<FinanceRecurring, 'startDate'>): number {
  * Every occurrence of `rec` that has fallen due on or before `today` and has
  * not been posted yet — i.e. from `nextDate` forwards.
  *
- * Returns at most MAX_CATCH_UP dates; `truncated` says whether more remain.
+ * Returns at most `limit` dates; `truncated` says whether more remain.
  */
 export function dueDates(
   rec: FinanceRecurring,
   today: string = isoDate(new Date()),
+  limit: number = MAX_CATCH_UP,
 ): { dates: string[]; truncated: boolean } {
   if (!rec.active || !rec.nextDate) return { dates: [], truncated: false }
 
@@ -48,7 +56,7 @@ export function dueDates(
 
   while (cursor <= today) {
     if (rec.endDate && cursor > rec.endDate) break
-    if (dates.length >= MAX_CATCH_UP) return { dates, truncated: true }
+    if (dates.length >= limit) return { dates, truncated: true }
     dates.push(cursor)
     const advanced = nextOccurrence(cursor, rec.interval, anchor)
     // Defensive: a corrupted row must not spin here forever.

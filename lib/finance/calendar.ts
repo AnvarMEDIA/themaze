@@ -8,8 +8,9 @@
  * Pure and client-safe, so the grid can be laid out without a round trip and
  * the maths can be unit-tested on its own.
  */
-import { rateOf, txBase, txBaseValue, missingRates } from './money'
+import { txBaseValue, missingRates } from './money'
 import { monthOf } from './period'
+import { isAgreed, projectRollup } from './rollup'
 import type {
   Currency,
   FinanceClient,
@@ -18,7 +19,7 @@ import type {
   FinanceSettings,
   FinanceTransaction,
 } from './types'
-import { dueDates } from './recurring'
+import { dueDates, PLAN_AHEAD } from './recurring'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -187,27 +188,17 @@ export function buildMonthLedger(
   // project's old end date is not a date anyone needs to see.
   const deadlines: CalendarDeadline[] = projects
     .filter((p) => p.endDate && monthOf(p.endDate) === month)
-    .filter((p) => p.status === 'active' || p.status === 'completed')
-    .map((p) => {
-      const paid = txns
-        .filter((t) => t.type === 'income' && t.projectId === p.id)
-        .reduce((s, t) => {
-          // Payment → base at ITS locked rate, then base → the project's
-          // currency at today's, which is the only rate that can price an
-          // outstanding claim.
-          const inBase = txBase(t, settings).value
-          const pr = rateOf(p.currency, settings)
-          return inBase === null || pr === null ? s : s + inBase / pr
-        }, 0)
-      return {
-        date: p.endDate,
-        projectId: p.id,
-        title: p.title,
-        client: clientLabel(p.clientId),
-        outstanding: Math.max(0, p.amount - paid),
-        currency: p.currency,
-      }
-    })
+    .filter((p) => isAgreed(p.status))
+    .map((p) => ({
+      date: p.endDate,
+      projectId: p.id,
+      title: p.title,
+      client: clientLabel(p.clientId),
+      // The Projects page's own figure. Worked out here a second way, a $1,000
+      // job paid in dollars still "owed" $59 once the dollar moved.
+      outstanding: projectRollup(p, txns, settings).owed,
+      currency: p.currency,
+    }))
     .sort((a, b) => a.date.localeCompare(b.date))
 
   // Scheduled occurrences landing in this month. `dueDates` only looks
@@ -216,7 +207,7 @@ export function buildMonthLedger(
   const monthEnd = `${month}-${pad(daysInMonth(month))}`
   const schedule: CalendarSchedule[] = []
   for (const rec of recurring) {
-    for (const date of dueDates(rec, monthEnd).dates) {
+    for (const date of dueDates(rec, monthEnd, PLAN_AHEAD).dates) {
       if (monthOf(date) !== month) continue
       schedule.push({
         date,

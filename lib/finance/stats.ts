@@ -64,7 +64,7 @@ export async function buildSummary(period?: Period): Promise<FinanceSummary> {
 
   /* ── The comparable window before this one ───────────────────────────── */
 
-  const prevRange = previousPeriod(range)
+  const prevRange = previousPeriod(range, today)
   let previous: FinanceSummary['previous'] = null
   if (prevRange) {
     const prevIn = (t: FinanceTransaction) => inPeriod(t.date, prevRange)
@@ -73,6 +73,7 @@ export async function buildSummary(period?: Period): Promise<FinanceSummary> {
     previous = {
       from: prevRange.from,
       to: prevRange.to,
+      partial: prevRange.partial,
       revenue: prevRevenue,
       expense: prevExpense,
       profit: prevRevenue - prevExpense,

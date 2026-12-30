@@ -135,11 +135,12 @@ export function buildMfcSummary(
     .sort((a, b) => b.total - a.total || (a.categoryId ?? '').localeCompare(b.categoryId ?? ''))
 
   /* ── the window before this one ──────────────────────────────────────── */
-  const prevPeriod = previousPeriod(period)
+  const prevPeriod = previousPeriod(period, today)
   const previous = prevPeriod
     ? {
         from: prevPeriod.from,
         to: prevPeriod.to,
+        partial: prevPeriod.partial,
         total: expenses
           .filter((e) => inPeriod(e.date, prevPeriod))
           .reduce((s, e) => s + value(e), 0),

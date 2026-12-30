@@ -10,7 +10,7 @@
  * Pure and client-safe.
  */
 import { txBaseValue, toBase, missingRates } from './money'
-import { projectRollup } from './rollup'
+import { isAgreed, projectRollup } from './rollup'
 import { isoDate, monthOf } from './period'
 import type {
   Currency,
@@ -41,7 +41,7 @@ export interface ClientSummary {
   client: FinanceClient
   baseCurrency: Currency
   totals: {
-    /** Agreed value of every project, cancelled ones excluded. */
+    /** Agreed value of their work: leads and cancelled projects excluded. */
     billed: number
     /** Money actually received, all time. */
     received: number
@@ -96,8 +96,8 @@ export function buildClientSummary(
     // status check of its own — one rule, one place.
     const isOverdue = roll.owed > 0 && !!p.endDate && p.endDate < today
 
-    // A cancelled project was never really billed and can't be owed.
-    if (p.status !== 'cancelled') billed += toBase(p.amount, p.currency, settings)
+    // Neither a lead nor a cancelled project was ever billed.
+    if (isAgreed(p.status)) billed += toBase(p.amount, p.currency, settings)
     const due = toBase(roll.owed, p.currency, settings)
     outstanding += due
     if (isOverdue) overdue += due

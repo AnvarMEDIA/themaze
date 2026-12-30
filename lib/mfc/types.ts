@@ -188,7 +188,7 @@ export interface MfcSummary {
    * The same window immediately before this one. Null for "all time", where
    * there is nothing to compare against.
    */
-  previous: { from: string; to: string; total: number } | null
+  previous: { from: string; to: string; partial: boolean; total: number } | null
   categories: MfcCategoryTotal[]
   /** Whether `buckets` is keyed by day or by month. */
   granularity: 'day' | 'month'

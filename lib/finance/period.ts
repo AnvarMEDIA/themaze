@@ -116,8 +116,32 @@ export function addDays(date: string, days: number): string {
  * last month". Calendar presets step back one calendar unit so February is
  * compared with January, not with "the 28 days before it". A custom range
  * steps back by its own length. "All time" has nothing to compare against.
+ *
+ * `today` cuts the comparison to the days that have actually passed: on the
+ * 15th, this month so far is set against the 1st–15th of last month. Against
+ * the whole of it, spending looks lower and revenue worse on every day but the
+ * last, whatever the business is doing.
  */
-export function previousPeriod(period: Period): Period | null {
+export function previousPeriod(period: Period, today: string): (Period & { partial: boolean }) | null {
+  const whole = wholePrevious(period)
+  if (!whole) return null
+
+  const { from, to, preset } = period
+  if (!(from <= today && today < to)) return { ...whole, partial: false }
+
+  const upTo = preset === 'custom'
+    ? addDays(whole.from, daysBetween(from, today))
+    : addMonths(today, -MONTHS_BACK[preset])
+  return { ...whole, to: upTo < whole.to ? upTo : whole.to, partial: true }
+}
+
+/** How far each calendar preset steps back. */
+const MONTHS_BACK: Record<Exclude<PeriodPreset, 'custom'>, number> = {
+  month: 1, lastMonth: 1, quarter: 3, year: 12, last12: 12, all: 0,
+}
+
+/** The window before `period`, all of it. */
+function wholePrevious(period: Period): Period | null {
   const { from, to, preset } = period
   switch (preset) {
     // Both step back one calendar month from their own start — for "last

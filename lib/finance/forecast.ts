@@ -17,7 +17,8 @@
  */
 import { rateOf, toBase, txBaseValue, missingRates } from './money'
 import { projectRollup } from './rollup'
-import { dueDates } from './recurring'
+import { daysInMonth } from './calendar'
+import { dueDates, PLAN_AHEAD } from './recurring'
 import { addMonths, isoDate, monthOf } from './period'
 import type {
   Currency,
@@ -42,7 +43,10 @@ export interface ForecastMonth {
   scheduledIn: number
   /** Recurring expenses scheduled for this month. */
   scheduledOut: number
-  /** Estimated non-recurring spending, from the recent run rate. */
+  /**
+   * Estimated non-recurring spending, from the recent run rate. For the month
+   * already under way, only its remaining days: what was spent is spent.
+   */
   estimatedOut: number
   /** (receivables + overdue + scheduledIn) − (scheduledOut + estimatedOut). */
   net: number
@@ -57,7 +61,7 @@ export interface Forecast {
   /** Owed on live work with no end date — real money, but unplaceable. */
   unscheduled: number
   runRate: {
-    /** Months of history averaged. */
+    /** Complete months actually averaged: 1 to RUN_RATE_MONTHS, 0 with no history. */
     months: number
     /** Average monthly non-recurring spend across them. */
     monthlyAverage: number
@@ -126,12 +130,14 @@ export function buildForecast(
 
   /* ── Scheduled recurring payments ────────────────────────────────────── */
 
-  const horizonEnd = `${lastMonth}-28`
+  // The last day the month really has. Stopping at the 28th lost everything
+  // due on the 29th, 30th and 31st of the final month.
+  const horizonEnd = `${lastMonth}-${daysInMonth(lastMonth)}`
   for (const rec of recurring) {
     // Ask the schedule as at the far end of the window, then keep what lands
     // inside it. Occurrences already due but unposted count too: they are
     // still money the studio expects to move.
-    for (const date of dueDates(rec, horizonEnd).dates) {
+    for (const date of dueDates(rec, horizonEnd, PLAN_AHEAD).dates) {
       const row = index.get(monthOf(date)) ?? (date < today ? first : undefined)
       if (!row) continue
       const value = toBase(rec.amount, rec.currency, settings)
@@ -144,11 +150,14 @@ export function buildForecast(
 
   // The last N COMPLETE months — the current one is still filling up, and
   // averaging a half-finished month drags the estimate down.
-  const historyMonths: string[] = []
+  // Months from before the books began are not months of spending nothing:
+  // dividing one month's costs by three made every forecast look cheap.
+  const booksBegan = monthOf(txns.reduce((min, t) => (t.date && t.date < min ? t.date : min), today))
+  const historySet = new Set<string>()
   for (let i = 1; i <= RUN_RATE_MONTHS; i++) {
-    historyMonths.push(monthOf(addMonths(`${thisMonth}-01`, -i, 1)))
+    const month = monthOf(addMonths(`${thisMonth}-01`, -i, 1))
+    if (month >= booksBegan) historySet.add(month)
   }
-  const historySet = new Set(historyMonths)
 
   let historicalOther = 0
   for (const t of txns) {
@@ -160,11 +169,13 @@ export function buildForecast(
     historicalOther += txBaseValue(t, settings)
   }
 
-  const earliest = txns.reduce((min, t) => (t.date && t.date < min ? t.date : min), today)
-  const hasHistory = earliest < `${thisMonth}-01`
-  const monthlyAverage = hasHistory ? historicalOther / RUN_RATE_MONTHS : 0
+  const hasHistory = historySet.size > 0
+  const monthlyAverage = hasHistory ? historicalOther / historySet.size : 0
 
   for (const row of window) row.estimatedOut = monthlyAverage
+  // Today counts as still to come, so on the 1st this is the whole month.
+  const total = daysInMonth(thisMonth)
+  first.estimatedOut = monthlyAverage * ((total - Number(today.slice(8, 10)) + 1) / total)
 
   /* ── Roll up ─────────────────────────────────────────────────────────── */
 
@@ -186,7 +197,7 @@ export function buildForecast(
     generatedAt: now.toISOString(),
     months: window,
     unscheduled,
-    runRate: { months: RUN_RATE_MONTHS, monthlyAverage, hasHistory },
+    runRate: { months: historySet.size, monthlyAverage, hasHistory },
     totals: { expectedIn, expectedOut, net: expectedIn - expectedOut },
     unratedCurrencies: missingRates(
       [...txns.map((t) => t.currency), ...projects.map((p) => p.currency), ...recurring.map((r) => r.currency)],

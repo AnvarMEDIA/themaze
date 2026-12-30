@@ -331,6 +331,8 @@ export interface FinanceSummary {
   previous: {
     from: string
     to: string
+    /** The period is still running, so `to` stops at the same day of the one before. */
+    partial: boolean
     revenue: number
     expense: number
     profit: number
