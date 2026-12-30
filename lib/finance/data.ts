@@ -279,7 +279,11 @@ export async function setRecurringNextDate(id: string, nextDate: string): Promis
   )
 }
 
-/** Append several ledger rows in ONE store write, so a batch can't half-apply. */
+/**
+ * Append several ledger rows in ONE store write, so a batch can't half-apply.
+ * An occurrence of a schedule that is on the books already is left out; what
+ * comes back is what was recorded now.
+ */
 export async function createTransactions(
   inputs: TransactionInput[],
 ): Promise<FinanceTransaction[]> {
@@ -291,6 +295,11 @@ export async function createTransactions(
     createdAt: ts,
     updatedAt: ts,
   }))
-  await updateStore<FinanceTransaction[]>(K_TXNS, [], (cur) => [...cur, ...rows])
-  return rows
+  let added = rows
+  await updateStore<FinanceTransaction[]>(K_TXNS, [], (cur) => {
+    const posted = new Set(cur.filter((t) => t.recurringId).map((t) => `${t.recurringId} ${t.date}`))
+    added = rows.filter((t) => !t.recurringId || !posted.has(`${t.recurringId} ${t.date}`))
+    return [...cur, ...added]
+  })
+  return added
 }

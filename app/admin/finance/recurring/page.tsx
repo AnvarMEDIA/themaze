@@ -6,7 +6,7 @@ import toast from 'react-hot-toast'
 import { formatMoney } from '@/lib/finance/money'
 import type { FinanceClient, FinanceProject, FinanceRecurring } from '@/lib/finance/types'
 import { dueDates, MAX_CATCH_UP } from '@/lib/finance/recurring'
-import { todayLocal } from '@/lib/finance/date'
+import { todayStudio } from '@/lib/finance/date'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { RecurringForm } from '@/components/admin/finance/RecurringForm'
 
@@ -36,7 +36,7 @@ export default function RecurringPage() {
 
   useEffect(() => { load() }, [load])
 
-  const today = todayLocal()
+  const today = todayStudio()
   // The same scheduling maths the server uses, so the screen and the books
   // can never disagree about what is due.
   const dueFor = useMemo(() => {

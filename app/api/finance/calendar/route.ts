@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
 import { listClients, listProjects, listRecurring, listTransactions } from '@/lib/finance/data'
 import { getEffectiveFinanceSettings } from '@/lib/finance/settings'
-import { buildMonthLedger, monthOfDate, normaliseMonth } from '@/lib/finance/calendar'
+import { buildMonthLedger, currentMonth, normaliseMonth } from '@/lib/finance/calendar'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   if (blocked) return blocked
 
   const { searchParams } = new URL(req.url)
-  const month = normaliseMonth(searchParams.get('month'), monthOfDate())
+  const month = normaliseMonth(searchParams.get('month'), currentMonth())
 
   const [txns, projects, clients, recurring, settings] = await Promise.all([
     listTransactions(),

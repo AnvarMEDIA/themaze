@@ -10,9 +10,9 @@ import {
 } from '@/lib/finance/types'
 import { suggestKind } from '@/lib/finance/expenseKind'
 import { useFinanceLang } from './lang'
-import { todayLocal } from '@/lib/finance/date'
+import { todayStudio } from '@/lib/finance/date'
 
-const today = todayLocal
+const today = todayStudio
 
 const base = () => ({
   type: 'income', amount: '', currency: 'UZS', date: today(),

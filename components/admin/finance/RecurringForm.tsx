@@ -9,9 +9,9 @@ import {
   type FinanceClient, type FinanceProject, type FinanceRecurring,
 } from '@/lib/finance/types'
 import { useFinanceLang } from './lang'
-import { todayLocal } from '@/lib/finance/date'
+import { todayStudio } from '@/lib/finance/date'
 
-const today = todayLocal
+const today = todayStudio
 
 const blank = () => ({
   title: '', type: 'income', amount: '', currency: 'UZS',

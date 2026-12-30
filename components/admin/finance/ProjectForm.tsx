@@ -7,9 +7,9 @@ import { Field, Text, Area, Select, NumberField, FormActions } from './fields'
 import { CURRENCIES, PROJECT_STATUSES, type Currency, type FinanceClient, type FinanceProject } from '@/lib/finance/types'
 import { formatMoney } from '@/lib/finance/money'
 import { useFinanceLang } from './lang'
-import { todayLocal } from '@/lib/finance/date'
+import { todayStudio } from '@/lib/finance/date'
 
-const today = todayLocal
+const today = todayStudio
 
 export function ProjectForm({
   open, initial, clients, onClose, onSaved,

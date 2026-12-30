@@ -3,9 +3,9 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { formatMoney } from '@/lib/finance/money'
-import { monthGrid, shiftMonth, monthOfDate } from '@/lib/finance/calendar'
+import { monthGrid, shiftMonth, currentMonth } from '@/lib/finance/calendar'
 import type { CalendarDeadline, CalendarSchedule, MonthLedger } from '@/lib/finance/calendar'
-import { todayLocal } from '@/lib/finance/date'
+import { todayStudio } from '@/lib/finance/date'
 import { useFinanceLang } from './lang'
 import { FIN_COLORS } from './tokens'
 
@@ -30,8 +30,8 @@ export function Calendar({
 }) {
   const { t, locale, month: monthName } = useFinanceLang()
   const [selected, setSelected] = useState<string | null>(null)
-  const today = todayLocal()
-  const thisMonth = monthOfDate()
+  const today = todayStudio()
+  const thisMonth = currentMonth()
 
   const cells = useMemo(() => monthGrid(month), [month])
 

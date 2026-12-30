@@ -9,6 +9,7 @@
  * the maths can be unit-tested on its own.
  */
 import { txBaseValue, missingRates } from './money'
+import { todayStudio } from './date'
 import { monthOf } from './period'
 import { isAgreed, projectRollup } from './rollup'
 import type {
@@ -89,10 +90,8 @@ export function normaliseMonth(raw: string | null | undefined, fallback: string)
   return raw && MONTH_RE.test(raw) ? raw : fallback
 }
 
-/** The month a Date falls in, read with LOCAL calendar fields. */
-export function monthOfDate(d: Date = new Date()): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
-}
+/** The month it is now, at the studio. */
+export const currentMonth = (): string => monthOf(todayStudio())
 
 /** Step a "YYYY-MM" by whole months. */
 export function shiftMonth(month: string, by: number): string {

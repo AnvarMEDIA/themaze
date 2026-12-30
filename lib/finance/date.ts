@@ -1,23 +1,34 @@
 /**
- * Date helpers for the finance forms. Client-safe.
+ * What day it is for the company's books. Client-safe.
  *
- * Transaction/project dates are calendar dates ("YYYY-MM-DD"), not instants,
- * so they must be derived from the LOCAL calendar. `toISOString()` converts to
- * UTC first, which in Tashkent (UTC+5) makes every entry between 00:00 and
- * 05:00 default to yesterday.
+ * The books keep the studio's clock (lib/siteTime), on the server and in the
+ * browser alike. The server runs in UTC: left to its own calendar, from
+ * midnight to 05:00 in Tashkent it still had yesterday, so on the 1st "this
+ * month" was last month, and a payment due that day could not be recorded.
+ *
+ * Personal spending (MFC) goes by the phone's own clock instead: see
+ * lib/mfc/period.
  */
+import { siteDay } from '../stats/time'
 
-/** Today's date in the viewer's own timezone, as YYYY-MM-DD. */
-export function todayLocal(d: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+/** Today at the studio, as YYYY-MM-DD. */
+export const todayStudio = (at: Date = new Date()): string => siteDay(at)
+
+/**
+ * The same day as a Date, for code that reads the year, the month and the day
+ * off one. Noon, so that nothing can knock it into the day beside it; it is
+ * not the time of anything.
+ */
+export function studioNow(at: Date = new Date()): Date {
+  const [y, m, d] = siteDay(at).split('-').map(Number)
+  return new Date(y, m - 1, d, 12)
 }
 
 /**
  * A stretch of days the way a person writes it: "1–15 нояб.", "1 янв. – 15 нояб.
  * 2025 г.". The year is named only when it is not the current one.
  */
-export function rangeLabel(from: string, to: string, locale: string, today: string = todayLocal()): string {
+export function rangeLabel(from: string, to: string, locale: string, today: string = todayStudio()): string {
   const at = (date: string) => new Date(`${date}T00:00:00Z`)
   const year = from.slice(0, 4) === today.slice(0, 4) && to.slice(0, 4) === today.slice(0, 4)
   return new Intl.DateTimeFormat(locale, {

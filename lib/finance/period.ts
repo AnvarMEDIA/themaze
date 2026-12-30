@@ -9,6 +9,7 @@
  *
  * Client-safe.
  */
+import { studioNow } from './date'
 
 export const PERIOD_PRESETS = ['month', 'lastMonth', 'quarter', 'year', 'last12', 'all', 'custom'] as const
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number]
@@ -48,7 +49,7 @@ export function inPeriod(date: string, period: Pick<Period, 'from' | 'to'>): boo
 }
 
 /** Resolve a preset into a concrete window. `today` is injectable for tests. */
-export function resolvePeriod(preset: PeriodPreset, today: Date = new Date()): Period {
+export function resolvePeriod(preset: PeriodPreset, today: Date = studioNow()): Period {
   const y = today.getFullYear()
   const m = today.getMonth()
 
@@ -176,7 +177,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
  */
 export function periodFromParams(
   params: { preset?: string | null; from?: string | null; to?: string | null },
-  today: Date = new Date(),
+  today: Date = studioNow(),
 ): Period {
   const from = params.from && DATE_RE.test(params.from) ? params.from : ''
   const to = params.to && DATE_RE.test(params.to) ? params.to : ''

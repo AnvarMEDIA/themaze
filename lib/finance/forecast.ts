@@ -18,6 +18,7 @@
 import { rateOf, toBase, txBaseValue, missingRates } from './money'
 import { projectRollup } from './rollup'
 import { daysInMonth } from './calendar'
+import { studioNow } from './date'
 import { dueDates, PLAN_AHEAD } from './recurring'
 import { addMonths, isoDate, monthOf } from './period'
 import type {
@@ -82,7 +83,7 @@ export function buildForecast(
   recurring: FinanceRecurring[],
   settings: FinanceSettings,
   months: number = DEFAULT_FORECAST_MONTHS,
-  now: Date = new Date(),
+  now: Date = studioNow(),
 ): Forecast {
   const span = Math.min(Math.max(1, Math.trunc(months)), MAX_FORECAST_MONTHS)
   const today = isoDate(now)
@@ -194,7 +195,7 @@ export function buildForecast(
 
   return {
     baseCurrency: settings.baseCurrency,
-    generatedAt: now.toISOString(),
+    generatedAt: new Date().toISOString(),
     months: window,
     unscheduled,
     runRate: { months: historySet.size, monthlyAverage, hasHistory },

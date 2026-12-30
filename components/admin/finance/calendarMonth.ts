@@ -1,6 +1,6 @@
 'use client'
 
-import { monthOfDate } from '@/lib/finance/calendar'
+import { currentMonth } from '@/lib/finance/calendar'
 
 /**
  * The month the Calendar tab is looking at.
@@ -20,7 +20,7 @@ export function readCalMonth(): string {
     const m = window.localStorage.getItem(CAL_MONTH_KEY)
     if (m && MONTH_RE.test(m)) return m
   } catch { /* private mode, or no storage */ }
-  return monthOfDate()
+  return currentMonth()
 }
 
 export function writeCalMonth(month: string): void {

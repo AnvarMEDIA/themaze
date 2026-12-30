@@ -10,6 +10,7 @@
  * Pure and client-safe.
  */
 import { txBaseValue, toBase, missingRates } from './money'
+import { studioNow } from './date'
 import { isAgreed, projectRollup } from './rollup'
 import { isoDate, monthOf } from './period'
 import type {
@@ -79,7 +80,7 @@ export function buildClientSummary(
   projects: FinanceProject[],
   txns: FinanceTransaction[],
   settings: FinanceSettings,
-  now: Date = new Date(),
+  now: Date = studioNow(),
 ): ClientSummary {
   const today = isoDate(now)
   const theirProjects = projects.filter((p) => p.clientId === client.id)

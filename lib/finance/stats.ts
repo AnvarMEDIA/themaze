@@ -15,6 +15,7 @@
 import { listClients, listProjects, listRecurring, listTransactions } from './data'
 import { getEffectiveFinanceSettings } from './settings'
 import { toBase, txBaseValue, unlockedRows, missingRates } from './money'
+import { studioNow } from './date'
 import { projectRollup } from './rollup'
 import { collectDue } from './recurring'
 import { inPeriod, isoDate, monthOf, previousPeriod, resolvePeriod, type Period } from './period'
@@ -42,7 +43,7 @@ export async function buildSummary(period?: Period): Promise<FinanceSummary> {
     getEffectiveFinanceSettings(),
   ])
 
-  const nowDate = new Date()
+  const nowDate = studioNow()
   const today = isoDate(nowDate)
   const range = period ?? resolvePeriod('year', nowDate)
 
@@ -199,7 +200,7 @@ export async function buildSummary(period?: Period): Promise<FinanceSummary> {
 
   return {
     baseCurrency: settings.baseCurrency,
-    generatedAt: nowDate.toISOString(),
+    generatedAt: new Date().toISOString(),
     period: { from: range.from, to: range.to, preset: range.preset },
     unratedCurrencies,
     unlockedFxCount: unlockedRows(txns, settings).length,

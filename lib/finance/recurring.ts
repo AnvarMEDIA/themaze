@@ -4,7 +4,8 @@
  *
  * All dates are calendar strings; see period.ts for why never Date objects.
  */
-import { addMonths, isoDate } from './period'
+import { todayStudio } from './date'
+import { addMonths } from './period'
 import type { DueOccurrence, FinanceRecurring, RecurInterval } from './types'
 
 const MONTHS_PER: Record<RecurInterval, number> = {
@@ -45,7 +46,7 @@ export function anchorDayOf(rec: Pick<FinanceRecurring, 'startDate'>): number {
  */
 export function dueDates(
   rec: FinanceRecurring,
-  today: string = isoDate(new Date()),
+  today: string = todayStudio(),
   limit: number = MAX_CATCH_UP,
 ): { dates: string[]; truncated: boolean } {
   if (!rec.active || !rec.nextDate) return { dates: [], truncated: false }
@@ -70,7 +71,7 @@ export function dueDates(
 /** Flatten every series' due occurrences into one list, soonest-overdue last. */
 export function collectDue(
   rows: FinanceRecurring[],
-  today: string = isoDate(new Date()),
+  today: string = todayStudio(),
 ): DueOccurrence[] {
   const out: DueOccurrence[] = []
   for (const rec of rows) {
