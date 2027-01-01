@@ -74,10 +74,10 @@ test.describe('without JavaScript', () => {
     expect(cursor.link).toBe('pointer')
   })
 
-  test('the services list on the homepage shows what a row opens to', async ({ page }) => {
+  test('the services list on the homepage says what each service is', async ({ page }) => {
     await page.goto('/')
-    // With scripts the description appears on hover; here it is just there.
-    await expect(page.locator('main h3 + noscript > p').first()).toBeVisible()
+    // The description used to appear on hover only; now it is there for everyone.
+    await expect(page.locator('main section li a[href*="/services/"] p').first()).toBeVisible()
   })
 
   test('the homepage dot grid is the CSS one', async ({ page }) => {
