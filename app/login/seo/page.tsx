@@ -59,9 +59,7 @@ export default function SeoCheckPage() {
         hint={result
           ? say(`Last checked ${new Date(result.at).toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })}`, `Последняя проверка: ${new Date(result.at).toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })}`)
           : say('Opens every page of the site the way a search robot does, and says what to fix', 'Открывает все страницы сайта, как поисковый робот, и говорит, что исправить')}
-        action={busy
-          ? <Button look="pill" onClick={() => stop.current?.abort()}>{say('Stop', 'Остановить')}</Button>
-          : <Button look="pill" onClick={checkOnly}><Icon name="list-magnifying-glass" size={16} />{result ? say('Check again', 'Проверить снова') : say('Check the site', 'Проверить сайт')}</Button>}
+        action={<Button look="pill" onClick={checkOnly} disabled={busy}><Icon name="list-magnifying-glass" size={16} />{result ? say('Check again', 'Проверить снова') : say('Check the site', 'Проверить сайт')}</Button>}
       />
 
       <Improve result={result} step={step} check={run} onStop={() => stop.current?.abort()} />
