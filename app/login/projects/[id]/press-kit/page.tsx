@@ -18,7 +18,7 @@ export default async function PressKitPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-[1400px] px-3 py-4 sm:px-4 sm:py-5">
-      <Link href="/admin/projects" className={button('quiet', '-ml-3 mb-1 !px-3 text-[13px]')}><Icon name="caret-left" size={13} />{say('Projects', 'Проекты')}</Link>
+      <Link href="/login/projects" className={button('quiet', '-ml-3 mb-1 !px-3 text-[13px]')}><Icon name="caret-left" size={13} />{say('Projects', 'Проекты')}</Link>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-[26px] sm:text-[30px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{say('Press kit:', 'Пресс-кит:')} {project.title}</h1>

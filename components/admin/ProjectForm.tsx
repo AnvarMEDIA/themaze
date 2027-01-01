@@ -218,7 +218,7 @@ export function ProjectForm({ project, captions = {} }: Props) {
       })
       if (res.ok) {
         toast.success(isEdit ? say('The project is saved', 'Проект сохранён') : say('The project is created', 'Проект создан'))
-        router.push('/admin')
+        router.push('/login')
         router.refresh()
       } else {
         const d = await res.json() as { error?: string }
@@ -258,7 +258,7 @@ export function ProjectForm({ project, captions = {} }: Props) {
   return (
     <form onSubmit={handleSubmit} className={PAGE}>
       <PageTitle
-        back={{ href: '/admin/projects', name: say('Projects', 'Проекты') }}
+        back={{ href: '/login/projects', name: say('Projects', 'Проекты') }}
         title={isEdit ? project!.title : say('New project', 'Новый проект')}
         hint={isEdit ? project!.client : undefined}
         action={<>

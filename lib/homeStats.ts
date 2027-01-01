@@ -1,6 +1,6 @@
 /**
  * The studio's numbers ("200+ projects completed"…), edited in the admin at
- * /admin/numbers and stored by lib/homeStatsStore.ts. One set for the whole
+ * /login/numbers and stored by lib/homeStatsStore.ts. One set for the whole
  * site, so no two pages can disagree:
  *
  *   - the strip under the homepage's first screen, and the "About" card

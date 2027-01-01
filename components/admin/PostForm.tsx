@@ -96,7 +96,7 @@ export function PostForm({ post }: Props) {
         throw new Error(d.error ?? say('Save failed', 'Не удалось сохранить'))
       }
       toast.success(isEdit ? say('The post is saved', 'Статья сохранена') : say('The post is created', 'Статья создана'))
-      router.push('/admin/insights')
+      router.push('/login/insights')
       router.refresh()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : say('Save failed', 'Не удалось сохранить'))
@@ -113,7 +113,7 @@ export function PostForm({ post }: Props) {
   return (
     <form onSubmit={submit} className={PAGE}>
       <PageTitle
-        back={{ href: '/admin/insights', name: say('Insights', 'Статьи') }}
+        back={{ href: '/login/insights', name: say('Insights', 'Статьи') }}
         title={isEdit ? form.titleRu || form.title || form.titleUz || form.slug : say('New post', 'Новая статья')}
         hint={languages.length
           ? say(`Has a title and a text in ${languages.join(', ').toUpperCase()}: the page exists only there.`, `Заголовок и текст есть на ${languages.join(', ').toUpperCase()}: только там и будет страница.`)

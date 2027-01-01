@@ -5,7 +5,7 @@ export const GTM_ID = 'GTM-TRCRJX3G'
 
 /**
  * Google Tag Manager loader — the `<head>` half of the official
- * snippet, rendered on every page via the root layout. `lazyOnload`: it is
+ * snippet, on every page of the site (app/(public)/layout.tsx). `lazyOnload`: it is
  * fetched once the page has loaded and the browser is idle, so the two
  * containers do not compete with the first screen on a phone. What the site
  * reports before that (a form, a click on a contact) waits in `dataLayer`
@@ -37,11 +37,9 @@ export const GTM_ID_SECONDARY = 'GTM-M8PSRKT5'
  * script itself, plus the `dataLayer` and `gtag()` it expects to find.
  *
  * Four things about where and how:
- *  - It sits in the PUBLIC layout, not the root one. The root layout wraps
- *    the admin panel too, and a tag container can run any script it holds on
- *    every page it loads on; the finance and personal-spending screens are
- *    not where a second one belongs. (The first container predates this and
- *    still loads everywhere.)
+ *  - Like the first, it is only on the public site: a tag container can run
+ *    any script it holds on every page it loads on, and the panel, with the
+ *    books in it, is a document of its own (app/login/layout.tsx).
  *  - Both containers share one `dataLayer`. The first loader's snippet has
  *    already pushed the `gtm.js` event that Page View triggers wait for, and
  *    this container reads it from the queue, so it does not push a second

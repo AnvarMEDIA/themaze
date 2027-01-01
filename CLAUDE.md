@@ -17,7 +17,7 @@
 ## Architecture
 
 - `app/(public)/[locale]/` — public pages (en = no prefix, ru = /ru prefix)
-- `app/admin/` — admin panel (JWT-protected, no locale wrapping)
+- `app/login/` — admin panel at `/login` (JWT-protected, no locale wrapping; `/admin` does not exist). Its own `<html>`: no tags, counters or custom code
 - `components/home/` — homepage sections
 - `components/layout/` — Navbar, Footer, CustomCursor, SmoothScroll
 - `i18n/` — routing.ts, request.ts, navigation.ts

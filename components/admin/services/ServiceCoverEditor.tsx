@@ -81,7 +81,7 @@ export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
   return (
     <div className={PAGE}>
       <PageTitle
-        back={{ href: '/admin/services', name: say('Services', 'Услуги') }}
+        back={{ href: '/login/services', name: say('Services', 'Услуги') }}
         title={titles[lang]}
         hint={say('The cover of the service’s page', 'Обложка страницы услуги')}
         action={(['ru', 'en'] as const).map((l) => (

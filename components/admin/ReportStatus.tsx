@@ -137,7 +137,7 @@ export function ReportStatus() {
     <section className="rounded-adm-lg bg-adm-panel p-1" aria-labelledby="report-status-title">
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-4 pt-3 sm:px-4 sm:pt-4">
         <h2 id="report-status-title" className="text-[20px] font-light leading-tight tracking-[-0.01em] text-adm-ink">{say('Statistics and the daily report', 'Статистика и ежедневный отчёт')}</h2>
-        <Link href="/admin/stats" className={button('pill', 'text-[13px]')}>{say('Open statistics', 'Открыть статистику')}</Link>
+        <Link href="/login/stats" className={button('pill', 'text-[13px]')}>{say('Open statistics', 'Открыть статистику')}</Link>
       </div>
 
       <div className={`${TILES} lg:grid-cols-2`}>

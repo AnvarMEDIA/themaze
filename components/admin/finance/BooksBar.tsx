@@ -19,7 +19,7 @@ export function BooksBar() {
   const pathname = usePathname()
   const { t } = useFinanceLang()
   const books = useBooks()
-  if (pathname.startsWith('/admin/finance/unlock')) return null
+  if (pathname.startsWith('/login/finance/unlock')) return null
 
   // One client or one filter of one year may not be there in another.
   const screen = /^\/[a-z]+/.exec(pathname.slice(books.href().length))?.[0] ?? ''

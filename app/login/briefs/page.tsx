@@ -15,7 +15,7 @@ type PdfLang = 'ru' | 'en'
 
 /**
  * How a sent brief's option ids read: the form's current wording, from the
- * editor (/admin/briefs/form), so a renamed or added service shows here as
+ * editor (/login/briefs/form), so a renamed or added service shows here as
  * it does on the site. Until it arrives, or if it cannot, an id stands in.
  */
 interface OptionLabels {
@@ -115,7 +115,7 @@ export default function BriefsPage() {
               <h1 className="flex items-baseline gap-2.5 text-[26px] font-light leading-tight tracking-[-0.02em] text-adm-ink">
                 {say('Briefs', 'Брифы')}{unread > 0 && <span className="text-[13px] tracking-normal text-adm-red-ink">{unread} {word(lang, unread, ['new', 'new'], ['новый', 'новых', 'новых'])}</span>}
               </h1>
-              <Link href="/admin/briefs/form" className={button('pill', 'text-[13px]')} title={say('The questions and answers of the brief on the site', 'Вопросы и варианты ответов в брифе на сайте')}>
+              <Link href="/login/briefs/form" className={button('pill', 'text-[13px]')} title={say('The questions and answers of the brief on the site', 'Вопросы и варианты ответов в брифе на сайте')}>
                 <Icon name="note-pencil" size={15} />{say('Edit form', 'Форма брифа')}
               </Link>
             </div>

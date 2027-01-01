@@ -2,14 +2,19 @@
 
 import { useSay } from '@/components/admin/lang'
 import { Gate } from '@/components/admin/Gate'
+import { useSignedIn } from '@/components/admin/AdminShell'
 import { Button, FIELD, Icon, Labelled, cx } from '@/components/admin/ui'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 
 type Step = 'password' | 'mfa'
 
-export default function AdminLoginPage() {
+export function SignIn() {
   const say = useSay()
+  const signedIn = useSignedIn()
+  // The session ran out while the panel was open: the bar around this screen
+  // is from before. The page loaded anew has none.
+  useEffect(() => { if (signedIn) window.location.reload() }, [signedIn])
   const [pw,    setPw]    = useState('')
   const [code,  setCode]  = useState('')
   const [step,  setStep]  = useState<Step>('password')
@@ -32,7 +37,7 @@ export default function AdminLoginPage() {
       if (res.ok) {
         // Hard navigation — ensures the new httpOnly cookie is sent
         // with the next request so middleware sees it immediately.
-        window.location.href = '/admin'
+        window.location.href = '/login'
         return
       }
 

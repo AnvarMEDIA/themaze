@@ -235,7 +235,7 @@ export default function BriefFormEditorPage() {
   return (
     <div className={PAGE}>
       <PageTitle
-        back={{ href: '/admin/briefs', name: say('Briefs', 'Брифы') }}
+        back={{ href: '/login/briefs', name: say('Briefs', 'Брифы') }}
         title={say('Brief form', 'Форма брифа')}
         hint={say('The questions and answers of the brief on the site. Edit one language, “Translate” fills in the other. It reaches the site after “Save”.', 'Вопросы и варианты ответов в брифе на сайте. Правите на одном языке, «Перевести» заполнит второй. На сайт попадёт после «Сохранить».')}
       />

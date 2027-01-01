@@ -5,17 +5,18 @@ import { AdminShell } from '@/components/admin/AdminShell'
 import { KeyboardShortcuts } from '@/components/admin/KeyboardShortcuts'
 import { AdminLangProvider } from '@/components/admin/lang'
 import { adminLang } from '@/lib/admin/lang.server'
+import { getAdminSession } from '@/lib/auth'
+import { manrope, spaceMono } from '@/lib/fonts'
 import { ADMIN_CSS, ADMIN_THEMES, ADMIN_THEME_SCRIPT } from '@/lib/admin/theme'
 
 // The public pages are built once and kept; the panel is made for each request.
 export const dynamic = 'force-dynamic'
 
 /**
- * The panel is disallowed in robots.txt, but a Disallow only stops crawling —
- * a URL that leaks into a link or a browser extension can still be indexed
- * title-only. Without this, /admin/login inherited the root layout's
- * `index, follow` and actively invited that. Crawlers that ignore robots.txt
- * (several AI agents do) see the noindex; those that honour it never arrive.
+ * robots.txt does not name the panel: the file is public, and a Disallow only
+ * stops crawling, so an address that leaks into a link could still be indexed
+ * by its title. A crawler that comes is told `noindex` here and in the header
+ * (middleware.ts); without this the page would inherit the site's `index`.
  */
 export const metadata: Metadata = {
   title: { absolute: 'MAZE Admin' },
@@ -34,13 +35,22 @@ export const viewport: Viewport = {
  */
 const thin = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-admin', display: 'swap' })
 
-export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * The document of the panel. It loads nothing from outside: the site's tag
+ * containers and the code from "Head and Body" can run any script they hold,
+ * and the books are on these screens.
+ */
+export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
+  const lang = adminLang()
   return (
+    // The theme is put on <html> by the script below, before the first paint.
+    <html lang={lang} suppressHydrationWarning className={`${manrope.variable} ${spaceMono.variable} light`}>
+    <body>
     <div className={`adm ${thin.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: ADMIN_CSS }} />
       <script dangerouslySetInnerHTML={{ __html: ADMIN_THEME_SCRIPT }} />
-      <AdminLangProvider initial={adminLang()}>
-        <AdminShell>{children}</AdminShell>
+      <AdminLangProvider initial={lang}>
+        <AdminShell signedIn={await getAdminSession()}>{children}</AdminShell>
         <KeyboardShortcuts />
       </AdminLangProvider>
       <Toaster
@@ -59,5 +69,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
         }}
       />
     </div>
+    </body>
+    </html>
   )
 }

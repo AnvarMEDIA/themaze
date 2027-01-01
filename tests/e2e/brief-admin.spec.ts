@@ -94,12 +94,6 @@ test.describe('Brief admin without a session', () => {
     })).status()).toBe(401)
     expect((await request.get('/api/brief/some-id/pdf')).status()).toBe(401)
   })
-
-  test('the old print page leads to the PDF file, language and all', async ({ request }) => {
-    const res = await request.get('/admin/briefs/some-id/print?lang=en', { maxRedirects: 0 })
-    expect(res.status()).toBe(307)
-    expect(res.headers()['location']).toMatch(/\/api\/brief\/some-id\/pdf\?lang=en$/)
-  })
 })
 
 test.describe('Brief admin signed in', () => {
@@ -155,7 +149,7 @@ test.describe('Brief admin signed in', () => {
     test.skip(briefs.length === 0, 'no brief on this server to open')
 
     await context.addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }, { name: 'maze_admin_lang', value: 'ru', url: BASE }])
-    await page.goto('/admin/briefs')
+    await page.goto('/login/briefs')
     await page.getByRole('button', { name: briefs[0].name }).first().click()
 
     await page.getByRole('group', { name: 'PDF language' }).getByRole('button', { name: 'EN' }).click()
@@ -180,7 +174,7 @@ test.describe('Brief admin signed in', () => {
     const saves: string[] = []
     page.on('request', (r) => { if (r.method() === 'PUT') saves.push(r.url()) })
 
-    await page.goto('/admin/briefs/form')
+    await page.goto('/login/briefs/form')
     const heading = page.locator('#t-heading')
     await expect(heading).not.toHaveValue('')
     const original = await heading.inputValue()

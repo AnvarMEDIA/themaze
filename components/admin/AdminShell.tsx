@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { ScrollStrip } from './ScrollStrip'
 import { SECTIONS, inSection } from './sections'
@@ -10,8 +10,9 @@ import { LangSwitch, useSay } from './lang'
 import { ThemeSwitch } from './theme'
 import { Icon, IconButton, PRESS, button, cx, segment } from './ui'
 
-/** Standing alone, without the bar: somebody who is not in yet has nowhere to go. */
-const GATES = ['/admin/login', '/admin/finance/unlock']
+const SignedIn = createContext(false)
+/** Whether there was a session when the page was loaded. */
+export const useSignedIn = () => useContext(SignedIn)
 
 /** The studio's mark: a star in the one bright colour. */
 export function Star({ size = 26 }: { size?: number }) {
@@ -28,20 +29,22 @@ export function Star({ size = 26 }: { size?: number }) {
  * a phone the same list opens from the button with four squares, which is there
  * on a desktop too: it has every section at once and a search over them.
  */
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({ signedIn, children }: { signedIn: boolean; children: React.ReactNode }) {
   const pathname = usePathname()
   const say = useSay()
   const [menu, setMenu] = useState(false)
   useEffect(() => { setMenu(false) }, [pathname])
 
-  if (GATES.includes(pathname)) return <>{children}</>
+  // Standing alone, without the bar: somebody who is not in yet has nowhere to go.
+  if (!signedIn || pathname === '/login/finance/unlock') return <>{children}</>
 
   const group = SECTIONS.find((g) => g.items.some((s) => inSection(pathname, s.href)))
 
   return (
+    <SignedIn.Provider value>
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 flex h-16 items-center gap-2 bg-adm-page/90 px-3 backdrop-blur sm:px-4">
-        <Link href="/admin" className={cx('flex h-11 items-center gap-2.5 rounded-adm-sm pl-1 pr-2 sm:pr-3', PRESS)}>
+        <Link href="/login" className={cx('flex h-11 items-center gap-2.5 rounded-adm-sm pl-1 pr-2 sm:pr-3', PRESS)}>
           <Star />
           <span className="text-[17px] font-light tracking-[-0.01em] text-adm-ink">MAZE <span className="text-adm-dim max-sm:hidden">Admin</span></span>
         </Link>
@@ -90,6 +93,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           widen it, and `clip` makes no scroll container, so sticky still works. */}
       <main className="min-w-0 overflow-x-clip">{children}</main>
     </div>
+    </SignedIn.Provider>
   )
 }
 
@@ -128,8 +132,7 @@ function Menu({ pathname, onClose }: { pathname: string; onClose: () => void }) 
     setLeaving(true)
     try { await fetch('/api/auth/logout', { method: 'POST' }) } catch { toast.error(say('No connection. You are still signed in.', 'Нет связи. Вы всё ещё в админке.')); setLeaving(false); return }
     toast.success(say('Logged out', 'Вы вышли'))
-    router.push('/admin/login')
-    router.refresh()
+    window.location.href = '/login'
   }
 
   return (
@@ -182,7 +185,7 @@ function Menu({ pathname, onClose }: { pathname: string; onClose: () => void }) 
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 p-3 pt-0">
-          <Link href="/" target="_blank" className={button('calm', 'flex-1')}>{say('View site', 'Открыть сайт')}<Icon name="arrow-up-right" size={14} /></Link>
+          <a href="/" target="_blank" rel="noopener" className={button('calm', 'flex-1')}>{say('View site', 'Открыть сайт')}<Icon name="arrow-up-right" size={14} /></a>
           <button type="button" onClick={logout} disabled={leaving} className={button('calm', 'flex-1')}>{say('Log out', 'Выйти')}<Icon name="sign-out" size={15} /></button>
         </div>
         <p className="shrink-0 px-5 pb-4 text-[12px] text-adm-dim max-lg:hidden">

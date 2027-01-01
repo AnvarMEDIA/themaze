@@ -204,7 +204,7 @@ export function normalizePagePath(raw: unknown): string | null {
   if (!p.startsWith('/')) p = '/' + p
   p = p.replace(/^\/(en|ru|uz)(\/|$)/, '/')
   if (p.length > 1 && p.endsWith('/')) p = p.replace(/\/+$/, '') || '/'
-  if (p.startsWith('/admin') || p.startsWith('/api') || p.startsWith('/_next')) return null
+  if (p.startsWith('/login') || p.startsWith('/api') || p.startsWith('/_next')) return null
   if (p.includes('.')) return null
   return p.slice(0, 120)
 }

@@ -171,13 +171,13 @@ test.describe('screens', () => {
   const years = (page: Page) => page.getByRole('navigation', { name: 'Учёт по годам' })
 
   test('from the new year to the archive and back, on the same screen', async ({ page }) => {
-    await open(page, '/admin/finance/transactions')
+    await open(page, '/login/finance/transactions')
     const main = page.locator('main')
     await expect(main.getByText('Показано 4 из 4')).toBeVisible()
     await expect(main.getByRole('button', { name: 'Внести' })).toBeVisible()
 
     await years(page).getByRole('link', { name: 'Архив 2026' }).click()
-    await expect(page).toHaveURL(/\/admin\/finance\/archive\/2026\/transactions$/)
+    await expect(page).toHaveURL(/\/login\/finance\/archive\/2026\/transactions$/)
     await expect(main.getByText('Показано 5 из 5')).toBeVisible()
     await expect(main.getByText('2026 год закрыт')).toBeVisible()
     await expect(main.getByRole('button', { name: /Внести|Изменить|Удалить|Разобрать/ })).toHaveCount(0)
@@ -189,12 +189,12 @@ test.describe('screens', () => {
     await expect(main.getByRole('link', { name: /CSV|Выгруз|Экспорт/ })).toHaveAttribute('href', /from=2026-10-01&to=2026-12-31.*&books=2026$/)
 
     await years(page).getByRole('link', { name: /^2027/ }).click()
-    await expect(page).toHaveURL(/\/admin\/finance\/transactions$/)
+    await expect(page).toHaveURL(/\/login\/finance\/transactions$/)
     await expect(main.getByRole('button', { name: 'Внести' })).toBeVisible()
   })
 
   test('a recent payment says who, what for, which kind and the note, and skips what is empty', async ({ page }) => {
-    await open(page, '/admin/finance')
+    await open(page, '/login/finance')
     const names = page.locator('main p.line-clamp-6')
     const job = 'Фирменный стиль, упаковка и сайт для сети магазинов'
     await expect(names).toHaveCount(4)
@@ -205,18 +205,18 @@ test.describe('screens', () => {
   })
 
   test('the calendar stops where the books do', async ({ page }) => {
-    await open(page, '/admin/finance/calendar?month=2026-11')
-    await page.goto('/admin/finance/calendar?month=2027-01')
+    await open(page, '/login/finance/calendar?month=2026-11')
+    await page.goto('/login/finance/calendar?month=2027-01')
     await expect(page.getByText('Январь 2027').or(page.getByText('Янв 2027'))).toBeVisible()
     await expect(page.getByRole('button', { name: 'Предыдущий месяц' })).toBeDisabled()
-    await page.goto('/admin/finance/archive/2026/calendar')
+    await page.goto('/login/finance/archive/2026/calendar')
     await expect(page.getByRole('button', { name: 'Следующий месяц' })).toBeDisabled()
     await page.getByRole('button', { name: 'Предыдущий месяц' }).click()
     await expect(page).toHaveURL(/archive\/2026\/calendar\?month=2026-11$/)
   })
 
   test('a date of the closed year is pointed out before saving, and the message says where it went', async ({ page }) => {
-    const changed = await open(page, '/admin/finance/transactions?new=1')
+    const changed = await open(page, '/login/finance/transactions?new=1')
     const form = page.getByRole('dialog')
     await form.getByPlaceholder('0').first().fill('1000')
     await expect(form.getByText('запись уйдёт в архив')).toHaveCount(0)
@@ -230,7 +230,7 @@ test.describe('screens', () => {
   test('a year that is not closed has no archive', async ({ page }) => {
     await signIn(page)
     for (const [year, status] of [['2026', 200], ['2027', 404], ['2019', 404]] as const) {
-      expect((await page.request.get(`/admin/finance/archive/${year}/projects`)).status(), year).toBe(status)
+      expect((await page.request.get(`/login/finance/archive/${year}/projects`)).status(), year).toBe(status)
     }
   })
 })

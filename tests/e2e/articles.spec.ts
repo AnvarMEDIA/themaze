@@ -180,7 +180,7 @@ test('the list of drafts to import fits the screen, phone or not', async ({ page
   await page.route('**/api/insights/import?dry=1', (r) => r.fulfill({ json: { dry: true, posts: [
     { slug: 'one', added: true, name: 'Логотип, фирменный стиль и брендбук: в чём разница', languages: ['ru', 'uz'] },
   ] } }))
-  await page.goto('/admin/insights')
+  await page.goto('/login/insights')
   await page.locator('input[type=file]').setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from('[]') })
   const panel = page.getByRole('dialog', { name: 'Import drafts' })
   await expect(panel.getByRole('button', { name: 'Add drafts' })).toBeInViewport({ ratio: 1 })
@@ -199,7 +199,7 @@ test('choosing Published says it is not saved yet, and saves from there', async 
     sent = r.request().postDataJSON()
     return r.fulfill({ status: 201, json: {} })
   })
-  await page.goto('/admin/insights/new')
+  await page.goto('/login/insights/new')
   await page.getByPlaceholder('why-we-rebrand').fill('e2e-unsaved')
   const publish = page.getByRole('button', { name: 'Publish now' })
   await expect(publish).toHaveCount(0)

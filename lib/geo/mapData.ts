@@ -36,7 +36,7 @@ const UZ_NAMES: Record<string, string> = {
 /**
  * The homepage world map's data: the countries the studio has
  * worked for, each with the cities to mark on the map. Edited in the admin
- * at /admin/map and stored under the "worldmap" key.
+ * at /login/map and stored under the "worldmap" key.
  *
  * Imports the dot data, so it belongs to the server and the admin; the
  * public section itself only receives what sectionCountries() returns.

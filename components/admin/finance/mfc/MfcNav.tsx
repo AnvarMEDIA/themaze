@@ -11,10 +11,10 @@ import { TabStrip } from '../TabStrip'
 import { Button, Icon, IconButton, PRESS, Page } from './ui'
 
 const TABS = [
-  { href: '/admin/mfc',            key: 'mfc.tabDash',     icon: 'squares-four' },
-  { href: '/admin/mfc/expenses',   key: 'mfc.tabList',     icon: 'receipt' },
-  { href: '/admin/mfc/categories', key: 'mfc.tabCats',     icon: 'tag' },
-  { href: '/admin/mfc/telegram',   key: 'mfc.tabTelegram', icon: 'telegram-logo' },
+  { href: '/login/mfc',            key: 'mfc.tabDash',     icon: 'squares-four' },
+  { href: '/login/mfc/expenses',   key: 'mfc.tabList',     icon: 'receipt' },
+  { href: '/login/mfc/categories', key: 'mfc.tabCats',     icon: 'tag' },
+  { href: '/login/mfc/telegram',   key: 'mfc.tabTelegram', icon: 'telegram-logo' },
 ] as const
 
 /* ── adding, from anywhere ──────────────────────────────────────────────── */
@@ -38,7 +38,7 @@ export function MfcAdding({ children }: { children: ReactNode }) {
   const add = useCallback(() => {
     if (open.current) { open.current(); return }
     asked.current = true
-    router.push('/admin/mfc')
+    router.push('/login/mfc')
   }, [router])
   const [value] = useState({ add, offer })
   return <Adding.Provider value={value}>{children}</Adding.Provider>
@@ -67,7 +67,7 @@ function LockButton() {
     // Never say "locked" over an area that is still open.
     if (!res.ok) { toast.error(t('toast.lockFail')); setLocking(false); return }
     toast.success(t('toast.locked'))
-    router.push('/admin/finance/unlock')
+    router.push('/login/finance/unlock')
     router.refresh()
   }
 
@@ -88,7 +88,7 @@ export function MfcNav() {
   const { add } = useContext(Adding)
 
   const tab = ({ href, key, icon }: (typeof TABS)[number]) => {
-    const on = href === '/admin/mfc' ? pathname === href : pathname.startsWith(href)
+    const on = href === '/login/mfc' ? pathname === href : pathname.startsWith(href)
     return (
       <Link
         key={href}

@@ -50,10 +50,10 @@ test.afterAll(async ({ request }, info) => { if (runsHere(info)) for (const slug
 
 test('the summary lists every service and says what is missing', async ({ page }) => {
   await signIn(page)
-  await page.goto('/admin/services')
+  await page.goto('/login/services')
   await expect(page.getByRole('heading', { name: 'Услуги', level: 1 })).toBeVisible()
-  await expect(page.locator('ul > li a[href^="/admin/services/"]')).toHaveCount(SERVICE_SLUGS.length)
-  const branding = page.locator('a[href="/admin/services/branding"]')
+  await expect(page.locator('ul > li a[href^="/login/services/"]')).toHaveCount(SERVICE_SLUGS.length)
+  const branding = page.locator('a[href="/login/services/branding"]')
   await expect(branding).toContainText('Брендинг')
   await expect(branding).toContainText('Нет обложки')
   // The menu of all sections leads here.
@@ -63,7 +63,7 @@ test('the summary lists every service and says what is missing', async ({ page }
 
 test('one cover: uploaded, warned about, saved, removed after a confirmation', async ({ page }) => {
   await signIn(page)
-  await page.goto('/admin/services/branding')
+  await page.goto('/login/services/branding')
   await expect(page.getByRole('heading', { name: 'Брендинг', level: 1 })).toBeVisible()
   const save = page.getByRole('button', { name: 'Сохранить' })
   await expect(save).toBeDisabled()
@@ -113,7 +113,7 @@ test('one cover: uploaded, warned about, saved, removed after a confirmation', a
 
 test('many pictures at once go where their names say', async ({ page }) => {
   await signIn(page)
-  await page.goto('/admin/services')
+  await page.goto('/login/services')
   const bulk = page.getByRole('region', { name: 'Загрузить пачкой' })
   await bulk.locator('input[type=file]').setInputFiles([
     await file('naming-d.png', 1913, 822, 'png'),
@@ -127,8 +127,8 @@ test('many pictures at once go where their names say', async ({ page }) => {
   await bulk.getByRole('button', { name: 'Загрузить всё равно (3)' }).click()
   await expect(bulk.getByRole('status')).toContainText('Сохранено фото: 3', { timeout: 20_000 })
 
-  await expect(page.locator('a[href="/admin/services/naming"]')).toContainText('Готово')
-  await expect(page.locator('a[href="/admin/services/print"]')).toContainText('Нет мобильного')
+  await expect(page.locator('a[href="/login/services/naming"]')).toContainText('Готово')
+  await expect(page.locator('a[href="/login/services/print"]')).toContainText('Нет мобильного')
 })
 
 test.describe('The service page with its cover', () => {

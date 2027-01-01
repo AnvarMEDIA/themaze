@@ -32,7 +32,7 @@ export async function POST() {
       '',
       'Если вы видите это сообщение — заявки с сайта будут приходить сюда.',
       '',
-      `<a href="${escapeHtml(SITE_URL)}/admin/inquiries">Заявки в админке</a>`,
+      `<a href="${escapeHtml(SITE_URL)}/login/inquiries">Заявки в админке</a>`,
     ].join('\n'),
   )
 

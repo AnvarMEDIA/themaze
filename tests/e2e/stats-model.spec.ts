@@ -169,7 +169,7 @@ test.describe('Campaigns, pages and days', () => {
     expect(normalizePagePath('/ru/portfolio/')).toBe('/portfolio')
     expect(normalizePagePath('/ru')).toBe('/')
     expect(normalizePagePath('/brief?gclid=x')).toBe('/brief')
-    expect(normalizePagePath('/admin/stats')).toBeNull()
+    expect(normalizePagePath('/login/stats')).toBeNull()
     expect(normalizePagePath('/logo.png')).toBeNull()
     expect(normalizePagePath(42)).toBeNull()
   })

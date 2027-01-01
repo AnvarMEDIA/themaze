@@ -71,12 +71,20 @@ export async function middleware(req: NextRequest) {
   }
 
   // ── Admin JWT protection ────────────────────────────────────────
-  if (pathname.startsWith('/admin')) {
-    if (!pathname.startsWith('/admin/login')) {
+  // /login itself is open: the page asks for the password or, with a session,
+  // is the front page of the panel. Everything under it needs the session.
+  if (pathname === '/login' || pathname.startsWith('/login/')) {
+    const panel = (res: NextResponse) => {
+      // robots.txt does not name the address, so a crawler that hears of it
+      // from somewhere is told here.
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      return addSecurityHeaders(res)
+    }
+    if (pathname !== '/login') {
       const token = req.cookies.get('maze_admin_token')?.value
 
       if (!token) {
-        return NextResponse.redirect(new URL('/admin/login', req.url))
+        return NextResponse.redirect(new URL('/login', req.url))
       }
 
       try {
@@ -86,7 +94,7 @@ export async function middleware(req: NextRequest) {
           audience:   'maze.uz/admin-ui',
         })
       } catch {
-        const res = NextResponse.redirect(new URL('/admin/login', req.url))
+        const res = NextResponse.redirect(new URL('/login', req.url))
         res.cookies.delete('maze_admin_token')
         return res
       }
@@ -97,8 +105,8 @@ export async function middleware(req: NextRequest) {
       // user can get in. Distinct audience means an admin token can't
       // stand in for a finance token.
       if (
-        pathname.startsWith('/admin/finance') &&
-        !pathname.startsWith('/admin/finance/unlock')
+        pathname.startsWith('/login/finance') &&
+        !pathname.startsWith('/login/finance/unlock')
       ) {
         const financeToken = req.cookies.get('maze_finance_token')?.value
         let financeOk = false
@@ -115,13 +123,12 @@ export async function middleware(req: NextRequest) {
           }
         }
         if (!financeOk) {
-          return NextResponse.redirect(new URL('/admin/finance/unlock', req.url))
+          return NextResponse.redirect(new URL('/login/finance/unlock', req.url))
         }
       }
 
-      return addSecurityHeaders(NextResponse.next())
     }
-    return addSecurityHeaders(NextResponse.next())
+    return panel(NextResponse.next())
   }
 
   // ── /en and /en/…: English lives without a prefix ───────────────

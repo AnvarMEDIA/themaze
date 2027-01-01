@@ -95,20 +95,20 @@ test.describe('screens', () => {
   test.beforeEach(writeBooks)
 
   test('a category on the overview opens the expenses behind it', async ({ page }) => {
-    await open(page, '/admin/mfc')
+    await open(page, '/login/mfc')
     await page.locator('main a[href*="category="]', { hasText: 'Продукты' }).click()
-    await expect(page).toHaveURL(/\/admin\/mfc\/expenses\?category=/)
+    await expect(page).toHaveURL(/\/login\/mfc\/expenses\?category=/)
     const rows = page.locator('main ul button:visible, main tbody tr[tabindex]:visible')
     await expect(rows).toHaveCount(1)
     await expect(rows).toContainText('Продукты')
     await expect(page.getByLabel('Категория', { exact: true })).not.toHaveValue('')
     await page.getByRole('button', { name: 'Сбросить' }).click()
-    await expect(page).toHaveURL(/\/admin\/mfc\/expenses$/)
+    await expect(page).toHaveURL(/\/login\/mfc\/expenses$/)
     await expect(rows).toHaveCount(10)
   })
 
   test('a new category takes the icon its name asks for, until one is picked', async ({ page }) => {
-    const changed = await open(page, '/admin/mfc/categories')
+    const changed = await open(page, '/login/mfc/categories')
     await page.getByRole('button', { name: 'Новая категория' }).click()
     const form = page.getByRole('dialog')
     await form.getByLabel('Название', { exact: true }).fill('Стоматолог')
@@ -129,7 +129,7 @@ test.describe('screens', () => {
   })
 
   test('a limit is corrected in the middle without the caret running away', async ({ page }) => {
-    await open(page, '/admin/mfc/categories')
+    await open(page, '/login/mfc/categories')
     await page.getByRole('button', { name: 'Новая категория' }).click()
     const limit = page.getByRole('dialog').getByLabel('Лимит на месяц')
     await limit.pressSequentially('1234567')
@@ -141,9 +141,9 @@ test.describe('screens', () => {
 
   test('the + of the bottom bar adds from a screen that has no expenses on it', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'about the phone layout')
-    await open(page, '/admin/mfc/telegram')
+    await open(page, '/login/mfc/telegram')
     await page.getByRole('button', { name: 'Добавить расход' }).tap()
-    await expect(page).toHaveURL(/\/admin\/mfc$/)
+    await expect(page).toHaveURL(/\/login\/mfc$/)
     await expect(page.getByRole('dialog', { name: 'Добавить расход' })).toBeVisible()
   })
 
@@ -152,8 +152,8 @@ test.describe('screens', () => {
       test.skip(info.project.name !== 'mobile', 'about the phone layout')
       await page.setViewportSize({ width, height: 700 })
       for (const [path, opener, done] of [
-        ['/admin/mfc', 'Добавить расход', /сумму/],
-        ['/admin/mfc/categories', 'Новая категория', /^Сохранить/],
+        ['/login/mfc', 'Добавить расход', /сумму/],
+        ['/login/mfc/categories', 'Новая категория', /^Сохранить/],
       ] as const) {
         await page.unrouteAll({ behavior: 'ignoreErrors' })
         await open(page, path)
@@ -167,7 +167,7 @@ test.describe('screens', () => {
 
   test('the handle pulls the window down; with something typed it asks first', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'about the phone layout')
-    await open(page, '/admin/mfc')
+    await open(page, '/login/mfc')
     const pull = async () => {
       const box = (await page.locator('.mfc-sheet').boundingBox())!
       await page.mouse.move(box.x + box.width / 2, box.y + 12)

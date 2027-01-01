@@ -224,7 +224,7 @@ test.describe('Admin → Статистика', () => {
   test('a month: figures with how they moved, the chart with its table, the breakdowns, the hours', async ({ page, isMobile }, info) => {
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
 
     const month = payloadFor('period=30')
     const t = month.totals
@@ -273,7 +273,7 @@ test.describe('Admin → Статистика', () => {
   test('the chart answers the pointer and the keyboard', async ({ page, isMobile }) => {
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
 
     const chart = page.getByRole('group', { name: /Посетители и заявки по дням/ })
     await expect(chart).toBeVisible()
@@ -296,7 +296,7 @@ test.describe('Admin → Статистика', () => {
     let online = 4
     let extra = 0
     const asked = await answerStats(page, (q) => ({ body: payloadFor(q, { online, extra }) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await expect(page.getByText('Сейчас на сайте:')).toContainText('4')
 
     await pressed(page, '7 дней').click()
@@ -321,7 +321,7 @@ test.describe('Admin → Статистика', () => {
   test('Сегодня: the hours against yesterday\'s, and no verdict on a day half gone', async ({ page }, info) => {
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await pressed(page, 'Сегодня').click()
     await expect(pressed(page, 'Сегодня')).toHaveAttribute('aria-pressed', 'true')
 
@@ -356,7 +356,7 @@ test.describe('Admin → Статистика', () => {
     let online = 4
     let extra = 0
     const asked = await answerStats(page, (q) => ({ body: payloadFor(q, { online, extra }) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await pressed(page, 'Вчера').click()
 
     const day = payloadFor('period=yesterday')
@@ -379,7 +379,7 @@ test.describe('Admin → Статистика', () => {
   test('Год: only the days counted, a column a week, a table of weeks', async ({ page }, info) => {
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await pressed(page, 'Год').click()
 
     await expect(page.getByText('22.02.2026–21.02 · счёт идёт с 12.11.2026')).toBeVisible()
@@ -402,7 +402,7 @@ test.describe('Admin → Статистика', () => {
   test('Даты: a named span in one tap, or any days; reversed ones swapped, one date is one day', async ({ page }, info) => {
     await signIn(page)
     const asked = await answerStats(page, (q) => ({ body: payloadFor(q) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
 
     await page.getByRole('button', { name: 'Выбрать даты' }).click()
     const panel = page.getByRole('group', { name: 'Свой период' })
@@ -459,26 +459,26 @@ test.describe('Admin → Статистика', () => {
     const asked = await answerStats(page, (q) => ({ body: payloadFor(q) }))
 
     // An address that names a period opens on it.
-    await page.goto('/admin/stats?period=yesterday')
+    await page.goto('/login/stats?period=yesterday')
     await expect(pressed(page, 'Вчера')).toHaveAttribute('aria-pressed', 'true')
     // The read goes out just after the choice shows as taken: waited for, not assumed.
     await expect.poll(() => asked).toEqual(['period=yesterday'])
 
     // Picking a period puts it in the address: a reload keeps it.
     await pressed(page, '7 дней').click()
-    await expect(page).toHaveURL(/\/admin\/stats\?period=7$/)
+    await expect(page).toHaveURL(/\/login\/stats\?period=7$/)
     await page.reload()
     await expect(pressed(page, '7 дней')).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(() => asked.at(-1)).toBe('period=7')
 
     // Dates too.
-    await page.goto('/admin/stats?from=2027-02-05&to=2027-02-11')
+    await page.goto('/login/stats?from=2027-02-05&to=2027-02-11')
     await expect(page.getByRole('button', { name: /Свой период: 05\.02–11\.02/ })).toBeVisible()
     await expect.poll(() => asked.at(-1)).toBe('from=2027-02-05&to=2027-02-11')
 
     // Without a period in the address: the preset picked last (dates are not remembered).
     asked.length = 0
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await expect(pressed(page, '7 дней')).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(() => asked).toEqual(['period=7'])
   })
@@ -491,7 +491,7 @@ test.describe('Admin → Статистика', () => {
 
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q, { project: project.slug }) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
 
     const pages = page.getByRole('heading', { name: 'Страницы' }).locator('xpath=..')
     const link = pages.getByRole('link', { name: new RegExp(`^${project.title} — ${project.client}`) })
@@ -513,7 +513,7 @@ test.describe('Admin → Статистика', () => {
   test('on a wide screen the period stays in reach while the page scrolls', async ({ page, isMobile }, info) => {
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await expect(page.getByRole('heading', { name: 'Язык сайта' })).toBeVisible()
 
     const toBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
@@ -549,7 +549,7 @@ test.describe('Admin → Статистика', () => {
       await held
       await route.fulfill({ contentType: 'application/json', body: JSON.stringify(payloadFor(new URL(route.request().url()).search.slice(1))) })
     })
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     const loading = page.getByRole('status').filter({ hasText: 'Загружаем статистику' })
     await expect(loading).toHaveCount(1)
     await expect(page.getByText('Сейчас на сайте:')).toContainText('—')
@@ -561,7 +561,7 @@ test.describe('Admin → Статистика', () => {
   test('nothing counted yet: says why and how to see the first numbers, without empty charts', async ({ page }, info) => {
     await signIn(page)
     await answerStats(page, (q) => ({ body: payloadFor(q, { empty: true, online: 0 }) }))
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     await expect(page.getByText('Данных пока нет')).toBeVisible()
     await expect(page.getByText(/Откройте сайт в другом браузере/)).toBeVisible()
     await expect(page.getByText('Сейчас на сайте:')).toContainText('0')
@@ -576,7 +576,7 @@ test.describe('Admin → Статистика', () => {
     await signIn(page)
     // The counter's first day: a week, a month, a year all hold just it.
     await answerStats(page, (q) => ({ body: payloadFor(q, { today: COUNTING_SINCE }) }))
-    await page.goto('/admin/stats?period=7')
+    await page.goto('/login/stats?period=7')
     await expect(page.getByText('06.11–12.11 · счёт идёт с 12.11.2026')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Посетители по дням' })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Часы посещений · по Ташкенту' })).toHaveCount(1)
@@ -590,7 +590,7 @@ test.describe('Admin → Статистика', () => {
     await answerStats(page, (q) => down
       ? { status: 503, body: { error: 'Статистика не подключена: в Vercel нет Redis (KV_REST_API_URL).' } }
       : { body: payloadFor(q) })
-    await page.goto('/admin/stats')
+    await page.goto('/login/stats')
     // Ours, not Next's route announcer, which is an alert too.
     const alert = page.getByRole('alert').filter({ hasText: 'Redis' })
     await expect(alert).toContainText('нет Redis')
@@ -624,7 +624,7 @@ test.describe('Admin dashboard: report and counter status', () => {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, sent: true }) })
     })
 
-    await page.goto('/admin')
+    await page.goto('/login')
     const status = page.getByRole('region', { name: 'Статистика и ежедневный отчёт' })
     await expect(status.getByText('Статистика за день — по расписанию')).toBeVisible()
     await expect(status.getByText(/Последний запуск: .* — отправлен/)).toContainText('812 чел. · 9 заявок')
@@ -645,7 +645,7 @@ test.describe('Admin dashboard: report and counter status', () => {
       body: JSON.stringify({ ok: true, cronSecretConfigured: false, telegramConfigured: false, runs: [] }),
     }))
     await answerStats(page, () => ({ status: 503, body: { error: 'Статистика не подключена: в Vercel нет Redis (KV_REST_API_URL).' } }))
-    await page.goto('/admin')
+    await page.goto('/login')
     const status = page.getByRole('region', { name: 'Статистика и ежедневный отчёт' })
     await expect(status.getByText('Статистика за день — не работает')).toBeVisible()
     await expect(status.getByText(/TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID/)).toBeVisible()

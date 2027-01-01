@@ -31,7 +31,7 @@ export function FinanceNav() {
   const [locking, setLocking] = useState(false)
 
   // The unlock screen renders without the nav (user isn't in yet).
-  if (pathname.startsWith('/admin/finance/unlock')) return null
+  if (pathname.startsWith('/login/finance/unlock')) return null
 
   const lock = async () => {
     setLocking(true)
@@ -39,7 +39,7 @@ export function FinanceNav() {
     // Never say "locked" over an area that is still open.
     if (!res.ok) { toast.error(t('toast.lockFail')); setLocking(false); return }
     toast.success(t('toast.locked'))
-    router.push('/admin/finance/unlock')
+    router.push('/login/finance/unlock')
     router.refresh()
   }
 

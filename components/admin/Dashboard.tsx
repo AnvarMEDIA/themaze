@@ -11,7 +11,7 @@ import { tone } from '@/lib/admin/theme'
 import { ReportStatus } from '@/components/admin/ReportStatus'
 import { Icon, Insight, PRESS, Panel, PanelHead, TILE, TILES, Triangle, button } from '@/components/admin/ui'
 
-export default function AdminDashboard() {
+export function Dashboard() {
   const say = useSay()
   const [projects,   setProjects]   = useState<Project[]>([])
   const [partners,   setPartners]   = useState<Partner[]>([])
@@ -43,10 +43,10 @@ export default function AdminDashboard() {
     .slice(0, 5)
 
   const stats = [
-    { title: say('Projects', 'Проекты'), text: say('In the portfolio', 'В портфолио'), value: projects.length, href: '/admin/projects', glow: 'green' },
-    { title: say('Featured', 'На главной'), text: say('Shown on the front page', 'Показаны на главной странице'), value: featured, href: '/admin/projects', glow: 'yellow' },
-    { title: say('Partners', 'Партнёры'), text: say('Logos on the site', 'Логотипы на сайте'), value: partners.length, href: '/admin/partners', glow: 'blue' },
-    { title: say('New inquiries', 'Новые заявки'), text: say('Not read yet', 'Ещё не прочитаны'), value: unreadCount, href: '/admin/inquiries', glow: 'red' },
+    { title: say('Projects', 'Проекты'), text: say('In the portfolio', 'В портфолио'), value: projects.length, href: '/login/projects', glow: 'green' },
+    { title: say('Featured', 'На главной'), text: say('Shown on the front page', 'Показаны на главной странице'), value: featured, href: '/login/projects', glow: 'yellow' },
+    { title: say('Partners', 'Партнёры'), text: say('Logos on the site', 'Логотипы на сайте'), value: partners.length, href: '/login/partners', glow: 'blue' },
+    { title: say('New inquiries', 'Новые заявки'), text: say('Not read yet', 'Ещё не прочитаны'), value: unreadCount, href: '/login/inquiries', glow: 'red' },
   ] as const
 
   return (
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
           <h1 className="text-[26px] sm:text-[30px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{say('Dashboard', 'Главная')}</h1>
           <p className="mt-1 text-[13px] text-adm-dim">{say('What is happening on the site.', 'Что сейчас происходит на сайте.')}</p>
         </div>
-        <Link href="/admin/projects/new" className={button('main')}><Icon name="plus" size={15} />{say('New project', 'Новый проект')}</Link>
+        <Link href="/login/projects/new" className={button('main')}><Icon name="plus" size={15} />{say('New project', 'Новый проект')}</Link>
       </div>
 
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
@@ -72,7 +72,7 @@ export default function AdminDashboard() {
 
         {/* Recent projects */}
         <Panel flush className="p-1 lg:col-span-8">
-          <PanelHead className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4" title={say('Recent projects', 'Последние проекты')} action={<Link href="/admin/projects" className={button('pill', 'text-[13px]')}>{say('View all', 'Все')}</Link>} />
+          <PanelHead className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4" title={say('Recent projects', 'Последние проекты')} action={<Link href="/login/projects" className={button('pill', 'text-[13px]')}>{say('View all', 'Все')}</Link>} />
           {loading ? (
             <div className="space-y-[3px]">
               {[...Array(5)].map((_, i) => <div key={i} className="h-[60px] animate-pulse rounded-adm bg-adm-card" />)}
@@ -80,13 +80,13 @@ export default function AdminDashboard() {
           ) : recentProjects.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-[14px] text-adm-dim">{say('No projects yet.', 'Проектов пока нет.')}</p>
-              <Link href="/admin/projects/new" className={button('calm', 'mt-4')}>{say('Add your first project', 'Добавить первый')}</Link>
+              <Link href="/login/projects/new" className={button('calm', 'mt-4')}>{say('Add your first project', 'Добавить первый')}</Link>
             </div>
           ) : (
             <ul className="space-y-[3px]">
               {recentProjects.map((project) => (
                 <li key={project.id}>
-                  <Link href={`/admin/edit/${project.id}`} className={`${TILE} group flex min-h-[60px] items-center gap-3.5 px-4 py-2.5 transition-[background-color,transform] duration-150 ease-out hover:bg-adm-pill active:scale-[0.99]`}>
+                  <Link href={`/login/edit/${project.id}`} className={`${TILE} group flex min-h-[60px] items-center gap-3.5 px-4 py-2.5 transition-[background-color,transform] duration-150 ease-out hover:bg-adm-pill active:scale-[0.99]`}>
                     <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-adm-ink/15" style={{ background: project.accentColor ?? tone('step3') }} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] text-adm-ink">{project.title}</span>
@@ -107,10 +107,10 @@ export default function AdminDashboard() {
             <PanelHead className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4" title={say('Quick actions', 'Быстрые действия')} />
             <div className={`${TILES} grid-cols-2`}>
               {([
-                { href: '/admin/inquiries', label: say('View inquiries', 'Посмотреть заявки'), icon: 'envelope-simple' },
-                { href: '/admin/partners', label: say('Manage partners', 'Изменить партнёров'), icon: 'handshake' },
-                { href: '/admin/stats', label: say('Statistics', 'Статистика'), icon: 'chart-bar' },
-                { href: '/admin/settings', label: say('Site settings', 'Настройки сайта'), icon: 'gear-six' },
+                { href: '/login/inquiries', label: say('View inquiries', 'Посмотреть заявки'), icon: 'envelope-simple' },
+                { href: '/login/partners', label: say('Manage partners', 'Изменить партнёров'), icon: 'handshake' },
+                { href: '/login/stats', label: say('Statistics', 'Статистика'), icon: 'chart-bar' },
+                { href: '/login/settings', label: say('Site settings', 'Настройки сайта'), icon: 'gear-six' },
               ] as const).map((action) => (
                 <Link key={action.href} href={action.href} className={`${TILE} flex min-h-[88px] flex-col justify-between p-4 text-[14px] text-adm-ink hover:bg-adm-pill ${PRESS}`}>
                   <Icon name={action.icon} size={19} />
@@ -121,7 +121,7 @@ export default function AdminDashboard() {
           </Panel>
 
           <Panel>
-            <PanelHead className="mb-3" title={say('Partners', 'Партнёры')} action={<Link href="/admin/partners" className={button('pill', 'text-[13px]')}>{say('Manage', 'Изменить')}</Link>} />
+            <PanelHead className="mb-3" title={say('Partners', 'Партнёры')} action={<Link href="/login/partners" className={button('pill', 'text-[13px]')}>{say('Manage', 'Изменить')}</Link>} />
             {loading ? <div className="h-16 animate-pulse rounded-adm bg-adm-card" /> : partners.length === 0 ? (
               <p className="py-4 text-[13px] text-adm-dim">{say('No partners added yet.', 'Партнёров пока нет.')}</p>
             ) : (

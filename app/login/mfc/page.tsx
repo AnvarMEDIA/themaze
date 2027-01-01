@@ -62,7 +62,7 @@ export default function MfcDashboard() {
       {/* Until every foreign-currency row carries its own day's rate, the
           totals below can still move. Settled in Finance, for both ledgers. */}
       {sum.unlockedFxCount > 0 && (
-        <Notice action={<Link href="/admin/finance/settings" className={button('calm')}>{t('fx.run')}</Link>}>
+        <Notice action={<Link href="/login/finance/settings" className={button('calm')}>{t('fx.run')}</Link>}>
           {t('dash.fxUnlocked', { n: sum.unlockedFxCount })}
         </Notice>
       )}
@@ -70,7 +70,7 @@ export default function MfcDashboard() {
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
         {/* The one number this screen is opened for. */}
         <Card flush glow={!sum.previous} className={`flex flex-col p-1 ${sum.count ? 'lg:col-span-5' : 'lg:col-span-12'} ${sum.previous ? 'adm-glow-arc [--arc-from:var(--a-green)] [--arc-to:var(--a-red)]' : ''}`}>
-          <CardHead className="px-3 pt-3 sm:px-4 sm:pt-4" title={t('mfc.spentIn')} action={<Link href="/admin/mfc/expenses" className={button('pill', 'text-[13px]')}>{t('mfc.allOfThem')}</Link>} />
+          <CardHead className="px-3 pt-3 sm:px-4 sm:pt-4" title={t('mfc.spentIn')} action={<Link href="/login/mfc/expenses" className={button('pill', 'text-[13px]')}>{t('mfc.allOfThem')}</Link>} />
           <div className="flex flex-1 flex-col justify-center px-3 py-5">
             <Spent total={sum.total} before={sum.previous} money={money} />
           </div>
@@ -111,7 +111,7 @@ export default function MfcDashboard() {
               <CardHead
                 className="px-3 pt-3 sm:px-4 sm:pt-4"
                 title={t('mfc.recent')}
-                action={<Link href="/admin/mfc/expenses" className={button('pill', 'text-[13px]')}>{t('mfc.allOfThem')}</Link>}
+                action={<Link href="/login/mfc/expenses" className={button('pill', 'text-[13px]')}>{t('mfc.allOfThem')}</Link>}
               />
               <ExpenseList
                 expenses={sum.recent}

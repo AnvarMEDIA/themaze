@@ -7,7 +7,7 @@ import toast from 'react-hot-toast'
 import { indexNowMessage, type IndexNowReply } from '@/lib/indexNowStatus'
 
 /**
- * Manual fan-out button — POSTs `/api/admin/notify-indexing` with no
+ * Manual fan-out button — POSTs `/api/notify-indexing` with no
  * body to ping every public URL on the site (home, services, portfolio,
  * insights, every category / client / tag / project / post page) to
  * the IndexNow protocol participants (Bing, Yandex, Seznam, Naver, Yep).
@@ -22,7 +22,7 @@ export function NotifyIndexingButton() {
   const click = async () => {
     setBusy(true)
     try {
-      const res = await fetch('/api/admin/notify-indexing', { method: 'POST' })
+      const res = await fetch('/api/notify-indexing', { method: 'POST' })
       const reply = await res.json().catch(() => ({})) as IndexNowReply
       const { ok, text } = indexNowMessage(res.status, reply, lang)
       if (ok) toast.success(text)

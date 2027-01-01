@@ -93,7 +93,7 @@ export function CategoryBars({ categories, total, currency }: {
         {ranked.map((c) => (
           <li key={key(c)}>
             <FillRow
-              href={`/admin/mfc/expenses?category=${key(c)}`}
+              href={`/login/mfc/expenses?category=${key(c)}`}
               onMouseEnter={() => setFocus(key(c))}
               onMouseLeave={() => setFocus(null)}
               part={c.total / max}

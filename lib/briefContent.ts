@@ -10,7 +10,7 @@ import {
 
 /**
  * The brief form's questions and answer options, as the admin edits them
- * (/admin/briefs/form).
+ * (/login/briefs/form).
  *
  * Each text is kept in both languages side by side, so a question edited in
  * one is visibly out of date in the other until it is translated. Until the

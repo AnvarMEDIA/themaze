@@ -29,7 +29,7 @@ export const convertingAt = (r: EffectiveRates): FinanceSettings => ({
  */
 export function unlockHref(from?: string): string {
   const next = from ?? (typeof window === 'undefined' ? '' : window.location.pathname)
-  return next ? `/admin/finance/unlock?next=${encodeURIComponent(next)}` : '/admin/finance/unlock'
+  return next ? `/login/finance/unlock?next=${encodeURIComponent(next)}` : '/login/finance/unlock'
 }
 
 /**

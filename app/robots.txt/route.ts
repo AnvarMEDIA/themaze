@@ -22,8 +22,10 @@ const AI_BOTS = [
 // so closing /api/ closed the icon too: Google shows one beside a result
 // only if it may fetch it, and Search Console listed it as "Blocked by
 // robots.txt". The longer path wins over the shorter one, so the rest of
-// /api/ stays closed. No `$` at the end: the page asks for it with ?v=….
-const RULES = ['Allow: /', 'Allow: /api/favicon', 'Disallow: /admin/', 'Disallow: /api/']
+// /api/ stays closed. The admin panel is not named here: the file is public,
+// and the panel says `noindex` itself (middleware.ts, app/login/layout.tsx).
+// No `$` at the end: the page asks for it with ?v=….
+const RULES = ['Allow: /', 'Allow: /api/favicon', 'Disallow: /api/']
 
 export function GET() {
   const body = [

@@ -5,7 +5,7 @@ import type { BriefLang } from './briefTexts'
 
 /**
  * Translating the brief form's texts for the admin's "Translate" button
- * (/admin/briefs/form): a batch of short UI strings, Russian to English or
+ * (/login/briefs/form): a batch of short UI strings, Russian to English or
  * back, returned under the ids they were sent with.
  *
  * The client is passed in, so the request and the handling of the answer

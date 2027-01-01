@@ -56,7 +56,7 @@ test.describe('the screens', () => {
 
   test('the theme is switched in one place for every section, and is there before the page is drawn', async ({ page }) => {
     await answered(page)
-    await page.goto('/admin')
+    await page.goto('/login')
     const html = page.locator('html')
     await expect(html).toHaveAttribute('data-admin', 'light')
     await page.getByRole('button', { name: 'Тёмная тема' }).click()
@@ -68,7 +68,7 @@ test.describe('the screens', () => {
       const seen: (string | undefined)[] = ((window as unknown as { seen: unknown }).seen = [])
       new MutationObserver(() => { if (document.querySelector('.adm header')) seen.push(document.documentElement.dataset.admin) }).observe(document, { childList: true, subtree: true })
     })
-    for (const path of ['/admin/finance', '/admin/mfc', '/admin/settings']) {
+    for (const path of ['/login/finance', '/login/mfc', '/login/settings']) {
       await page.goto(path)
       await expect(html).toHaveAttribute('data-admin', 'dark')
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), path).toBe('rgb(20, 20, 18)')
@@ -80,16 +80,16 @@ test.describe('the screens', () => {
 
   test('the language is switched in one place for every section, and the server writes in it', async ({ page }) => {
     await answered(page)
-    await page.goto('/admin/finance/transactions')
+    await page.goto('/login/finance/transactions')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Операции')
     await page.getByRole('button', { name: 'EN', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transactions')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    for (const [path, title] of [['/admin', 'Dashboard'], ['/admin/projects', 'Projects'], ['/admin/mfc/categories', 'Categories']] as const) {
+    for (const [path, title] of [['/login', 'Dashboard'], ['/login/projects', 'Projects'], ['/login/mfc/categories', 'Categories']] as const) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
     }
-    expect(await (await page.request.get('/admin/settings')).text()).toContain('Site settings')
+    expect(await (await page.request.get('/login/settings')).text()).toContain('Site settings')
     // The endpoints too.
     const refused = (await page.request.patch('/api/partners/reorder', { data: {} }).then((r) => r.json())) as { error: string }
     expect(refused.error).toBe('Some fields are filled in wrong')
@@ -99,14 +99,14 @@ test.describe('the screens', () => {
     await answered(page)
     await page.context().clearCookies({ name: ADMIN_LANG_COOKIE })
     await page.addInitScript(() => localStorage.setItem('maze_finance_lang', 'ru'))
-    await page.goto('/admin/finance')
+    await page.goto('/login/finance')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Финансовый обзор')
     expect((await page.context().cookies()).find((c) => c.name === ADMIN_LANG_COOKIE)?.value).toBe('ru')
   })
 
   test('changing the language loses nothing that is typed', async ({ page }) => {
     await answered(page)
-    await page.goto('/admin/projects/new')
+    await page.goto('/login/projects/new')
     const client = page.getByPlaceholder('Имя клиента')
     await client.fill('Проверка')
     await page.getByRole('button', { name: 'EN', exact: true }).click()
@@ -120,7 +120,7 @@ test.describe('the screens', () => {
     for (const [lang, broke, again, title] of [['ru', 'Экран не открылся', 'Повторить', 'Стажировка'], ['en', 'This screen did not open', 'Try again', 'Internship']] as const) {
       await speak(page, lang)
       whole = false
-      await page.goto('/admin/internship')
+      await page.goto('/login/internship')
       await expect(page.getByText(broke)).toBeVisible()
       await expect(page.getByRole('button', { name: again })).toBeVisible()
       await expect(page.getByRole('group', { name: lang === 'ru' ? 'Язык' : 'Language' })).toBeVisible()
@@ -133,8 +133,8 @@ test.describe('the screens', () => {
   // Names, notes and examples are people's own words; the rest of a screen is the panel's.
   const own = 'h1, nav, th, main > div > div:first-child button'
   for (const [name, paths] of [
-    ['site', ['/admin', '/admin/projects', '/admin/services', '/admin/partners', '/admin/map', '/admin/numbers', '/admin/team', '/admin/testimonials', '/admin/insights', '/admin/inquiries', '/admin/briefs', '/admin/internship', '/admin/settings']],
-    ['money', ['/admin/finance', '/admin/finance/calendar', '/admin/finance/transactions', '/admin/finance/projects', '/admin/finance/clients', '/admin/finance/recurring', '/admin/finance/reports', '/admin/finance/settings', '/admin/mfc', '/admin/mfc/expenses', '/admin/mfc/categories', '/admin/mfc/telegram']],
+    ['site', ['/login', '/login/projects', '/login/services', '/login/partners', '/login/map', '/login/numbers', '/login/team', '/login/testimonials', '/login/insights', '/login/inquiries', '/login/briefs', '/login/internship', '/login/settings']],
+    ['money', ['/login/finance', '/login/finance/calendar', '/login/finance/transactions', '/login/finance/projects', '/login/finance/clients', '/login/finance/recurring', '/login/finance/reports', '/login/finance/settings', '/login/mfc', '/login/mfc/expenses', '/login/mfc/categories', '/login/mfc/telegram']],
   ] as const) {
     for (const lang of ['en', 'ru'] as const) {
       test(`${name} in ${lang}: each screen is in the language chosen and fits the window`, async ({ page }) => {

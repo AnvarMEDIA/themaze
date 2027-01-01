@@ -1,31 +1,6 @@
-import type { Metadata, Viewport } from 'next'
-import { getLocale } from 'next-intl/server'
-import { Manrope, Space_Mono } from 'next/font/google'
-import { ThemeProvider } from 'next-themes'
+import type { Metadata } from 'next'
 import { siteSettings } from '@/lib/published'
-import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/GoogleTagManager'
 import './globals.css'
-
-// Trimmed to the weights actually used in the codebase (audited via
-// font-medium / font-bold / font-black usage). Dropping the 300 weight
-// saves one woff2 per locale subset on first paint.
-const manrope = Manrope({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-// Space_Mono is only used in tiny admin / debug spots. Skip the
-// preload <link> so the public critical-path stays lean — the font
-// still loads on demand when the page actually needs it.
-const spaceMono = Space_Mono({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-mono',
-  display: 'swap',
-  preload: false,
-})
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'
 
@@ -149,61 +124,16 @@ const baseMetadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  // The light page's background: light is the default theme. The theme
-  // switch moves this to the dark one for a visitor who chose dark, and the
-  // admin (always dark) declares its own.
-  themeColor: '#F5F4F0',
-}
-
 /**
- * Root layout — minimal shell. Public locale layout adds Navbar/Footer/animations.
+ * Nothing but what the whole address shares: the styles and the metadata a
+ * page starts from. The `<html>` is written one level down, because there are
+ * two documents here and they must not mix: the site (app/(public)/layout.tsx),
+ * with its tags, counters and the code put into it in the panel, and the panel
+ * (app/login/layout.tsx), which has the books in it and none of those.
  *
- * `lang` is read here rather than hard-coded because this is the only place
- * the `<html>` tag exists, and every Russian page was serving `lang="en"`:
- * thirty-nine pages telling a screen reader to pronounce Russian with English
- * phonetics, and telling every parser that the Cyrillic on the page is
- * English. The hreflang links and og:locale were already right — this was the
- * one signal that disagreed with them.
- *
- * `getLocale()` does not cost the static rendering: the locale pages still
- * prerender (verified in the build output), because next-intl resolves it
- * from the segment that `generateStaticParams` already enumerates.
+ * Going from one to the other has to be a full page load, a plain <a> or a new
+ * tab: a soft navigation would keep this layout and swap the document inside.
  */
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale()
-  return (
-    <html
-      lang={locale}
-      suppressHydrationWarning
-      // `light` is the default theme, written here by the server so that
-      // every `.light …` rule already holds in the HTML as it arrives (and
-      // with scripts off). For a visitor who chose dark, next-themes' inline
-      // script swaps the class before the first paint; that swap is why the
-      // hydration warning is suppressed.
-      className={`${manrope.variable} ${spaceMono.variable} light`}
-    >
-      <body>
-        {/* Google Tag Manager (noscript) — must be the first element
-            inside <body> per Google's install instructions. */}
-        <GoogleTagManagerNoScript />
-        <ThemeProvider
-          attribute="class"
-          // Light on arrival. A visitor's own choice, made with the switch
-          // in the header, is kept in localStorage and wins over this.
-          defaultTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange={false}
-        >
-          {children}
-        </ThemeProvider>
-        {/* Google Tag Manager loader (after the page has loaded). Yandex.Metrika
-            & Vercel Analytics are still loaded by <Analytics /> in
-            app/(public)/[locale]/layout.tsx — only after consent. */}
-        <GoogleTagManager />
-      </body>
-    </html>
-  )
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return children
 }

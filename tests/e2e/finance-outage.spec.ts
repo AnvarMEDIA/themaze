@@ -86,19 +86,19 @@ async function open(page: Page, path: string, first: Answer) {
 
 /** Each screen, and something that is on it only once its figures came. */
 const SCREENS: Array<[string, string | RegExp]> = [
-  ['/admin/finance', 'Выручка'],
-  ['/admin/finance/calendar', /\d/],
-  ['/admin/finance/transactions', 'Операции'],
-  ['/admin/finance/projects', 'Проекты'],
-  ['/admin/finance/clients', 'Ромашка'],
-  ['/admin/finance/clients/c1', 'Ромашка'],
-  ['/admin/finance/recurring', 'Аренда'],
-  ['/admin/finance/reports', 'Отчёты'],
-  ['/admin/finance/settings', 'Базовая валюта'],
-  ['/admin/mfc', 'Продукты'],
-  ['/admin/mfc/expenses', 'Продукты'],
-  ['/admin/mfc/categories', 'Продукты'],
-  ['/admin/mfc/telegram', 'Привязка'],
+  ['/login/finance', 'Выручка'],
+  ['/login/finance/calendar', /\d/],
+  ['/login/finance/transactions', 'Операции'],
+  ['/login/finance/projects', 'Проекты'],
+  ['/login/finance/clients', 'Ромашка'],
+  ['/login/finance/clients/c1', 'Ромашка'],
+  ['/login/finance/recurring', 'Аренда'],
+  ['/login/finance/reports', 'Отчёты'],
+  ['/login/finance/settings', 'Базовая валюта'],
+  ['/login/mfc', 'Продукты'],
+  ['/login/mfc/expenses', 'Продукты'],
+  ['/login/mfc/categories', 'Продукты'],
+  ['/login/mfc/telegram', 'Привязка'],
 ]
 
 test.describe('screens', () => {
@@ -129,12 +129,12 @@ test.describe('screens', () => {
   }
 
   test('a lapsed session leads to the password and back to the same screen', async ({ page }) => {
-    await open(page, '/admin/finance/projects', 'locked')
-    await expect(page).toHaveURL(/\/admin\/finance\/unlock\?next=%2Fadmin%2Ffinance%2Fprojects$/)
+    await open(page, '/login/finance/projects', 'locked')
+    await expect(page).toHaveURL(/\/login\/finance\/unlock\?next=%2Flogin%2Ffinance%2Fprojects$/)
   })
 
   test('a failed refresh leaves what is shown and says so; a failed delete deletes nothing', async ({ page }) => {
-    const server = await open(page, '/admin/finance/clients', 'ok')
+    const server = await open(page, '/login/finance/clients', 'ok')
     await expect(page.getByText('Ромашка').first()).toBeVisible()
     server.answer = 'offline'
     page.on('dialog', (d) => d.accept())
@@ -144,7 +144,7 @@ test.describe('screens', () => {
   })
 
   test('a screen that breaks keeps the section around it', async ({ page }) => {
-    const server = await open(page, '/admin/finance/reports', 'nonsense')
+    const server = await open(page, '/login/finance/reports', 'nonsense')
     await expect(page.getByText('Экран не открылся')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Отчёты' })).toBeVisible()
     server.answer = 'ok'
@@ -154,25 +154,25 @@ test.describe('screens', () => {
   })
 
   test('a file that cannot be made is said on the screen, which stays', async ({ page }) => {
-    const server = await open(page, '/admin/finance', 'ok')
+    const server = await open(page, '/login/finance', 'ok')
     await expect(page.getByRole('link', { name: 'Выгрузить CSV' })).toBeVisible()
     server.answer = 'down'
     await page.getByRole('link', { name: 'Выгрузить CSV' }).click()
     await expect(page.getByText('Не удалось скачать файл')).toBeVisible()
-    await expect(page).toHaveURL(/\/admin\/finance$/)
+    await expect(page).toHaveURL(/\/login\/finance$/)
   })
 
   test('the lock says "locked" only when it is', async ({ page }) => {
-    const server = await open(page, '/admin/mfc', 'ok')
+    const server = await open(page, '/login/mfc', 'ok')
     await expect(page.getByText('Продукты').filter({ visible: true }).first()).toBeVisible()
     server.answer = 'down'
     await page.getByRole('button', { name: 'Заблокировать' }).first().click()
     await expect(page.getByText('Не удалось заблокировать раздел')).toBeVisible()
-    await expect(page).toHaveURL(/\/admin\/mfc$/)
+    await expect(page).toHaveURL(/\/login\/mfc$/)
   })
 
   test('the password screen: not checked is not wrong, and never "set a new one"', async ({ page }) => {
-    const server = await open(page, '/admin/finance/unlock', 'down')
+    const server = await open(page, '/login/finance/unlock', 'down')
     await expect(page.getByRole('alert').filter({ hasText: 'Не удалось загрузить' })).toBeVisible()
     await expect(page.locator('input')).toHaveCount(0)
     server.answer = 'ok'

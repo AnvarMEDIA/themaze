@@ -27,7 +27,7 @@ export function PressKitInteractive({ kit }: Props) {
   const pingIndex = async () => {
     setPinging(true)
     try {
-      const res = await fetch('/api/admin/notify-indexing', {
+      const res = await fetch('/api/notify-indexing', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ urls: [kit.publicUrl, `${new URL(kit.publicUrl).origin}/ru${new URL(kit.publicUrl).pathname}`] }),

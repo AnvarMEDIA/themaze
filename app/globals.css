@@ -23,8 +23,8 @@
   /* The accent. The site is black and white: this was lime (#C8FF47) and
      is now black on the light page, white on the dark one — primary
      buttons, focus rings, highlights, selection. The name stays so every
-     `maze-lime` class keeps working. The admin keeps its lime:
-     app/admin/layout.tsx sets these back for its pages. */
+     `maze-lime` class keeps working. The admin sets
+     all of these to its own (lib/admin/theme.ts). */
   --lime:    10 10 10;
   /* On an accent-filled element (a black button): white text, and a dark
      grey when it is hovered. */

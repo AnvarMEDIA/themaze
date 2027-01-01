@@ -89,7 +89,7 @@ export default function AdminInsightsPage() {
         hint={loading ? undefined : say(`${counts.all} in all · ${counts.published} published · ${counts.draft} drafts`, `Всего ${counts.all} · опубликовано ${counts.published} · черновиков ${counts.draft}`)}
         action={<>
           <ImportPosts onDone={load} />
-          <Link href="/admin/insights/new" className={button('main')}><Icon name="plus" size={14} />{say('New post', 'Новая статья')}</Link>
+          <Link href="/login/insights/new" className={button('main')}><Icon name="plus" size={14} />{say('New post', 'Новая статья')}</Link>
         </>}
       />
 
@@ -117,7 +117,7 @@ export default function AdminInsightsPage() {
               {posts.length === 0 ? say('No posts yet.', 'Статей пока нет.') : say('No posts match your filters.', 'Под фильтры ничего не подходит.')}
             </p>
             {posts.length === 0 && (
-              <Link href="/admin/insights/new" className="text-[14px] text-adm-ink underline underline-offset-4">
+              <Link href="/login/insights/new" className="text-[14px] text-adm-ink underline underline-offset-4">
                 {say('Write your first post', 'Написать первую')}
               </Link>
             )}
@@ -136,7 +136,7 @@ export default function AdminInsightsPage() {
             return (
               <div key={p.id} className={`${TILE} flex min-h-[68px] items-center gap-4 py-2.5 pl-4 pr-2`}>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/admin/insights/${p.id}`} className="text-[14px] leading-snug text-adm-ink underline-offset-4 hover:underline max-sm:line-clamp-2 sm:block sm:truncate">{postName(p)}</Link>
+                  <Link href={`/login/insights/${p.id}`} className="text-[14px] leading-snug text-adm-ink underline-offset-4 hover:underline max-sm:line-clamp-2 sm:block sm:truncate">{postName(p)}</Link>
                   <p className="mt-0.5 truncate text-[12px] text-adm-dim">
                     /{p.slug} · {languages.length ? languages.join(', ').toUpperCase() : say('no text yet', 'текста пока нет')}
                   </p>
@@ -159,7 +159,7 @@ export default function AdminInsightsPage() {
                       <Icon name="eye" size={17} />
                     </a>
                   )}
-                  <Link href={`/admin/insights/${p.id}`} aria-label={say(`Edit: ${postName(p)}`, `Изменить: ${postName(p)}`)} title={say('Edit', 'Изменить')} className={button('quiet', '!w-11 !px-0 sm:!w-10')}><Icon name="note-pencil" size={17} /></Link>
+                  <Link href={`/login/insights/${p.id}`} aria-label={say(`Edit: ${postName(p)}`, `Изменить: ${postName(p)}`)} title={say('Edit', 'Изменить')} className={button('quiet', '!w-11 !px-0 sm:!w-10')}><Icon name="note-pencil" size={17} /></Link>
                   <IconButton icon="trash" label={say(`Delete: ${postName(p)}`, `Удалить: ${postName(p)}`)} hint={say('Delete', 'Удалить')} onClick={() => handleDelete(p.id, postName(p))} />
                 </span>
               </div>

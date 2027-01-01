@@ -15,11 +15,11 @@ useFinanceSandbox()
 test.beforeEach(writeBooks)
 
 const SCREENS = [
-  '/admin/finance', '/admin/finance/calendar', '/admin/finance/transactions', '/admin/finance/projects', '/admin/finance/clients',
-  '/admin/finance/clients/c1', '/admin/finance/recurring', '/admin/finance/reports', '/admin/finance/settings',
-  '/admin/finance/archive/2026', '/admin/finance/archive/2026/calendar', '/admin/finance/archive/2026/transactions',
-  '/admin/finance/archive/2026/projects', '/admin/finance/archive/2026/clients/c1', '/admin/finance/archive/2026/reports',
-  '/admin/mfc', '/admin/mfc/expenses', '/admin/mfc/categories', '/admin/mfc/telegram',
+  '/login/finance', '/login/finance/calendar', '/login/finance/transactions', '/login/finance/projects', '/login/finance/clients',
+  '/login/finance/clients/c1', '/login/finance/recurring', '/login/finance/reports', '/login/finance/settings',
+  '/login/finance/archive/2026', '/login/finance/archive/2026/calendar', '/login/finance/archive/2026/transactions',
+  '/login/finance/archive/2026/projects', '/login/finance/archive/2026/clients/c1', '/login/finance/archive/2026/reports',
+  '/login/mfc', '/login/mfc/expenses', '/login/mfc/categories', '/login/mfc/telegram',
 ]
 
 /** Opens the screen; what it changes on the server is only written down. */
@@ -94,9 +94,9 @@ test.describe('on a phone', () => {
 
   test('names of projects, payments and kinds of spending are not cut', async ({ page }) => {
     for (const [path, names] of [
-      ['/admin/finance/projects', ['Фирменный стиль, упаковка и', 'Логотип']],
-      ['/admin/finance/recurring', ['Аренда мастерской', 'Обслуживание сайта']],
-      ['/admin/finance/reports', ['Подрядчики', 'Подписки', 'Без категории']],
+      ['/login/finance/projects', ['Фирменный стиль, упаковка и', 'Логотип']],
+      ['/login/finance/recurring', ['Аренда мастерской', 'Обслуживание сайта']],
+      ['/login/finance/reports', ['Подрядчики', 'Подписки', 'Без категории']],
     ] as const) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await open(page, path)
@@ -109,7 +109,7 @@ test.describe('on a phone', () => {
   })
 
   test('the open tab is always in sight', async ({ page }) => {
-    for (const path of ['/admin/finance', '/admin/finance/recurring', '/admin/finance/settings', '/admin/mfc/telegram']) {
+    for (const path of ['/login/finance', '/login/finance/recurring', '/login/finance/settings', '/login/mfc/telegram']) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await open(page, path)
       // Finance scrolls its tabs at the top; MFC has them all at the bottom.
@@ -121,7 +121,7 @@ test.describe('on a phone', () => {
   })
 
   test('the add button and the messages above it never cover the last amount', async ({ page }) => {
-    await open(page, '/admin/mfc/expenses')
+    await open(page, '/login/mfc/expenses')
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     const add = (await page.getByRole('button', { name: 'Добавить расход' }).boundingBox())!
     const last = (await page.locator('main :text-matches("сум$"):visible').last().boundingBox())!
@@ -140,7 +140,7 @@ test.describe('on a phone', () => {
   })
 
   test('the order of categories is changed with arrows a finger can hit', async ({ page }) => {
-    const changed = await open(page, '/admin/mfc/categories')
+    const changed = await open(page, '/login/mfc/categories')
     await page.getByRole('button', { name: 'Порядок' }).tap()
     const down = page.getByRole('button', { name: 'Ниже' }).first()
     const box = (await down.boundingBox())!
@@ -149,7 +149,7 @@ test.describe('on a phone', () => {
     await expect.poll(() => changed.length).toBe(1)
   })
 
-  for (const path of ['/admin/finance/archive/2026', '/admin/finance/archive/2026/clients/c1']) {
+  for (const path of ['/login/finance/archive/2026', '/login/finance/archive/2026/clients/c1']) {
     test(`a tap on a month shows its exact amounts: ${path}`, async ({ page }) => {
       await open(page, path)
       const months = page.locator('main button[aria-label*="Приход:"]')
@@ -160,7 +160,7 @@ test.describe('on a phone', () => {
       await expect(months.nth(-2)).toHaveAttribute('aria-pressed', 'true')
       await expect(figures).toContainText(/Приход\s*235\s567\s890\sсум/)
       expect(new URL(page.url()).pathname).toBe(path)
-      if (path === '/admin/finance/archive/2026') {
+      if (path === '/login/finance/archive/2026') {
         await page.getByRole('link', { name: 'Открыть в календаре' }).tap()
         await expect(page).toHaveURL(/archive\/2026\/calendar\?month=2026-11$/)
       }
@@ -177,7 +177,7 @@ test.describe('from a keyboard', () => {
   const focusIn = (page: Page, selector: string) => page.evaluate((s) => !!document.activeElement?.closest(s), selector)
 
   test('quick add takes the focus, keeps it and gives it back', async ({ page }) => {
-    const changed = await open(page, '/admin/mfc')
+    const changed = await open(page, '/login/mfc')
     const add = page.getByRole('button', { name: 'Добавить', exact: true })
     await add.focus()
     await page.keyboard.press('Enter')
@@ -221,7 +221,7 @@ test.describe('from a keyboard', () => {
   })
 
   test('a form does the same', async ({ page }) => {
-    await open(page, '/admin/finance/clients')
+    await open(page, '/login/finance/clients')
     const add = page.getByRole('button', { name: 'Добавить клиента' })
     await add.focus()
     await page.keyboard.press('Enter')
@@ -237,7 +237,7 @@ test.describe('from a keyboard', () => {
   })
 
   test('buttons that show up under the mouse show up for Tab too', async ({ page }) => {
-    await open(page, '/admin/finance/projects')
+    await open(page, '/login/finance/projects')
     const edit = page.locator('main').getByRole('button', { name: 'Изменить' }).first()
     await edit.focus()
     await expect.poll(() => edit.evaluate((e) => getComputedStyle(e.parentElement!).opacity)).toBe('1')

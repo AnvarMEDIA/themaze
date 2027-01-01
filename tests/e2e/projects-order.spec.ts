@@ -80,7 +80,7 @@ test.describe('Admin → Projects: the arrows', () => {
   test('a card moves one place each way, the place is saved, and the focus stays on its arrow', async ({ page }) => {
     await signIn(page)
     const saves = await catchSaves(page)
-    await page.goto('/admin/projects')
+    await page.goto('/login/projects')
     await expect(page.locator('article').first()).toBeVisible()
     const start = await titles(page)
     expect(start.length).toBeGreaterThan(2)
@@ -110,7 +110,7 @@ test.describe('Admin → Projects: the arrows', () => {
   test('while the list is searched there are no arrows, as there is no drag', async ({ page }) => {
     await signIn(page)
     await catchSaves(page)
-    await page.goto('/admin/projects')
+    await page.goto('/login/projects')
     await expect(page.locator('article').first()).toBeVisible()
     await expect(page.getByRole('button', { name: /^Move .* later$/ }).first()).toBeVisible()
     await page.getByRole('searchbox', { name: 'Search projects' }).fill('a')

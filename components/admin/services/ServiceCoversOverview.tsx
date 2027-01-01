@@ -213,7 +213,7 @@ export function ServiceCoversOverview({ items }: { items: CoverItem[] }) {
             const s = status(cover)
             return (
               <li key={slug} className="min-w-0">
-                <Link href={`/admin/services/${slug}`} className={cx(TILE, 'flex h-full flex-col p-4 transition-[background-color,transform] duration-150 ease-out hover:bg-adm-pill active:scale-[0.99]')}>
+                <Link href={`/login/services/${slug}`} className={cx(TILE, 'flex h-full flex-col p-4 transition-[background-color,transform] duration-150 ease-out hover:bg-adm-pill active:scale-[0.99]')}>
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate text-[16px] text-adm-ink">{title[lang]}</span>
                     <span className={cx('shrink-0 text-[12px]', s.tone)}>{say(...s.text)}</span>

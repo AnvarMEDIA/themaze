@@ -221,7 +221,7 @@ export default function FinanceDashboard() {
         <Notice
           icon="bell"
           className={onChart ? 'lg:hidden' : ''}
-          action={<Link href="/admin/finance/recurring" className={button('main')}>{t('rec.viewAll')}</Link>}
+          action={<Link href="/login/finance/recurring" className={button('main')}>{t('rec.viewAll')}</Link>}
         >
           {t('rec.dueBanner', { n: due })}
           <span className="mt-0.5 block text-[12px] text-adm-dim">{t('rec.dueBannerHint')}</span>
@@ -231,7 +231,7 @@ export default function FinanceDashboard() {
       {/* Until every foreign-currency row carries its own day's rate, the
           figures above can still move. Better said out loud than discovered. */}
       {(sum.unlockedFxCount ?? 0) > 0 && (
-        <Notice action={<Link href="/admin/finance/settings" className={button('calm')}>{t('fx.run')}</Link>}>
+        <Notice action={<Link href="/login/finance/settings" className={button('calm')}>{t('fx.run')}</Link>}>
           {t('dash.fxUnlocked', { n: sum.unlockedFxCount })}
         </Notice>
       )}
@@ -327,7 +327,7 @@ export default function FinanceDashboard() {
                 <p className="mt-1 text-[12px] leading-snug text-adm-dim">{t('rec.dueBannerHint')}</p>
                 <div className="mt-3 grid grid-cols-2 gap-[3px]">
                   <Button look="calm" onClick={() => setLater(true)} className="px-2 text-[13px]">{t('rec.later')}</Button>
-                  <Link href="/admin/finance/recurring" className={button('main', 'px-2 text-[13px]')}>{t('rec.viewAll')}</Link>
+                  <Link href="/login/finance/recurring" className={button('main', 'px-2 text-[13px]')}>{t('rec.viewAll')}</Link>
                 </div>
               </div>
             ) : undefined}

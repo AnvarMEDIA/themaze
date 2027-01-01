@@ -36,7 +36,7 @@ export function Budgets({ budgets, month, currency }: {
           glyph="piggy-bank"
           title={t('mfc.noBudgets')}
           hint={t('mfc.noBudgetsHint')}
-          action={<Link href="/admin/mfc/categories" className={button('calm')}>{t('mfc.setLimits')}</Link>}
+          action={<Link href="/login/mfc/categories" className={button('calm')}>{t('mfc.setLimits')}</Link>}
         />
       </Card>
     )
@@ -48,7 +48,7 @@ export function Budgets({ budgets, month, currency }: {
         className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4"
         title={t('mfc.budgets')}
         hint={t('mfc.budgetsHint', { month: monthLabel })}
-        action={<Link href="/admin/mfc/categories" className={button('pill', 'text-[13px]')}>{t('mfc.setUp')}</Link>}
+        action={<Link href="/login/mfc/categories" className={button('pill', 'text-[13px]')}>{t('mfc.setUp')}</Link>}
       />
       <ul className="space-y-[3px]">
         {budgets.map((b) => {

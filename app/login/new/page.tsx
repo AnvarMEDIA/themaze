@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 
-// Redirect legacy /admin/new → /admin/projects/new
+// Redirect legacy /login/new → /login/projects/new
 export default function LegacyNewPage() {
-  redirect('/admin/projects/new')
+  redirect('/login/projects/new')
 }

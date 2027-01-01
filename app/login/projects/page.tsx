@@ -170,7 +170,7 @@ export default function AdminProjectsPage() {
       <PageTitle
         title={say('Projects', 'Проекты')}
         hint={<>{say('The portfolio, in the order of the site', 'Портфолио в том же порядке, что на сайте')}{savingOrder && <span className="text-adm-yellow-ink"> {say('· saving order…', '· сохраняю порядок…')}</span>}</>}
-        action={<Link href="/admin/projects/new" className={button('main')}><Icon name="plus" size={14} />{say('New project', 'Новый проект')}</Link>}
+        action={<Link href="/login/projects/new" className={button('main')}><Icon name="plus" size={14} />{say('New project', 'Новый проект')}</Link>}
       />
 
       <div className={cx(TILES, 'mb-2 grid-cols-2 lg:grid-cols-4')}>
@@ -231,7 +231,7 @@ export default function AdminProjectsPage() {
         <div className="adm-glow rounded-adm-lg bg-adm-panel px-5 py-20 text-center">
           <p className="text-[22px] font-light text-adm-ink">{say('No projects yet', 'Проектов пока нет')}</p>
           <p className="mx-auto mb-6 mt-2 max-w-sm text-[14px] leading-relaxed text-adm-dim">{say('Create the first case and it will appear in the portfolio.', 'Создайте первый кейс, и он появится в портфолио.')}</p>
-          <Link href="/admin/projects/new" className={button('main')}><Icon name="plus" size={14} />{say('New project', 'Новый проект')}</Link>
+          <Link href="/login/projects/new" className={button('main')}><Icon name="plus" size={14} />{say('New project', 'Новый проект')}</Link>
         </div>
       )}
 
@@ -345,7 +345,7 @@ function ProjectCard({
   const Card = (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-adm-lg bg-adm-card p-1 transition-shadow duration-200 ease-out fine-hover:shadow-adm">
       <Link
-        href={`/admin/edit/${project.id}`}
+        href={`/login/edit/${project.id}`}
         aria-label={say(`Edit ${project.title}`, `Изменить: ${project.title}`)}
         className="relative block aspect-[16/9] overflow-hidden rounded-[18px] bg-adm-ink/[0.06]"
         style={{ backgroundColor: `${accent}1A` }}
@@ -427,10 +427,10 @@ function ProjectCard({
           >
             <Icon name="eye" size={16} />
           </a>
-          <Link href={`/admin/projects/${project.id}/press-kit`} className={button('quiet', '!h-9 !w-9 !px-0')} aria-label={say(`Promote ${project.title}`, `Продвижение: ${project.title}`)} title={say('Captions and links to share', 'Подписи и ссылки, чтобы поделиться')}>
+          <Link href={`/login/projects/${project.id}/press-kit`} className={button('quiet', '!h-9 !w-9 !px-0')} aria-label={say(`Promote ${project.title}`, `Продвижение: ${project.title}`)} title={say('Captions and links to share', 'Подписи и ссылки, чтобы поделиться')}>
             <Icon name="megaphone" size={16} />
           </Link>
-          <Link href={`/admin/edit/${project.id}`} className={button('quiet', '!h-9 !w-9 !px-0')} aria-label={say(`Edit project ${project.title}`, `Изменить проект: ${project.title}`)} title={say('Edit project', 'Изменить проект')}>
+          <Link href={`/login/edit/${project.id}`} className={button('quiet', '!h-9 !w-9 !px-0')} aria-label={say(`Edit project ${project.title}`, `Изменить проект: ${project.title}`)} title={say('Edit project', 'Изменить проект')}>
             <Icon name="note-pencil" size={16} />
           </Link>
           <IconButton icon="trash" label={say(`Delete ${project.title}`, `Удалить: ${project.title}`)} hint={say('Delete project', 'Удалить проект')} onClick={() => onDelete(project.id, project.title)} className="!h-9 !w-9" />

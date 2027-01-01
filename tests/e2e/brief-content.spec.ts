@@ -8,7 +8,7 @@ import { TRANSLATE_MODEL, TranslateError, translateBriefTexts } from '../../lib/
 
 /**
  * The brief form's editable content (lib/briefContent): the questions and
- * options the admin edits at /admin/briefs/form, and the "Translate" button
+ * options the admin edits at /login/briefs/form, and the "Translate" button
  * behind it (lib/translateBrief). Pure functions, tested without a browser;
  * the translation runs against a stand-in for the API client, so nothing is
  * sent anywhere.

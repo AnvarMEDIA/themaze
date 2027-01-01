@@ -7,7 +7,7 @@ import { word, type AdminLang } from './admin/lang'
  * protocol's (https://www.indexnow.org/documentation).
  */
 
-/** What /api/admin/notify-indexing answers (lib/indexing, IndexNowResult). */
+/** What /api/notify-indexing answers (lib/indexing, IndexNowResult). */
 export interface IndexNowReply {
   ok?: boolean
   status?: number

@@ -33,7 +33,7 @@ test('a day of visits is counted once per person, by source, page, device and ho
     .toMatchObject({ counted: true, channel: 'direct' })
   expect(await recordView({ page: '/', ua: 'Mozilla/5.0 (compatible; YandexBot/3.0)', ip: '5.255.253.1', now: AT }))
     .toEqual({ counted: false, reason: 'bot' })
-  expect(await recordView({ page: '/admin', ua: WINDOWS, ip: '198.51.100.2', now: AT })).toEqual({ counted: false, reason: 'ignored' })
+  expect(await recordView({ page: '/login', ua: WINDOWS, ip: '198.51.100.2', now: AT })).toEqual({ counted: false, reason: 'ignored' })
   expect(await recordLead('brief', AT)).toBe(true)
 
   const [day] = await readDays(['2026-11-12'])

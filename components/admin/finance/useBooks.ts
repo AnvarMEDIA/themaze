@@ -8,7 +8,7 @@ import { archiveOf, CURRENT, type Books } from '@/lib/finance/books'
 export const inArchive = (path: string) => !/^\/(recurring|settings)/.test(path)
 
 /** Where the screens of these books are. */
-export const booksRoot = ({ year }: Books) => (year === null ? '/admin/finance' : `/admin/finance/archive/${year}`)
+export const booksRoot = ({ year }: Books) => (year === null ? '/login/finance' : `/login/finance/archive/${year}`)
 
 /**
  * Which books the screen is about. An archived year has the same screens at
@@ -17,7 +17,7 @@ export const booksRoot = ({ year }: Books) => (year === null ? '/admin/finance' 
 export function useBooks() {
   const pathname = usePathname()
   return useMemo(() => {
-    const books = archiveOf(/^\/admin\/finance\/archive\/(\d{4})(?:\/|$)/.exec(pathname)?.[1]) ?? CURRENT
+    const books = archiveOf(/^\/login\/finance\/archive\/(\d{4})(?:\/|$)/.exec(pathname)?.[1]) ?? CURRENT
     return {
       ...books,
       archived: books.year !== null,

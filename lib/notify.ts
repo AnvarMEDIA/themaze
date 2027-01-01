@@ -248,7 +248,7 @@ export function formatInquiry(i: InquiryLike, siteUrl: string): string {
     '',
     `💬 ${e(i.message)}`,
     '',
-    `<a href="${e(siteUrl)}/admin/inquiries">Открыть в админке</a>`,
+    `<a href="${e(siteUrl)}/login/inquiries">Открыть в админке</a>`,
   ].join('\n')
 }
 
@@ -365,7 +365,7 @@ export function formatBrief(b: BriefLike, siteUrl: string, words: BriefWords = D
     if (b.notes?.trim())    out.push(`Заметки: ${e(truncate(b.notes, 500))}`)
   }
 
-  out.push('', `<a href="${e(siteUrl)}/admin/briefs">Открыть в админке</a>`)
+  out.push('', `<a href="${e(siteUrl)}/login/briefs">Открыть в админке</a>`)
   // Telegram caps a message at 4096 characters.
   return truncate(out.join('\n'), 3900)
 }
@@ -411,7 +411,7 @@ export function formatInternApplication(a: InternApplicationLike, siteUrl: strin
   // Worth knowing before the first call: which language they wrote in.
   if (a.locale === 'en') out.push('', '<i>Заявка с английской версии сайта</i>')
 
-  out.push('', `<a href="${e(siteUrl)}/admin/internship">Открыть в админке</a>`)
+  out.push('', `<a href="${e(siteUrl)}/login/internship">Открыть в админке</a>`)
   return truncate(out.join('\n'), 3900)
 }
 
