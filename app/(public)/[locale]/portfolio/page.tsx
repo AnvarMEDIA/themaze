@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/pageMeta'
 import { PageQuestions } from '@/components/PageQuestions'
-import { PageTitle } from '@/components/ui/PageTitle'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -52,18 +52,11 @@ export default async function PortfolioPage({ params: { locale } }: Props) {
         portfolioListJsonLd(projects, locale),
       ]} />
 
-      {/* Page header */}
-      <section className="pt-28 pb-16 px-6 md:px-10 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-lime mb-5">{t('label')}</p>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <PageTitle className="display-md text-maze-cream max-w-xl">{t('heading')}</PageTitle>
-            <p className="body-lg text-maze-muted max-w-sm md:text-right">
-              {t('subtitle')}
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        label={t('label')}
+        title={t('heading')}
+        sub={t('subtitle')}
+      />
 
       {/* Portfolio grid */}
       <section className="pt-12 pb-24 px-6 md:px-10">

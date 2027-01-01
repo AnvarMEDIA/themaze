@@ -13,6 +13,8 @@ import { missingPage } from '@/lib/missingPage'
 import { categoryText } from '@/lib/pageTexts'
 import { VALID_CATEGORIES, categoryLabel } from '@/lib/utils'
 import type { ProjectCategory } from '@/lib/types'
+import { Arrow } from '@/components/ui/Arrow'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -100,45 +102,21 @@ export default async function PortfolioCategoryPage({ params }: Props) {
         portfolioListJsonLd(matching, params.locale),
       ]} />
 
-      <section className="pt-28 pb-12 px-6 md:px-10 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-lime mb-5">
-            {pick(params.locale, { en: 'Category', ru: 'Категория', uz: 'Kategoriya' })}
-          </p>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
-            <h1 className="display-md text-maze-cream max-w-xl">
-              {pick(params.locale, { en: `${label} — our work`, ru: `${label} — наши работы`, uz: `${label} — bizning ishlarimiz` })}
-            </h1>
-            <p className="body-lg text-maze-muted max-w-sm md:text-right">
-              {t('projectCount', { count: matching.length })}
-            </p>
-          </div>
-          {/* Intro copy — the actual reason this page can rank. Without
-              200+ words of context Google treats it as a thin filter
-              page; with them it competes for category-keyword queries
-              ("брендинг агентство Ташкент" etc). */}
-          {(() => {
-            const intro = t.raw('categoryIntro') as Record<string, string> | undefined
-            const text  = intro?.[params.slug]
-            return text ? (
-              <p className="body-lg text-maze-muted max-w-3xl leading-relaxed">{text}</p>
-            ) : null
-          })()}
-
-          {/* The category slugs and the service slugs are the same set, and
-              the two clusters compete for the same queries while never
-              linking to each other. Services already surface selected work;
-              this closes the loop in the other direction. */}
-          {serviceName && (
-            <Link
-              href={`/services/${params.slug}`}
-              className="inline-flex items-center gap-2 mt-8 label-sm px-5 py-3 border border-maze-lime/40 rounded-full text-maze-lime transition-colors duration-200 hover:bg-maze-lime hover:text-maze-ink active:scale-[0.97]"
-            >
-              {serviceLink} →
-            </Link>
-          )}
-        </div>
-      </section>
+      {/* The intro is why this page can rank: without it Google sees a thin
+          filter page. And the category leads to the service of the same name,
+          as the service leads to its projects. */}
+      <PageHeader
+        label={pick(params.locale, { en: 'Category', ru: 'Категория', uz: 'Kategoriya' })}
+        title={pick(params.locale, { en: `${label} — our work`, ru: `${label} — наши работы`, uz: `${label} — bizning ishlarimiz` })}
+        sub={(t.raw('categoryIntro') as Record<string, string> | undefined)?.[params.slug]}
+      >
+        {serviceName && (
+          <Link href={`/services/${params.slug}`} className="btn btn-outline mt-8">
+            {serviceLink}
+            <Arrow className="btn-arrow" />
+          </Link>
+        )}
+      </PageHeader>
 
       <section className="pt-12 pb-24 px-6 md:px-10">
         <div className="max-w-[1440px] mx-auto">

@@ -11,6 +11,7 @@ import { SITE_URL } from '@/lib/seo'
 import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
 import { VALID_CATEGORIES } from '@/lib/utils'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { pick } from '@/lib/locale'
 
 interface Props {
@@ -81,26 +82,18 @@ export default async function PortfolioTagPage({ params }: Props) {
         portfolioListJsonLd(data.projects, params.locale),
       ]} />
 
-      <section className="pt-28 pb-16 px-6 md:px-10 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-lime mb-5">{pick(params.locale, { en: 'Tag', ru: 'Тег', uz: 'Teg' })}</p>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <h1 className="display-md text-maze-cream max-w-xl">
-              <span className="text-maze-muted">#</span>{data.tag}
-            </h1>
-            <p className="body-lg text-maze-muted max-w-sm md:text-right">
-              {t('projectCount', { count: data.projects.length })}
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        back={{ href: '/portfolio', label: t('allWork') }}
+        label={pick(params.locale, { en: 'Tag', ru: 'Тег', uz: 'Teg' })}
+        title={`#${data.tag}`}
+      />
 
       <section className="pt-12 pb-24 px-6 md:px-10">
         <div className="max-w-[1440px] mx-auto">
           <h2 className="sr-only">
             {pick(params.locale, { en: `Projects tagged ${data.tag}`, ru: `Проекты по тегу «${data.tag}»`, uz: `«${data.tag}» tegi boʻyicha loyihalar` })}
           </h2>
-          <PortfolioGrid projects={data.projects} />
+          <PortfolioGrid projects={data.projects} filters={false} />
         </div>
       </section>
     </div>

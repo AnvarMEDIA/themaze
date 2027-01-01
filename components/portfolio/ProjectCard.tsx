@@ -4,58 +4,77 @@ import { useRef } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
-import { m, useInView } from 'framer-motion'
+import { m, useInView, useReducedMotion } from 'framer-motion'
 import type { Project } from '@/lib/types'
-import { projectText } from '@/lib/projectText'
+import { clientBeside, projectText } from '@/lib/projectText'
+import { Arrow } from '@/components/ui/Arrow'
+import { cn } from '@/lib/utils'
+
+// Strong ease-out curve (Emil Kowalski)
+const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 interface Props {
   project: Project
   index: number
   layout?: 'grid' | 'list'
+  /** The first row of a page's own grid: on screen from the first paint, no entrance. */
+  still?: boolean
+  /** The largest picture above the fold: preloaded instead of lazy. */
+  priority?: boolean
+  /** h3 under a section's own <h2>; h4 inside a smaller block. */
+  as?: 'h3' | 'h4'
 }
 
-export function ProjectCard({ project, index, layout = 'grid' }: Props) {
+/**
+ * One case in a grid or a list: on the homepage, in the portfolio, under a
+ * service, beside another case. The picture, the name, what was done.
+ */
+export function ProjectCard({ project, index, layout = 'grid', still = false, priority = false, as: Title = 'h3' }: Props) {
   const t      = useTranslations('portfolio')
   const locale = useLocale()
+  const reduce = useReducedMotion()
   const ref    = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-10% 0px' })
-  const catLabel = project.categories
-    .map((c) => (t.raw('categories') as Record<string, string>)[c] ?? c)
-    .join(' · ')
+  // Starts a little before the card comes into view, so that a quick scroll
+  // finds pictures and not blank space. It used to wait until the card was
+  // well inside the screen, and then up to three seconds more: the delay grew
+  // with the card's number in the whole list.
+  const inView = useInView(ref, { once: true, margin: '0px 0px 12% 0px' })
 
+  const names    = t.raw('categories') as Record<string, string>
+  const catLabel = project.categories.map((c) => names[c] ?? c).join(' · ')
   const { title, shortDescription } = projectText(project, locale)
+  const year   = project.showYear !== false ? project.year : null
+  const client = clientBeside(project, locale)
+
+  // Neighbours in a row follow each other; the next row starts over.
+  const reveal = {
+    initial:    still ? false as const : reduce ? { opacity: 0 } : { opacity: 0, y: layout === 'list' ? 12 : 24 },
+    animate:    still || inView ? { opacity: 1, y: 0 } : {},
+    transition: { delay: layout === 'list' ? 0 : (index % 3) * 0.05, duration: reduce ? 0.2 : 0.45, ease: EASE_OUT },
+  }
 
   if (layout === 'list') {
     return (
-      <m.div
-        ref={ref}
-        initial={{ opacity: 0, y: 30 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ delay: index * 0.06, duration: 0.7, ease: [0.19, 1, 0.22, 1] }}
-        className="border-b border-maze-border"
-      >
+      <m.div ref={ref} {...reveal} className="border-b border-maze-border">
         <Link
           href={`/portfolio/${project.slug}`}
-          className="flex items-center justify-between py-6 md:py-8 group gap-4"
+          className="flex items-center justify-between py-5 md:py-7 group gap-4 transition-transform duration-150 ease-out active:scale-[0.99]"
           data-cursor="view"
         >
-          <div className="flex items-center gap-6 md:gap-10 flex-1 min-w-0">
-            <span className="label-sm text-maze-muted w-6 shrink-0">{String(index + 1).padStart(2, '0')}</span>
+          <div className="flex items-baseline gap-4 md:gap-10 flex-1 min-w-0">
+            <span className="label-sm text-maze-muted w-6 shrink-0 tabular-nums">{String(index + 1).padStart(2, '0')}</span>
             <div className="min-w-0">
-              <h3 className="heading-md text-maze-cream group-hover:text-maze-lime transition-colors truncate">
-                {title}
-              </h3>
-              <p className="label-sm text-maze-muted mt-1">{project.client}</p>
+              <Title className="heading-md text-maze-cream">{title}</Title>
+              {client && <p className="text-sm text-maze-muted mt-1">{client}</p>}
+              <p className="text-sm text-maze-muted mt-1 md:hidden">{catLabel}</p>
             </div>
           </div>
-          <div className="hidden md:flex items-center gap-6 shrink-0">
-            <span className="label-sm text-maze-muted">{catLabel}</span>
-            {project.showYear !== false && (
-              <span className="label-sm text-maze-muted">{project.year}</span>
-            )}
+          <div className="hidden md:flex items-center gap-8 shrink-0 text-sm text-maze-muted">
+            <span>{catLabel}</span>
+            {year && <span className="tabular-nums">{year}</span>}
           </div>
-          <span className="shrink-0 w-10 h-10 rounded-full border border-maze-border flex items-center justify-center text-maze-muted group-hover:border-maze-lime group-hover:text-maze-lime transition-all -rotate-45 group-hover:rotate-0">
-            ↗
+          <span className="shrink-0 w-11 h-11 rounded-full border border-maze-border flex items-center justify-center text-maze-muted transition-colors duration-200 group-hover:border-maze-lime group-hover:bg-maze-lime group-hover:text-maze-ink">
+            <Arrow direction="up-right" className="text-base" />
           </span>
         </Link>
       </m.div>
@@ -63,79 +82,53 @@ export function ProjectCard({ project, index, layout = 'grid' }: Props) {
   }
 
   return (
-    <m.div
-      ref={ref}
-      initial={{ opacity: 0, y: 60 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ delay: index * 0.08, duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
-    >
+    <m.div ref={ref} {...reveal}>
       <Link
         href={`/portfolio/${project.slug}`}
-        className="group block"
+        className="group block transition-transform duration-150 ease-out active:scale-[0.985]"
         data-cursor="view"
       >
-        {/* Image wrapper — 16:9 aspect ratio */}
-        <div className="relative overflow-hidden rounded-xl bg-maze-gray">
-          <div className="aspect-[16/9] relative">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-maze-gray">
+          {/* Under the picture while it loads, and instead of one that is missing. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center text-6xl font-black select-none text-maze-cream opacity-10"
+          >
+            {title.slice(0, 2).toUpperCase()}
+          </span>
 
-            {/* Colour placeholder (always rendered beneath the image) */}
-            <div
-              className="absolute inset-0 flex items-center justify-center"
-              style={{
-                background: `linear-gradient(135deg, ${project.accentColor}22 0%, #1A1A1A 100%)`,
-              }}
-            >
-              <span className="text-7xl font-black opacity-10" style={{ color: project.accentColor }}>
-                {project.title.slice(0, 2)}
-              </span>
-            </div>
-
+          {project.coverImage && (
             <Image
               src={project.coverImage}
               alt={title}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              // The first card is the largest thing above the fold on every
-              // portfolio screen — it IS the LCP. Left lazy, the browser only
-              // discovers it after the grid has laid out; `priority` preloads
-              // it with fetchpriority=high instead. Only the first: marking
-              // the whole grid would put twelve images ahead of the page.
-              priority={index === 0}
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              priority={priority}
+              className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
             />
+          )}
 
-            {/* Hover overlay — slides up from bottom */}
-            <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
-              <div className="bg-maze-black/80 backdrop-blur-sm p-5">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="label-sm text-maze-lime">{catLabel}</span>
-                  {project.showYear !== false && (
-                    <span className="label-sm text-maze-muted">{project.year}</span>
-                  )}
-                </div>
-                <h3 className="heading-md text-maze-cream">{title}</h3>
-                <p className="body-lg text-maze-muted mt-1 line-clamp-2 hidden sm:block">
-                  {shortDescription}
-                </p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Meta — shown below card */}
-        <div className="mt-4 flex items-start justify-between gap-2">
-          <div>
-            <h3 className="font-semibold text-maze-cream group-hover:text-maze-lime transition-colors duration-200">
-              {title}
-            </h3>
-            <p className="label-sm text-maze-muted mt-1">{project.client}</p>
-          </div>
-          {project.showYear !== false && (
-            <span className="shrink-0 label-sm text-maze-muted pt-0.5">{project.year}</span>
+          {/* What the project is, over the foot of the picture, under a mouse.
+              The name is already below the card. */}
+          {shortDescription && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'absolute inset-x-0 bottom-0 block bg-maze-black/85 px-5 py-4 opacity-0 transition-[transform,opacity] duration-200 ease-out group-hover:opacity-100',
+                'motion-safe:translate-y-full motion-safe:group-hover:translate-y-0',
+              )}
+            >
+              <span className="text-sm leading-relaxed text-maze-cream line-clamp-2">{shortDescription}</span>
+            </span>
           )}
         </div>
+
+        <div className="mt-4 flex items-baseline justify-between gap-4">
+          <Title className="text-lg font-semibold leading-snug text-maze-cream">{title}</Title>
+          {year && <span className="shrink-0 text-sm text-maze-muted tabular-nums">{year}</span>}
+        </div>
+        <p className="text-sm text-maze-muted mt-1">{catLabel}</p>
       </Link>
     </m.div>
   )

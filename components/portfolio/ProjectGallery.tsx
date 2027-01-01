@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { siteLocale } from '@/lib/locale'
 import { useLocale } from 'next-intl'
 import { m, AnimatePresence } from 'framer-motion'
+import { Arrow } from '@/components/ui/Arrow'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
@@ -67,24 +68,27 @@ export function ProjectGallery({ images, title, heading }: Props) {
   if (images.length === 0) return null
 
   return (
-    <div className="max-w-[1440px] mx-auto mt-20">
-      <h3 className="heading-md text-maze-cream mb-8">{heading}</h3>
+    <section className="max-w-[1440px] mx-auto mt-16 md:mt-24">
+      <h2 className="heading-lg text-maze-cream mb-8">{heading}</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {images.map((img, i) => (
+        {images.map((img, i) => {
+          // An odd picture out takes the whole row, so the grid has no hole.
+          const wide = images.length > 1 && images.length % 2 === 1 && i === images.length - 1
+          return (
           <button
             key={img.url + i}
             type="button"
             onClick={() => setIndex(i)}
             data-cursor="view"
             aria-label={`${say.open(i + 1, images.length)}: ${img.alt}`}
-            className="group relative aspect-[16/9] rounded-xl overflow-hidden bg-maze-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
+            className={`group relative aspect-[16/9] ${wide ? 'md:col-span-2' : ''} rounded-xl overflow-hidden bg-maze-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime`}
           >
             <Image
               src={img.url}
               alt={img.alt}
               fill
-              sizes="(max-width: 768px) 100vw, 50vw"
+              sizes={wide ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
               className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
             />
             <span
@@ -92,7 +96,8 @@ export function ProjectGallery({ images, title, heading }: Props) {
               aria-hidden="true"
             />
           </button>
-        ))}
+          )
+        })}
       </div>
 
       <AnimatePresence>
@@ -113,16 +118,18 @@ export function ProjectGallery({ images, title, heading }: Props) {
               className="flex items-center justify-between px-6 md:px-10 py-5 shrink-0"
               onClick={(e) => e.stopPropagation()}
             >
-              <span className="label-sm text-maze-muted tabular-nums">
+              <span className="text-sm text-maze-muted tabular-nums">
                 {index + 1} / {images.length}
               </span>
               <button
                 type="button"
                 onClick={close}
                 aria-label={say.close}
-                className="w-10 h-10 rounded-full border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-lime hover:text-maze-lime transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
+                className="w-11 h-11 -mr-1 rounded-full border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-cream transition-[transform,border-color] duration-150 ease-out active:scale-[0.94] focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
               >
-                <span aria-hidden="true" className="text-xl leading-none">×</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true" className="w-5 h-5">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </div>
 
@@ -165,17 +172,17 @@ export function ProjectGallery({ images, title, heading }: Props) {
                     type="button"
                     onClick={prev}
                     aria-label={say.previous}
-                    className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-maze-dark/80 border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-lime hover:text-maze-lime transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
+                    className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-maze-black/80 border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-cream transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
                   >
-                    <span aria-hidden="true">←</span>
+                    <Arrow direction="left" className="text-lg" />
                   </button>
                   <button
                     type="button"
                     onClick={next}
                     aria-label={say.next}
-                    className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-maze-dark/80 border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-lime hover:text-maze-lime transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
+                    className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-maze-black/80 border border-maze-border text-maze-cream flex items-center justify-center hover:border-maze-cream transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
                   >
-                    <span aria-hidden="true">→</span>
+                    <Arrow className="text-lg" />
                   </button>
                 </>
               )}
@@ -192,12 +199,12 @@ export function ProjectGallery({ images, title, heading }: Props) {
                     key={img.url + i}
                     type="button"
                     onClick={() => setIndex(i)}
-                    aria-label={`Go to image ${i + 1}`}
+                    aria-label={say.open(i + 1, images.length)}
                     aria-current={i === index ? 'true' : undefined}
                     className={`relative w-16 h-12 rounded-md overflow-hidden shrink-0 transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime ${
                       i === index
                         ? 'ring-2 ring-maze-lime opacity-100'
-                        : 'opacity-40 hover:opacity-80'
+                        : 'opacity-50 hover:opacity-90'
                     }`}
                   >
                     <Image src={img.url} alt="" fill sizes="64px" className="object-cover" />
@@ -208,6 +215,6 @@ export function ProjectGallery({ images, title, heading }: Props) {
           </m.div>
         )}
       </AnimatePresence>
-    </div>
+    </section>
   )
 }
