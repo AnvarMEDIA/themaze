@@ -391,13 +391,18 @@ export default function FinanceDashboard() {
                       row reads as a contradiction at a glance. */}
                   {tx.type === 'income' ? '↑' : '↓'}
                 </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white truncate">{tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}</p>
+                {/* On a phone the sum goes under the text, beside the date: next
+                    to it, there would be room for the client and little more. */}
+                <div className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 items-baseline">
+                  <p className="text-sm text-white line-clamp-6 sm:line-clamp-3 [overflow-wrap:anywhere] col-span-2 sm:col-span-1">
+                    {[tx.client, tx.project, tx.category, tx.note].map((part) => part?.trim()).filter(Boolean).join('\u00A0- ')
+                      || t(tx.type === 'income' ? 'txn.payment' : 'txn.expense')}
+                  </p>
                   <p className="text-[11px] text-[#8A8A8A]">{tx.date}</p>
+                  <span className={`text-sm tabular-nums font-medium whitespace-nowrap sm:col-start-2 sm:row-start-1 sm:row-span-2 sm:self-center ${tx.type === 'income' ? 'text-[#8FC748]' : 'text-[#E27A5C]'}`}>
+                    {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
+                  </span>
                 </div>
-                <span className={`text-sm tabular-nums font-medium ${tx.type === 'income' ? 'text-[#8FC748]' : 'text-[#E27A5C]'}`}>
-                  {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
-                </span>
               </div>
             ))}
           </div>

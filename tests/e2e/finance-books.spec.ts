@@ -94,6 +94,9 @@ test.describe('figures', () => {
 
     const open = await books('from=2027-01-01&to=2027-12-31')
     expect(buildSummary(open).kpis).toMatchObject({ revenue: 600, outstanding: 0 })
+    // What it was paid for is still told by name.
+    expect(buildSummary(open).recentTransactions).toMatchObject([{ projectId: null, project: 'Work', client: '' }])
+    expect(await getTransaction(open.txns[0].id)).not.toHaveProperty('otherProject')
     // The job is not in these books, and its money is not lost from the report.
     const report = buildProfitability(open.projects, open.txns, open.clients, open.settings, open.period, open.now)
     expect(report.totals).toMatchObject({ received: 0, otherIncome: 600, netProfit: 600 })
@@ -188,6 +191,17 @@ test.describe('screens', () => {
     await years(page).getByRole('link', { name: /^2027/ }).click()
     await expect(page).toHaveURL(/\/admin\/finance\/transactions$/)
     await expect(main.getByRole('button', { name: 'Внести' })).toBeVisible()
+  })
+
+  test('a recent payment says who, what for, which kind and the note, and skips what is empty', async ({ page }) => {
+    await open(page, '/admin/finance')
+    const names = page.locator('main p.line-clamp-6')
+    const job = 'Фирменный стиль, упаковка и сайт для сети магазинов'
+    await expect(names).toHaveCount(4)
+    expect((await names.allTextContents()).map((text) => text.replaceAll('\u00A0', ' ')).sort()).toEqual([
+      `Ромашка - ${job} - Оплата по договору - второй платёж из трёх, остаток после сдачи`, job, 'Расход', 'Прочее',
+    ].sort())
+    for (const name of await names.all()) expect(await name.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1)
   })
 
   test('the calendar stops where the books do', async ({ page }) => {

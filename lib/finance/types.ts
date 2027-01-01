@@ -109,6 +109,8 @@ export interface FinanceTransaction {
   note: string
   createdAt: string
   updatedAt: string
+  /** The title of its project when that one is in other books. Never stored: see books.ts. */
+  otherProject?: string
 }
 
 export const RECUR_INTERVALS = ['monthly', 'quarterly', 'yearly'] as const
@@ -353,7 +355,8 @@ export interface FinanceSummary {
    */
   expenseKinds: ExpenseKindTotal[]
   overdueProjects: OverdueProject[]
-  recentTransactions: FinanceTransaction[]
+  /** With the names to show; empty where the record has none. */
+  recentTransactions: Array<FinanceTransaction & { client: string; project: string }>
   /** Raw revenue grouped by native currency (no conversion) for transparency. */
   revenueByCurrency: CurrencyTotal[]
 }

@@ -215,7 +215,11 @@ export function buildSummary(
     expenseCategories,
     expenseKinds,
     overdueProjects: overdueProjects.slice(0, 6),
-    recentTransactions: txns.slice(0, 8),
+    recentTransactions: txns.slice(0, 8).map((t) => ({
+      ...t,
+      client: clientLabel(t.clientId),
+      project: projects.find((p) => p.id === t.projectId)?.title ?? t.otherProject ?? '',
+    })),
     revenueByCurrency,
   }
 }

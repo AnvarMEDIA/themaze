@@ -381,7 +381,7 @@ export default function TransactionsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-[#888] hidden md:table-cell truncate max-w-[160px]">{tx.projectId ? projName.get(tx.projectId) ?? '—' : '—'}</td>
+                  <td className="px-3 py-3 text-[#888] hidden md:table-cell truncate max-w-[160px]">{(tx.projectId && projName.get(tx.projectId)) || tx.otherProject || '—'}</td>
                   <td className="px-3 py-3 text-[#888] hidden lg:table-cell truncate max-w-[140px]">{tx.clientId ? cliName.get(tx.clientId) ?? '—' : '—'}</td>
                   <td className="px-3 py-3 text-[#8A8A8A] hidden sm:table-cell">{tMethod(tx.method)}</td>
                   <td className="px-3 py-3 text-right tabular-nums font-medium whitespace-nowrap" style={{ color: tx.type === 'income' ? '#8FC748' : '#E27A5C' }}>

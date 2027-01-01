@@ -60,7 +60,7 @@ export async function writeBooks() {
     { ...project('p0', 'Фирменный стиль, упаковка и сайт для сети магазинов', 'c1', 2_345_678_900), startDate: '2026-09-01', endDate: '2026-12-20' },
   ])
   await writeStore('finance_transactions', [
-    row('i0', { projectId: 'p1', clientId: 'c1', amount: 234_567_890, category: 'Оплата по договору' }),
+    row('i0', { projectId: 'p1', clientId: 'c1', amount: 234_567_890, category: 'Оплата по договору', note: 'второй платёж из трёх, остаток после сдачи' }),
     ...[0, 1, 2, 3].map((back) => row(`a${back}`, { projectId: 'p0', clientId: 'c1', amount: 234_567_890 + back * 1_000_000, date: `2026-${12 - back < 10 ? '0' : ''}${12 - back}-10`, category: 'Оплата по договору' })),
     row('a4', { type: 'expense', expenseKind: 'contractor', payee: 'Иллюстратор с очень длинным именем', amount: 123_456_789, projectId: 'p0', date: '2026-12-11' }),
     row('e1', { type: 'expense', expenseKind: 'contractor', payee: 'Иллюстратор с очень длинным именем', amount: 123_456_789, projectId: 'p1' }),

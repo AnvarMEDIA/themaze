@@ -93,7 +93,12 @@ export function inBooks(all: Partial<Rows>, books: Books): Rows {
   const ids = new Set(projects.map((p) => p.id))
   const linked = <T extends { projectId: string | null }>(row: T): T =>
     (row.projectId && !ids.has(row.projectId) ? { ...row, projectId: null } : row)
-  const txns = every.filter((t) => here(transactionDay(t))).map(linked)
+  const titles = new Map((all.projects ?? []).map((p) => [p.id, p.title]))
+  const txns = every.filter((t) => here(transactionDay(t))).map((t) => {
+    const row = linked(t)
+    // Its name is still worth showing beside the payment.
+    return row === t ? t : { ...row, otherProject: titles.get(t.projectId!) }
+  })
 
   const clients = all.clients ?? []
   if (books.year === null) return { projects, txns, clients, recurring: (all.recurring ?? []).map(linked) }
