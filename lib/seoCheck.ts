@@ -9,6 +9,12 @@ import { DESCRIPTION_GOOD, TITLE_GOOD } from './seoSettings'
  *
  * Nothing is guessed: each rule is a fact about the page, and a page that
  * breaks none has no remarks. There is no mark out of a hundred.
+ *
+ * Some of the rules were picked from open tools, each written anew here:
+ * the order of headings, orphan pages and http:// links from SEOnaut, missing
+ * fields of the data from CrawlSEO, cut-off descriptions from All-In-One Free
+ * SEO Tool, one subject for the title and the heading from seo-skills and
+ * python-seo-analyzer, answers that stand on their own from Akii.
  */
 
 export interface PageFacts {
@@ -32,6 +38,22 @@ export interface PageFacts {
   schemaBroken: number
   /** Pictures without an `alt` attribute at all; an empty one says "decoration". */
   imagesBare: number
+
+  // Read since January 2027: a check kept in the browser from before has none of these.
+  /** The text of the <h1>. */
+  heading?: string
+  /** Where a level of headings is skipped: "h2 → h4". */
+  jump?: string
+  /** What the data says of something and leaves out: "Article: headline". */
+  gaps?: string[]
+  /** Questions whose answer cannot be quoted by itself: a few words, or a page long. */
+  answersOff?: string[]
+  /** The page forbids quoting it. */
+  mute?: boolean
+  /** Links and files by http://. */
+  insecure?: number
+  /** How many other pages link here. */
+  inbound?: number
 }
 
 export interface FileFacts { path: string; status: number; size: number; ok: boolean }
@@ -84,12 +106,67 @@ function typesIn(node: unknown, into: Set<string>): void {
   }
 }
 
+/**
+ * The least each kind of data needs to be of use. Only what the page says of
+ * itself: a company named inside an article may be no more than a name.
+ * After CrawlSEO (MIT), which does the same over Google's own lists.
+ */
+const NEEDS: readonly (readonly [RegExp, readonly string[]])[] = [
+  [/^(Article|NewsArticle|BlogPosting)$/, ['headline']],
+  [/^(Organization|LocalBusiness|ProfessionalService)$/, ['name', 'url']],
+  [/^FAQPage$/, ['mainEntity']],
+  [/^BreadcrumbList$/, ['itemListElement']],
+  [/^(Service|CreativeWork|WebSite)$/, ['name']],
+]
+const filled = (v: unknown): boolean => (Array.isArray(v) ? v.some(filled) : typeof v === 'string' ? v.trim() !== '' : v !== undefined && v !== null)
+
+function gapsIn(data: unknown): string[] {
+  if (Array.isArray(data)) return data.flatMap(gapsIn)
+  if (!data || typeof data !== 'object') return []
+  const node = data as Record<string, unknown>
+  const types = [node['@type']].flat().filter((t): t is string => typeof t === 'string')
+  // {"@id": …} alone points at something described elsewhere.
+  const says = Object.keys(node).some((k) => !k.startsWith('@'))
+  const own = !says ? [] : types.flatMap((t) => NEEDS.filter(([of]) => of.test(t)).flatMap(([, keys]) => keys.filter((k) => !filled(node[k])).map((k) => `${t}: ${k}`)))
+  return [...own, ...gapsIn(node['@graph'])]
+}
+
+/** An answer an assistant can take whole, without the page around it. */
+const QUOTABLE = [50, 800] as const
+
+function answersIn(data: unknown): { q: string; n: number }[] {
+  if (Array.isArray(data)) return data.flatMap(answersIn)
+  if (!data || typeof data !== 'object') return []
+  const node = data as Record<string, unknown>
+  if (node['@type'] === 'Question') {
+    const a = (node.acceptedAnswer as { text?: unknown } | undefined)?.text
+    return [{ q: String(node.name ?? ''), n: typeof a === 'string' ? a.replace(/<[^>]+>/g, ' ').trim().length : 0 }]
+  }
+  return Object.values(node).flatMap(answersIn)
+}
+
+/** The first place where a heading goes down by more than one level. */
+function jumpIn(doc: Document): string | undefined {
+  let last = 0
+  for (const h of doc.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
+    const level = Number(h.tagName[1])
+    if (last && level > last + 1) return `h${last} → h${level}`
+    last = level
+  }
+}
+
 export function factsOf(path: string, status: number, redirected: boolean, doc: Document): { facts: PageFacts; links: string[] } {
   const meta = (selector: string) => doc.querySelector(selector)?.getAttribute('content')?.trim() ?? ''
   const schema = new Set<string>()
   let schemaBroken = 0
+  const gaps: string[] = [], answers: { q: string; n: number }[] = []
   doc.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
-    try { typesIn(JSON.parse(s.textContent ?? ''), schema) } catch { schemaBroken++ }
+    try {
+      const data: unknown = JSON.parse(s.textContent ?? '')
+      typesIn(data, schema)
+      gaps.push(...gapsIn(data))
+      answers.push(...answersIn(data))
+    } catch { schemaBroken++ }
   })
   const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href')
   const languages: PageFacts['languages'] = {}
@@ -110,6 +187,12 @@ export function factsOf(path: string, status: number, redirected: boolean, doc: 
       schema: [...schema],
       schemaBroken,
       imagesBare: doc.querySelectorAll('img:not([alt])').length,
+      heading: doc.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      jump: jumpIn(doc),
+      gaps: [...new Set(gaps)],
+      answersOff: answers.filter((a) => a.n < QUOTABLE[0] || a.n > QUOTABLE[1]).map((a) => a.q),
+      mute: /nosnippet|max-snippet:\s*0\b/i.test(meta('meta[name="robots"]')),
+      insecure: doc.querySelectorAll('a[href^="http://"],img[src^="http://"],script[src^="http://"],link[rel="stylesheet"][href^="http://"],iframe[src^="http://"],form[action^="http://"]').length,
     },
     links: [...new Set(links)],
   }
@@ -151,6 +234,17 @@ function same(r: CheckResult, of: (p: PageFacts) => string): Remark[] {
     const other = l.find((x) => x !== p)!.path
     return { path: p.path, note: [`the same as ${other}`, `как у ${other}`] as Two }
   }))
+}
+
+/**
+ * Whether two lines have a word in common. By its first letters: Russian and
+ * Uzbek words change at the end. Short words count only as names (UI, KFC).
+ */
+export function shareWord(a: string, b: string): boolean {
+  const stems = (s: string) => new Set((s.replace(/[ʻʼ'’`]/g, '').match(/[\p{L}\p{N}]+/gu) ?? [])
+    .filter((w) => w.length > 3 || (w.length > 1 && w === w.toUpperCase())).map((w) => w.toLowerCase().slice(0, 5)))
+  const of = stems(b)
+  return [...stems(a)].some((w) => of.has(w))
 }
 
 const isService = (path: string) => /^(\/(ru|uz))?\/services\/[^/]+$/.test(path)
@@ -218,14 +312,40 @@ export const RULES: readonly Rule[] = [
     find: (r) => each(r, (p) => p.description !== '' && (p.description.length > DESCRIPTION_GOOD[1] + 20 || p.description.length < 60) && letters(p.description.length)),
   },
   {
+    id: 'description-cut', part: 'seo', grade: 'soft', name: ['Descriptions are finished', 'Описания не обрываются'],
+    why: ['A text that stops in the middle of a phrase looks broken, and the end of it is where the reason to open the page usually is.', 'Текст, который обрывается на полуслове, выглядит сломанным, а в конце обычно и стоит то, ради чего открывают страницу.'],
+    find: (r) => each(r, (p) => /(…|\.\.\.)$/.test(p.description) && [`ends with “${p.description.slice(-24)}”`, `кончается на «${p.description.slice(-24)}»`]),
+  },
+  {
     id: 'h1', part: 'seo', grade: 'bad', name: ['One main heading on a page', 'Один главный заголовок на странице'],
     why: ['H1 says what the page is about. Without it, or with several, that is less clear.', 'H1 говорит, о чём страница. Без него или с несколькими сразу это менее понятно.'],
     find: (r) => each(r, (p) => (p.h1 === 1 ? false : p.h1 ? [`${p.h1} headings`, `заголовков: ${p.h1}`] : ['none', 'нет'])),
   },
   {
+    id: 'topic', part: 'seo', grade: 'soft', name: ['The title and the heading are about one thing', 'Заголовок в поиске и на странице об одном'],
+    why: ['When the title promises one thing and the heading on the page says another, Google writes a title of its own, and a visitor goes back.', 'Если в поиске обещано одно, а на странице написано другое, Google подставит свой заголовок, а посетитель вернётся назад.'],
+    // The front page may be called by its name alone.
+    find: (r) => each(r, (p) => !!p.heading && !!p.title && !shareWord(p.title, p.heading) && [`on the page: “${p.heading}”`, `на странице: «${p.heading}»`]),
+  },
+  {
+    id: 'outline', part: 'seo', grade: 'soft', name: ['Headings go in order', 'Подзаголовки идут по порядку'],
+    why: ['By h1, h2 and h3 a robot sees what is a part of what, and a screen reader walks the page.', 'По h1, h2 и h3 робот понимает, что во что входит, а программа для незрячих ходит по странице.'],
+    find: (r) => each(r, (p) => !!p.jump && [p.jump, p.jump]),
+  },
+  {
     id: 'links', part: 'seo', grade: 'bad', name: ['Links lead somewhere', 'Ссылки ведут на существующие страницы'],
     why: ['A link on the site that opens an error loses both the visitor and the robot.', 'Ссылка на сайте, которая открывает ошибку, теряет и посетителя, и робота.'],
     find: (r) => r.deadLinks.map((l) => ({ path: l.to, note: [`${l.status || 'no answer'}, linked from ${l.from[0]}${l.from.length > 1 ? ` and ${l.from.length - 1} more` : ''}`, `${l.status || 'нет ответа'}, ссылка на ${l.from[0]}${l.from.length > 1 ? ` и ещё ${l.from.length - 1}` : ''}`] })),
+  },
+  {
+    id: 'orphans', part: 'seo', grade: 'soft', name: ['Every page can be reached by a link', 'На каждую страницу есть ссылка'],
+    why: ['A page named only in the sitemap is opened by robots rarely and counts as unimportant.', 'Страницу, которая есть только в карте сайта, роботы открывают редко и считают неважной.'],
+    find: (r) => each(r, (p) => p.inbound === 0),
+  },
+  {
+    id: 'secure', part: 'seo', grade: 'soft', name: ['Everything goes over https', 'Всё открывается по https'],
+    why: ['A link or a picture by http:// makes the browser warn about the page.', 'Из-за ссылки или картинки по http:// браузер предупреждает, что страница небезопасна.'],
+    find: (r) => each(r, (p) => !!p.insecure && [`by http://: ${p.insecure}`, `по http://: ${p.insecure}`]),
   },
   {
     id: 'images', part: 'seo', grade: 'soft', name: ['Pictures are described', 'Картинки подписаны'],
@@ -244,9 +364,19 @@ export const RULES: readonly Rule[] = [
     find: (r) => each(r, (p) => (p.schemaBroken ? [`broken: ${p.schemaBroken}`, `с ошибкой: ${p.schemaBroken}`] : p.schema.length ? false : ['none', 'нет'])),
   },
   {
+    id: 'schema-gaps', part: 'aeo', grade: 'soft', name: ['The data leaves nothing out', 'Данные для роботов полные'],
+    why: ['Without these fields the search engine does not use the data at all.', 'Без этих полей поисковик разметку не использует совсем.'],
+    find: (r) => each(r, (p) => !!p.gaps?.length && [`missing: ${p.gaps.join(', ')}`, `не хватает: ${p.gaps.join(', ')}`]),
+  },
+  {
     id: 'faq', part: 'aeo', grade: 'soft', name: ['Services answer questions', 'На страницах услуг есть ответы'],
     why: ['A question with a ready answer is what Google’s and Alice’s short answers and assistants quote.', 'Вопрос с готовым ответом берут в быстрые ответы Google и Алисы, его же цитируют ИИ-помощники.'],
     find: (r) => each(r, (p) => isService(p.path) && !p.schema.includes('FAQPage')),
+  },
+  {
+    id: 'answers', part: 'aeo', grade: 'soft', name: ['Answers can be quoted whole', 'Ответы можно процитировать целиком'],
+    why: [`An assistant takes an answer without the page around it. One under ${QUOTABLE[0]} characters explains nothing by itself, one over ${QUOTABLE[1]} gets cut.`, `Помощник берёт ответ без остальной страницы. Короче ${QUOTABLE[0]} знаков он сам по себе ничего не объясняет, длиннее ${QUOTABLE[1]} его обрежут.`],
+    find: (r) => each(r, (p) => !!p.answersOff?.length && [p.answersOff.join(' '), p.answersOff.join(' ')]),
   },
   {
     id: 'crumbs', part: 'aeo', grade: 'soft', name: ['The place in the site is marked', 'Место страницы на сайте размечено'],
@@ -263,6 +393,11 @@ export const RULES: readonly Rule[] = [
     id: 'studio', part: 'geo', grade: 'bad', name: ['The studio introduces itself', 'Студия представлена роботам'],
     why: ['The name, city, contacts and profiles as data on the homepage: assistants take facts about the company from there.', 'Название, город, контакты и соцсети в данных на главной: оттуда ИИ берёт факты о компании.'],
     find: (r) => each(r, (p) => isHome(p.path) && !p.schema.some((t) => /^(Organization|ProfessionalService|LocalBusiness)$/.test(t))),
+  },
+  {
+    id: 'quote', part: 'geo', grade: 'bad', name: ['Quoting is allowed', 'Цитировать разрешено'],
+    why: ['“nosnippet” on a page forbids search and assistants to show a word of it.', 'Метка «nosnippet» запрещает поиску и нейросетям показывать хоть слово со страницы.'],
+    find: (r) => each(r, (p) => !!p.mute),
   },
   {
     id: 'bots', part: 'geo', grade: 'soft', name: ['Assistants are let in', 'ИИ-помощники впущены на сайт'],

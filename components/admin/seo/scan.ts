@@ -29,6 +29,18 @@ const RIGHT: Record<(typeof CHECKED_FILES)[number], RegExp> = {
   '/robots.txt': /^User-Agent:/im, '/sitemap.xml': /<urlset[^]*<loc>/, '/llms.txt': /^# /, '/llms-full.txt': /^# /, '/sitemap.md': /^# /m,
 }
 
+/** What a page says, as plain text: its <main>, without forms, pictures and menus. */
+export async function readPage(path: string, stop: AbortSignal): Promise<string> {
+  const res = await get(path, stop)
+  if (!res?.ok) return ''
+  const main = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('main')
+  if (!main) return ''
+  main.querySelectorAll('script,style,noscript,template,form,svg,nav,[aria-hidden="true"]').forEach((e) => e.remove())
+  // Two blocks side by side are two sentences, not one long word.
+  main.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,div,summary,a,button').forEach((e) => e.append('\n'))
+  return (main.textContent ?? '').replace(/[^\S\n]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
+}
+
 export async function scan(onStep: (done: number, of: number) => void, stop: AbortSignal): Promise<CheckResult> {
   const texts: Partial<Record<string, string>> = {}
   const files: FileFacts[] = await Promise.all(CHECKED_FILES.map(async (path) => {
@@ -63,6 +75,7 @@ export async function scan(onStep: (done: number, of: number) => void, stop: Abo
     const res = await get(to, stop, 'HEAD')
     if (!res?.ok) deadLinks.push({ to, status: res?.status ?? 0, from: linked.get(to)! })
   }, stop)
+  for (const [path, page] of pages) if (page.status === 200) page.inbound = (linked.get(path) ?? []).filter((from) => from !== path).length
   for (const [path, page] of pages) if (page.status !== 200 && linked.has(path)) deadLinks.push({ to: path, status: page.status, from: linked.get(path)! })
 
   return { at: new Date().toISOString(), pages: paths.map((p) => pages.get(p)!), files, deadLinks, closedBots: closedIn(texts['/robots.txt'] ?? '') }
