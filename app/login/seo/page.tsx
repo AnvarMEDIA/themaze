@@ -6,10 +6,10 @@ import toast from 'react-hot-toast'
 import { NotifyIndexingButton } from '@/components/admin/NotifyIndexingButton'
 import { Gauge } from '@/components/admin/charts'
 import { useAdminLang } from '@/components/admin/lang'
+import { Improve, Outside } from '@/components/admin/seo/Improve'
 import { keepCheck, lastCheck, scan } from '@/components/admin/seo/scan'
-import { Bar, Button, Empty, Figure, HEAD, Icon, Insight, PAGE, PRESS, PageTitle, Panel, PanelHead, TILE, TILES, button, cx } from '@/components/admin/ui'
+import { Button, Empty, Figure, HEAD, Icon, Insight, PAGE, PRESS, PageTitle, Panel, PanelHead, TILE, TILES, button, cx } from '@/components/admin/ui'
 import { word } from '@/lib/admin/lang'
-import { tone } from '@/lib/admin/theme'
 import { SITE_URL } from '@/lib/seo'
 import { cleanPages, judge, PARTS, type CheckResult, type Part, type Verdict } from '@/lib/seoCheck'
 import { isSeoPage } from '@/lib/seoPages'
@@ -29,7 +29,7 @@ export default function SeoCheckPage() {
   const verdicts = useMemo(() => (result ? judge(result) : []), [result])
   const count = (grade: 'bad' | 'soft') => new Set(verdicts.filter((v) => v.rule.grade === grade).flatMap((v) => v.remarks.map((m) => m.path))).size
 
-  const run = async () => {
+  const run = async (): Promise<CheckResult | null> => {
     const abort = new AbortController()
     stop.current = abort
     setStep({ done: 0, of: 0 })
@@ -37,11 +37,14 @@ export default function SeoCheckPage() {
       const r = await scan((done, of) => setStep({ done, of }), abort.signal)
       keepCheck(r)
       setResult(r)
-      toast.success(say('The site is checked', 'Сайт проверен'))
+      return r
     } catch (err) {
       if (!abort.signal.aborted) { console.error('[seo check]', err); toast.error(say('The check did not finish. Try again.', 'Проверка не закончилась. Попробуйте ещё раз.')) }
+      return null
     } finally { if (stop.current === abort) { stop.current = null; setStep(null) } }
   }
+
+  const checkOnly = async () => { if (await run()) toast.success(say('The site is checked', 'Сайт проверен')) }
 
   const busy = step !== null
   const total = result?.pages.length ?? 0
@@ -58,26 +61,18 @@ export default function SeoCheckPage() {
           : say('Opens every page of the site the way a search robot does, and says what to fix', 'Открывает все страницы сайта, как поисковый робот, и говорит, что исправить')}
         action={busy
           ? <Button look="pill" onClick={() => stop.current?.abort()}>{say('Stop', 'Остановить')}</Button>
-          : <Button onClick={run}><Icon name="list-magnifying-glass" size={16} />{result ? say('Check again', 'Проверить снова') : say('Check the site', 'Проверить сайт')}</Button>}
+          : <Button look="pill" onClick={checkOnly}><Icon name="list-magnifying-glass" size={16} />{result ? say('Check again', 'Проверить снова') : say('Check the site', 'Проверить сайт')}</Button>}
       />
 
-      {busy && (
-        <Panel className="mb-2" as="div">
-          <div role="status" className="mb-3 flex items-baseline justify-between gap-4 text-[14px] text-adm-ink">
-            <span>{step.of && step.done >= step.of ? say('Following the links', 'Проверяю ссылки') : say('Reading the pages', 'Читаю страницы')}</span>
-            <span className="tabular-nums text-adm-dim">{step.of ? say(`${step.done} of ${step.of}`, `${step.done} из ${step.of}`) : ''}</span>
-          </div>
-          <Bar part={step.of ? step.done / step.of : 0} color={tone('red')} />
-        </Panel>
-      )}
+      <Improve result={result} step={step} check={run} onStop={() => stop.current?.abort()} />
 
       {!result ? !busy && (
-        <Panel glow>
+        <Panel>
           <Empty
             title={say('The site has not been checked in this browser yet', 'В этом браузере сайт ещё не проверяли')}
             hint={say('It takes about half a minute. Nothing on the site changes, and the visits are not counted.', 'Займёт около полминуты. На сайте ничего не меняется, в статистику заходы не попадают.')}
           >
-            <Button onClick={run}>{say('Check the site', 'Проверить сайт')}</Button>
+            <Button look="calm" onClick={checkOnly}>{say('Check the site', 'Проверить сайт')}</Button>
           </Empty>
         </Panel>
       ) : (
@@ -131,6 +126,8 @@ export default function SeoCheckPage() {
           </div>
         </Panel>
       </div>
+
+      <Outside />
     </div>
   )
 }
@@ -144,7 +141,7 @@ function fixOf(rule: string, path: string): string | null {
     if (own.startsWith('insights/')) return '/login/insights'
     if (/^portfolio\/[^/]+$/.test(own)) return '/login/projects'
   }
-  if (rule === 'faq') return `/login/seo/answers?${at}`
+  if (rule === 'faq' || rule === 'answers') return `/login/seo/answers?${at}`
   if (rule === 'bots') return '/login/seo/ai'
   return null
 }

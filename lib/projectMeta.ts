@@ -1,6 +1,6 @@
 import type { Project } from './types'
 import { categoryLabel } from './utils'
-import { clampDescription } from './seo'
+import { fitDescription } from './seo'
 import { withoutStudioName } from './company'
 import { siteLocale } from './locale'
 import { projectText } from './projectText'
@@ -121,5 +121,5 @@ export function projectMetaDescription(project: Project, locale = 'en'): string 
     : [' A MAZE Studio case study — branding and design from Tashkent, Uzbekistan.', ' By MAZE Studio, Tashkent.']
   const frame  = [...frames, ''].find((f) => lead.length + f.length <= DESCRIPTION_BUDGET) ?? ''
 
-  return clampDescription(lead + frame)
+  return fitDescription(lead + frame)
 }

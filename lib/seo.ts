@@ -131,6 +131,21 @@ export function clampDescription(text: string, max = 160): string {
   return `${(stop > max * 0.6 ? cut.slice(0, stop) : cut).replace(/[\s,;:—-]+$/, '')}…`
 }
 
+/**
+ * As many whole sentences as fit. When they come out too short, up to the last
+ * comma or dash that does, closed with a full stop; "…" only where there is
+ * neither.
+ */
+export function fitDescription(text: string, most = 160, least = 90): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= most) return clean
+  const last = (at: RegExp, room: number) => Math.max(0, ...[...clean.slice(0, room + 1).matchAll(at)].map((m) => m.index! + 1))
+  const sentence = last(/[.!?](?=\s)/g, most), clause = last(/\p{L}(?=[,;:]\s|\s[—–]\s)/gu, most - 1)
+  if (sentence >= least) return clean.slice(0, sentence)
+  if (clause >= least) return `${clean.slice(0, clause)}.`
+  return sentence >= 50 ? clean.slice(0, sentence) : clampDescription(clean, most)
+}
+
 /* ── the page metadata builder ──────────────────────────────────────────── */
 
 export interface PageMetaInput {

@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { getAdminSession } from '@/lib/auth'
 import { rateLimitAsync, clientIp } from '@/lib/rateLimit'
 import { clampDescription } from '@/lib/seo'
+import { fitTitle, TITLE_ROOM as TITLE_MAX } from '@/lib/seoImprove'
 import { categoryLabel } from '@/lib/utils'
 import { adminText } from '@/lib/admin/lang.server'
 
@@ -19,8 +20,7 @@ export const dynamic = 'force-dynamic'
  * resolveTitle() in lib/seo.ts, 14 characters, and Google cuts a result
  * title near 60; descriptions are cut near 160.
  */
-const TITLE_MAX = 46
-const DESC_MAX  = 160
+const DESC_MAX = 160
 
 const SeoTexts = z.object({
   metaTitle:         z.string(),
@@ -47,28 +47,6 @@ For all four:
 const cap = (s: unknown, n: number): string => (typeof s === 'string' ? s.trim().slice(0, n) : '')
 const list = (v: unknown, n = 30): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, n).map((s) => s.trim().slice(0, 120)) : []
-
-// A title the model let run over the budget loses its last clause (from
-// " — ", a comma, "for", "in", "для", "в"…) rather than stopping
-// mid-phrase; only when no clause fits is it cut at a word, and then a
-// dangling "for"/"и" or a Russian adjective left without its noun
-// ("…стиль частной") goes too. Nothing is invented to fill it.
-const CLAUSE_BREAKS = [' — ', ', ', ' for ', ' in ', ' from ', ' для ', ' в ', ' из ']
-const TRAILING_FILLER =
-  /(?:\s+(?:for|and|of|in|with|a|an|the|для|и|в|с|из|на|[а-яё]+(?:ой|ый|ий|ая|яя|ое|ее|ые|ие|ых|их|ого|его|ому|ему|ую|юю)))+$/i
-
-function fitTitle(title: string): string {
-  const clean = title.replace(/\s+/g, ' ').trim()
-  if (clean.length <= TITLE_MAX) return clean
-  let at = -1
-  for (const b of CLAUSE_BREAKS) {
-    for (let i = clean.indexOf(b); i !== -1 && i <= TITLE_MAX; i = clean.indexOf(b, i + 1)) at = Math.max(at, i)
-  }
-  const cut = at >= TITLE_MAX * 0.4
-    ? clean.slice(0, at)
-    : clean.slice(0, clean.lastIndexOf(' ', TITLE_MAX) > 0 ? clean.lastIndexOf(' ', TITLE_MAX) : TITLE_MAX)
-  return cut.replace(TRAILING_FILLER, '').replace(/[\s,;:—-]+$/, '')
-}
 
 export async function POST(req: NextRequest) {
   const authed = await getAdminSession()

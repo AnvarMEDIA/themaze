@@ -29,7 +29,7 @@ const ICONS = {
     'squares-four', 'receipt', 'tag', 'telegram-logo', 'check-circle', 'warning-circle', 'warning', 'lock-simple', 'archive', 'trash', 'note-pencil',
     'calendar-blank', 'backspace', 'credit-card', 'money', 'bank', 'currency-btc', 'paper-plane-tilt', 'chat-circle-text', 'list-bullets', 'chart-bar', 'briefcase', 'image', 'handshake', 'globe-hemisphere-west', 'hash', 'users-three', 'quotes',
     'article', 'envelope-simple', 'clipboard-text', 'student', 'vault', 'piggy-bank', 'gear-six', 'sun', 'moon', 'bell', 'star', 'repeat', 'currency-circle-dollar', 'eye', 'phone', 'user', 'question', 'palette', 'megaphone', 'eye-slash', 'minus', 'map-pin',
-    'list-magnifying-glass', 'browsers', 'sparkle', 'code', 'robot', 'file-text',
+    'list-magnifying-glass', 'browsers', 'sparkle', 'code', 'robot', 'file-text', 'magic-wand',
   ],
 }
 
