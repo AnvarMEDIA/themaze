@@ -48,6 +48,8 @@ const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim
 const BRAND_TAIL = 14
 /** Google truncates a result title around here. */
 const TITLE_BUDGET = 60
+/** And its description around here. */
+const DESCRIPTION_BUDGET = 160
 
 /**
  * SEO meta title for a project. Override > composed default > plain title.
@@ -97,7 +99,10 @@ export function projectMetaTitle(project: Project, locale = 'en'): string {
 export function projectMetaDescription(project: Project, locale = 'en'): string {
   const l        = siteLocale(locale)
   const text     = projectText(project, l)
-  if (text.metaDescription) return clampDescription(text.metaDescription)
+  // Written by somebody for this place: it is shown as written. A few
+  // characters over are for the search engine to fold, not for us to cut
+  // mid-phrase; the check in /login/seo says which are too long.
+  if (text.metaDescription) return text.metaDescription
 
   // Only the language's own field counts here: projectText() falls back
   // across languages, and a snippet in the wrong language reads as a
@@ -106,12 +111,15 @@ export function projectMetaDescription(project: Project, locale = 'en'): string 
   // Cyrillic is the test on a Russian page, Latin on an Uzbek one.
   const usable = own && (l === 'ru' ? /[а-яё]/i.test(own) : l === 'uz' ? !/[а-яё]/i.test(own) : true)
 
-  const lead  = (usable ? own : projectMetaTitle(project, l)).replace(/[.\s]+$/, '')
-  const frame = l === 'uz'
-    ? 'MAZE Studio keysi — Toshkentdagi brending va dizayn studiyasi.'
+  const lead   = `${(usable ? own : projectMetaTitle(project, l)).replace(/[.\s]+$/, '')}.`
+  // The closing line whole, a shorter one, or none: a sentence that stops at
+  // "branding and…" says less than no sentence at all.
+  const frames = l === 'uz'
+    ? [' MAZE Studio keysi — Toshkentdagi brending va dizayn studiyasi.', ' MAZE Studio, Toshkent.']
     : l === 'ru'
-    ? 'Кейс MAZE Studio — брендинговой и дизайн-студии из Ташкента.'
-    : 'A MAZE Studio case study — branding and design from Tashkent, Uzbekistan.'
+    ? [' Кейс MAZE Studio — брендинговой и дизайн-студии из Ташкента.', ' MAZE Studio, Ташкент.']
+    : [' A MAZE Studio case study — branding and design from Tashkent, Uzbekistan.', ' By MAZE Studio, Tashkent.']
+  const frame  = [...frames, ''].find((f) => lead.length + f.length <= DESCRIPTION_BUDGET) ?? ''
 
-  return clampDescription(`${lead}. ${frame}`)
+  return clampDescription(lead + frame)
 }
