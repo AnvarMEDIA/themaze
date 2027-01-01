@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { publishedProjects, seoSettings, serviceCovers } from '@/lib/published'
@@ -14,9 +13,11 @@ import {
 import { SITE_URL } from '@/lib/seo'
 import { pageMeta } from '@/lib/pageMeta'
 import { questionsFor } from '@/lib/seoSettings'
-import { QuestionList } from '@/components/PageQuestions'
+import { QuestionsSection } from '@/components/PageQuestions'
 import { missingPage } from '@/lib/missingPage'
-import { PageTitle } from '@/components/ui/PageTitle'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { CheckList } from '@/components/ui/CheckList'
+import { ProjectCard } from '@/components/portfolio/ProjectCard'
 import { Arrow } from '@/components/ui/Arrow'
 import type { ProjectCategory } from '@/lib/types'
 import { SERVICE_SLUGS, isServiceSlug } from '@/lib/services'
@@ -29,7 +30,6 @@ import { RequestForm } from '@/components/services/RequestForm'
 import { coverAltFor } from '@/lib/serviceCovers'
 import { ServiceCover } from '@/components/services/ServiceCover'
 import { pick } from '@/lib/locale'
-import { projectText } from '@/lib/projectText'
 
 interface Props {
   params: { locale: string; slug: string }
@@ -122,7 +122,7 @@ export default async function ServiceClusterPage({ params }: Props) {
         <ol className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
           {content.approach.map((step, i) => (
             <li key={i} className="flex gap-6">
-              <span className="label-sm text-maze-lime tabular-nums shrink-0 mt-1">
+              <span className="label-sm text-maze-muted tabular-nums shrink-0 mt-1.5">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div>
@@ -143,14 +143,7 @@ export default async function ServiceClusterPage({ params }: Props) {
           <h2 className="heading-lg text-maze-cream mb-8">
             {tLabels('deliverables')}
           </h2>
-          <ul className="space-y-3">
-            {content.deliverables.map((d) => (
-              <li key={d} className="flex items-start gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-maze-lime shrink-0 mt-3" />
-                <span className="body-lg text-maze-cream">{d}</span>
-              </li>
-            ))}
-          </ul>
+          <CheckList items={content.deliverables} />
         </div>
         {(content.timeline || content.pricing) && (
           <aside className="space-y-8">
@@ -173,7 +166,7 @@ export default async function ServiceClusterPage({ params }: Props) {
   )
 
   return (
-    <article className="pt-28 min-h-screen">
+    <article className="min-h-screen">
       <JsonLd
         data={[
           crumbs,
@@ -183,52 +176,33 @@ export default async function ServiceClusterPage({ params }: Props) {
       />
 
       {/* Hero */}
-      <header className="px-6 md:px-10 pb-14 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto">
-          <Link
-            href="/services"
-            className="label-sm text-maze-muted hover:text-maze-lime transition-colors mb-8 inline-flex items-center gap-2"
-          >
-            ← {tLabels('back')}
-          </Link>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-6">
-            <div>
-              <p className="label-sm text-maze-lime mb-4">{tLabels('service')}</p>
-              <PageTitle className="display-md text-maze-cream mb-4">{content.h1}</PageTitle>
-              <p className="heading-md text-maze-muted">{content.tagline}</p>
-            </div>
-            <div className="flex flex-col gap-4 lg:items-end lg:justify-end">
-              {logo ? (
-                <a
-                  href="#request"
-                  className="inline-flex items-center gap-2 self-start lg:self-end px-6 py-3 bg-maze-lime text-maze-ink font-bold rounded-full label-sm hover:bg-maze-paper transition-[color,background-color,transform] duration-150 active:scale-[0.97]"
-                >
-                  {tLabels('cta')}
-                  <Arrow direction="down" className="text-base" />
-                </a>
-              ) : (
-                <Link
-                  href={`/contact?service=${slug}`}
-                  className="inline-flex items-center gap-2 self-start lg:self-end px-6 py-3 bg-maze-lime text-maze-ink font-bold rounded-full label-sm hover:bg-maze-paper transition-colors"
-                >
-                  {tLabels('cta')}
-                  <Arrow direction="up-right" className="text-base" />
-                </Link>
-              )}
-              {/* A service with no project yet has no category page to show. */}
-              {related.length > 0 && (
-                <Link
-                  href={`/portfolio/category/${slug}`}
-                  className="label-sm text-maze-muted hover:text-maze-cream transition-colors"
-                >
-                  {tLabels('seePortfolio')} →
-                </Link>
-              )}
-            </div>
-          </div>
+      <PageHeader
+        back={{ href: '/services', label: tLabels('back') }}
+        label={tLabels('service')}
+        title={content.h1}
+        sub={content.tagline}
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-8">
+          {logo ? (
+            <a href="#request" className="btn btn-primary">
+              {tLabels('cta')}
+              <Arrow direction="down" className="btn-arrow" />
+            </a>
+          ) : (
+            <Link href={`/contact?service=${slug}`} className="btn btn-primary">
+              {tLabels('cta')}
+              <Arrow direction="up-right" className="btn-arrow" />
+            </Link>
+          )}
+          {/* A service with no project yet has no category page to show. */}
+          {related.length > 0 && (
+            <Link href={`/portfolio/category/${slug}`} className="link-quiet">
+              {tLabels('seePortfolio')}
+              <Arrow className="btn-arrow" />
+            </Link>
+          )}
         </div>
-      </header>
+      </PageHeader>
 
       {/* Cover: the whole width, between the hero and the intro. Without a desktop picture, nothing at all. */}
       {cover.coverDesktop && (
@@ -240,9 +214,9 @@ export default async function ServiceClusterPage({ params }: Props) {
       )}
 
       {/* Intro */}
-      <section className="px-6 md:px-10 py-16 md:py-20 border-b border-maze-border">
-        <div className="max-w-3xl mx-auto">
-          <p className="body-lg text-maze-cream leading-relaxed whitespace-pre-line">
+      <section className="px-6 md:px-10 py-14 md:py-20 border-b border-maze-border">
+        <div className="max-w-[1440px] mx-auto">
+          <p className="text-lg md:text-xl leading-relaxed text-maze-cream max-w-3xl whitespace-pre-line text-pretty">
             {content.intro}
           </p>
         </div>
@@ -255,13 +229,9 @@ export default async function ServiceClusterPage({ params }: Props) {
         <section className="px-6 md:px-10 py-12 md:py-16 border-b border-maze-border">
           <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-10 gap-y-6">
             <p className="body-lg text-maze-muted max-w-xl leading-relaxed">{tLabels('generatorLead')}</p>
-            <a
-              href={NAME_GENERATOR_URL}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex shrink-0 items-center gap-2 self-start sm:self-auto px-6 py-3 border border-maze-lime/40 rounded-full label-sm text-maze-lime transition-[color,background-color,transform] duration-150 hover:bg-maze-lime hover:text-maze-ink active:scale-[0.97]"
-            >
-              {tLabels('generator')} <Arrow direction="up-right" className="text-base" />
+            <a href={NAME_GENERATOR_URL} target="_blank" rel="noopener" className="btn btn-outline shrink-0 self-start sm:self-auto">
+              {tLabels('generator')}
+              <Arrow direction="up-right" className="btn-arrow" />
             </a>
           </div>
         </section>
@@ -277,41 +247,13 @@ export default async function ServiceClusterPage({ params }: Props) {
             {/* On a phone the link goes under the heading: in Russian, side by side they were wider than the screen. */}
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 mb-10">
               <h2 className="display-md text-maze-cream">{tLabels('selectedWork')}</h2>
-              <Link
-                href={inCategory ? `/portfolio/category/${slug}` : '/portfolio'}
-                className="label-sm text-maze-muted hover:text-maze-lime transition-colors sm:whitespace-nowrap"
-              >
-                {tLabels('seePortfolio')} →
+              <Link href={inCategory ? `/portfolio/category/${slug}` : '/portfolio'} className="link-quiet sm:whitespace-nowrap">
+                {tLabels('seePortfolio')}
+                <Arrow className="btn-arrow" />
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10">
-              {related.map((project) => {
-                const title = projectText(project, locale).title
-                return (
-                  <Link
-                    key={project.id}
-                    href={`/portfolio/${project.slug}`}
-                    className="group block"
-                    data-cursor="view"
-                  >
-                    <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-maze-gray mb-4">
-                      {project.coverImage && (
-                        <Image
-                          src={project.coverImage}
-                          alt={title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"
-                        />
-                      )}
-                    </div>
-                    <h3 className="font-semibold text-maze-cream group-hover:text-maze-lime transition-colors">
-                      {title}
-                    </h3>
-                    <p className="label-sm text-maze-muted mt-1">{project.client}</p>
-                  </Link>
-                )
-              })}
+              {related.map((project, i) => <ProjectCard key={project.id} project={project} index={i} />)}
             </div>
           </div>
         </section>
@@ -319,41 +261,32 @@ export default async function ServiceClusterPage({ params }: Props) {
 
       <RelatedServices slug={slug} locale={locale} heading={tLabels('related')} />
 
-      {/* FAQ: hidden when the panel says there are no questions here */}
-      {content.faq.length > 0 && <section className="px-6 md:px-10 py-16 md:py-24 border-b border-maze-border">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="display-md text-maze-cream mb-5">{tLabels('faq')}</h2>
-          {/* Who is answering, and from where.
-              A retriever quotes a passage, not a page: every chunk taken from
-              these pages said "we" and named neither the studio nor the
-              city, which makes it unusable in an answer to "who does branding
-              in Tashkent". One factual line, next to the questions it belongs
-              to — and it reads as normal page furniture to a person too. */}
-          <p className="body-lg text-maze-muted mb-12 leading-relaxed">{tLabels('studioLine')}</p>
-          <QuestionList items={content.faq} />
-        </div>
-      </section>}
+      {/* FAQ: hidden when the panel says there are no questions here.
+          The line under the heading says who is answering, and from where: a
+          retriever quotes a passage, not a page, and every passage taken from
+          these said "we" and named neither the studio nor the city. */}
+      {content.faq.length > 0 && <QuestionsSection heading={tLabels('faq')} lead={tLabels('studioLine')} items={content.faq} />}
 
       {/* The form itself on the logo page, the way to it on the others */}
       {logo ? (
-        <section id="request" className="px-6 md:px-10 py-16 md:py-24 scroll-mt-20">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="display-md text-maze-cream mb-5">{logo.formHeading}</h2>
-            <p className="body-lg text-maze-muted mb-10 leading-relaxed">{tLabels('ctaBody', { service: content.title })}</p>
-            <RequestForm service={slug} />
+        <section id="request" className="px-6 md:px-10 py-20 md:py-28 scroll-mt-16 border-t border-maze-border">
+          <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10">
+            <div className="lg:col-span-5">
+              <h2 className="display-md text-maze-cream mb-5">{logo.formHeading}</h2>
+              <p className="body-lg text-maze-muted max-w-md">{tLabels('ctaBody', { service: content.title })}</p>
+            </div>
+            <div className="lg:col-span-7"><RequestForm service={slug} /></div>
           </div>
         </section>
       ) : (
-        <section className="px-6 md:px-10 py-24 text-center">
+        <section className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border text-center">
           <h2 className="display-md text-maze-cream mb-6">{tCommon('notSureHeading')}</h2>
           <p className="body-lg text-maze-muted max-w-md mx-auto mb-8">
             {tLabels('ctaBody', { service: content.title })}
           </p>
-          <Link
-            href={`/contact?service=${slug}`}
-            className="inline-flex items-center gap-3 px-8 py-4 bg-maze-lime text-maze-ink font-bold rounded-full hover:bg-maze-paper transition-colors"
-          >
-            {tLabels('cta')} ↗
+          <Link href={`/contact?service=${slug}`} className="btn btn-primary">
+            {tLabels('cta')}
+            <Arrow direction="up-right" className="btn-arrow" />
           </Link>
         </section>
       )}

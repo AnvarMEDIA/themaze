@@ -12,6 +12,7 @@ import { blogJsonLd, breadcrumbJsonLd, homeCrumb, insightsCrumb, postListJsonLd 
 import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
 import { formatSiteTime } from '@/lib/siteTime'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { pick, INTL_LOCALE, siteLocale } from '@/lib/locale'
 
 interface Props {
@@ -64,15 +65,7 @@ export default async function InsightsPage({ params: { locale } }: Props) {
     <div className="min-h-screen">
       <JsonLd data={[crumbs, blogJsonLd(locale), postListJsonLd(posts, locale)]} />
 
-      <section className="pt-28 pb-16 px-6 md:px-10 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-lime mb-5">{t('label')}</p>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <h1 className="display-md text-maze-cream max-w-xl">{t('heading')}</h1>
-            <p className="body-lg text-maze-muted max-w-sm md:text-right">{t('subtitle')}</p>
-          </div>
-        </div>
-      </section>
+      <PageHeader label={t('label')} title={t('heading')} sub={t('subtitle')} />
 
       <section className="pt-12 pb-24 px-6 md:px-10">
         <div className="max-w-[1440px] mx-auto">

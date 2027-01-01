@@ -10,7 +10,9 @@ import { aboutPageJsonLd, breadcrumbJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { pageMeta } from '@/lib/pageMeta'
 import { PageQuestions } from '@/components/PageQuestions'
 import { Reveal } from '@/components/ui/Reveal'
-import { PageTitle } from '@/components/ui/PageTitle'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { SectionHead } from '@/components/ui/SectionHead'
+import { PartnersSection } from '@/components/home/PartnersSection'
 import { Arrow } from '@/components/ui/Arrow'
 import { localized, pick } from '@/lib/locale'
 
@@ -46,63 +48,58 @@ export default async function AboutPage({ params: { locale } }: Props) {
   ])
 
   return (
-    <div className="pt-28">
+    <div>
       <JsonLd data={[crumbs, aboutPageJsonLd(team, locale)]} />
-      {/* Hero */}
-      <div className="px-6 md:px-10 py-20 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-muted mb-6">{t('heroLabel')}</p>
-          <PageTitle className="display-md text-maze-cream max-w-3xl mb-8">{t('heroHeading')}</PageTitle>
-          <p className="body-lg text-maze-muted max-w-2xl">{t('heroSub')}</p>
-        </div>
-      </div>
+      <PageHeader label={t('heroLabel')} title={t('heroHeading')} sub={t('heroSub')} />
 
       {/* Stats: the same numbers as the homepage, edited in the admin */}
       <AboutStats stats={localizeStats(numbers, locale, ABOUT_PAGE_STAT_IDS)} />
 
       {/* Story + Values */}
-      <div className="px-6 md:px-10 py-20 md:py-32 border-b border-maze-border">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16">
+      <section className="px-6 md:px-10 py-20 md:py-28">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-14">
           <div>
-            <Reveal><h2 className="heading-lg text-maze-cream mb-6">{t('storyHeading')}</h2></Reveal>
-            <div className="space-y-5 body-lg text-maze-muted">
+            <Reveal><h2 className="display-md text-maze-cream mb-7">{t('storyHeading')}</h2></Reveal>
+            <div className="space-y-5 body-lg text-maze-muted max-w-xl">
               <p>{t('story1')}</p>
               <p>{t('story2')}</p>
               <p>{t('story3')}</p>
             </div>
           </div>
-          <div className="space-y-4">
-            <Reveal><h2 className="heading-lg text-maze-cream mb-6">{t('valuesHeading')}</h2></Reveal>
-            {values.map((v, i) => (
-              <div key={i} className="card-lift p-5 border border-maze-border rounded-xl hover:border-maze-lime group">
-                <h3 className="font-semibold text-maze-cream group-hover:text-maze-lime transition-colors mb-1.5">
-                  {v.title}
-                </h3>
-                <p className="body-lg text-maze-muted">{v.body}</p>
-              </div>
-            ))}
+          <div>
+            <Reveal><h2 className="display-md text-maze-cream mb-7">{t('valuesHeading')}</h2></Reveal>
+            {/* Lines, not boxes: a box that lit up under the mouse looked like something to press. */}
+            <dl className="divide-y divide-maze-border border-y border-maze-border">
+              {values.map((v) => (
+                <div key={v.title} className="py-5">
+                  <dt className="text-lg font-semibold leading-snug text-maze-cream mb-1">{v.title}</dt>
+                  <dd className="body-lg text-maze-muted">{v.body}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Team */}
-      <div className="px-6 md:px-10 py-20 md:py-32 border-b border-maze-border">
+      <section className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border">
         <div className="max-w-[1440px] mx-auto">
-          <Reveal><h2 className="heading-lg text-maze-cream mb-12">{t('teamHeading')}</h2></Reveal>
+          <SectionHead title={t('teamHeading')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {team.map((member) => {
               const role = localized(locale, member.role, member.roleRu, member.roleUz)
               const bio  = localized(locale, member.bio,  member.bioRu,  member.bioUz)
               const initials = member.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
               return (
-                <div key={member.id} className="group">
-                  <div className="aspect-square rounded-xl bg-maze-dark border border-maze-border mb-5 overflow-hidden transition-colors duration-200 [@media(hover:hover)]:group-hover:border-maze-lime relative">
+                <div key={member.id}>
+                  <div className="aspect-square rounded-xl bg-maze-dark border border-maze-border mb-5 overflow-hidden relative">
                     {member.photo ? (
                       <Image
                         src={member.photo}
                         alt={member.name}
                         fill
-                        className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
@@ -110,50 +107,29 @@ export default async function AboutPage({ params: { locale } }: Props) {
                       </div>
                     )}
                   </div>
-                  <h3 className="font-semibold text-maze-cream">{member.name}</h3>
-                  <p className="label-sm text-maze-lime mt-0.5 mb-2">{role}</p>
-                  <p className="body-lg text-maze-muted">{bio}</p>
+                  <h3 className="text-lg font-semibold leading-snug text-maze-cream">{member.name}</h3>
+                  <p className="text-sm font-medium text-maze-cream mt-1">{role}</p>
+                  {bio && <p className="text-maze-muted leading-relaxed mt-2">{bio}</p>}
                 </div>
               )
             })}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Clients */}
-      {partners.length > 0 && (
-        <div className="px-6 md:px-10 py-20 border-b border-maze-border">
-          <div className="max-w-[1440px] mx-auto">
-            <p className="label-sm text-maze-muted mb-8">{t('trustedBy')}</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              {partners.map((partner) => (
-                <div
-                  key={partner.id}
-                  // min-height rather than a fixed one: real names run long
-                  // ("Министерство Здравоохранения Республики Узбекистан").
-                  className="min-h-14 px-3 py-3 flex items-center justify-center text-center leading-snug border border-maze-border rounded-lg text-maze-muted label-sm hover:border-maze-lime hover:text-maze-cream transition-all duration-200"
-                >
-                  {partner.name}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Clients: the same grid as on the homepage */}
+      <PartnersSection partners={partners} heading={t('trustedBy')} />
 
       <PageQuestions path="about" locale={locale} />
 
       {/* CTA */}
-      <div className="px-6 md:px-10 py-20 text-center">
-        <Reveal><h2 className="display-md text-maze-cream mb-6">{t('readyLabel')}</h2></Reveal>
-        <Link
-          href="/contact"
-          className="group inline-flex items-center gap-3 px-8 py-4 bg-maze-lime text-maze-ink font-bold rounded-full hover:bg-maze-paper transition-colors active:scale-[0.97]"
-        >
+      <section className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border text-center">
+        <Reveal><h2 className="display-md text-maze-cream mb-7">{t('readyLabel')}</h2></Reveal>
+        <Link href="/contact" className="btn btn-primary">
           {t('readyCta')}
-          <Arrow direction="up-right" className="text-base transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <Arrow direction="up-right" className="btn-arrow" />
         </Link>
-      </div>
+      </section>
     </div>
   )
 }

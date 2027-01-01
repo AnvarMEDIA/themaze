@@ -19,7 +19,7 @@ export function LogoWorks({ works, text, locale }: { works: LogoWork[]; text: Lo
             return (
               <li key={project.id}>
                 <Link href={`/portfolio/${project.slug}`} className="group block" data-cursor="view">
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-maze-gray mb-4">
+                  <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-maze-gray mb-4">
                     <Image
                       src={image}
                       alt={text.alt.replace('{name}', title)}
@@ -28,8 +28,8 @@ export function LogoWorks({ works, text, locale }: { works: LogoWork[]; text: Lo
                       className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"
                     />
                   </div>
-                  <h3 className="font-semibold text-maze-cream transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-maze-lime">{title}</h3>
-                  {kind && <p className="label-sm text-maze-muted mt-1">{text.kinds[kind]}</p>}
+                  <h3 className="text-lg font-semibold leading-snug text-maze-cream">{title}</h3>
+                  {kind && <p className="text-sm text-maze-muted mt-1">{text.kinds[kind]}</p>}
                 </Link>
               </li>
             )
@@ -47,7 +47,7 @@ export function LogoWorks({ works, text, locale }: { works: LogoWork[]; text: Lo
 export function LogoCompare({ text }: { text: LogoBlocks['compare'] }) {
   return (
     <section className="px-6 md:px-10 py-16 md:py-24 border-b border-maze-border">
-      <div className="max-w-[1100px] mx-auto">
+      <div className="max-w-[1440px] mx-auto">
         <h2 className="display-md text-maze-cream mb-5">{text.heading}</h2>
         <p className="body-lg text-maze-muted mb-10 md:mb-14 max-w-3xl leading-relaxed">{text.lead}</p>
         <table className="block md:table w-full text-left border-collapse">
@@ -74,9 +74,9 @@ export function LogoCompare({ text }: { text: LogoBlocks['compare'] }) {
         </table>
         <Link
           href="/services/identity"
-          className="mt-10 inline-flex items-center gap-2 label-sm text-maze-muted hover:text-maze-lime transition-colors"
+          className="link-quiet mt-8"
         >
-          {text.link} <Arrow className="text-base" />
+          {text.link} <Arrow className="btn-arrow" />
         </Link>
       </div>
     </section>

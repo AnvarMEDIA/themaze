@@ -12,7 +12,7 @@ export function AboutStats({ stats }: { stats: LocalStat[] }) {
   if (stats.length === 0) return null
   const odd = stats.length % 2 === 1
   return (
-    <div className="px-6 md:px-10 py-16 border-b border-maze-border bg-maze-dark">
+    <div className="px-6 md:px-10 py-14 md:py-16 border-b border-maze-border bg-maze-dark">
       <div className={`max-w-[1440px] mx-auto grid grid-cols-2 ${stats.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-8`}>
         {stats.map((s, i) => (
           <div key={s.id} className={`text-center ${odd && i === stats.length - 1 ? 'col-span-2 md:col-span-1' : ''}`}>

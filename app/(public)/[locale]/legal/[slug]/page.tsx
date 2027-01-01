@@ -5,12 +5,12 @@ import { routing } from '@/i18n/routing'
 import { SafeMDX } from '@/components/SafeMDX'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb, legalPageJsonLd } from '@/lib/jsonLd'
 import { SITE_URL } from '@/lib/seo'
 import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { pick } from '@/lib/locale'
 import { LEGAL_SLUGS, type LegalSlug } from '@/lib/legal'
 
@@ -83,26 +83,19 @@ export default async function LegalPage({ params }: Props) {
   ])
 
   return (
-    <article className="pt-28 min-h-screen">
+    <article className="min-h-screen">
       <JsonLd data={[crumbs, legalPageJsonLd(params.slug, t(`${params.slug}.title`), params.locale)]} />
 
-      <header className="px-6 md:px-10 pb-10 border-b border-maze-border">
-        <div className="max-w-3xl mx-auto">
-          <Link
-            href="/"
-            className="label-sm text-maze-muted hover:text-maze-lime transition-colors mb-8 inline-flex items-center gap-2"
-          >
-            ← {pick(params.locale, { en: 'Back to home', ru: 'На главную', uz: 'Bosh sahifaga' })}
-          </Link>
-          <h1 className="display-md text-maze-cream">
-            {t(`${params.slug}.title`)}
-          </h1>
-        </div>
-      </header>
+      <PageHeader
+        back={{ href: '/', label: pick(params.locale, { en: 'Back to home', ru: 'На главную', uz: 'Bosh sahifaga' }) }}
+        title={t(`${params.slug}.title`)}
+      />
 
       <div className="px-6 md:px-10 py-16">
-        <div className="prose-mdx max-w-3xl mx-auto text-maze-cream">
-          <SafeMDX source={source} />
+        <div className="max-w-[1440px] mx-auto">
+          <div className="prose-mdx max-w-3xl text-maze-cream">
+            <SafeMDX source={source} />
+          </div>
         </div>
       </div>
     </article>

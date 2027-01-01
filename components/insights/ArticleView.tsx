@@ -2,15 +2,15 @@ import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
+import { BackLink } from '@/components/ui/PageHeader'
+import { ProjectCard } from '@/components/portfolio/ProjectCard'
 import { ServiceLinks } from '@/components/insights/ServiceLinks'
 import { renderArticle } from '@/components/insights/renderArticle'
 import { breadcrumbJsonLd, homeCrumb, insightsCrumb, postJsonLd } from '@/lib/jsonLd'
 import { estimateReadTime, type Post } from '@/lib/posts'
 import { postText, postsIn } from '@/lib/postText'
 import { rankRelatedPosts, relatedProjectsForPost, servicesForPost } from '@/lib/recommend'
-import { imageAlt } from '@/lib/projectMeta'
 import { captionOf } from '@/lib/imageCaptions'
-import { projectText } from '@/lib/projectText'
 import { formatSiteTime } from '@/lib/siteTime'
 import { INTL_LOCALE, pick, siteLocale } from '@/lib/locale'
 import { localeHref } from '@/lib/seo'
@@ -54,22 +54,17 @@ export async function ArticleView({ post, posts, projects, locale }: Props) {
   ])
 
   return (
-    <article className="pt-28 min-h-screen">
+    <article className="min-h-screen">
       <JsonLd data={[crumbs, postJsonLd(post, locale)]} />
 
-      <div className="px-6 md:px-10 pb-14 border-b border-maze-border">
+      <div className="px-6 md:px-10 pt-24 md:pt-28 pb-12 md:pb-14 border-b border-maze-border">
         <div className="max-w-3xl mx-auto">
-          <Link
-            href="/insights"
-            className="label-sm text-maze-muted hover:text-maze-lime transition-colors mb-8 inline-flex items-center gap-2"
-          >
-            ← {t('back')}
-          </Link>
+          <BackLink href="/insights">{t('back')}</BackLink>
 
-          <h1 className="display-md text-maze-cream mt-6 mb-6">{title}</h1>
+          <h1 className="display-md text-maze-cream mt-5 mb-6">{title}</h1>
           {excerpt && <p className="body-lg text-maze-cream mb-8">{excerpt}</p>}
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 label-sm text-maze-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-maze-muted">
             <span>{post.author}</span>
             <span aria-hidden="true">·</span>
             <time dateTime={post.publishedAt}>{published}</time>
@@ -86,7 +81,7 @@ export async function ArticleView({ post, posts, projects, locale }: Props) {
       </div>
 
       {post.coverImage && (
-        <div className="w-full aspect-[21/9] relative bg-maze-gray">
+        <div className="w-full aspect-video md:aspect-[21/9] relative bg-maze-gray">
           <Image
             src={post.coverImage}
             alt={captionOf(post.coverImage, locale)}
@@ -126,28 +121,10 @@ export async function ArticleView({ post, posts, projects, locale }: Props) {
 
       {relatedWork.length > 0 && (
         <aside className="px-6 md:px-10 pb-24 border-t border-maze-border">
-          <div className="max-w-5xl mx-auto pt-16">
+          <div className="max-w-[1440px] mx-auto pt-16">
             <h2 className="heading-lg text-maze-cream mb-10">{t('relatedWork')}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {relatedWork.map((p) => (
-                <Link key={p.id} href={`/portfolio/${p.slug}`} className="group block">
-                  {p.coverImage && (
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-maze-gray mb-4">
-                      <Image
-                        src={p.coverImage}
-                        alt={imageAlt(p, p.coverImage, locale)}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"
-                      />
-                    </div>
-                  )}
-                  <p className="label-sm text-maze-lime mb-1">{p.client}</p>
-                  <h3 className="font-semibold text-maze-cream group-hover:text-maze-lime transition-colors">
-                    {projectText(p, locale).title}
-                  </h3>
-                </Link>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10">
+              {relatedWork.map((p, i) => <ProjectCard key={p.id} project={p} index={i} />)}
             </div>
           </div>
         </aside>
@@ -155,7 +132,7 @@ export async function ArticleView({ post, posts, projects, locale }: Props) {
 
       {related.length > 0 && (
         <aside className="px-6 md:px-10 pb-24 border-t border-maze-border">
-          <div className="max-w-5xl mx-auto pt-16">
+          <div className="max-w-[1440px] mx-auto pt-16">
             <h2 className="heading-lg text-maze-cream mb-10">{t('relatedPosts')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {related.map((p) => (
@@ -171,8 +148,8 @@ export async function ArticleView({ post, posts, projects, locale }: Props) {
                       />
                     </div>
                   )}
-                  <p className="label-sm text-maze-muted mb-2">{day(p.publishedAt, locale)}</p>
-                  <h3 className="font-semibold text-maze-cream group-hover:text-maze-lime transition-colors">
+                  <p className="text-sm text-maze-muted mb-1">{day(p.publishedAt, locale)}</p>
+                  <h3 className="font-semibold text-maze-cream ">
                     {postText(p, locale).title}
                   </h3>
                 </Link>
