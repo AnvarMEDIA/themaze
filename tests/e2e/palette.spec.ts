@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import sharp from 'sharp'
 
 /** The public site is pure white with pure black text, and the other way round in the dark theme. */
 
@@ -37,6 +38,20 @@ for (const [theme, page_, text_, bar] of [['light', WHITE, BLACK, '#FFFFFF'], ['
     expect(contrast(c.muted, c.surface)).toBeGreaterThanOrEqual(4.5)
   })
 }
+
+test('nothing lies over the page: its empty places are exactly #FFFFFF, or #000000', async ({ page }) => {
+  for (const [theme, value] of [['light', 255], ['dark', 0]] as const) {
+    await page.goto('/ru/legal/privacy')
+    await page.evaluate((t) => { localStorage.setItem('theme', t); localStorage.setItem('maze_cookie_consent', 'rejected') }, theme)
+    await page.reload()
+    await expect.poll(async () => (await look(page)).page).toBe(theme === 'light' ? WHITE : BLACK)
+    const pixels = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer()
+    let pure = 0
+    for (let i = 0; i < pixels.length; i += 3) if (pixels[i] === value && pixels[i + 1] === value && pixels[i + 2] === value) pure++
+    // The rest is letters, lines and the menu.
+    expect(pure / (pixels.length / 3), theme).toBeGreaterThan(0.6)
+  }
+})
 
 test('the browser’s own frame is white too', async ({ request }) => {
   const manifest = await (await request.get('/site.webmanifest')).json()

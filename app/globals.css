@@ -112,7 +112,8 @@ body {
 /* Only hide the native cursor where the custom cursor actually runs (fine pointer, hover-capable). */
 @media (hover: hover) and (pointer: fine) {
   /* The custom cursor only runs inside the public layout, whose root
-     element carries the `.noise` class. Scoping the rule there means:
+     element carries the `.noise` class (the film grain it is named after
+     is gone: it kept white from being #FFFFFF). Scoping the rule there means:
        - admin panel (no .noise wrapper) keeps the native cursor;
        - portfolio pages opt out via `native-cursor` on <html>, so the
          :not() makes the rule stop matching and standard browser
@@ -206,19 +207,6 @@ body {
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-  }
-
-  /* ─── Noise Texture Overlay ─────────────────────────────────── */
-  .noise::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 200px 200px;
-    opacity: 0.4;
   }
 
   /* ─── Maze Grid Pattern ─────────────────────────────────────── */
