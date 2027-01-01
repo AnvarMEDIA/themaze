@@ -1,83 +1,40 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import toast from 'react-hot-toast'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { formatMoney } from '@/lib/finance/money'
 import { rangeLabel } from '@/lib/finance/date'
 import type { FinanceSettings } from '@/lib/finance/types'
-import type { MfcCategory, MfcExpense, MfcSummary } from '@/lib/mfc/types'
+import type { MfcCategory, MfcSummary } from '@/lib/mfc/types'
 import { useFinanceLang } from '@/components/admin/finance/lang'
-import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
-import { PeriodPicker, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
-import { Delta } from '@/components/admin/finance/Delta'
-import { AddButton } from '@/components/admin/finance/mfc/MfcNav'
-import { QuickAdd } from '@/components/admin/finance/mfc/QuickAdd'
+import { useLoad } from '@/components/admin/finance/useLoad'
+import { AddButton, PageHead, Waiting } from '@/components/admin/finance/mfc/MfcNav'
+import { QuickAdd, useQuickAdd } from '@/components/admin/finance/mfc/QuickAdd'
+import { PeriodStrip, useMfcPeriod } from '@/components/admin/finance/mfc/PeriodStrip'
 import { CategoryBars } from '@/components/admin/finance/mfc/CategoryBars'
 import { TrendBars } from '@/components/admin/finance/mfc/TrendBars'
-import { send, unlockHref } from '@/components/admin/finance/access'
-import { useLoad } from '@/components/admin/finance/useLoad'
-import { LoadError } from '@/components/admin/finance/LoadError'
 import { DayDetail } from '@/components/admin/finance/mfc/DayDetail'
 import { Budgets } from '@/components/admin/finance/mfc/Budgets'
 import { ExpenseList } from '@/components/admin/finance/mfc/ExpenseList'
+import { Button, Card, Empty, Icon, Notice, Page, button } from '@/components/admin/finance/mfc/ui'
 import { catLabel, friendlyDate, resolveWindow, windowQuery } from '@/components/admin/finance/mfc/shared'
 
-// Its own remembered period, deliberately not the studio dashboard's: personal
-// spending is looked at by the month, company figures by the year, and sharing
-// one key made each screen keep changing the other's window.
-const PERIOD_KEY = 'maze_mfc_period'
-const DEFAULT_PERIOD: PeriodValue = { preset: 'month', from: '', to: '' }
-
 export default function MfcDashboard() {
-  const router = useRouter()
   const { t, lang, locale } = useFinanceLang()
-  const undoToast = useUndoDelete()
   const [sum, setSum] = useState<MfcSummary | null>(null)
   const [cats, setCats] = useState<MfcCategory[]>([])
-  const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
-  const [ready, setReady] = useState(false)
-  const [adding, setAdding] = useState(false)
-  const [editing, setEditing] = useState<MfcExpense | null>(null)
+  const [period, setPeriod] = useMfcPeriod()
   /** The trend column that has been opened, as its bucket key. */
   const [openBucket, setOpenBucket] = useState<string | null>(null)
 
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(PERIOD_KEY)
-      if (raw) {
-        const p = JSON.parse(raw) as PeriodValue
-        if (p?.preset) setPeriod({ preset: p.preset, from: p.from ?? '', to: p.to ?? '' })
-      }
-    } catch { /* ignore */ }
-    setReady(true)
-  }, [])
-
   // Resolved here, on the user's clock — see resolveWindow.
-  const { state, load } = useLoad<[MfcSummary, MfcCategory[]]>(ready ? [
+  const { state, load } = useLoad<[MfcSummary, MfcCategory[]]>(period && [
     `/api/finance/mfc/summary?${windowQuery(resolveWindow(period))}`, '/api/finance/mfc/categories',
-  ] : null, (summary, categories) => {
+  ], (summary, categories) => {
     setSum(summary)
     setCats(categories)
   })
-
-  // Reached from a day opened out of the trend chart: the day sheet hands the
-  // row to the edit sheet, and the edit sheet is where it can be removed.
-  const remove = useCallback(async (e: MfcExpense) => {
-    const res = await send(`/api/finance/mfc/expenses/${e.id}`, { method: 'DELETE' })
-    if (res.status === 401) { router.push(unlockHref()); return }
-    if (!res.ok) { toast.error(t('toast.deleteFail')); return }
-    await undoToast(res, load)
-    setAdding(false)
-    setEditing(null)
-    await load()
-  }, [router, t, undoToast, load])
-
-  const changePeriod = (p: PeriodValue) => {
-    setPeriod(p)
-    try { window.localStorage.setItem(PERIOD_KEY, JSON.stringify(p)) } catch { /* ignore */ }
-  }
+  const { add, edit, sheet } = useQuickAdd(load)
 
   // `txBase` needs a settings shape; autoRates is irrelevant to it — the rates
   // that produced these figures are the ones that must price the rows.
@@ -86,153 +43,94 @@ export default function MfcDashboard() {
     [sum],
   )
 
-  if (state === 'failed') return <LoadError page onRetry={load} />
-  if (state === 'loading' || !sum || !settings) {
-    return (
-      <div className="px-4 sm:px-6 py-6 max-w-[1400px] mx-auto">
-        <div className="h-8 w-48 bg-[#141414] rounded animate-pulse mb-6" />
-        <div className="h-32 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse mb-4" />
-        <div className="h-72 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
-      </div>
-    )
+  if (state !== 'ready' || !sum || !settings || !period) {
+    return <Waiting title={t('mfc.title')} blocks={['h-56', 'h-96']} onRetry={state === 'failed' ? load : undefined} />
   }
 
   const cur = sum.baseCurrency
   const money = (v: number) => formatMoney(v, cur, { locale })
-  // A period still under way is held against the same days of the one before.
-  const prevLabel = sum.previous?.partial
-    ? t('dash.vsRange', { range: rangeLabel(sum.previous.from, sum.previous.to, locale) })
-    : t('mfc.vsPrev')
-  const largestCat = sum.largest?.categoryId
-    ? cats.find((c) => c.id === sum.largest?.categoryId)
-    : undefined
+  const largestCat = cats.find((c) => c.id === sum.largest?.categoryId)
 
   return (
-    <div className="px-4 sm:px-6 py-6 pb-24 sm:pb-10 max-w-[1400px] mx-auto">
-      <div className="flex items-start justify-between gap-4 mb-5">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mfc.title')}</h1>
-          <p className="text-sm text-[#8A8A8A] mt-1">{t('mfc.subtitle', { currency: cur })}</p>
-        </div>
-        <AddButton onClick={() => setAdding(true)} />
-      </div>
+    <Page>
+      <PageHead title={t('mfc.title')} sub={t('mfc.subtitle', { currency: cur })} action={<AddButton onClick={add} />} />
+      <PeriodStrip value={period} onChange={setPeriod} />
 
-      <div className="mb-5">
-        <PeriodPicker value={period} onChange={changePeriod} />
-      </div>
-
-      {sum.unratedCurrencies.length > 0 && (
-        <div className="mb-4 rounded-xl border border-[#FFD447]/30 bg-[#FFD447]/[0.06] px-4 py-3 flex items-start gap-2.5">
-          <span className="text-[#FFD447] text-sm leading-5" aria-hidden="true">⚠</span>
-          <p className="text-[12px] text-[#E8D9A0]">
-            {t('dash.unrated', { list: sum.unratedCurrencies.join(', ') })}
-          </p>
-        </div>
-      )}
+      {sum.unratedCurrencies.length > 0 && <Notice>{t('dash.unrated', { list: sum.unratedCurrencies.join(', ') })}</Notice>}
 
       {/* Until every foreign-currency row carries its own day's rate, the
           totals below can still move. Settled in Finance, for both ledgers. */}
       {sum.unlockedFxCount > 0 && (
-        <div className="mb-4 rounded-xl border border-[#FFD447]/30 bg-[#FFD447]/[0.06] px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="text-[12px] text-[#E8D9A0] min-w-0 flex-1 basis-56">
-            {t('dash.fxUnlocked', { n: sum.unlockedFxCount })}
-          </p>
-          <Link
-            href="/admin/finance/settings"
-            className="px-3 py-2 rounded-lg bg-[#FFD447] text-[#0A0A0A] text-[13px] font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap"
-          >
-            {t('fx.run')}
-          </Link>
-        </div>
+        <Notice action={<Link href="/admin/finance/settings" className={button('calm')}>{t('fx.run')}</Link>}>
+          {t('dash.fxUnlocked', { n: sum.unlockedFxCount })}
+        </Notice>
       )}
 
       {/* The one number this screen is opened for. */}
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 sm:p-6 mb-4">
-        <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-2">
-          {t('mfc.spentIn')}
-        </p>
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p className="text-[clamp(28px,9.4vw,46px)] leading-none font-bold text-white">
-            {money(sum.total)}
-          </p>
-          {sum.previous ? (
-            // Spending going DOWN is the good direction here — the opposite of
-            // the studio dashboard, where the same widget tracks revenue.
-            <Delta
-              current={sum.total}
-              previous={sum.previous.total}
-              goodWhen="down"
-              label={prevLabel}
-              fromNothingKey="mfc.vsFromNothing"
-            />
-          ) : null}
-        </div>
-        {sum.previous && (
-          <p className="text-[11px] text-[#8A8A8A] mt-2">
-            {prevLabel}: {money(sum.previous.total)}
-          </p>
-        )}
+      <Card className="mb-4 bg-[radial-gradient(110%_150%_at_0%_0%,rgba(200,255,71,0.09),transparent_55%)] sm:p-6">
+        <p className="text-[13px] font-medium text-mfc-soft">{t('mfc.spentIn')}</p>
+        <p className="mt-2 text-[clamp(30px,9.4vw,48px)] font-bold leading-none tracking-tight tabular-nums text-mfc-ink">{money(sum.total)}</p>
+        {sum.previous && <Change now={sum.total} before={sum.previous} money={money} />}
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-[#1A1A1A]">
-          <Stat label={t('mfc.perDay')} value={money(sum.dailyAverage)} hint={t('mfc.perDayHint')} />
-          <Stat label={t('mfc.records')} value={String(sum.count)} />
+        <div className="mt-5 grid gap-4 border-t border-mfc-line pt-5 sm:grid-cols-3">
+          <Stat icon="gauge" label={t('mfc.perDay')} value={money(sum.dailyAverage)} hint={t('mfc.perDayHint')} />
+          <Stat icon="receipt" label={t('mfc.records')} value={sum.count.toLocaleString(locale)} />
           {sum.largest && (
             <Stat
+              icon="trophy"
               label={t('mfc.largest')}
               value={money(sum.largest.amount)}
-              hint={`${largestCat ? catLabel(largestCat, lang, '') + ' · ' : ''}${friendlyDate(
-                sum.largest.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') },
-              )}`}
+              hint={[
+                catLabel(largestCat, lang, ''),
+                friendlyDate(sum.largest.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') }),
+              ].filter(Boolean).join(' · ')}
             />
           )}
         </div>
-      </div>
+      </Card>
 
       {sum.count === 0 ? (
-        <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-16 text-center">
-          <p className="text-white font-semibold mb-1">{t('mfc.emptyPeriod')}</p>
-          <p className="text-sm text-[#8A8A8A]">{t('mfc.emptyPeriodHint')}</p>
+        <div className="space-y-4">
+          <Card>
+            <Empty
+              glyph="receipt"
+              title={t('mfc.emptyPeriod')}
+              hint={t('mfc.emptyPeriodHint')}
+              action={<Button onClick={add}><Icon name="plus" />{t('mfc.add')}</Button>}
+            />
+          </Card>
+          {sum.budgets.length > 0 && <Budgets budgets={sum.budgets} month={sum.budgetMonth} currency={cur} />}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="min-w-0 space-y-4 lg:col-span-2">
             <CategoryBars categories={sum.categories} total={sum.total} currency={cur} />
-            <TrendBars
-              buckets={sum.buckets}
-              granularity={sum.granularity}
-              currency={cur}
-              onSelect={setOpenBucket}
-            />
+            <TrendBars buckets={sum.buckets} granularity={sum.granularity} currency={cur} onSelect={setOpenBucket} />
           </div>
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <Budgets budgets={sum.budgets} month={sum.budgetMonth} currency={cur} />
-
-            <div>
-              <div className="flex items-baseline justify-between gap-3 mb-2.5 px-1">
-                <h2 className="text-sm font-semibold text-white">{t('mfc.recent')}</h2>
-                <Link
-                  href="/admin/mfc/expenses"
-                  className="text-[12px] text-[#888] hover:text-[#C8FF47] transition-colors"
-                >
-                  {t('common.viewAll')}
+            <section>
+              <div className="mb-1 flex items-center justify-between gap-3 pl-5">
+                <h2 className="text-[15px] font-semibold text-mfc-ink">{t('mfc.recent')}</h2>
+                <Link href="/admin/mfc/expenses" className={button('quiet', 'px-3 text-[13px]')}>
+                  {t('mfc.allOfThem')}<Icon name="caret-right" size={12} />
                 </Link>
               </div>
               <ExpenseList
                 expenses={sum.recent}
                 categories={cats}
                 settings={settings}
+                onEdit={edit}
                 emptyTitle={t('mfc.empty')}
                 emptyHint={t('mfc.emptyHint')}
               />
-            </div>
+            </section>
           </div>
         </div>
       )}
 
-      <p className="text-[11px] text-[#8A8A8A] leading-relaxed mt-6 max-w-[640px]">
-        <span className="text-[#8A8A8A]">{t('mfc.aboutTitle')}.</span> {t('mfc.aboutBody')}
-      </p>
+      <p className="mt-6 max-w-[640px] text-[12px] leading-relaxed text-mfc-dim">{t('mfc.aboutTitle')}. {t('mfc.aboutBody')}</p>
 
       {/* What a column of the trend chart was made of. */}
       <DayDetail
@@ -242,28 +140,50 @@ export default function MfcDashboard() {
         categories={cats}
         settings={settings}
         onClose={() => setOpenBucket(null)}
-        onEdit={(e) => { setEditing(e); setAdding(true) }}
+        onEdit={edit}
       />
-
-      <QuickAdd
-        open={adding}
-        onClose={() => { setAdding(false); setEditing(null) }}
-        categories={cats}
-        baseCurrency={cur}
-        editing={editing}
-        onSaved={load}
-        onDelete={remove}
-      />
-    </div>
+      <QuickAdd {...sheet} categories={cats} baseCurrency={cur} />
+    </Page>
   )
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+/**
+ * Against the period before, in money. A percentage of a nearly empty month is
+ * "↑ 1873%", which frightens and says nothing. Less is green; more is a fact,
+ * not an alarm.
+ */
+function Change({ now, before, money }: {
+  now: number
+  before: NonNullable<MfcSummary['previous']>
+  money: (v: number) => string
+}) {
+  const { t, locale } = useFinanceLang()
+  const diff = now - before.total
+  // A period still under way is held against the same days of the one before.
+  const range = before.partial ? rangeLabel(before.from, before.to, locale) : t('mfc.inPrev')
+  if (Math.abs(before.total) < 0.005) return <p className="mt-3 text-[13px] text-mfc-dim">{t('mfc.vsFromNothing')}</p>
+  if (Math.abs(diff) < 0.005) return <p className="mt-3 text-[13px] text-mfc-dim">{t('mfc.sameAs', { range })}</p>
   return (
-    <div>
-      <p className="text-[11px] text-[#8A8A8A] mb-1">{label}</p>
-      <p className="text-[17px] font-semibold text-white tabular-nums leading-none">{value}</p>
-      {hint && <p className="text-[11px] text-[#8A8A8A] mt-1.5 leading-snug">{hint}</p>}
+    <p className={`mt-3 flex items-start gap-1.5 text-[13px] leading-snug ${diff < 0 ? 'text-mfc-good' : 'text-mfc-soft'}`}>
+      <Icon name={diff < 0 ? 'arrow-down' : 'arrow-up'} size={14} className="mt-0.5" />
+      <span className="tabular-nums">{t(diff < 0 ? 'mfc.lessBy' : 'mfc.moreBy', { amount: money(Math.abs(diff)), range })}</span>
+    </p>
+  )
+}
+
+/** A line on a phone, where a sum needs the width; a block on a desktop. */
+function Stat({ icon, label, value, hint }: { icon: 'gauge' | 'receipt' | 'trophy'; label: string; value: string; hint?: string }) {
+  return (
+    <div className="flex items-center gap-3 sm:items-start">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-mfc-ctl bg-mfc-inset text-mfc-soft"><Icon name={icon} size={18} /></span>
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:block">
+        <div className="min-w-0">
+          <p className="text-[13px] leading-snug text-mfc-soft">{label}</p>
+          {hint && <p className="text-[12px] leading-snug text-mfc-dim sm:hidden">{hint}</p>}
+        </div>
+        <p className="shrink-0 text-[16px] font-semibold tabular-nums text-mfc-ink sm:mt-0.5 sm:text-[18px]">{value}</p>
+        {hint && <p className="mt-1 text-[12px] leading-snug text-mfc-dim max-sm:hidden">{hint}</p>}
+      </div>
     </div>
   )
 }

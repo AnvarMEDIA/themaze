@@ -1,7 +1,9 @@
 'use client'
 
+import { txBase } from '@/lib/finance/money'
 import { resolvePeriod, type Period } from '@/lib/finance/period'
-import type { MfcCategory } from '@/lib/mfc/types'
+import type { FinanceSettings } from '@/lib/finance/types'
+import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import type { PeriodValue } from '../PeriodPicker'
 
 /**
@@ -47,8 +49,23 @@ export function friendlyDate(
   return new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 }
 
-export const activeCategories = (rows: MfcCategory[]): MfcCategory[] =>
-  rows.filter((c) => !c.archived)
+export interface DayOfExpenses { date: string; rows: MfcExpense[]; total: number }
+
+/**
+ * The ledger by day, each with its total in the base currency. The total is the
+ * point: single amounts say what was bought, "Tuesday: 340 000" is the line
+ * that changes behaviour.
+ */
+export function byDay(expenses: MfcExpense[], settings: FinanceSettings): DayOfExpenses[] {
+  const out: DayOfExpenses[] = []
+  for (const e of expenses) {
+    const value = txBase(e, settings).value ?? 0
+    const last = out[out.length - 1]
+    if (last?.date === e.date) { last.rows.push(e); last.total += value }
+    else out.push({ date: e.date, rows: [e], total: value })
+  }
+  return out
+}
 
 /**
  * The whole list with one category moved a step past its neighbour ON SCREEN,

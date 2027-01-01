@@ -11,7 +11,7 @@ export interface PeriodValue {
   to: string
 }
 
-const LABEL_KEY: Record<PeriodPreset, string> = {
+export const PERIOD_LABEL: Record<PeriodPreset, string> = {
   month: 'dash.periodMonth',
   lastMonth: 'dash.periodLastMonth',
   quarter: 'dash.periodQuarter',
@@ -81,7 +81,7 @@ export function PeriodPicker({
 
   const label = ({ preset, from }: PeriodValue) => {
     if (preset === 'custom') return t('books.quarter', { n: (Number(from.slice(5, 7)) + 2) / 3 })
-    return preset === 'year' && books?.year ? t('books.wholeYear', { year: books.year }) : t(LABEL_KEY[preset])
+    return preset === 'year' && books?.year ? t('books.wholeYear', { year: books.year }) : t(PERIOD_LABEL[preset])
   }
 
   useEffect(() => {

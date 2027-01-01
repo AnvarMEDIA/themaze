@@ -61,18 +61,3 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
   { name: 'Other',          nameRu: 'Прочее',         icon: '📦', colorSlot: 1,
     keywords: 'прочее разное other misc' },
 ]
-
-/**
- * Emoji offered in the icon picker. A wider net than the defaults, because
- * "Дача" and "Кальян" are real categories and neither is in the list above.
- * Any single emoji can still be typed in directly.
- */
-export const ICON_CHOICES = [
-  '🛒', '🍽️', '☕', '🍎', '🥤', '🍺',
-  '🚕', '🚌', '⛽', '🚗', '🅿️', '✈️',
-  '🏠', '💡', '💧', '🔥', '📱', '🌐',
-  '🛍️', '👕', '👟', '💊', '🏥', '💇',
-  '🎓', '📚', '🎬', '🎮', '🎧', '🏋️',
-  '🎁', '👨‍👩‍👧', '🐾', '🌱', '🔧', '🧾',
-  '💳', '🏦', '📦', '🧹', '🪑', '💈',
-] as const

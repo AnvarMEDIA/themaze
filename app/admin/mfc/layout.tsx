@@ -1,4 +1,4 @@
-import { MfcNav } from '@/components/admin/finance/mfc/MfcNav'
+import { MfcAdding, MfcNav } from '@/components/admin/finance/mfc/MfcNav'
 import { FinanceLangProvider } from '@/components/admin/finance/lang'
 
 /**
@@ -15,8 +15,10 @@ export default function MfcLayout({ children }: { children: React.ReactNode }) {
   return (
     <FinanceLangProvider>
       <div className="min-h-screen">
-        <MfcNav />
-        {children}
+        <MfcAdding>
+          <MfcNav />
+          {children}
+        </MfcAdding>
       </div>
     </FinanceLangProvider>
   )

@@ -1,18 +1,23 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { formatMoney } from '@/lib/finance/money'
 import type { Currency } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
-import { categoryColor } from '@/lib/mfc/palette'
+import { distinctIcons } from '@/lib/mfc/icons'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { send, unlockHref } from '@/components/admin/finance/access'
 import { useLoad } from '@/components/admin/finance/useLoad'
-import { LoadError } from '@/components/admin/finance/LoadError'
 import { CategoryForm } from '@/components/admin/finance/mfc/CategoryForm'
+import { PageHead, Waiting } from '@/components/admin/finance/mfc/MfcNav'
+import { Button, Card, CardHead, CategoryIcon, Empty, Icon, IconButton, Page } from '@/components/admin/finance/mfc/ui'
 import { catLabel, moveCategory } from '@/components/admin/finance/mfc/shared'
+
+const WIDTH = 960
+/** Said once: these categories are meant to look alike. */
+const ALIKE_KEY = 'maze_mfc_icons_alike'
 
 export default function MfcCategoriesPage() {
   const router = useRouter()
@@ -21,9 +26,15 @@ export default function MfcCategoriesPage() {
   const [expenses, setExpenses] = useState<MfcExpense[]>([])
   const [base, setBase] = useState<Currency>('UZS')
   const [showArchived, setShowArchived] = useState(false)
-  const [editing, setEditing] = useState<MfcCategory | null>(null)
-  const [open, setOpen] = useState(false)
+  const [ordering, setOrdering] = useState(false)
+  const [alike, setAlike] = useState(true)
+  /** The category in the form, 'new' for a blank one. */
+  const [form, setForm] = useState<MfcCategory | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    try { setAlike(window.localStorage.getItem(ALIKE_KEY) === '1') } catch { setAlike(false) }
+  }, [])
 
   const { state, load } = useLoad<[{ categories: MfcCategory[]; expenses: MfcExpense[]; baseCurrency: Currency }]>(
     ['/api/finance/mfc/ledger'], (ledger) => {
@@ -36,15 +47,14 @@ export default function MfcCategoriesPage() {
   /** How much each category has actually been used — the reason to keep it. */
   const counts = useMemo(() => {
     const m = new Map<string, number>()
-    for (const e of expenses) {
-      if (!e.categoryId) continue
-      m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + 1)
-    }
+    for (const e of expenses) if (e.categoryId) m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + 1)
     return m
   }, [expenses])
 
-  const isShown = (c: MfcCategory) => showArchived || !c.archived
-  const visible = cats.filter(isShown)
+  const active = useMemo(() => cats.filter((c) => !c.archived), [cats])
+  const archived = cats.filter((c) => c.archived)
+  const limits = active.reduce((s, c) => s + c.monthlyLimit, 0)
+  const proposed = useMemo(() => distinctIcons(active), [active])
 
   /**
    * Move one step up or down. Arrows rather than drag-and-drop: this list is
@@ -52,7 +62,7 @@ export default function MfcCategoriesPage() {
    * page's own scroll.
    */
   const move = async (id: string, dir: -1 | 1) => {
-    const ordered = moveCategory(cats, id, dir, isShown)
+    const ordered = moveCategory(cats, id, dir, (c) => !c.archived)
     if (!ordered) return
     setCats(ordered)     // optimistic
     setSaving(true)
@@ -67,132 +77,141 @@ export default function MfcCategoriesPage() {
     else { toast.error(t('toast.saveFail')); setCats(cats) } // back as it was: the change did not happen
   }
 
-  const toggleArchive = async (c: MfcCategory) => {
-    const res = await send(`/api/finance/mfc/categories/${c.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ archived: !c.archived }),
-    })
-    if (res.status === 401) { router.push(unlockHref()); return }
-    if (res.ok) { toast.success(t('mfc.saved')); load() }
-    else toast.error(t('toast.saveFail'))
+  /** One after another: two writes at once would each save the list without the other's change. */
+  const change = async (changes: { id: string; part: Partial<MfcCategory> }[]) => {
+    setSaving(true)
+    let failed = false
+    for (const { id, part } of changes) {
+      const res = await send(`/api/finance/mfc/categories/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(part),
+      })
+      if (res.status === 401) { router.push(unlockHref()); return }
+      if (!res.ok) { failed = true; break }
+    }
+    setSaving(false)
+    if (failed) toast.error(t('toast.saveFail'))
+    else toast.success(t('mfc.saved'))
+    load()
   }
 
-  if (state === 'failed') return <LoadError page onRetry={load} />
-  if (state === 'loading') {
+  const keepAlike = () => {
+    setAlike(true)
+    try { window.localStorage.setItem(ALIKE_KEY, '1') } catch { /* ignore */ }
+  }
+
+  if (state !== 'ready') {
+    return <Waiting title={t('mfc.tabCats')} width={WIDTH} blocks={['h-11', 'h-96']} onRetry={state === 'failed' ? load : undefined} />
+  }
+
+  const row = (c: MfcCategory, i: number) => {
+    const name = catLabel(c, lang, c.name)
+    const count = counts.get(c.id) ?? 0
     return (
-      <div className="px-4 sm:px-6 py-6 max-w-[840px] mx-auto">
-        <div className="h-8 w-40 bg-[#141414] rounded animate-pulse mb-6" />
-        <div className="h-96 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
-      </div>
+      <li key={c.id} className="flex items-center rounded-mfc-card border border-mfc-line bg-mfc-card pr-1.5 transition-colors duration-150 hover:border-mfc-dim/40">
+        <button
+          type="button"
+          onClick={() => setForm(c)}
+          disabled={ordering}
+          className={`flex min-w-0 flex-1 items-center gap-3.5 rounded-mfc-card py-3 pl-3.5 pr-2 text-left transition-transform duration-150 ease-out active:scale-[0.99] ${c.archived ? 'opacity-60' : ''}`}
+        >
+          <CategoryIcon category={c} size={44} />
+          <span className="min-w-0">
+            <span className="block truncate text-[14px] font-medium text-mfc-ink">{name}</span>
+            <span className="mt-0.5 block truncate text-[12px] tabular-nums text-mfc-dim">
+              {count > 0 ? t('mfc.catCount', { n: count }) : t('mfc.catUnused')}
+              {c.monthlyLimit > 0 && ` · ${t('mfc.upTo', { amount: formatMoney(c.monthlyLimit, base, { locale }) })}`}
+            </span>
+          </span>
+        </button>
+
+        {ordering ? (
+          <span className="flex shrink-0">
+            <IconButton icon="arrow-up" label={t('mfc.moveUp')} onClick={() => move(c.id, -1)} disabled={saving || i === 0} />
+            <IconButton icon="arrow-down" label={t('mfc.moveDown')} onClick={() => move(c.id, 1)} disabled={saving || i === active.length - 1} />
+          </span>
+        ) : c.archived ? (
+          <Button look="quiet" onClick={() => change([{ id: c.id, part: { archived: false } }])} disabled={saving} className="px-3 text-[13px]">
+            <Icon name="arrow-u-up-left" />{t('mfc.unarchive')}
+          </Button>
+        ) : (
+          <IconButton
+            icon="archive"
+            label={`${t('mfc.archive')}: ${name}`}
+            hint={t('mfc.archiveHint')}
+            onClick={() => change([{ id: c.id, part: { archived: true } }])}
+            disabled={saving}
+          />
+        )}
+      </li>
     )
   }
 
   return (
-    <div className="px-4 sm:px-6 py-6 pb-16 max-w-[840px] mx-auto">
-      <div className="flex items-center justify-between gap-4 mb-2">
-        <h1 className="min-w-0 text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mfc.tabCats')}</h1>
-        <button
-          type="button"
-          onClick={() => { setEditing(null); setOpen(true) }}
-          className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-[13px] font-bold transition-colors duration-150 hover:bg-[#D6FF6E] active:scale-[0.97]"
-        >
-          + {t('mfc.newCategory')}
-        </button>
+    <Page width={WIDTH}>
+      <PageHead
+        title={t('mfc.tabCats')}
+        sub={t('mfc.catsSub', { n: active.length }) + (limits > 0 ? ` · ${t('mfc.limitsSub', { amount: formatMoney(limits, base, { locale }) })}` : '')}
+      />
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {ordering ? (
+          <>
+            <Button onClick={() => setOrdering(false)}><Icon name="check" />{t('mfc.orderDone')}</Button>
+            <p className="min-w-0 flex-1 basis-60 text-[13px] leading-snug text-mfc-soft">{t('mfc.orderHint')}</p>
+          </>
+        ) : (
+          <>
+            <Button onClick={() => setForm('new')}><Icon name="plus" />{t('mfc.newCategory')}</Button>
+            {active.length > 1 && <Button look="calm" onClick={() => setOrdering(true)}><Icon name="arrows-down-up" />{t('mfc.reorder')}</Button>}
+          </>
+        )}
       </div>
-      <p className="text-sm text-[#8A8A8A] max-w-[60ch]">{t('mfc.orderHint')}</p>
 
-      <label className="inline-flex items-center gap-2 py-2 my-2 cursor-pointer select-none">
-        <input
-          type="checkbox"
-          checked={showArchived}
-          onChange={(e) => setShowArchived(e.target.checked)}
-          className="w-4 h-4 accent-[#C8FF47] cursor-pointer"
-        />
-        <span className="text-[12px] text-[#888]">{t('mfc.showArchived')}</span>
-      </label>
+      {!ordering && !alike && proposed.length > 0 && (
+        <Card className="mb-4">
+          <CardHead title={t('mfc.alikeTitle')} hint={t('mfc.alikeHint')} />
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+            {proposed.map(({ category, icon }) => (
+              <li key={category.id} className="flex items-center gap-2">
+                <CategoryIcon category={category} size={32} />
+                <Icon name="caret-right" size={11} className="text-mfc-dim" />
+                <CategoryIcon category={{ ...category, icon }} size={32} />
+                <span className="ml-1 text-[13px] text-mfc-soft">{catLabel(category, lang, category.name)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button look="calm" disabled={saving} onClick={() => change(proposed.map(({ category, icon }) => ({ id: category.id, part: { icon } })))}>
+              {saving ? t('common.saving') : t('mfc.alikeFix')}
+            </Button>
+            <Button look="quiet" onClick={keepAlike}>{t('mfc.alikeKeep')}</Button>
+          </div>
+        </Card>
+      )}
 
-      <ul className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-        {visible.map((c, i) => (
-          <li
-            key={c.id}
-            className={`flex items-center gap-2 sm:gap-3 pl-1 pr-3 sm:px-4 py-1.5 border-b border-[#141414] last:border-b-0 transition-colors ${
-              c.archived ? 'opacity-50' : 'hover:bg-[#111]'
-            }`}
-          >
-            <div className="flex flex-col shrink-0">
-              <ArrowBtn dir="up"   label={t('mfc.moveUp')}   onClick={() => move(c.id, -1)} disabled={saving || i === 0} />
-              <ArrowBtn dir="down" label={t('mfc.moveDown')} onClick={() => move(c.id, 1)}  disabled={saving || i === visible.length - 1} />
-            </div>
+      {active.length === 0
+        ? <Card><Empty glyph="tag" title={t('mfc.noCategories')} hint={t('mfc.orderHint')} /></Card>
+        : <ul className={`grid grid-cols-1 gap-2 ${ordering ? 'max-w-[560px]' : 'md:grid-cols-2'}`}>{active.map(row)}</ul>}
 
-            <span
-              className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-[18px] leading-none"
-              style={{ background: `${categoryColor(c)}26` }}
-              aria-hidden="true"
-            >
-              {c.icon}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => { setEditing(c); setOpen(true) }}
-              className="min-w-0 flex-1 text-left"
-            >
-              <p className="text-[13px] text-white truncate">
-                {catLabel(c, lang, c.name)}
-                {c.archived && <span className="ml-2 text-[11px] text-[#8A8A8A]">· {t('mfc.archived')}</span>}
-              </p>
-              <p className="text-[11px] text-[#8A8A8A] truncate">
-                {t('mfc.catCount', { n: counts.get(c.id) ?? 0 })}
-                {c.monthlyLimit > 0 && ` · ${formatMoney(c.monthlyLimit, base, { locale })}/${t('mfc.perMonthShort')}`}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleArchive(c)}
-              title={c.archived ? t('mfc.unarchive') : t('mfc.archiveHint')}
-              className="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[#8A8A8A] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-[0.97]"
-            >
-              {c.archived ? t('mfc.unarchive') : t('mfc.archive')}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {!ordering && archived.length > 0 && (
+        <section className="mt-6">
+          <Button look="quiet" onClick={() => setShowArchived((v) => !v)} aria-expanded={showArchived} className="-ml-3 px-3 text-[13px]">
+            <Icon name={showArchived ? 'caret-up' : 'caret-down'} size={12} />{t('mfc.archived')} · {archived.length}
+          </Button>
+          {showArchived && <ul className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">{archived.map(row)}</ul>}
+        </section>
+      )}
 
       <CategoryForm
-        open={open}
-        onClose={() => { setOpen(false); setEditing(null) }}
-        editing={editing}
+        open={form !== null}
+        onClose={() => setForm(null)}
+        editing={form === 'new' ? null : form}
+        categories={cats}
         baseCurrency={base}
         onSaved={load}
       />
-    </div>
-  )
-}
-
-function ArrowBtn({
-  dir, label, onClick, disabled,
-}: {
-  dir: 'up' | 'down'
-  label: string
-  onClick: () => void
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      className="w-11 h-8 flex items-center justify-center rounded-md text-[#8A8A8A] hover:text-[#C8FF47] hover:bg-[#1A1A1A] transition-colors active:scale-95 disabled:opacity-25 disabled:pointer-events-none"
-    >
-      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path
-          d={dir === 'up' ? 'M2.5 7.5L6 4l3.5 3.5' : 'M2.5 4.5L6 8l3.5-3.5'}
-          stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
-        />
-      </svg>
-    </button>
+    </Page>
   )
 }

@@ -1,79 +1,98 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import toast from 'react-hot-toast'
 import { formatMoney } from '@/lib/finance/money'
-import { ICON_CHOICES } from '@/lib/mfc/defaults'
+import { DEFAULT_ICON, ICON_CHOICES, ICON_GROUPS, iconFor, iconsByText, type IconChoice } from '@/lib/mfc/icons'
+import { keywordList } from '@/lib/mfc/keywords'
 import { HEX_RE, MFC_CHIP_SLOTS, categoryColor, contrastOnSurface, expandHex } from '@/lib/mfc/palette'
 import type { Currency } from '@/lib/finance/types'
 import type { MfcCategory } from '@/lib/mfc/types'
-import { Modal } from '../Modal'
-import { Field, FormActions, Text, Area, NumberField } from '../fields'
-import { keywordList } from '@/lib/mfc/keywords'
 import { send, unlockHref } from '../access'
 import { useFinanceLang } from '../lang'
+import { LeavePrompt, useLeaveGuard } from '../leaveGuard'
+import { ScrollStrip } from '../TabStrip'
 import { useUndoDelete } from '../useUndoDelete'
+import { Sheet } from './Sheet'
+import { Button, CategoryIcon, Chip, FIELD, Glyph, Icon, Labelled, MoneyInput, PRESS, unitOf } from './ui'
+
+interface FormProps {
+  onClose: () => void
+  editing: MfcCategory | null
+  categories: MfcCategory[]
+  baseCurrency: Currency
+  onSaved: () => void
+}
+
+export function CategoryForm({ open, ...rest }: FormProps & { open: boolean }) {
+  return open ? <Form key={rest.editing?.id ?? 'new'} {...rest} /> : null
+}
+
+/** The colour the fewest categories have: eighteen blue ones are no colours at all. */
+function rarestSlot(categories: MfcCategory[]): number {
+  const used = MFC_CHIP_SLOTS.map((_, slot) => categories.filter((c) => !c.archived && !c.color && c.colorSlot === slot).length)
+  return used.indexOf(Math.min(...used))
+}
 
 /**
- * Add or edit a category.
+ * Add or edit a category. What it is called and its limit on the left, how it
+ * looks on the right; on a phone one under the other, with Save always in
+ * sight.
+ *
+ * A new category picks its icon by itself from the name being typed, and a
+ * colour the others do not use, until a tap says otherwise.
  *
  * Deleting is deliberately the harder path: archiving keeps a category's past
  * expenses grouped under a name, while deleting strips the label off spending
  * that still happened. The confirm text says which is which rather than asking
  * "are you sure?" about something the person can't see the consequence of.
  */
-export function CategoryForm({
-  open,
-  onClose,
-  editing,
-  baseCurrency,
-  onSaved,
-}: {
-  open: boolean
-  onClose: () => void
-  editing: MfcCategory | null
-  baseCurrency: Currency
-  onSaved: () => void
-}) {
-  const { t, locale } = useFinanceLang()
+function Form({ onClose, editing, categories, baseCurrency, onSaved }: FormProps) {
+  const { t, lang, locale } = useFinanceLang()
   const undoToast = useUndoDelete()
-  const [name, setName] = useState('')
-  const [nameRu, setNameRu] = useState('')
-  const [icon, setIcon] = useState<string>(ICON_CHOICES[0])
-  const [keywords, setKeywords] = useState('')
-  const [colorSlot, setColorSlot] = useState(0)
-  // '' means "use the slot". Kept separate from the slot rather than replacing
-  // it, so clearing a custom colour falls back to the choice underneath it.
-  const [color, setColor] = useState('')
-  const [limit, setLimit] = useState('0')
+  const [start] = useState(() => ({
+    name: editing?.name ?? '',
+    nameRu: editing?.nameRu ?? '',
+    icon: editing?.icon ?? '',
+    keywords: keywordList(editing?.keywords).join(', '),
+    colorSlot: editing?.colorSlot ?? rarestSlot(categories),
+    // '' means "use the slot". Kept separate from the slot rather than replacing
+    // it, so clearing a custom colour falls back to the choice underneath it.
+    color: editing?.color ?? '',
+    limit: editing?.monthlyLimit ? String(editing.monthlyLimit) : '',
+  }))
+  const [f, setF] = useState(start)
   const [busy, setBusy] = useState(false)
+  const set = (part: Partial<typeof start>) => setF((was) => ({ ...was, ...part }))
 
-  useEffect(() => {
-    if (!open) return
-    setName(editing?.name ?? '')
-    setNameRu(editing?.nameRu ?? '')
-    setIcon(editing?.icon || ICON_CHOICES[0])
-    setKeywords(keywordList(editing?.keywords).join(', '))
-    setColorSlot(editing?.colorSlot ?? 0)
-    setColor(editing?.color ?? '')
-    setLimit(String(editing?.monthlyLimit ?? 0))
-  }, [open, editing])
+  const isDirty = useCallback(() => JSON.stringify(f) !== JSON.stringify(start), [f, start])
+  const { asking, tryClose, stay } = useLeaveGuard(true, isDirty, onClose)
+
+  // What the name says first, whoever it is chosen by.
+  const suited = iconsByText(`${f.nameRu} ${f.name} ${f.keywords}`, 6)
+  const icon = f.icon || suited[0]?.emoji || DEFAULT_ICON
+  const look = { icon, colorSlot: f.colorSlot, color: HEX_RE.test(f.color.trim()) ? f.color.trim() : '' }
+  // A mark needs 3:1 against the panel to be seen at all. A colour input will
+  // hand back near-black without blinking, and a bar nobody can see is worth a
+  // word — a warning, not a veto.
+  const faint = look.color !== '' && contrastOnSurface(look.color) < 3
+  const limit = Number(f.limit) || 0
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim()) return
+    if (!f.name.trim()) return
     setBusy(true)
     try {
       const body = JSON.stringify({
-        name: name.trim(),
-        nameRu: nameRu.trim(),
+        name: f.name.trim(),
+        nameRu: f.nameRu.trim(),
         icon,
-        keywords: keywords.trim(),
-        colorSlot,
-        // Half-typed hex ("#3b") is dropped rather than rejected: the picker
-        // beside it already shows what will be saved.
-        color: HEX_RE.test(color.trim()) ? expandHex(color.trim()) : '',
-        monthlyLimit: Number(limit) || 0,
+        keywords: f.keywords.trim(),
+        colorSlot: f.colorSlot,
+        // Half-typed hex ("#3b") is dropped rather than rejected: the preview
+        // already shows what will be saved.
+        color: look.color && expandHex(look.color),
+        monthlyLimit: limit,
       })
       const res = await send(
         editing ? `/api/finance/mfc/categories/${editing.id}` : '/api/finance/mfc/categories',
@@ -92,8 +111,7 @@ export function CategoryForm({
   }
 
   const remove = async () => {
-    if (!editing) return
-    if (!window.confirm(t('mfc.deleteCatConfirm'))) return
+    if (!editing || !window.confirm(t('mfc.deleteCatConfirm'))) return
     setBusy(true)
     try {
       const res = await send(`/api/finance/mfc/categories/${editing.id}`, { method: 'DELETE' })
@@ -109,150 +127,229 @@ export function CategoryForm({
     }
   }
 
-  const limitNum = Number(limit) || 0
-  // What the category will actually be drawn in — the same resolver the
-  // dashboard uses, so the preview above cannot drift from the real thing.
-  const swatch = categoryColor({ colorSlot, color })
-  const custom = HEX_RE.test(color.trim())
-  // A mark needs 3:1 against the panel to be seen at all. A colour input will
-  // hand back near-black without blinking, and a bar nobody can see is worth a
-  // word — a warning, not a veto.
-  const faint = custom && contrastOnSurface(color.trim()) < 3
-
   return (
-    <Modal
-      open={open}
+    <Sheet
+      wide
+      label={editing ? t('mfc.editCategory') : t('mfc.newCategory')}
+      unsaved={isDirty()}
       onClose={onClose}
-      title={editing ? t('mfc.editCategory') : t('mfc.newCategory')}
-      changed={icon !== (editing?.icon || ICON_CHOICES[0]) || colorSlot !== (editing?.colorSlot ?? 0) || color !== (editing?.color ?? '')}
-    >
-      <form onSubmit={submit} className="space-y-4">
-        {/* Live preview — the chip exactly as it will appear in the grid */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-[#111] border border-[#1E1E1E]">
-          <span
-            className="w-11 h-11 rounded-full flex items-center justify-center text-[20px] leading-none"
-            style={{ background: `${swatch}26` }}
-            aria-hidden="true"
-          >
-            {icon}
-          </span>
+      onDismiss={tryClose}
+      onEscape={asking ? stay : tryClose}
+      overlay={asking && <LeavePrompt onStay={stay} onLeave={onClose} />}
+      // Live preview: the mark exactly as it will be everywhere else.
+      head={(
+        <div className="flex items-center gap-3.5">
+          <CategoryIcon category={look} size={52} />
           <div className="min-w-0">
-            <p className="text-sm text-white truncate">{name || t('mfc.name')}</p>
-            <p className="text-[11px] text-[#8A8A8A] truncate">
-              {limitNum > 0 ? formatMoney(limitNum, baseCurrency, { locale }) : t('mfc.noBudgets')}
+            <p className="text-[13px] font-medium text-mfc-dim">{editing ? t('mfc.editCategory') : t('mfc.newCategory')}</p>
+            <p className="mt-0.5 truncate text-[18px] font-semibold leading-tight text-mfc-ink">
+              {(lang === 'ru' ? f.nameRu || f.name : f.name || f.nameRu) || t('mfc.name')}
+            </p>
+            <p className="mt-0.5 truncate text-[12px] tabular-nums text-mfc-dim">
+              {limit > 0 ? t('mfc.perMonth', { amount: formatMoney(limit, baseCurrency, { locale }) }) : t('mfc.noLimit')}
             </p>
           </div>
         </div>
+      )}
+      foot={(
+        <div className="flex items-center gap-2">
+          {editing && (
+            <Button look="danger" onClick={remove} disabled={busy} className="px-3"><Icon name="trash" />{t('common.delete')}</Button>
+          )}
+          <Button look="quiet" onClick={onClose} disabled={busy} className="ml-auto max-sm:hidden">{t('common.cancel')}</Button>
+          <Button type="submit" form="mfc-category" disabled={busy || !f.name.trim()} className="max-sm:flex-1 sm:min-w-[140px]">
+            {busy ? t('common.saving') : t('common.save')}
+          </Button>
+        </div>
+      )}
+    >
+      <form id="mfc-category" onSubmit={submit} className="grid grid-cols-1 gap-x-8 gap-y-5 p-5 pb-8 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
+        <div className="space-y-5">
+          <Labelled label={t('mfc.name')}>
+            <input value={f.name} onChange={(e) => set({ name: e.target.value })} required maxLength={60} className={FIELD} />
+          </Labelled>
+          <Labelled label={t('mfc.nameRu')} hint={t('mfc.nameRuHint')}>
+            <input value={f.nameRu} onChange={(e) => set({ nameRu: e.target.value })} maxLength={60} className={FIELD} />
+          </Labelled>
+        </div>
 
-        <Field label={t('mfc.name')}>
-          <Text value={name} onChange={setName} required maxLength={60} />
-        </Field>
+        <div className="min-w-0 space-y-5 sm:col-start-2 sm:row-span-2 sm:row-start-1">
+          <Labelled group label={t('mfc.icon')}>
+            <IconPicker
+              icon={icon}
+              suited={suited}
+              taken={categories.filter((c) => c.id !== editing?.id && !c.archived).map((c) => c.icon)}
+              look={look}
+              onPick={(emoji) => set({ icon: emoji })}
+            />
+          </Labelled>
 
-        <Field label={t('mfc.nameRu')} hint={t('mfc.nameRuHint')}>
-          <Text value={nameRu} onChange={setNameRu} maxLength={60} />
-        </Field>
-
-        <Field label={t('mfc.icon')}>
-          <div className="grid grid-cols-8 sm:grid-cols-11 gap-1 max-h-36 overflow-y-auto p-1 rounded-lg bg-[#111] border border-[#252525]">
-            {ICON_CHOICES.map((e) => (
-              <button
-                key={e}
-                type="button"
-                onClick={() => setIcon(e)}
-                aria-pressed={icon === e}
-                aria-label={e}
-                className={`aspect-square rounded-md text-[16px] leading-none flex items-center justify-center transition-colors duration-100 active:scale-[0.94] ${
-                  icon === e ? 'bg-[#C8FF47]/15 ring-1 ring-[#C8FF47]/50' : 'hover:bg-[#1B1B1B]'
-                }`}
-              >
-                {e}
-              </button>
-            ))}
-          </div>
-        </Field>
-
-        <Field label={t('mfc.color')}>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {MFC_CHIP_SLOTS.map((hex, i) => (
-              <button
-                key={hex}
-                type="button"
-                // Picking a preset drops the custom colour: two selections
-                // showing at once would leave which one wins to guesswork.
-                onClick={() => { setColorSlot(i); setColor('') }}
-                aria-pressed={!custom && colorSlot === i}
-                aria-label={`${t('mfc.color')} ${i + 1}`}
-                className={`w-8 h-8 rounded-full transition-transform duration-100 active:scale-[0.92] ${
-                  !custom && colorSlot === i ? 'ring-2 ring-offset-2 ring-offset-[#0D0D0D] ring-white/70' : ''
-                }`}
-                style={{ background: hex }}
-              />
-            ))}
-
-            <span className="w-px h-6 bg-[#252525] mx-0.5" aria-hidden="true" />
-
-            {/* Any colour at all. The native input is the picker every OS
-                already has — no dependency, and it opens the eyedropper the
-                person's browser ships with. */}
-            <label
-              className={`relative w-8 h-8 rounded-full cursor-pointer transition-transform duration-100 active:scale-[0.92] ${
-                custom ? 'ring-2 ring-offset-2 ring-offset-[#0D0D0D] ring-white/70' : ''
-              }`}
-              style={{
-                background: custom
-                  ? swatch
-                  : 'conic-gradient(#e66767,#c98500,#8FC748,#199e70,#3987e5,#9085e9,#d55181,#e66767)',
-              }}
-              title={t('mfc.colorCustom')}
-            >
-              <input
-                type="color"
-                value={custom ? swatch : '#3987e5'}
-                onChange={(e) => setColor(e.target.value)}
-                aria-label={t('mfc.colorCustom')}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-            </label>
-
+          <Labelled group label={t('mfc.color')}>
+            <span className="grid grid-cols-9 gap-1">
+              {MFC_CHIP_SLOTS.map((hex, slot) => (
+                <Swatch
+                  key={hex}
+                  on={look.color === '' && f.colorSlot === slot}
+                  fill={hex}
+                  // Picking a preset drops the custom colour: two selections
+                  // showing at once would leave which one wins to guesswork.
+                  onClick={() => set({ colorSlot: slot, color: '' })}
+                  label={`${t('mfc.color')} ${slot + 1}`}
+                />
+              ))}
+              {/* Any colour at all. The native input is the picker every OS
+                  already has — no dependency, and it opens the eyedropper the
+                  person's browser ships with. */}
+              <label className="relative flex h-11 cursor-pointer items-center justify-center" title={t('mfc.colorCustom')}>
+                <Dot on={look.color !== ''} fill={look.color || 'conic-gradient(#e66767,#c98500,#8FC748,#199e70,#3987e5,#9085e9,#d55181,#e66767)'} />
+                <input
+                  type="color"
+                  value={expandHex(categoryColor(look))}
+                  onChange={(e) => set({ color: e.target.value })}
+                  aria-label={t('mfc.colorCustom')}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </label>
+            </span>
             {/* Typed, for a colour that comes from somewhere else — a brand
                 sheet, another app, a screenshot someone sampled. */}
-            <input
-              type="text"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              onBlur={() => setColor((v) => (HEX_RE.test(v.trim()) ? expandHex(v.trim()) : ''))}
-              placeholder="#RRGGBB"
-              maxLength={7}
-              spellCheck={false}
-              aria-label={t('mfc.colorCustom')}
-              className="w-[104px] bg-[#111] border border-[#252525] rounded-lg px-2.5 py-1.5 text-[12px] font-mono text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
-            />
-
-            {custom && (
-              <button
-                type="button"
-                onClick={() => setColor('')}
-                className="text-[12px] text-[#8A8A8A] hover:text-white px-1.5 py-1 rounded transition-colors active:scale-[0.97]"
-              >
-                {t('mfc.colorReset')}
-              </button>
+            {f.color !== '' && (
+              <span className="mt-2 flex items-center gap-2">
+                <input
+                  type="text"
+                  value={f.color}
+                  onChange={(e) => set({ color: e.target.value })}
+                  onBlur={() => set({ color: look.color && expandHex(look.color) })}
+                  placeholder="#RRGGBB"
+                  maxLength={7}
+                  spellCheck={false}
+                  aria-label={t('mfc.colorCustom')}
+                  className={`${FIELD} !h-10 !w-32 font-mono`}
+                />
+                <Button look="quiet" onClick={() => set({ color: '' })} className="!h-10 px-3 text-[13px]">{t('mfc.colorReset')}</Button>
+              </span>
             )}
-          </div>
-          {faint && (
-            <p className="text-[11px] text-[#FFD447] mt-2">{t('mfc.colorFaint')}</p>
-          )}
-        </Field>
+            {faint && (
+              <span className="mt-2 flex items-start gap-1.5 text-[12px] leading-snug text-mfc-warn">
+                <Icon name="warning" size={14} className="mt-px" />{t('mfc.colorFaint')}
+              </span>
+            )}
+          </Labelled>
+        </div>
 
-        <Field label={t('mfc.limit')} hint={t('mfc.limitHint', { currency: baseCurrency })}>
-          <NumberField value={limit} onChange={setLimit} placeholder="0" />
-        </Field>
-
-        <Field label={t('mfc.keywords')} hint={t('mfc.keywordsHint')}>
-          <Area value={keywords} onChange={setKeywords} rows={2} placeholder="такси, метро, автобус" />
-        </Field>
-
-        <FormActions busy={busy} onCancel={onClose} onDelete={editing ? remove : undefined} />
+        <div className="space-y-5">
+          <Labelled label={t('mfc.limit')} hint={t('mfc.limitHint')}>
+            <MoneyInput value={f.limit} onChange={(limit) => set({ limit })} unit={unitOf(baseCurrency, lang)} placeholder={t('mfc.noLimit')} />
+          </Labelled>
+          <Labelled label={t('mfc.keywords')} hint={t('mfc.keywordsHint')}>
+            <textarea
+              value={f.keywords}
+              onChange={(e) => set({ keywords: e.target.value })}
+              rows={2}
+              placeholder="такси, метро, автобус"
+              className={`${FIELD} !h-auto resize-y py-2.5`}
+            />
+          </Labelled>
+        </div>
       </form>
-    </Modal>
+    </Sheet>
+  )
+}
+
+function Dot({ on, fill }: { on: boolean; fill: string }) {
+  return <span className={`h-7 w-7 rounded-full ${on ? 'ring-2 ring-mfc-ink ring-offset-[3px] ring-offset-mfc-card' : ''}`} style={{ background: fill }} />
+}
+
+function Swatch({ on, fill, label, onClick }: { on: boolean; fill: string; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on} aria-label={label} className={`flex h-11 items-center justify-center ${PRESS}`}>
+      <Dot on={on} fill={fill} />
+    </button>
+  )
+}
+
+/**
+ * Icons by kind of spending, one kind at a time: a hundred of them in one box
+ * is a scroll nobody finishes. What suits the name is offered first, and a word
+ * finds the rest. A dot marks the ones other categories already have.
+ */
+function IconPicker({ icon, suited, taken, look, onPick }: {
+  icon: string
+  suited: IconChoice[]
+  taken: string[]
+  look: { colorSlot: number; color?: string }
+  onPick: (emoji: string) => void
+}) {
+  const { t, lang } = useFinanceLang()
+  const [query, setQuery] = useState('')
+  const chosen = iconFor(icon)
+  const [opened, setOpened] = useState<string | null>(null)
+  // Until one is opened by hand, the kind the icon itself is of.
+  const own = icon === DEFAULT_ICON ? undefined : ICON_GROUPS.find((g) => chosen && g.icons.includes(chosen))
+  const group = ICON_GROUPS.find((g) => g.key === opened) ?? own ?? ICON_GROUPS[0]
+
+  const label = (c: IconChoice) => (lang === 'ru' ? c.ru : c.en)
+  const busy = new Set(taken.map((emoji) => iconFor(emoji)))
+  const q = query.trim().toLowerCase()
+  const found = q
+    ? [...new Set([...iconsByText(q), ...ICON_CHOICES.filter((c) => `${c.ru} ${c.en}`.toLowerCase().includes(q))])]
+    : null
+
+  const cell = (c: IconChoice) => {
+    const on = c === chosen
+    return (
+      <button
+        key={c.glyph}
+        type="button"
+        onClick={() => onPick(c.emoji)}
+        aria-pressed={on}
+        aria-label={label(c)}
+        title={busy.has(c) ? `${label(c)} · ${t('mfc.iconTaken')}` : label(c)}
+        className={`relative flex h-12 items-center justify-center rounded-mfc-ctl ${PRESS} ${on ? '' : 'text-mfc-soft hover:bg-mfc-raised hover:text-mfc-ink'}`}
+      >
+        {on ? <CategoryIcon category={{ ...look, icon: c.emoji }} size={42} /> : <Glyph name={c.glyph} size={26} />}
+        {busy.has(c) && !on && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-mfc-dim" aria-hidden="true" />}
+      </button>
+    )
+  }
+  const grid = 'grid grid-cols-6 gap-1'
+
+  return (
+    <div className="rounded-[16px] border border-mfc-line bg-mfc-inset p-2">
+      <span className="relative block">
+        <Icon name="magnifying-glass" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mfc-dim" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }}
+          placeholder={t('mfc.iconSearch')}
+          aria-label={t('mfc.iconSearch')}
+          className={`${FIELD} !h-10 !border-transparent !bg-mfc-card !pl-9 focus:!border-mfc-lime [&::-webkit-search-cancel-button]:hidden`}
+        />
+      </span>
+
+      {found ? (
+        <div className={`${grid} mt-2 min-h-[148px] content-start`}>
+          {found.length > 0 ? found.map(cell) : <p className="col-span-6 py-6 text-center text-[13px] text-mfc-dim">{t('mfc.iconNone')}</p>}
+        </div>
+      ) : (
+        <>
+          {suited.length > 0 && (
+            <div className="mt-2 border-b border-mfc-line pb-2">
+              <p className="px-1.5 pb-1 text-[12px] text-mfc-dim">{t('mfc.iconSuits')}</p>
+              <div className={grid}>{suited.map(cell)}</div>
+            </div>
+          )}
+          <ScrollStrip current={group.key + lang} className="my-2 gap-1">
+            {ICON_GROUPS.map((g) => (
+              <Chip key={g.key} on={group === g} onClick={() => setOpened(g.key)} className="!h-9 px-3 text-[12px]">{t(`mfc.icons.${g.key}`)}</Chip>
+            ))}
+          </ScrollStrip>
+          {/* As tall as the fullest kind, so that the form does not jump. */}
+          <div className={`${grid} min-h-[148px] content-start`}>{group.icons.map(cell)}</div>
+        </>
+      )}
+    </div>
   )
 }

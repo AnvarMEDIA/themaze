@@ -2,18 +2,20 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import { useFinanceLang } from './lang'
 
 /**
- * The tabs of a section, the first of them being its front page. On a phone
- * they do not all fit: the strip scrolls, the open tab is always brought into
- * it, and an edge that hides more tabs fades out instead of cutting a word.
+ * A row that scrolls sideways when it does not fit. What is chosen in it is
+ * always brought into sight, and an edge that hides more fades out instead of
+ * cutting a word. `current` changes whenever the choice or the words do.
  */
-export function TabStrip({ tabs }: { tabs: { href: string; key: string }[] }) {
-  const pathname = usePathname()
-  const { t, lang } = useFinanceLang()
-  const strip = useRef<HTMLElement>(null)
+export function ScrollStrip({ as = 'div', current, className = '', children, ...rest }: HTMLAttributes<HTMLElement> & {
+  as?: 'div' | 'nav'
+  current: string
+}) {
+  const Tag = as as 'div'
+  const strip = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState({ left: false, right: false })
 
   const look = useCallback(() => {
@@ -26,22 +28,35 @@ export function TabStrip({ tabs }: { tabs: { href: string; key: string }[] }) {
 
   useEffect(() => {
     const el = strip.current
-    const tab = el?.querySelector<HTMLElement>('[aria-current]')
-    if (el && tab) el.scrollLeft = tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2
+    const on = el?.querySelector<HTMLElement>('[aria-current], [aria-pressed=true]')
+    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2
     look()
     window.addEventListener('resize', look)
     return () => window.removeEventListener('resize', look)
-  }, [pathname, lang, look])
+  }, [current, look])
 
   const fade = `linear-gradient(to right, ${more.left ? 'transparent' : '#000'}, #000 28px, #000 calc(100% - 28px), ${more.right ? 'transparent' : '#000'})`
 
   return (
-    <nav
+    <Tag
       ref={strip}
       onScroll={look}
       style={{ maskImage: fade, WebkitMaskImage: fade }}
-      className="relative flex items-center gap-0.5 overflow-x-auto scrollbar-none min-w-0 flex-1"
+      className={`relative flex items-center overflow-x-auto scrollbar-none min-w-0 ${className}`}
+      {...rest}
     >
+      {children}
+    </Tag>
+  )
+}
+
+/** The tabs of a section, the first of them being its front page. */
+export function TabStrip({ tabs }: { tabs: readonly { href: string; key: string }[] }) {
+  const pathname = usePathname()
+  const { t, lang } = useFinanceLang()
+
+  return (
+    <ScrollStrip as="nav" current={`${pathname} ${lang}`} className="gap-0.5 flex-1">
       {tabs.map((tab, i) => {
         const active = i === 0 ? pathname === tab.href : pathname.startsWith(tab.href)
         return (
@@ -57,6 +72,6 @@ export function TabStrip({ tabs }: { tabs: { href: string; key: string }[] }) {
           </Link>
         )
       })}
-    </nav>
+    </ScrollStrip>
   )
 }
