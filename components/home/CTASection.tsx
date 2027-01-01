@@ -24,22 +24,6 @@ export function CTASection({ email }: { email: string }) {
       ref={ref}
       className="px-6 md:px-10 py-28 md:py-44 border-t border-maze-border relative overflow-hidden"
     >
-      {/* ── Subtle lime radial glow background ───────────────────── */}
-      <m.div
-        className="absolute inset-0 pointer-events-none"
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : {}}
-        transition={{ duration: 1.5 }}
-        aria-hidden
-      >
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px]"
-          style={{
-            background: 'radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 65%)',
-          }}
-        />
-      </m.div>
-
       {/* ── Centered content ─────────────────────────────────────── */}
       <div className="max-w-[1440px] mx-auto text-center relative z-10">
 

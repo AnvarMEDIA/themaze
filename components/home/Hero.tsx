@@ -40,16 +40,6 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
         {/* Dot grid, masked radially to fade at the edges. It swells under
             the mouse and ripples on a click or a tap (HeroDots). */}
         <HeroDots />
-        {/* Lime ambient glow — top-right, very low opacity ~0.06 */}
-        <div
-          className="absolute -top-48 -right-48 w-[760px] h-[760px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 65%)' }}
-        />
-        {/* Lime ambient glow — bottom-left, very low opacity ~0.06 */}
-        <div
-          className="absolute -bottom-32 -left-32 w-[560px] h-[560px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 65%)' }}
-        />
       </div>
 
       {/* ── Main content ─────────────────────────────────────────── */}
