@@ -18,7 +18,12 @@ const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(BASE)
 test.skip(({ isMobile }) => isMobile, 'once is enough')
 // A phone in an app's web view, as an ad click arrives; the default
 // HeadlessChrome would rightly be dropped as a bot.
-test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A155F Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.0.0 Mobile Safari/537.36' })
+// And from an address of its own: the site counts 120 views a minute from one,
+// and the pages the other tests open meanwhile come from this machine's.
+test.use({
+  userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A155F Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.0.0 Mobile Safari/537.36',
+  extraHTTPHeaders: { 'x-forwarded-for': '192.0.2.28' },
+})
 
 function today(): Record<string, number> {
   const file = path.join(process.cwd(), 'data', 'stats-dev', `stats_d_${siteDay()}.json`)
