@@ -91,6 +91,9 @@ const AI: Array<[RegExp, string]> = [
   [/^alice\.yandex\.ru$/i, 'Алиса'],
 ]
 
+/** The names above, for picking the assistants out of a period's sources. */
+export const AI_SOURCES: readonly string[] = AI.map(([, name]) => name)
+
 /** Search engines, including Google's Android app (android-app://…googlequicksearchbox). */
 const SEARCH: Array<[RegExp, string]> = [
   [/(^|\.)google\.[a-z.]+$|googlequicksearchbox/i, 'Google'],

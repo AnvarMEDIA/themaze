@@ -1,6 +1,6 @@
 import { LEGAL_SLUGS } from './legal'
 import { SERVICE_SLUGS } from './services'
-import { VALID_CATEGORIES } from './utils'
+import { VALID_CATEGORIES, categoryLabel } from './utils'
 import type { Two } from './admin/lang'
 
 /**
@@ -9,7 +9,7 @@ import type { Two } from './admin/lang'
  * theirs are in their own forms.
  */
 export type PageGroup = 'main' | 'services' | 'categories' | 'legal'
-export interface SeoPage { path: string; group: PageGroup }
+export interface SeoPage { path: string; group: PageGroup; name: Two }
 
 export const PAGE_GROUPS: Record<PageGroup, Two> = {
   main: ['Main pages', 'Главные страницы'],
@@ -18,11 +18,29 @@ export const PAGE_GROUPS: Record<PageGroup, Two> = {
   legal: ['Legal', 'Юридические'],
 }
 
+const MAIN: Record<string, Two> = {
+  '': ['Homepage', 'Главная'],
+  about: ['About', 'О нас'],
+  services: ['All services', 'Все услуги'],
+  portfolio: ['Portfolio', 'Портфолио'],
+  insights: ['Articles', 'Статьи'],
+  contact: ['Contact', 'Контакты'],
+  brief: ['Brief', 'Бриф'],
+  internship: ['Internship', 'Стажировка'],
+}
+const LEGAL: Record<(typeof LEGAL_SLUGS)[number], Two> = {
+  privacy: ['Privacy policy', 'Конфиденциальность'],
+  terms: ['Terms of use', 'Условия'],
+  cookies: ['Cookies', 'Файлы cookie'],
+}
+const LOGO: Two = ['Logo design', 'Логотип']
+const label = (slug: string): Two => [categoryLabel(slug, 'en'), categoryLabel(slug, 'ru')]
+
 export const SEO_PAGES: readonly SeoPage[] = [
-  ...['', 'about', 'services', 'portfolio', 'insights', 'contact', 'brief', 'internship'].map((path) => ({ path, group: 'main' as const })),
-  ...SERVICE_SLUGS.map((s) => ({ path: `services/${s}`, group: 'services' as const })),
-  ...VALID_CATEGORIES.map((s) => ({ path: `portfolio/category/${s}`, group: 'categories' as const })),
-  ...LEGAL_SLUGS.map((s) => ({ path: `legal/${s}`, group: 'legal' as const })),
+  ...Object.entries(MAIN).map(([path, name]) => ({ path, name, group: 'main' as const })),
+  ...SERVICE_SLUGS.map((s) => ({ path: `services/${s}`, name: s === 'logo' ? LOGO : label(s), group: 'services' as const })),
+  ...VALID_CATEGORIES.map((s) => ({ path: `portfolio/category/${s}`, name: label(s), group: 'categories' as const })),
+  ...LEGAL_SLUGS.map((s) => ({ path: `legal/${s}`, name: LEGAL[s], group: 'legal' as const })),
 ]
 
 const PATHS: ReadonlySet<string> = new Set(SEO_PAGES.map((p) => p.path))

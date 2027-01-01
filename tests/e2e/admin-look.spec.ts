@@ -133,7 +133,7 @@ test.describe('the screens', () => {
   // Names, notes and examples are people's own words; the rest of a screen is the panel's.
   const own = 'h1, nav, th, main > div > div:first-child button'
   for (const [name, paths] of [
-    ['site', ['/login', '/login/projects', '/login/services', '/login/partners', '/login/map', '/login/numbers', '/login/team', '/login/testimonials', '/login/insights', '/login/inquiries', '/login/briefs', '/login/internship', '/login/settings']],
+    ['site', ['/login', '/login/projects', '/login/services', '/login/partners', '/login/map', '/login/numbers', '/login/team', '/login/testimonials', '/login/insights', '/login/inquiries', '/login/briefs', '/login/internship', '/login/seo', '/login/seo/pages', '/login/seo/answers', '/login/seo/ai', '/login/seo/code', '/login/settings']],
     ['money', ['/login/finance', '/login/finance/calendar', '/login/finance/transactions', '/login/finance/projects', '/login/finance/clients', '/login/finance/recurring', '/login/finance/reports', '/login/finance/settings', '/login/mfc', '/login/mfc/expenses', '/login/mfc/categories', '/login/mfc/telegram']],
   ] as const) {
     for (const lang of ['en', 'ru'] as const) {
@@ -143,7 +143,7 @@ test.describe('the screens', () => {
         for (const path of paths) {
           await page.goto(path, { waitUntil: 'domcontentloaded' })
           await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-          const words = (await page.locator(own).allInnerTexts()).join(' ').replace(/\b(EN|RU|UZ|MFC|MAZE|CSV|My Finance Control|USD|EUR|RUB)\b/g, '')
+          const words = (await page.locator(own).allInnerTexts()).join(' ').replace(/\b(EN|RU|UZ|MFC|MAZE|CSV|My Finance Control|USD|EUR|RUB|Head|Body|Motion|cookie)\b/g, '')
           if (lang === 'en') expect(words, path).not.toMatch(/[А-Яа-яЁё]/)
           else expect(words, path).not.toMatch(/[A-Za-z]{4,}/)
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} in ${lang}`).toBeLessThanOrEqual(0)

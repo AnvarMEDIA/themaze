@@ -34,6 +34,16 @@ export const SECTIONS: readonly SectionGroup[] = [
       { href: '/login/internship', label: ['Internship', 'Стажировка'], icon: 'student' },
     ],
   },
+  {
+    name: ['SEO', 'SEO'],
+    items: [
+      { href: '/login/seo', label: ['Site check', 'Проверка'], icon: 'list-magnifying-glass' },
+      { href: '/login/seo/pages', label: ['Titles', 'Заголовки'], icon: 'browsers' },
+      { href: '/login/seo/answers', label: ['Answers', 'Ответы'], icon: 'question' },
+      { href: '/login/seo/ai', label: ['Assistants', 'Нейросети'], icon: 'sparkle' },
+      { href: '/login/seo/code', label: ['Head & Body', 'Head и Body'], icon: 'code' },
+    ],
+  },
   // Personal spending (MFC) is not a tab of Finance: the studio's books and one
   // person's expenses are different subjects, and it is opened several times a day.
   { name: ['Finance', 'Финансы'], items: [{ href: '/login/finance', label: ['Finance', 'Финансы'], icon: 'vault' }], own: true },
@@ -41,6 +51,12 @@ export const SECTIONS: readonly SectionGroup[] = [
   { name: ['Settings', 'Настройки'], items: [{ href: '/login/settings', label: ['Settings', 'Настройки'], icon: 'gear-six' }] },
 ]
 
-/** `/login` is the front page of the panel, not the beginning of every address. */
+const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`)
+const HREFS = SECTIONS.flatMap((g) => g.items.map((s) => s.href))
+
+/**
+ * `/login` is the front page of the panel, not the beginning of every address;
+ * and /login/seo/pages is its own section, not a part of /login/seo.
+ */
 export const inSection = (pathname: string, href: string) =>
-  href === '/login' ? pathname === '/login' : pathname === href || pathname.startsWith(`${href}/`)
+  href === '/login' ? pathname === '/login' : under(pathname, href) && !HREFS.some((h) => h.length > href.length && under(pathname, h))

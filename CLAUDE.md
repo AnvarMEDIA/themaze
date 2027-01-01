@@ -19,6 +19,7 @@
 - `app/(public)/[locale]/` — public pages (en = no prefix, ru = /ru prefix)
 - `app/login/` — admin panel at `/login` (JWT-protected, no locale wrapping; `/admin` does not exist). Its own `<html>`: no tags, counters or custom code
 - `components/home/` — homepage sections
+- `lib/seoStore.ts`, `lib/seoSettings.ts` — titles, questions, crawlers and Head/Body code written in the panel (`/login/seo`). A public page takes its metadata through `pageMeta()` from `lib/pageMeta.ts`, so that what is written there wins
 - `components/layout/` — Navbar, Footer, CustomCursor, SmoothScroll
 - `i18n/` — routing.ts, request.ts, navigation.ts
 - `messages/` — en.json, ru.json
