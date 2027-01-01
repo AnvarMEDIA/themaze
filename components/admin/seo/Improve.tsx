@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import toast from 'react-hot-toast'
 import { useAdminLang } from '@/components/admin/lang'
-import { AREA, Bar, Button, FIELD, Icon, IconButton, IconTile, Panel, Tag, TILE, TILES, button, cx } from '@/components/admin/ui'
+import { AREA, Bar, Button, Icon, IconButton, IconTile, Panel, Tag, TILE, TILES, button, cx } from '@/components/admin/ui'
 import { AI_BOTS } from '@/lib/aiBots'
 import { word } from '@/lib/admin/lang'
 import { tone } from '@/lib/admin/theme'
@@ -209,7 +209,7 @@ function FaqRow({ p, name, edit, disabled }: { p: FaqProposal; name: string; edi
                 {list.map((x, i) => (
                   <li key={i}>
                     <div className="flex items-center gap-1">
-                      <input value={x.q} disabled={disabled} maxLength={QUESTION_MAX} lang={l} aria-label={say(`Question ${i + 1}`, `Вопрос ${i + 1}`)} onChange={(e) => put(l, list.map((y, n) => (n === i ? { ...y, q: e.target.value } : y)))} className={cx(FIELD, 'font-medium')} />
+                      <textarea value={x.q} disabled={disabled} maxLength={QUESTION_MAX} rows={2} lang={l} aria-label={say(`Question ${i + 1}`, `Вопрос ${i + 1}`)} onChange={(e) => put(l, list.map((y, n) => (n === i ? { ...y, q: e.target.value.replace(/\s*\n\s*/g, ' ') } : y)))} className={cx(AREA, GROWS, 'min-h-[44px] font-medium')} />
                       <IconButton icon="trash" label={say('Remove the question', 'Убрать вопрос')} disabled={disabled} onClick={() => put(l, list.filter((_, n) => n !== i))} />
                     </div>
                     <textarea value={x.a} disabled={disabled} maxLength={ANSWER_MAX} rows={4} lang={l} aria-label={say(`Answer ${i + 1}`, `Ответ ${i + 1}`)} onChange={(e) => put(l, list.map((y, n) => (n === i ? { ...y, a: e.target.value } : y)))} className={cx(AREA, GROWS, 'mt-1.5 min-h-[72px]')} />
