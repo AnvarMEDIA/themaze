@@ -122,44 +122,18 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
             {t('subtitle')}
           </p>
 
-          <div className="flex items-center gap-4 shrink-0">
-            {/* Ghost button */}
-            <MagneticButton>
-              <Link
-                href="/portfolio"
-                className="flex items-center gap-3 px-6 py-3.5 border border-maze-border rounded-full text-maze-cream label-sm active:scale-[0.97]"
-                style={{
-                  transition: 'color 200ms ease-out, border-color 200ms ease-out, transform 150ms ease-out',
-                }}
-                onMouseEnter={e => {
-                  const el = e.currentTarget
-                  el.style.color = 'rgb(var(--lime))'
-                  el.style.borderColor = 'rgb(var(--lime))'
-                }}
-                onMouseLeave={e => {
-                  const el = e.currentTarget
-                  el.style.color = ''
-                  el.style.borderColor = ''
-                }}
-              >
-                {t('viewWork')}
-                <span className="nudge-x inline-flex text-base">
-                  <Arrow direction="right" />
-                </span>
+          {/* Side by side, or one under the other where both don't fit. */}
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <MagneticButton className="grow sm:grow-0">
+              <Link href="/brief" className="btn btn-primary w-full">
+                {t('fillBrief')}
+                <Arrow direction="up-right" className="btn-arrow" />
               </Link>
             </MagneticButton>
-
-            {/* Lime CTA button */}
-            <MagneticButton>
-              <Link
-                href="/brief"
-                className="flex items-center gap-2 px-6 py-3.5 bg-maze-lime text-maze-ink rounded-full label-sm font-bold active:scale-[0.97]"
-                style={{ transition: 'background-color 200ms ease-out, transform 150ms ease-out' }}
-                onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgb(var(--accent-hover))' }}
-                onMouseLeave={e => { e.currentTarget.style.backgroundColor = '' }}
-              >
-                {t('fillBrief')}
-                <Arrow direction="up-right" className="text-sm" />
+            <MagneticButton className="grow sm:grow-0">
+              <Link href="/portfolio" className="btn btn-outline w-full">
+                {t('viewWork')}
+                <Arrow className="btn-arrow" />
               </Link>
             </MagneticButton>
           </div>
@@ -168,26 +142,6 @@ export function Hero({ stats }: { stats: LocalStat[] }) {
 
       {/* ── Stats strip — border-top, 4 stats in a row ───────────── */}
       <HeroStats stats={stats} />
-
-      {/* ── Scroll cue — vertical animated line, desktop only, right side ── */}
-      <m.div
-        className="absolute bottom-[calc(7rem+1px)] right-10 hidden lg:flex flex-col items-center gap-2"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.8, duration: 0.6 }}
-        aria-hidden
-      >
-        <m.div
-          className="w-px h-12 bg-maze-muted origin-top"
-          animate={shouldReduce ? {} : { scaleY: [0, 1, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          style={shouldReduce ? { opacity: 0.4 } : {}}
-        />
-        <span className="label-sm text-maze-muted [writing-mode:vertical-rl] tracking-widest">
-          {t('scroll')}
-        </span>
-      </m.div>
-
     </section>
   )
 }

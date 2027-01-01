@@ -18,9 +18,11 @@ function MarqueeRow({ items, reverse = false, speed = 30 }: MarqueeRowProps) {
         className={reverse ? 'marquee-track-reverse' : 'marquee-track'}
         style={{ animationDuration: `${speed}s` }}
       >
+        {/* The second half only closes the loop; it is not read out again. */}
         {doubled.map((item, i) => (
           <span
             key={i}
+            aria-hidden={i >= items.length || undefined}
             className="flex items-center gap-6 pr-6 whitespace-nowrap"
           >
             <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-maze-muted uppercase tracking-tight">
@@ -53,7 +55,7 @@ export function Marquee() {
       className="py-8 border-y border-maze-border space-y-4 overflow-hidden"
     >
       <MarqueeRow items={items} />
-      <MarqueeRow items={items} reverse speed={22} />
+      <div aria-hidden="true"><MarqueeRow items={items} reverse speed={22} /></div>
     </m.div>
   )
 }

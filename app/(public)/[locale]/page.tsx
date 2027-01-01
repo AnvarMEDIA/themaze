@@ -117,10 +117,9 @@ export default async function HomePage({ params: { locale } }: Props) {
         heading={tm('heading')}
       />
       {featuredProjects.length > 0 && <FeaturedWork projects={pickSix(featuredProjects)} />}
-      <AboutSection stats={stats} />
+      <AboutSection />
       <PartnersSection
         partners={partners}
-        label={tp('label')}
         heading={tp('heading')}
       />
       <TestimonialsSection

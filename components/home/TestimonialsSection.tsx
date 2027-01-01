@@ -4,7 +4,8 @@ import { useRef } from 'react'
 import { m, useInView } from 'framer-motion'
 import Image from 'next/image'
 import type { Testimonial } from '@/lib/testimonials'
-import { localized, pick } from '@/lib/locale'
+import { localized, pick, quoted } from '@/lib/locale'
+import { SectionHead } from '@/components/ui/SectionHead'
 
 interface Props {
   testimonials: Testimonial[]
@@ -25,27 +26,7 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
       className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border"
     >
       <div className="max-w-[1440px] mx-auto">
-        {/* Header */}
-        <div className="mb-12 max-w-2xl">
-          <m.p
-            initial={{ opacity: 0, y: 8 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            className="label-sm text-maze-muted mb-3"
-          >
-            {label}
-          </m.p>
-          <div className="reveal-mask">
-            <m.h2
-              initial={{ y: '135%' }}
-              animate={inView ? { y: '0%' } : {}}
-              transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1] }}
-              className="display-md text-maze-cream"
-            >
-              {heading}
-            </m.h2>
-          </div>
-        </div>
+        <SectionHead title={heading} label={label} />
 
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -79,8 +60,8 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
                     </span>
                   ))}
                 </div>
-                <blockquote className="body-lg text-maze-cream leading-relaxed flex-1 before:content-['\201C'] before:text-maze-lime before:mr-1 before:text-2xl after:content-['\201D'] after:text-maze-lime after:ml-1 after:text-2xl">
-                  {quote}
+                <blockquote className="body-lg text-maze-cream leading-relaxed flex-1">
+                  {quoted(locale, quote)}
                 </blockquote>
                 <figcaption className="flex items-center gap-3 pt-4 border-t border-maze-border">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden bg-maze-gray flex items-center justify-center shrink-0">
@@ -98,7 +79,7 @@ export function TestimonialsSection({ testimonials, locale, label, heading }: Pr
                   </div>
                   <div>
                     <p className="font-semibold text-maze-cream text-sm">{t.author}</p>
-                    {role && <p className="label-sm text-maze-muted mt-0.5">{role}</p>}
+                    {role && <p className="text-sm text-maze-muted mt-0.5">{role}</p>}
                   </div>
                 </figcaption>
               </m.figure>

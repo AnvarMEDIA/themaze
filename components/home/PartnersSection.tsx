@@ -1,85 +1,53 @@
-'use client'
-
-import { useRef } from 'react'
-import { m, useInView } from 'framer-motion'
 import Image from 'next/image'
+import { Reveal } from '@/components/ui/Reveal'
+import { SectionHead } from '@/components/ui/SectionHead'
 import type { Partner } from '@/lib/partners'
+import { cn } from '@/lib/utils'
 
-interface Props {
-  partners: Partner[]
-  label:    string
-  heading:  string
+/** One client: the logo, or the name until there is one. A link if they have a site. */
+function Tile({ partner }: { partner: Partner }) {
+  const box = 'group flex items-center justify-center bg-maze-black p-6 h-32'
+  const inside = partner.logo ? (
+    <span className="relative block h-11 w-[130px] grayscale opacity-70 transition-[opacity,filter] duration-200 group-hover:opacity-100 group-hover:grayscale-0">
+      <Image
+        src={partner.logo}
+        alt={partner.name}
+        fill
+        sizes="130px"
+        className="object-contain"
+        unoptimized={partner.logo.endsWith('.svg')}
+      />
+    </span>
+  ) : (
+    <span className="text-sm font-semibold leading-snug text-center text-maze-muted transition-colors duration-200 group-hover:text-maze-cream">
+      {partner.name}
+    </span>
+  )
+
+  return partner.url ? (
+    <a href={partner.url} target="_blank" rel="noopener noreferrer" aria-label={partner.name} className={cn(box, 'transition-colors duration-200 hover:bg-maze-dark')}>
+      {inside}
+    </a>
+  ) : <div className={box}>{inside}</div>
 }
 
-export function PartnersSection({ partners, label, heading }: Props) {
-  const ref    = useRef<HTMLElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-10% 0px' })
+/** The clients in a ruled grid: on the homepage and on the About page. */
+export function PartnerGrid({ partners }: { partners: Partner[] }) {
+  return (
+    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px border border-maze-border rounded-2xl overflow-hidden bg-maze-border">
+      {partners.map((partner) => <li key={partner.id}><Tile partner={partner} /></li>)}
+    </ul>
+  )
+}
 
+export function PartnersSection({ partners, heading }: { partners: Partner[]; heading: string }) {
   if (partners.length === 0) return null
 
   return (
-    <section
-      ref={ref}
-      className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border overflow-hidden"
-    >
+    <section className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border">
       <div className="max-w-[1440px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
-          <div>
-            <m.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5 }}
-              className="label-sm text-maze-muted mb-3"
-            >
-              {label}
-            </m.p>
-            <div className="reveal-mask">
-              <m.h2
-                initial={{ y: '135%' }}
-                animate={inView ? { y: '0%' } : {}}
-                transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1] }}
-                className="heading-xl text-maze-cream"
-              >
-                {heading}
-              </m.h2>
-            </div>
-          </div>
-        </div>
-
-        {/* Logo grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px border border-maze-border rounded-2xl overflow-hidden bg-maze-border">
-          {partners.map((partner, i) => (
-            <m.a
-              key={partner.id}
-              href={partner.url ?? '#'}
-              target={partner.url ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              initial={{ opacity: 0 }}
-              animate={inView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.1 + i * 0.06, duration: 0.5 }}
-              className="group relative flex items-center justify-center bg-maze-black p-8 h-28 hover:bg-maze-dark transition-colors duration-300"
-              aria-label={partner.name}
-            >
-              {partner.logo ? (
-                <div className="relative h-10 w-[120px] opacity-50 group-hover:opacity-100 transition-opacity duration-300 grayscale group-hover:grayscale-0">
-                  <Image
-                    src={partner.logo}
-                    alt={partner.name}
-                    fill
-                    sizes="120px"
-                    className="object-contain"
-                    unoptimized={partner.logo.endsWith('.svg')}
-                  />
-                </div>
-              ) : (
-                <span className="text-maze-muted group-hover:text-maze-cream font-bold text-sm tracking-wide transition-colors duration-300 text-center leading-tight">
-                  {partner.name}
-                </span>
-              )}
-            </m.a>
-          ))}
-        </div>
+        <SectionHead title={heading} />
+        <Reveal><PartnerGrid partners={partners} /></Reveal>
       </div>
     </section>
   )

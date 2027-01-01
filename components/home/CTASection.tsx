@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { m, useInView, useReducedMotion } from 'framer-motion'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { Arrow } from '@/components/ui/Arrow'
 
 // Strong ease-out curve (Emil Kowalski)
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
@@ -22,7 +23,7 @@ export function CTASection({ email }: { email: string }) {
   return (
     <section
       ref={ref}
-      className="px-6 md:px-10 py-28 md:py-44 border-t border-maze-border relative overflow-hidden"
+      className="px-6 md:px-10 py-24 md:py-36 border-t border-maze-border relative overflow-hidden"
     >
       {/* ── Centered content ─────────────────────────────────────── */}
       <div className="max-w-[1440px] mx-auto text-center relative z-10">
@@ -37,29 +38,30 @@ export function CTASection({ email }: { email: string }) {
           {t('label')}
         </m.p>
 
-        {/* Line 1 — cream display-lg */}
-        <div className="reveal-mask mb-2">
-          <m.h2
+        {/* One heading in two lines: two <h2> used to cut the sentence in half. */}
+        <h2 className="mb-8">
+        <span className="reveal-mask block mb-2">
+          <m.span
             initial={shouldReduce ? { opacity: 0 } : { y: '135%' }}
             animate={inView ? { opacity: 1, y: '0%' } : {}}
             transition={{ duration: 1, ease: EASE_EXPRESSIVE }}
-            className="display-lg text-maze-cream"
+            className="display-lg text-maze-cream block"
           >
             {t('line1')}
-          </m.h2>
-        </div>
-
-        {/* Line 2 — lime display-lg */}
-        <div className="reveal-mask mb-10">
-          <m.h2
+          </m.span>
+        </span>
+        {' '}
+        <span className="reveal-mask block">
+          <m.span
             initial={shouldReduce ? { opacity: 0 } : { y: '135%' }}
             animate={inView ? { opacity: 1, y: '0%' } : {}}
             transition={{ delay: 0.08, duration: 1, ease: EASE_EXPRESSIVE }}
-            className="display-lg text-maze-lime"
+            className="display-lg text-maze-lime block"
           >
             {t('line2')}
-          </m.h2>
-        </div>
+          </m.span>
+        </span>
+        </h2>
 
         {/* Short subtitle */}
         <m.p
@@ -76,40 +78,16 @@ export function CTASection({ email }: { email: string }) {
           initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.45, duration: 0.6, ease: EASE_OUT }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          className="flex flex-col sm:flex-row items-center justify-center gap-3"
         >
-          {/* Primary — lime background */}
           <MagneticButton>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-maze-lime text-maze-ink font-bold rounded-full label-sm active:scale-[0.97]"
-              style={{ transition: 'background-color 200ms ease-out, transform 150ms ease-out' }}
-              onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgb(var(--accent-hover))' }}
-              onMouseLeave={e => { e.currentTarget.style.backgroundColor = '' }}
-            >
-              {t('button')} ↗
+            <Link href="/contact" className="btn btn-primary">
+              {t('button')}
+              <Arrow direction="up-right" className="btn-arrow" />
             </Link>
           </MagneticButton>
-
-          {/* Secondary — border, shows email address */}
           <MagneticButton>
-            <a
-              href={`mailto:${email}`}
-              className="inline-flex items-center gap-3 px-8 py-4 border border-maze-border text-maze-cream rounded-full label-sm active:scale-[0.97]"
-              style={{ transition: 'border-color 200ms ease-out, color 200ms ease-out, transform 150ms ease-out' }}
-              onMouseEnter={e => {
-                const el = e.currentTarget
-                el.style.borderColor = 'rgb(var(--lime))'
-                el.style.color = 'rgb(var(--lime))'
-              }}
-              onMouseLeave={e => {
-                const el = e.currentTarget
-                el.style.borderColor = ''
-                el.style.color = ''
-              }}
-            >
-              {email}
-            </a>
+            <a href={`mailto:${email}`} className="btn btn-outline">{email}</a>
           </MagneticButton>
         </m.div>
       </div>

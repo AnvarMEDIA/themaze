@@ -2,6 +2,7 @@ import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import { Reveal } from '@/components/ui/Reveal'
 import { Arrow } from '@/components/ui/Arrow'
+import { SectionHead } from '@/components/ui/SectionHead'
 import { estimateReadTime, type Post } from '@/lib/posts'
 import { postText } from '@/lib/postText'
 import { formatSiteTime } from '@/lib/siteTime'
@@ -24,23 +25,14 @@ export function InsightsSection({ posts, locale }: { posts: Post[]; locale: stri
   if (!posts.length) return null
 
   return (
-    <section className="px-6 md:px-10 py-24 md:py-36 border-t border-maze-border">
+    <section className="px-6 md:px-10 py-20 md:py-28 border-t border-maze-border">
       <div className="max-w-[1440px] mx-auto">
-        <Reveal>
-          <div className="flex items-end justify-between gap-6 mb-14 border-b border-maze-border pb-6">
-            <div>
-              <p className="label-sm text-maze-lime mb-3">{pick(locale, { en: 'Insights', ru: 'Статьи', uz: 'Maqolalar' })}</p>
-              <h2 className="display-md text-maze-cream">{pick(locale, { en: 'Branding, explained', ru: 'Просто о брендинге', uz: 'Brending haqida sodda' })}</h2>
-            </div>
-            <Link
-              href="/insights"
-              className="group hidden sm:inline-flex items-center gap-2 label-sm text-maze-muted hover:text-maze-lime transition-colors whitespace-nowrap"
-            >
-              {pick(locale, { en: 'All articles', ru: 'Все статьи', uz: 'Barcha maqolalar' })}
-              <Arrow direction="right" className="text-base transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </Reveal>
+        <SectionHead title={pick(locale, { en: 'Branding, explained', ru: 'Просто о брендинге', uz: 'Brending haqida sodda' })}>
+          <Link href="/insights" className="link-quiet">
+            {pick(locale, { en: 'All articles', ru: 'Все статьи', uz: 'Barcha maqolalar' })}
+            <Arrow className="btn-arrow" />
+          </Link>
+        </SectionHead>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {posts.map((p, i) => {
