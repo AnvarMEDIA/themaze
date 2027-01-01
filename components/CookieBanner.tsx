@@ -38,37 +38,24 @@ export function CookieBanner() {
     <AnimatePresence>
       {open && (
         <m.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.35, ease: EASE_OUT }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT } }}
+          exit={{ opacity: 0, y: 8, transition: { duration: 0.15, ease: EASE_OUT } }}
           role="region"
-          aria-label="Cookie consent"
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-[60] bg-maze-dark/95 backdrop-blur-md border border-maze-border rounded-2xl p-5 shadow-2xl"
+          aria-label={t('title')}
+          className="fixed bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-md z-[60] bg-maze-black border border-maze-border rounded-2xl p-4 sm:p-5 shadow-[0_12px_40px_rgb(0_0_0/0.18)]"
         >
-          <p className="label-sm text-maze-lime mb-2">{t('label')}</p>
-          <h2 className="text-base font-semibold text-maze-cream mb-2">{t('title')}</h2>
+          <h2 className="text-base font-semibold text-maze-cream mb-1">{t('title')}</h2>
           <p className="text-sm text-maze-muted leading-relaxed mb-4">
             {t('body')}{' '}
-            <Link href="/legal/cookies" className="text-maze-cream underline hover:text-maze-lime transition-colors">
+            <Link href="/legal/cookies" className="text-maze-cream underline underline-offset-4 decoration-maze-border hover:decoration-maze-cream transition-[text-decoration-color]">
               {t('learnMore')}
             </Link>
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => choose('accepted')}
-              className="px-5 py-2.5 bg-maze-lime text-maze-ink font-bold rounded-full label-sm hover:bg-maze-paper transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-cream"
-            >
-              {t('accept')}
-            </button>
-            <button
-              type="button"
-              onClick={() => choose('rejected')}
-              className="px-5 py-2.5 border border-maze-border text-maze-muted rounded-full label-sm hover:border-maze-cream hover:text-maze-cream transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
-            >
-              {t('reject')}
-            </button>
+          {/* Side by side and the same size: saying no is as easy as saying yes. */}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => choose('accepted')} className="btn btn-primary min-h-[44px] px-4">{t('accept')}</button>
+            <button type="button" onClick={() => choose('rejected')} className="btn btn-outline min-h-[44px] px-4">{t('reject')}</button>
           </div>
         </m.div>
       )}

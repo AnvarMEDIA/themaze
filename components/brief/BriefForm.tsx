@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
+import { cn } from '@/lib/utils'
+import { Arrow } from '@/components/ui/Arrow'
 import toast from 'react-hot-toast'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
@@ -27,16 +29,15 @@ interface ServiceItem { id: string; label: string }
 
 /* ── Shared class strings ─────────────────────────────────────────────── */
 
-const INPUT_CLASS =
-  'w-full bg-transparent border border-maze-border rounded-lg px-4 py-3.5 body-lg ' +
-  'text-maze-cream placeholder:text-maze-muted focus:outline-none focus:border-maze-lime transition-colors duration-200'
+type FieldKey = 'name' | 'phone' | 'email' | 'description'
 
-const chipClass = (active: boolean) =>
-  `label-sm px-4 py-2 border rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime cursor-pointer ${
-    active
-      ? 'border-maze-lime text-maze-ink bg-maze-lime'
-      : 'border-maze-border text-maze-muted hover:border-maze-cream hover:text-maze-cream'
-  }`
+/** A style or a palette to pick: the picked one is drawn round twice as thick, and ticked. */
+const cardClass = (active: boolean) => cn(
+  'group relative flex flex-col rounded-xl border p-3.5 sm:p-4 text-left',
+  'transition-[transform,border-color,box-shadow] duration-150 ease-out active:scale-[0.98]',
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime focus-visible:ring-offset-2 focus-visible:ring-offset-maze-black',
+  active ? 'border-maze-lime shadow-[inset_0_0_0_1px_rgb(var(--lime))]' : 'border-maze-border hover:border-maze-cream/50',
+)
 
 // On a wide screen the form has the brief sheet beside it; the column for
 // the sheet is narrow enough to leave the form its usual measure.
@@ -44,8 +45,8 @@ const COLUMNS =
   'lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-16'
 
 const Check = () => (
-  <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-maze-lime text-maze-ink flex items-center justify-center">
-    <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
+  <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-maze-lime text-maze-ink flex items-center justify-center">
+    <svg width="10" height="8" viewBox="0 0 8 6" fill="none">
       <path d="M1 3L3 5L7 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   </span>
@@ -84,54 +85,51 @@ export function BriefForm() {
       return { ...p, [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value] }
     })
 
-  // Sent: back to the top, where the thank-you and the stamped sheet are,
-  // as the steps do on Next and Back.
+  // A new step, and the thank-you, start at the form's own top. It used to be
+  // the page's: on a phone that was the page heading again, every step.
+  const top = useRef<HTMLDivElement>(null)
+  const arrived = useRef(false)
   useEffect(() => {
-    if (submitted) window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [submitted])
+    if (!arrived.current) { arrived.current = true; return }
+    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [step, submitted])
 
   // The brief as a document (BriefSheet): beside the form on a wide screen,
   // in the last step on a narrow one, and stamped once it is sent.
   const sheetProps = { data: form, services: serviceItems, styles: styleCards, palettes: colorCards }
 
-  const phoneInvalid = form.phone.length > 0 && !isValidPhoneNumber(form.phone)
-  const emailInvalid = form.email.length > 0 && !/\S+@\S+\.\S+/.test(form.email)
+  // What is missing is said under the field it is missing from, after the
+  // first try to go on; a mistyped number or address, once it is left.
+  const errors: Partial<Record<FieldKey, string>> = {}
+  if (!form.name.trim()) errors.name = t('validation.nameRequired')
+  if (!form.phone) errors.phone = t('validation.phoneRequired')
+  else if (!isValidPhoneNumber(form.phone)) errors.phone = t('validation.phoneInvalid')
+  if (form.email.trim() && !/\S+@\S+\.\S+/.test(form.email)) errors.email = t('validation.emailInvalid')
+  if (!form.description.trim()) errors.description = t('validation.descRequired')
 
-  const canAdvance = (s: number): boolean => {
-    if (s === 1) {
-      if (form.name.trim().length === 0)                                 return false
-      if (form.phone.length === 0 || !isValidPhoneNumber(form.phone))    return false
-      if (emailInvalid)                                                  return false
-      return true
-    }
-    if (s === 2) return form.description.trim().length > 0
-    return true
-  }
+  const [tried, setTried] = useState(false)
+  const [left, setLeft]   = useState<Partial<Record<FieldKey, boolean>>>({})
+  const shown = (key: FieldKey) => (tried || (left[key] && form[key]) ? errors[key] : undefined)
+  const leave = (key: FieldKey) => () => setLeft((p) => ({ ...p, [key]: true }))
+  const mark  = (key: FieldKey) => (shown(key) ? { 'aria-invalid': true, 'aria-describedby': `bf-${key}-error` } as const : {})
+  const error = (key: FieldKey) => shown(key) && <p id={`bf-${key}-error`} className="field-error">{shown(key)}</p>
 
   const handleNext = () => {
-    if (!canAdvance(step)) {
-      if (step === 1) {
-        if (!form.name.trim())                                       toast.error(t('validation.nameRequired'))
-        else if (!form.phone.trim())                                 toast.error(t('validation.phoneRequired'))
-        else if (!isValidPhoneNumber(form.phone))                    toast.error(t('validation.phoneInvalid'))
-        else if (emailInvalid)                                       toast.error(t('validation.emailInvalid'))
-      } else if (step === 2) {
-        toast.error(t('validation.descRequired'))
-      }
+    const first = (step === 1 ? ['name', 'phone', 'email'] as const : step === 2 ? ['description'] as const : []).find((key) => errors[key])
+    setTried(!!first)
+    if (first) {
+      const el = document.getElementById(`bf-${first}`)
+      el?.focus({ preventScroll: true })
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       return
     }
     setStep((s) => s + 1)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleBack = () => {
-    setStep((s) => s - 1)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const handleBack = () => setStep((s) => s - 1)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (phoneInvalid) { toast.error(t('validation.phoneInvalid')); return }
     setLoading(true)
     try {
       const elapsed = Date.now() - mountedAt.current
@@ -160,19 +158,14 @@ export function BriefForm() {
 
   if (submitted) {
     return (
-      <div className={COLUMNS}>
+      <div ref={top} className={cn(COLUMNS, 'scroll-mt-24')}>
         {/* Top-aligned beside the sheet on a wide screen: centred in a row
             as tall as the sheet, the thank-you would start below the fold. */}
         <div className="flex flex-col items-center justify-center py-16 text-center lg:items-start lg:justify-start lg:py-0 lg:pt-10 lg:text-left">
-          <p className="label-sm text-maze-lime mb-6">{t('success.label')}</p>
+          <p className="label-sm text-maze-muted mb-5">{t('success.label')}</p>
           <h2 className="heading-lg text-maze-cream mb-4">{t('success.heading')}</h2>
           <p className="body-lg text-maze-muted max-w-sm mb-10">{t('success.body')}</p>
-          <Link
-            href="/"
-            className="label-sm px-8 py-4 bg-maze-lime text-maze-ink font-bold rounded-full hover:bg-maze-paper transition-colors duration-200"
-          >
-            {t('success.cta')}
-          </Link>
+          <Link href="/" className="btn btn-primary">{t('success.cta')}</Link>
         </div>
         <div data-brief-sheet className="mx-auto w-full max-w-sm pb-8 lg:max-w-none lg:pb-0 lg:pt-8">
           <BriefSheet {...sheetProps} stamped />
@@ -189,68 +182,69 @@ export function BriefForm() {
   const navButtons = (isSubmit = false) => (
     <div className="flex gap-3 mt-10 pt-8 border-t border-maze-border">
       {step > 1 && (
-        <button
-          type="button"
-          onClick={handleBack}
-          className="label-sm px-6 py-3.5 border border-maze-border text-maze-muted rounded-full hover:border-maze-cream hover:text-maze-cream transition-colors duration-200"
-        >
-          ← {t('nav.back')}
+        <button type="button" onClick={handleBack} className="btn btn-outline min-h-[54px]">
+          <Arrow direction="left" className="btn-arrow" />
+          {t('nav.back')}
         </button>
       )}
       <button
         type={isSubmit ? 'submit' : 'button'}
         onClick={isSubmit ? undefined : handleNext}
         disabled={loading}
-        className="flex-1 py-4 bg-maze-lime text-maze-ink font-bold rounded-full hover:bg-maze-paper transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed label-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-cream"
+        className="btn btn-primary flex-1 min-h-[54px]"
       >
-        {isSubmit
-          ? (loading ? t('nav.submitting') : t('nav.submit'))
-          : t('nav.next')}
+        {isSubmit ? (loading ? t('nav.submitting') : t('nav.submit')) : t('nav.next')}
+        {!loading && <Arrow direction={isSubmit ? 'up-right' : 'right'} className="btn-arrow" />}
       </button>
     </div>
   )
 
   return (
-    <div className={COLUMNS}>
+    <div ref={top} className={cn(COLUMNS, 'scroll-mt-24')}>
       <div className="min-w-0">
         {/* The steps are a script's doing: without one, say so up front. */}
         <FormNeedsScript className="mb-10" />
 
-        {/* Progress */}
+        {/* Progress. On a phone there is no room for four names: the one the
+            visitor is on is written out under the line. */}
         <div className="mb-10">
-          <div className="flex items-center gap-0">
+          <ol className="flex items-center">
             {steps.map((label, i) => {
               const n       = i + 1
               const done    = n < step
               const current = n === step
               return (
-                <div key={n} className="flex items-center flex-1 last:flex-none">
-                  <div className="flex flex-col items-center gap-1.5">
-                    <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center label-sm transition-all duration-200 ${
-                        done    ? 'bg-maze-lime text-maze-ink'
-                        : current ? 'border-2 border-maze-lime text-maze-lime'
-                        : 'border border-maze-border text-maze-muted'
-                      }`}
+                <li key={n} aria-current={current ? 'step' : undefined} className="flex items-center flex-1 last:flex-none">
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className={cn(
+                        'w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold tabular-nums transition-[color,background-color,border-color] duration-200',
+                        done ? 'bg-maze-lime text-maze-ink' : current ? 'border-2 border-maze-lime text-maze-cream' : 'border border-maze-border text-maze-muted',
+                      )}
                     >
-                      {done ? '✓' : n}
-                    </div>
-                    <span className={`text-[10px] uppercase tracking-widest hidden sm:block ${current ? 'text-maze-cream' : 'text-maze-muted'}`}>
-                      {label}
+                      {done ? (
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="w-4 h-4">
+                          <path d="M3 8.5l3 3 7-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      ) : n}
                     </span>
-                  </div>
-                  {i < steps.length - 1 && (
-                    <div className={`h-px flex-1 mx-2 transition-colors duration-200 ${done ? 'bg-maze-lime' : 'bg-maze-border'}`} />
+                    <span className={cn('sr-only sm:not-sr-only text-sm', current ? 'font-semibold text-maze-cream' : 'text-maze-muted')}>{label}</span>
+                  </span>
+                  {n < steps.length && (
+                    <span aria-hidden="true" className={cn('h-px flex-1 mx-3 transition-colors duration-200', done ? 'bg-maze-lime' : 'bg-maze-border')} />
                   )}
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ol>
+          <p aria-hidden="true" className="sm:hidden mt-3 text-sm text-maze-muted">
+            {t('stepOf', { n: step, total: steps.length })} · <span className="font-semibold text-maze-cream">{steps[step - 1]}</span>
+          </p>
         </div>
 
         {/* Step heading */}
         <div className="mb-8">
-          <h2 className="heading-lg text-maze-cream mb-1">{headings[step - 1]}</h2>
+          <h2 className="heading-lg text-maze-cream mb-2">{headings[step - 1]}</h2>
           <p className="body-lg text-maze-muted">{subs[step - 1]}</p>
         </div>
 
@@ -259,62 +253,62 @@ export function BriefForm() {
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="bf-name" className="label-sm text-maze-muted block mb-2">{t('fields.name')} *</label>
+                <label htmlFor="bf-name" className="field-label">{t('fields.name')} *</label>
                 <input
                   id="bf-name" type="text" required autoComplete="name"
                   placeholder={t('fields.namePlaceholder')}
                   value={form.name} onChange={(e) => set('name', e.target.value)}
-                  className={INPUT_CLASS}
+                  className="field"
+                  {...mark('name')}
                 />
+                {error('name')}
               </div>
               <div>
-                <label htmlFor="bf-phone" className="label-sm text-maze-muted block mb-2">{t('fields.phone')} *</label>
+                <label htmlFor="bf-phone" className="field-label">{t('fields.phone')} *</label>
                 <PhoneInput
                   id="bf-phone" international defaultCountry="UZ" flags={flags}
                   value={form.phone} onChange={(v) => set('phone', v ?? '')}
                   placeholder="+998 90 123 45 67"
-                  className={`maze-phone ${phoneInvalid ? 'maze-phone--invalid' : ''}`}
+                  onBlur={leave('phone')}
+                  className={cn('maze-phone', shown('phone') && 'maze-phone--invalid')}
                   numberInputProps={{ autoComplete: 'tel', required: true }}
-                  aria-invalid={phoneInvalid || undefined}
+                  {...mark('phone')}
                 />
-                {phoneInvalid && (
-                  <p className="mt-1.5 text-xs text-red-400">{t('validation.phoneInvalid')}</p>
-                )}
+                {error('phone')}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="bf-email" className="label-sm text-maze-muted block mb-2">{t('fields.email')}</label>
+                <label htmlFor="bf-email" className="field-label">{t('fields.email')}</label>
                 <input
                   id="bf-email" type="email" autoComplete="email"
                   placeholder={t('fields.emailPlaceholder')}
                   value={form.email} onChange={(e) => set('email', e.target.value)}
-                  className={INPUT_CLASS}
-                  aria-invalid={emailInvalid || undefined}
+                  className="field"
+                  onBlur={leave('email')}
+                  {...mark('email')}
                 />
-                {emailInvalid && (
-                  <p className="mt-1.5 text-xs text-red-400">{t('validation.emailInvalid')}</p>
-                )}
+                {error('email')}
               </div>
               <div>
-                <label htmlFor="bf-company" className="label-sm text-maze-muted block mb-2">{t('fields.company')}</label>
+                <label htmlFor="bf-company" className="field-label">{t('fields.company')}</label>
                 <input
                   id="bf-company" type="text" autoComplete="organization"
                   placeholder={t('fields.companyPlaceholder')}
                   value={form.company} onChange={(e) => set('company', e.target.value)}
-                  className={INPUT_CLASS}
+                  className="field"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="bf-website" className="label-sm text-maze-muted block mb-2">{t('fields.website')}</label>
+              <label htmlFor="bf-website" className="field-label">{t('fields.website')}</label>
               <input
                 id="bf-website" type="url" autoComplete="url"
                 placeholder={t('fields.websitePlaceholder')}
                 value={form.website} onChange={(e) => set('website', e.target.value)}
-                className={INPUT_CLASS}
+                className="field"
               />
             </div>
 
@@ -326,15 +320,15 @@ export function BriefForm() {
         {step === 2 && (
           <div className="space-y-7">
             <div>
-              <p className="label-sm text-maze-muted mb-1">{t('fields.services')}</p>
-              <p className="text-xs text-maze-muted opacity-60 mb-3">{t('fields.servicesHint')}</p>
-              <div className="flex flex-wrap gap-2">
+              <p id="bf-services-label" className="field-label mb-1">{t('fields.services')}</p>
+              <p className="text-sm text-maze-muted mb-3">{t('fields.servicesHint')}</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="bf-services-label">
                 {serviceItems.map((s) => (
                   <button
                     key={s.id} type="button"
                     aria-pressed={form.services.includes(s.id)}
                     onClick={() => toggle('services', s.id)}
-                    className={chipClass(form.services.includes(s.id))}
+                    className="chip"
                   >
                     {s.label}
                   </button>
@@ -343,42 +337,44 @@ export function BriefForm() {
             </div>
 
             <div>
-              <label htmlFor="bf-description" className="label-sm text-maze-muted block mb-2">{t('fields.description')} *</label>
+              <label htmlFor="bf-description" className="field-label">{t('fields.description')} *</label>
               <textarea
                 id="bf-description" required rows={5}
                 placeholder={t('fields.descriptionPlaceholder')}
                 value={form.description} onChange={(e) => set('description', e.target.value)}
-                className={INPUT_CLASS + ' resize-none'}
+                className="field"
+                {...mark('description')}
               />
+              {error('description')}
             </div>
 
             <div>
-              <label htmlFor="bf-goals" className="label-sm text-maze-muted block mb-2">{t('fields.goals')}</label>
+              <label htmlFor="bf-goals" className="field-label">{t('fields.goals')}</label>
               <textarea
                 id="bf-goals" rows={3}
                 placeholder={t('fields.goalsPlaceholder')}
                 value={form.goals} onChange={(e) => set('goals', e.target.value)}
-                className={INPUT_CLASS + ' resize-none'}
+                className="field"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="bf-audience" className="label-sm text-maze-muted block mb-2">{t('fields.audience')}</label>
+                <label htmlFor="bf-audience" className="field-label">{t('fields.audience')}</label>
                 <textarea
                   id="bf-audience" rows={3}
                   placeholder={t('fields.audiencePlaceholder')}
                   value={form.audience} onChange={(e) => set('audience', e.target.value)}
-                  className={INPUT_CLASS + ' resize-none'}
+                  className="field"
                 />
               </div>
               <div>
-                <label htmlFor="bf-competitors" className="label-sm text-maze-muted block mb-2">{t('fields.competitors')}</label>
+                <label htmlFor="bf-competitors" className="field-label">{t('fields.competitors')}</label>
                 <textarea
                   id="bf-competitors" rows={3}
                   placeholder={t('fields.competitorsPlaceholder')}
                   value={form.competitors} onChange={(e) => set('competitors', e.target.value)}
-                  className={INPUT_CLASS + ' resize-none'}
+                  className="field"
                 />
               </div>
             </div>
@@ -391,9 +387,9 @@ export function BriefForm() {
         {step === 3 && (
           <div className="space-y-10">
             <div>
-              <p className="label-sm text-maze-muted mb-1">{t('fields.styles')}</p>
-              <p className="text-xs text-maze-muted opacity-60 mb-4">{t('fields.stylesHint')}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <p id="bf-styles-label" className="field-label mb-1">{t('fields.styles')}</p>
+              <p className="text-sm text-maze-muted mb-4">{t('fields.stylesHint')}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" role="group" aria-labelledby="bf-styles-label">
                 {styleCards.map((card) => {
                   const active = form.styles.includes(card.id)
                   return (
@@ -401,19 +397,15 @@ export function BriefForm() {
                       key={card.id} type="button"
                       aria-pressed={active}
                       onClick={() => toggle('styles', card.id)}
-                      className={`group relative rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime ${
-                        active
-                          ? 'border-maze-lime bg-maze-lime/5'
-                          : 'border-maze-border hover:border-maze-cream/50'
-                      }`}
+                      className={cardClass(active)}
                     >
                       <div className={`w-full aspect-square mb-3 transition-colors duration-150 ${active ? 'text-maze-lime' : 'text-maze-muted group-hover:text-maze-cream'}`}>
                         {STYLE_ART[card.id]}
                       </div>
-                      <p className={`label-sm mb-0.5 transition-colors duration-150 ${active ? 'text-maze-lime' : 'text-maze-cream'}`}>
+                      <p className="text-sm font-semibold leading-snug text-maze-cream mb-0.5 break-words hyphens-auto">
                         {card.label}
                       </p>
-                      <p className="text-[11px] text-maze-muted leading-tight">{card.desc}</p>
+                      <p className="text-xs text-maze-muted leading-snug">{card.desc}</p>
                       {active && <Check />}
                     </button>
                   )
@@ -422,9 +414,9 @@ export function BriefForm() {
             </div>
 
             <div>
-              <p className="label-sm text-maze-muted mb-1">{t('fields.colors')}</p>
-              <p className="text-xs text-maze-muted opacity-60 mb-4">{t('fields.colorsHint')}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <p id="bf-colors-label" className="field-label mb-1">{t('fields.colors')}</p>
+              <p className="text-sm text-maze-muted mb-4">{t('fields.colorsHint')}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" role="group" aria-labelledby="bf-colors-label">
                 {colorCards.map((card) => {
                   const active = form.colors.includes(card.id)
                   return (
@@ -432,25 +424,21 @@ export function BriefForm() {
                       key={card.id} type="button"
                       aria-pressed={active}
                       onClick={() => toggle('colors', card.id)}
-                      className={`group relative rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime ${
-                        active
-                          ? 'border-maze-lime bg-maze-lime/5'
-                          : 'border-maze-border hover:border-maze-cream/50'
-                      }`}
+                      className={cardClass(active)}
                     >
                       <div className="flex gap-1.5 mb-3">
                         {card.swatches.map((hex, i) => (
                           <div
                             key={i}
-                            className="h-7 flex-1 rounded-md border border-white/10"
+                            className="h-7 flex-1 rounded-md border border-maze-cream/15"
                             style={{ backgroundColor: hex }}
                           />
                         ))}
                       </div>
-                      <p className={`label-sm mb-0.5 transition-colors duration-150 ${active ? 'text-maze-lime' : 'text-maze-cream'}`}>
+                      <p className="text-sm font-semibold leading-snug text-maze-cream mb-0.5 break-words hyphens-auto">
                         {card.label}
                       </p>
-                      <p className="text-[11px] text-maze-muted">{card.desc}</p>
+                      <p className="text-xs text-maze-muted leading-snug">{card.desc}</p>
                       {active && <Check />}
                     </button>
                   )
@@ -459,12 +447,12 @@ export function BriefForm() {
             </div>
 
             <div>
-              <label htmlFor="bf-reflinks" className="label-sm text-maze-muted block mb-2">{t('fields.refLinks')}</label>
+              <label htmlFor="bf-reflinks" className="field-label">{t('fields.refLinks')}</label>
               <textarea
                 id="bf-reflinks" rows={3}
                 placeholder={t('fields.refLinksPlaceholder')}
                 value={form.refLinks} onChange={(e) => set('refLinks', e.target.value)}
-                className={INPUT_CLASS + ' resize-none'}
+                className="field"
               />
             </div>
 
@@ -491,13 +479,13 @@ export function BriefForm() {
 
             <div className="space-y-7">
               <div>
-                <p id="timeline-label" className="label-sm text-maze-muted block mb-3">{t('fields.timeline')}</p>
+                <p id="timeline-label" className="field-label mb-3">{t('fields.timeline')}</p>
                 <div className="flex flex-wrap gap-2" role="group" aria-labelledby="timeline-label">
                   {timelines.map((tl) => (
                     <button
                       key={tl} type="button" aria-pressed={form.timeline === tl}
                       onClick={() => set('timeline', tl)}
-                      className={chipClass(form.timeline === tl)}
+                      className="chip"
                     >
                       {tl}
                     </button>
@@ -506,13 +494,13 @@ export function BriefForm() {
               </div>
 
               <div>
-                <p id="budget-label" className="label-sm text-maze-muted block mb-3">{t('fields.budget')}</p>
+                <p id="budget-label" className="field-label mb-3">{t('fields.budget')}</p>
                 <div className="flex flex-wrap gap-2" role="group" aria-labelledby="budget-label">
                   {budgets.map((b) => (
                     <button
                       key={b} type="button" aria-pressed={form.budget === b}
                       onClick={() => set('budget', b)}
-                      className={chipClass(form.budget === b)}
+                      className="chip"
                     >
                       {b}
                     </button>
@@ -521,29 +509,29 @@ export function BriefForm() {
               </div>
 
               <div>
-                <label htmlFor="bf-source" className="label-sm text-maze-muted block mb-2">{t('fields.source')}</label>
+                <label htmlFor="bf-source" className="field-label">{t('fields.source')}</label>
                 <input
                   id="bf-source" type="text"
                   placeholder={t('fields.sourcePlaceholder')}
                   value={form.source} onChange={(e) => set('source', e.target.value)}
-                  className={INPUT_CLASS}
+                  className="field"
                 />
               </div>
 
               <div>
-                <label htmlFor="bf-notes" className="label-sm text-maze-muted block mb-2">{t('fields.notes')}</label>
+                <label htmlFor="bf-notes" className="field-label">{t('fields.notes')}</label>
                 <textarea
                   id="bf-notes" rows={4}
                   placeholder={t('fields.notesPlaceholder')}
                   value={form.notes} onChange={(e) => set('notes', e.target.value)}
-                  className={INPUT_CLASS + ' resize-none'}
+                  className="field"
                 />
               </div>
 
               {/* On a narrow screen the sheet is not beside the form. It is
                   here instead, to check before sending. */}
               <div data-brief-sheet className="lg:hidden">
-                <p className="label-sm text-maze-muted mb-5">{t('sheet.review')}</p>
+                <p className="field-label mb-4">{t('sheet.review')}</p>
                 <BriefSheet {...sheetProps} className="max-w-md" />
               </div>
 

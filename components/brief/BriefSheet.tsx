@@ -97,12 +97,12 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
       <span aria-hidden="true" className="brief-crop" />
 
       <article className="brief-sheet relative rounded-md border border-maze-border bg-white px-6 py-5 dark:bg-maze-dark xl:px-7">
-        <div className="flex items-baseline justify-between gap-4 text-[10px] uppercase tracking-[0.2em]">
+        <div className="flex items-baseline justify-between gap-4 text-xs uppercase tracking-[0.1em]">
           <span className="font-bold text-maze-cream">MAZE Studio</span>
           <span className="tabular-nums text-maze-muted">{longDate}</span>
         </div>
 
-        <h3 className="mt-6 text-[10px] uppercase tracking-[0.2em] text-maze-muted">{t('title')}</h3>
+        <h3 className="mt-6 text-xs uppercase tracking-[0.1em] text-maze-muted">{t('title')}</h3>
         {title ? (
           <m.div initial={fadeIn} animate={{ opacity: 1 }} transition={fade} className="mt-2">
             <p className="line-clamp-2 break-words text-xl font-bold leading-tight text-maze-cream">{title}</p>
@@ -162,7 +162,7 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
                     </m.li>
                   ))}
                 </ul>
-                <p aria-hidden="true" className="mt-2 text-[11px] leading-snug text-maze-muted">
+                <p aria-hidden="true" className="mt-2 text-xs leading-snug text-maze-muted">
                   {chosenStyles.map((s) => s.label).join(' · ')}
                 </p>
               </m.div>
@@ -188,7 +188,7 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
                     </m.li>
                   ))}
                 </ul>
-                <p aria-hidden="true" className="mt-2 text-[11px] leading-snug text-maze-muted">
+                <p aria-hidden="true" className="mt-2 text-xs leading-snug text-maze-muted">
                   {chosenPalettes.map((p) => p.label).join(' · ')}
                 </p>
               </m.div>
@@ -220,7 +220,7 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 
         <div className="flex items-center gap-5 border-t border-maze-border pt-4">
           <div className="min-w-0 flex-1">
-            <span className="block whitespace-nowrap text-[10px] uppercase tabular-nums tracking-[0.2em] text-maze-muted">
+            <span className="block whitespace-nowrap text-xs uppercase tabular-nums tracking-[0.1em] text-maze-muted">
               {t('filled', { done: filled, total: parts.length })}
             </span>
             <span aria-hidden="true" className="relative mt-2.5 block h-px overflow-hidden bg-maze-border">
@@ -236,7 +236,7 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
               and the mark goes under the ink. */}
           <div aria-hidden="true" className="relative h-[72px] w-[72px] shrink-0">
             <m.span
-              className="absolute inset-0 flex items-center justify-center rounded-full border border-dashed border-maze-border text-[10px] tracking-[0.15em] text-maze-muted"
+              className="absolute inset-0 flex items-center justify-center rounded-full border border-dashed border-maze-border text-xs tracking-[0.1em] text-maze-muted"
               animate={{ opacity: stamped && ready ? 0 : 1 }}
               transition={{ delay: stamped ? STAMP_DELAY + 0.1 : 0, duration: 0.12 }}
             >
@@ -254,7 +254,7 @@ export function BriefSheet({ data, services, styles, palettes, stamped = false, 
 function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
     <div className={cn('min-w-0 border-t border-maze-border pb-3.5 pt-3', wide && 'col-span-2')}>
-      <dt className="mb-2 text-[10px] uppercase tracking-[0.2em] text-maze-muted">{label}</dt>
+      <dt className="mb-2 text-xs uppercase tracking-[0.1em] text-maze-muted">{label}</dt>
       <dd className="text-[13px] leading-relaxed text-maze-cream">{children}</dd>
     </div>
   )

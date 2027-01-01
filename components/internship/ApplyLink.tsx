@@ -25,13 +25,10 @@ export function ApplyLink({ label }: { label: string }) {
     <a
       href="#apply"
       onClick={onClick}
-      className="group inline-flex items-center gap-3 px-8 py-4 bg-maze-lime text-maze-ink font-bold rounded-full transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-maze-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-cream focus-visible:ring-offset-2 focus-visible:ring-offset-maze-black"
+      className="btn btn-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-cream focus-visible:ring-offset-2 focus-visible:ring-offset-maze-black"
     >
       {label}
-      <Arrow
-        direction="down"
-        className="text-base transition-transform duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0.5"
-      />
+      <Arrow direction="down" className="btn-arrow" />
     </a>
   )
 }

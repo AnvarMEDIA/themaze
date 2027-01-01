@@ -7,6 +7,7 @@ import toast from 'react-hot-toast'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
 import { SERVICE_SLUGS, isServiceSlug, type ServiceSlug } from '@/lib/services'
+import { Arrow } from '@/components/ui/Arrow'
 import { FormNeedsScript } from '@/components/ui/FormNeedsScript'
 import { reportLead } from '@/lib/leadEvent'
 
@@ -24,6 +25,8 @@ function ServiceFromAddress({ onService }: { onService: (slug: ServiceSlug) => v
   }, [slug])
   return null
 }
+
+type FieldKey = 'name' | 'email' | 'phone' | 'message'
 
 /**
  * @param initialService      the service to arrive with, on that service's page
@@ -50,35 +53,40 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
   const set = (key: string, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }))
 
-  const phoneInvalid = form.phone.length > 0 && !isValidPhoneNumber(form.phone)
+  const clear = () => {
+    setForm({ name: '', email: '', phone: '', company: '', service: '', budget: '', message: '', website: '' })
+    setTried(false)
+    setLeft({})
+  }
 
   /**
-   * The form sets `noValidate` (the browser's default bubbles clash with the
-   * design), so the required-field feedback has to be done here. Without this
-   * an empty submit only produced a generic "something went wrong" toast from
-   * the server's 400, with no hint about which field was at fault.
-   * Returns true when the form is good to send.
+   * The form sets `noValidate` (the browser's own bubbles clash with the
+   * design), so what is missing is said here, under the field it is missing
+   * from. A required field complains after the first attempt to send; a
+   * mistyped address or number, once the visitor has left it.
    */
-  const validate = (): boolean => {
-    const focus = (id: string) => {
-      const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null
-      el?.focus()
-      el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    }
-    if (!form.name.trim())    { toast.error(t('nameRequired'));    focus('cf-name');    return false }
-    if (!form.email.trim())   { toast.error(t('emailRequired'));   focus('cf-email');   return false }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      toast.error(t('emailInvalid')); focus('cf-email'); return false
-    }
-    if (!form.message.trim()) { toast.error(t('messageRequired')); focus('cf-message'); return false }
-    return true
-  }
+  const errors: Partial<Record<FieldKey, string>> = {}
+  if (!form.name.trim()) errors.name = t('nameRequired')
+  if (!form.email.trim()) errors.email = t('emailRequired')
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = t('emailInvalid')
+  if (form.phone && !isValidPhoneNumber(form.phone)) errors.phone = t('phoneInvalid')
+  if (!form.message.trim()) errors.message = t('messageRequired')
+
+  const [tried, setTried] = useState(false)
+  const [left, setLeft]   = useState<Partial<Record<FieldKey, boolean>>>({})
+  const shown = (key: FieldKey) => (tried || (left[key] && form[key].trim()) ? errors[key] : undefined)
+  const leave = (key: FieldKey) => () => setLeft((prev) => ({ ...prev, [key]: true }))
+  const mark  = (key: FieldKey) => (shown(key) ? { 'aria-invalid': true, 'aria-describedby': `cf-${key}-error` } as const : {})
+  const error = (key: FieldKey) => shown(key) && <p id={`cf-${key}-error`} className="field-error">{shown(key)}</p>
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validate()) return
-    if (phoneInvalid) {
-      toast.error(t('phoneInvalid'))
+    setTried(true)
+    const first = (['name', 'email', 'phone', 'message'] as const).find((key) => errors[key])
+    if (first) {
+      const el = document.getElementById(`cf-${first}`)
+      el?.focus({ preventScroll: true })
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       return
     }
     setLoading(true)
@@ -88,7 +96,7 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
       const elapsed = Date.now() - mountedAt.current
       if (elapsed < 2000) {
         toast.success(t('success'), { duration: 5000 })
-        setForm({ name: '', email: '', phone: '', company: '', service: '', budget: '', message: '', website: '' })
+        clear()
         return
       }
 
@@ -106,17 +114,13 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
       // is a bot, and not a lead to report.
       if (!form.website.trim()) reportLead('contact')
       toast.success(t('success'), { duration: 5000 })
-      setForm({ name: '', email: '', phone: '', company: '', service: '', budget: '', message: '', website: '' })
+      clear()
     } catch {
       toast.error(t('error'))
     } finally {
       setLoading(false)
     }
   }
-
-  const inputClass =
-    'w-full bg-transparent border border-maze-border rounded-lg px-4 py-3.5 body-lg text-maze-cream placeholder:text-maze-muted focus:outline-none focus:border-maze-lime transition-colors duration-200'
-
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -147,7 +151,7 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="cf-name" className="label-sm text-maze-muted block mb-2">{t('name')} *</label>
+          <label htmlFor="cf-name" className="field-label">{t('name')} *</label>
           <input
             id="cf-name"
             type="text"
@@ -156,11 +160,13 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
             placeholder={t('namePlaceholder')}
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
-            className={inputClass}
+            className="field"
+            {...mark('name')}
           />
+          {error('name')}
         </div>
         <div>
-          <label htmlFor="cf-email" className="label-sm text-maze-muted block mb-2">{t('email')} *</label>
+          <label htmlFor="cf-email" className="field-label">{t('email')} *</label>
           <input
             id="cf-email"
             type="email"
@@ -169,14 +175,17 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
             placeholder={t('emailPlaceholder')}
             value={form.email}
             onChange={(e) => set('email', e.target.value)}
-            className={inputClass}
+            onBlur={leave('email')}
+            className="field"
+            {...mark('email')}
           />
+          {error('email')}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="cf-phone" className="label-sm text-maze-muted block mb-2">{t('phone')}</label>
+          <label htmlFor="cf-phone" className="field-label">{t('phone')}</label>
           <PhoneInput
             id="cf-phone"
             international
@@ -185,19 +194,15 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
             value={form.phone}
             onChange={(v) => set('phone', v ?? '')}
             placeholder={t('phonePlaceholder')}
-            className={`maze-phone ${phoneInvalid ? 'maze-phone--invalid' : ''}`}
+            onBlur={leave('phone')}
+            className={`maze-phone ${shown('phone') ? 'maze-phone--invalid' : ''}`}
             numberInputProps={{ autoComplete: 'tel' }}
-            aria-invalid={phoneInvalid || undefined}
-            aria-describedby={phoneInvalid ? 'cf-phone-error' : undefined}
+            {...mark('phone')}
           />
-          {phoneInvalid && (
-            <p id="cf-phone-error" className="mt-1.5 text-xs text-red-400">
-              {t('phoneInvalid')}
-            </p>
-          )}
+          {error('phone')}
         </div>
         <div>
-          <label htmlFor="cf-company" className="label-sm text-maze-muted block mb-2">{t('company')}</label>
+          <label htmlFor="cf-company" className="field-label">{t('company')}</label>
           <input
             id="cf-company"
             type="text"
@@ -205,53 +210,43 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
             placeholder={t('companyPlaceholder')}
             value={form.company}
             onChange={(e) => set('company', e.target.value)}
-            className={inputClass}
+            className="field"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="cf-service" className="label-sm text-maze-muted block mb-2">{t('service')} *</label>
-        <select
-          id="cf-service"
-          required
-          value={form.service}
-          onChange={(e) => set('service', e.target.value)}
-          className={inputClass + ' appearance-none bg-maze-dark'}
-        >
-          <option value="" disabled>{t('servicePlaceholder')}</option>
-          {serviceOptions.map((s) => (
-            <option key={s} value={s} className="bg-maze-dark">{s}</option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <span id="cf-budget-label" className="label-sm text-maze-muted block mb-3">{t('budget')}</span>
-        <div className="flex flex-wrap gap-2" role="group" aria-labelledby="cf-budget-label">
-          {budgets.map((b) => {
-            const active = form.budget === b
-            return (
-              <button
-                key={b}
-                type="button"
-                aria-pressed={active}
-                onClick={() => set('budget', b)}
-                className={`label-sm px-4 py-2 border rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime ${
-                  active
-                    ? 'border-maze-lime text-maze-ink bg-maze-lime'
-                    : 'border-maze-border text-maze-muted hover:border-maze-cream hover:text-maze-cream'
-                }`}
-              >
-                {b}
-              </button>
-            )
-          })}
+        <label htmlFor="cf-service" className="field-label">{t('service')}</label>
+        <div className="relative">
+          <select
+            id="cf-service"
+            value={form.service}
+            onChange={(e) => set('service', e.target.value)}
+            className="field pr-11"
+          >
+            <option value="">{t('servicePlaceholder')}</option>
+            {serviceOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-maze-cream">
+            <path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
       </div>
 
       <div>
-        <label htmlFor="cf-message" className="label-sm text-maze-muted block mb-2">{t('message')} *</label>
+        <span id="cf-budget-label" className="field-label">{t('budget')}</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-labelledby="cf-budget-label">
+          {budgets.map((b) => (
+            // A second tap takes the choice back: the budget is not a must.
+            <button key={b} type="button" aria-pressed={form.budget === b} onClick={() => set('budget', form.budget === b ? '' : b)} className="chip">
+              {b}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="cf-message" className="field-label">{t('message')} *</label>
         <textarea
           id="cf-message"
           required
@@ -259,16 +254,18 @@ export function ContactForm({ initialService, serviceFromAddress }: { initialSer
           placeholder={t('messagePlaceholder')}
           value={form.message}
           onChange={(e) => set('message', e.target.value)}
-          className={inputClass + ' resize-none'}
+          className="field"
+          {...mark('message')}
         />
+        {error('message')}
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-4 bg-maze-lime text-maze-ink font-bold rounded-full hover:bg-maze-paper transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed label-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-cream"
+        className="btn btn-primary w-full min-h-[54px]"
       >
-        {loading ? t('sending') : `${t('send')} ↗`}
+        {loading ? t('sending') : <>{t('send')}<Arrow direction="up-right" className="btn-arrow" /></>}
       </button>
     </form>
   )

@@ -77,14 +77,14 @@ export default async function InternshipPage({ params: { locale } }: Props) {
     : null
 
   return (
-    <div className="pt-28">
+    <div>
       <JsonLd data={crumbs} />
       {job && <JsonLd id="ld-job" data={job} />}
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="px-6 md:px-10 pt-12 md:pt-20 pb-16 md:pb-24 border-b border-maze-border">
+      <section className="px-6 md:px-10 pt-32 md:pt-40 pb-14 md:pb-20 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto">
-          <p className="label-sm text-maze-muted mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="label-sm text-maze-muted mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>{t('label')}</span>
             <span aria-hidden="true" className="w-6 h-px bg-maze-border" />
             <span className={open ? 'inline-flex items-center gap-2 text-maze-cream' : ''}>
@@ -96,10 +96,10 @@ export default async function InternshipPage({ params: { locale } }: Props) {
           <p className="body-lg text-maze-muted max-w-2xl mb-10">{t('sub')}</p>
           {open && <ApplyLink label={t('apply')} />}
 
-          <dl className="mt-16 md:mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+          <dl className="mt-14 md:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
             {facts.map((f, i) => (
               <Reveal key={f.label} delay={i * 0.06} y={14} className="border-t border-maze-border pt-5">
-                <dt className="label-sm text-maze-muted mb-3">{f.label}</dt>
+                <dt className="text-sm text-maze-muted mb-2">{f.label}</dt>
                 <dd className="text-xl md:text-2xl font-semibold leading-snug tracking-tight text-maze-cream">{f.value}</dd>
               </Reveal>
             ))}
@@ -108,7 +108,7 @@ export default async function InternshipPage({ params: { locale } }: Props) {
       </section>
 
       {/* ── What you'll do / who we look for ─────────────────────────────── */}
-      <section className="px-6 md:px-10 py-20 md:py-32 border-b border-maze-border">
+      <section className="px-6 md:px-10 py-20 md:py-28 border-b border-maze-border">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
           <div>
             <Reveal><h2 className="heading-lg text-maze-cream mb-10">{t('doHeading')}</h2></Reveal>
@@ -148,19 +148,19 @@ export default async function InternshipPage({ params: { locale } }: Props) {
       </section>
 
       {/* ── Selection ────────────────────────────────────────────────────── */}
-      <section className="px-6 md:px-10 py-20 md:py-32 border-b border-maze-border bg-maze-dark">
+      <section className="px-6 md:px-10 py-20 md:py-28 border-b border-maze-border bg-maze-dark">
         <div className="max-w-[1440px] mx-auto">
           <Reveal>
             <p className="label-sm text-maze-muted mb-4">{t('stepsLabel')}</p>
             <h2 className="heading-lg text-maze-cream mb-12 md:mb-16">{t('stepsHeading')}</h2>
           </Reveal>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0.5">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {steps.map((step, i) => (
               <Reveal
                 key={step.title} as="li" delay={i * 0.06} y={20}
-                className="bg-maze-gray p-8 flex flex-col"
+                className="bg-maze-black rounded-2xl p-6 md:p-8 flex flex-col"
               >
-                <span className="label-sm text-maze-lime mb-6 tabular-nums">0{i + 1}</span>
+                <span className="label-sm text-maze-muted mb-5 md:mb-10 tabular-nums">0{i + 1}</span>
                 <h3 className="heading-md text-maze-cream mb-3">{step.title}</h3>
                 <p className="body-lg text-maze-muted">{step.body}</p>
               </Reveal>
@@ -170,7 +170,7 @@ export default async function InternshipPage({ params: { locale } }: Props) {
       </section>
 
       {/* ── Apply ────────────────────────────────────────────────────────── */}
-      <section id="apply" className="scroll-mt-24 px-6 md:px-10 py-20 md:py-32">
+      <section id="apply" className="scroll-mt-24 px-6 md:px-10 py-20 md:py-28">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           {open ? (
             <>
@@ -193,10 +193,10 @@ export default async function InternshipPage({ params: { locale } }: Props) {
                 <p className="body-lg text-maze-muted max-w-xl mb-10">{t('closed.body')}</p>
                 <Link
                   href="/portfolio"
-                  className="group inline-flex items-center gap-3 px-8 py-4 bg-maze-lime text-maze-ink font-bold rounded-full transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-maze-paper"
+                  className="btn btn-primary"
                 >
                   {t('closed.cta')}
-                  <Arrow direction="up-right" className="text-base transition-transform duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5" />
+                  <Arrow direction="up-right" className="btn-arrow" />
                 </Link>
               </Reveal>
             </div>

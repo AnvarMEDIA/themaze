@@ -9,6 +9,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb } from '@/lib/jsonLd'
 import { SITE_URL } from '@/lib/seo'
 import { pageMeta } from '@/lib/pageMeta'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { pick, siteLocale } from '@/lib/locale'
 
 interface Props {
@@ -47,21 +48,11 @@ export default async function BriefPage({ params: { locale } }: Props) {
     <div className="min-h-screen">
       <JsonLd data={crumbs} />
 
-      {/* Hero header. On a wide screen the form has the brief sheet beside
-          it, so both blocks take the wider container and the heading keeps
-          to the form's column, aligned with it. */}
-      <section className="pt-28 pb-12 px-6 md:px-10 border-b border-maze-border">
-        <div className="max-w-3xl lg:max-w-6xl mx-auto">
-          <div className="max-w-3xl">
-            <p className="label-sm text-maze-lime mb-5">{brief.label}</p>
-            <h1 className="display-md text-maze-cream mb-4">{brief.heading}</h1>
-            {brief.sub && <p className="body-lg text-maze-muted max-w-lg">{brief.sub}</p>}
-          </div>
-        </div>
-      </section>
+      {/* Aligned with the form under it, which is narrower than the site. */}
+      <PageHeader label={brief.label} title={brief.heading} sub={brief.sub || undefined} className="max-w-3xl lg:max-w-6xl" />
 
       {/* Form */}
-      <section className="py-16 px-6 md:px-10">
+      <section className="py-12 md:py-16 px-6 md:px-10">
         <div className="max-w-3xl lg:max-w-6xl mx-auto">
           <BriefMessages brief={brief}>
             <BriefForm />
