@@ -1,20 +1,25 @@
 /**
- * MFC colour system — computed against the admin's own surface (#0D0D0D),
- * not chosen by eye.
+ * MFC colour system — computed against the section's own surface, not chosen
+ * by eye.
+ *
+ * MFC_THEME is the section itself: surfaces, lines and text. Tailwind reads it
+ * from here (tailwind.config.ts), so a screen says `bg-mfc-card`,
+ * `text-mfc-dim` and never a hex. Every text colour clears 4.5:1 on every
+ * surface it is used on.
  *
  * Two palettes doing two different jobs:
  *
  *  · MFC_CHIP_SLOTS is CATEGORICAL: a colour belongs to a category, the way a
- *    folder has one. It paints the disc behind the category's emoji, its bar
+ *    folder has one. It paints the category's icon tile, its bar
  *    in "where it goes", and its segment of the composition strip — the same
  *    hue in all three, so the eye can join them without being told.
  *
  *  · MFC_RAMP is a SEQUENTIAL ramp, for magnitude over time: the trend chart's
  *    columns. Validated as an ordinal ramp — monotone lightness, visible
- *    steps, the darkest still at 3.18:1 against the surface.
+ *    steps, the darkest still at 3.10:1 against the surface.
  *
  * What the categorical set is and is not good for, measured rather than
- * argued (dataviz validator, dark, surface #0D0D0D):
+ * argued (dataviz validator, dark, surface #101110):
  *
  *   adjacent pairs → all six checks PASS
  *   all pairs      → FAIL: #e66767 ↔ #d95926 at ΔE 7.1 for normal vision,
@@ -23,7 +28,7 @@
  * Any two of the eight can end up side by side once rows are ranked, so the
  * all-pairs number is the one that governs — and it says colour cannot be
  * asked to carry identity here. It isn't: every bar sits on its own row with
- * the category's emoji, name, amount, share and count beside it, and length
+ * the category's icon, name, amount, share and count beside it, and length
  * carries the magnitude. Colour is reinforcement. Two categories in a similar
  * red cost nothing, because nobody has to tell them apart by hue.
  *
@@ -35,10 +40,28 @@
  * and still works at twenty categories.
  */
 
+/** Surfaces from the back to the front, then text, then the accent and states. */
+export const MFC_THEME = {
+  page: '#080808',
+  card: '#101110',
+  inset: '#171816',
+  raised: '#20221F',
+  line: '#242622',
+  ink: '#F4F3EE',
+  soft: '#B6B9B0',
+  dim: '#92968D',
+  lime: '#C8FF47',
+  'lime-hi': '#DAFF85',
+  black: '#0A0A0A',
+  good: '#93D25A',
+  warn: '#FAB219',
+  bad: '#FF8A70',
+} as const
+
 /**
  * Lime → deep olive, 7 steps. Brand accent at the top end.
  * Verified with the dataviz validator:
- *   --ordinal --mode dark --surface #0D0D0D → all checks pass.
+ *   --ordinal --mode dark --surface #101110 → all checks pass.
  */
 export const MFC_RAMP = [
   '#C8FF47',
@@ -52,7 +75,7 @@ export const MFC_RAMP = [
 
 /**
  * Category colours. The reference categorical order, stepped for a dark
- * surface; verified on #0D0D0D (adjacent pairs: all six checks pass).
+ * surface; verified on #101110 (adjacent pairs: all six checks pass).
  *
  * A slot is stored on the category and never recomputed, so a colour follows
  * the entity rather than its rank — changing the period reorders the list
@@ -99,7 +122,7 @@ export function categoryColor(c: { colorSlot: number; color?: string }): string 
 }
 
 /** The surface every MFC colour is judged against. */
-export const MFC_SURFACE = '#0D0D0D'
+export const MFC_SURFACE = MFC_THEME.card
 
 /**
  * WCAG contrast of a colour against the panel's surface.
@@ -124,15 +147,15 @@ export function contrastOnSurface(hex: string, surface: string = MFC_SURFACE): n
 }
 
 /** Neutral track behind a bar or meter. */
-export const MFC_TRACK = '#1E1E1E'
+export const MFC_TRACK = MFC_THEME.line
 
 /**
  * Spending with no category yet, and the tail the composition strip folds
  * together. Grey on purpose — it is the absence of a category, not one more
- * of them — and light enough to read as a mark: 3.6:1 on the surface, 3.1:1
+ * of them — and light enough to read as a mark: 4.2:1 on the surface, 3.4:1
  * against the track it sits in.
  */
-export const MFC_UNSORTED = '#6A6A6A'
+export const MFC_UNSORTED = '#74786F'
 
 /**
  * Budget states. Status colours, reserved — never reused as series colours,
@@ -149,4 +172,23 @@ export function budgetTone(ratio: number): keyof typeof MFC_BUDGET {
   if (ratio >= 1) return 'over'
   if (ratio >= 0.8) return 'close'
   return 'under'
+}
+
+/** `part` of colour a in colour b, 0–1, in plain sRGB. */
+export function mix(a: string, b: string, part: number): string {
+  const ch = (h: string, n: number) => parseInt(expandHex(h).slice(n, n + 2), 16)
+  return `#${[1, 3, 5].map((n) => Math.round(ch(a, n) * part + ch(b, n) * (1 - part)).toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * The tile a category's icon sits on, and the ink of the icon: both from the
+ * one colour the category has. Ink is the colour taken towards white, so that
+ * a dark green or a hand-picked navy is still a picture and not a smudge.
+ */
+export function tileColors(color: string): { background: string; boxShadow: string; color: string } {
+  return {
+    background: `linear-gradient(160deg, ${mix(color, MFC_THEME.card, 0.36)}, ${mix(color, MFC_THEME.card, 0.17)})`,
+    boxShadow: `inset 0 0 0 1px ${color}40, inset 0 1px 0 #ffffff14`,
+    color: mix(color, '#ffffff', 0.6),
+  }
 }

@@ -10,14 +10,15 @@ const currencyEnum = z.enum([...CURRENCIES] as [Currency, ...Currency[]])
 const dateStr = z.string().refine(isCalendarDate, 'Use a real date, YYYY-MM-DD')
 
 /**
- * One emoji, not a sentence. Counted in code points, so a flag or a family
- * (which are several code units) still counts as one character — and a pasted
- * paragraph is rejected rather than blowing out the grid.
+ * One emoji, not a sentence: one character as a person counts them. A family is
+ * five code points and a flag is two, and both are one picture.
  */
+const letters = new Intl.Segmenter()
 const icon = z
   .string()
   .trim()
-  .refine((v) => v.length > 0 && [...v].length <= 4, 'Pick a single emoji')
+  .max(32)
+  .refine((v) => [...letters.segment(v)].length === 1, 'Pick a single emoji')
 
 const colorSlot = z
   .number()

@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import { MFC_THEME } from './lib/mfc/palette'
 
 const config: Config = {
   content: [
@@ -23,6 +24,12 @@ const config: Config = {
            white text instead of black-on-black. */
         'maze-ink':    'rgb(var(--on-accent) / <alpha-value>)',
         'maze-paper':  'rgb(var(--accent-hover) / <alpha-value>)',
+        /* The MFC section of the admin: bg-mfc-card, text-mfc-dim… */
+        mfc: MFC_THEME,
+      },
+      borderRadius: {
+        'mfc-card': '20px',
+        'mfc-ctl': '12px',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
