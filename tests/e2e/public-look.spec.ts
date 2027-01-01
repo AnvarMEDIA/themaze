@@ -140,6 +140,29 @@ test('a tap leaves no cursor on the screen of a phone', async ({ page, isMobile 
   expect(drawn).toBe(0)
 })
 
+test('the disc waits outside the window, and follows a mouse plugged in later', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the disc is for a mouse')
+  // A tablet that gets its mouse after the page has loaded.
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window)
+    const late = Object.assign(new EventTarget(), { matches: false, media: '(hover: hover) and (pointer: fine)' })
+    window.matchMedia = ((q: string) => (q === late.media ? late : real(q))) as typeof window.matchMedia
+    Object.assign(window, { plugIn: () => { late.matches = true; late.dispatchEvent(new Event('change')) } })
+  })
+  await page.goto('/ru')
+  await page.waitForLoadState('networkidle')
+  const dot = () => page.evaluate(() => { const r = document.querySelector('[data-custom-cursor]')!.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2].map(Math.round) })
+  await page.mouse.move(300, 300)
+  await page.waitForTimeout(300)
+  expect(Math.max(...(await dot()))).toBeLessThan(0)
+  await page.evaluate(() => (window as unknown as { plugIn: () => void }).plugIn())
+  await expect(async () => {
+    await page.mouse.move(400, 320)
+    await page.mouse.move(420, 340)
+    expect(await dot()).toEqual([420, 340])
+  }).toPass({ timeout: 5000 })
+})
+
 test('a form says what is missing beside the field, and takes one there', async ({ page }) => {
   let sent = 0
   await page.route(/\/api\/(inquiries|brief|internship)/, (r) => { sent++; return r.fulfill({ json: { ok: true } }) })

@@ -25,12 +25,25 @@ type Variant = 'default' | 'hover' | 'view' | 'light'
  *  and the disc used to appear under it and stay there. */
 const MOUSE = '(hover: hover) and (pointer: fine)'
 
+/** Where both wait until the mouse first moves: outside the window, not in its corner. */
+const AWAY = 'translate(-200px,-200px)'
+
 export function CustomCursor() {
   const dotRef   = useRef<HTMLDivElement>(null)
   const ringRef  = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const view     = pick(useLocale(), { en: 'View', ru: 'Смотреть', uz: 'Koʻrish' })
   const [variant, setVariant] = useState<Variant>('default')
+  const [mouse, setMouse] = useState(false)
+
+  // A mouse can be plugged into a tablet long after the page has loaded.
+  useEffect(() => {
+    const query = window.matchMedia(MOUSE)
+    const tell = () => setMouse(query.matches)
+    tell()
+    query.addEventListener('change', tell)
+    return () => query.removeEventListener('change', tell)
+  }, [])
 
   // Portfolio list (/portfolio) and any project page (/portfolio/<slug>).
   const useNativeCursor = pathname === '/portfolio' || pathname.startsWith('/portfolio/')
@@ -43,7 +56,7 @@ export function CustomCursor() {
 
   // ── Position tracking (RAF, no React) ──────────────────────────────────
   useEffect(() => {
-    if (!window.matchMedia(MOUSE).matches) return
+    if (!mouse) return
     let mx = -200, my = -200
     let dx = -200, dy = -200
     let rx = -200, ry = -200
@@ -71,11 +84,11 @@ export function CustomCursor() {
     window.addEventListener('mousemove', onMove, { passive: true })
     raf = requestAnimationFrame(loop)
     return () => { window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf) }
-  }, [])
+  }, [mouse])
 
   // ── Hover detection (event delegation) ─────────────────────────────────
   useEffect(() => {
-    if (!window.matchMedia(MOUSE).matches) return
+    if (!mouse) return
     const SELECTOR = 'a, button, [data-cursor]'
 
     const onOver = (e: MouseEvent) => {
@@ -96,7 +109,7 @@ export function CustomCursor() {
       document.removeEventListener('mouseover', onOver)
       document.removeEventListener('mouseout',  onOut)
     }
-  }, [])
+  }, [mouse])
 
   // ── Scale: use transform only — GPU-accelerated (Emil's rule) ──────────
   // Base dot size: 10px. Scale multipliers: default=1, hover/light=3.6, view=7.2
@@ -130,6 +143,7 @@ export function CustomCursor() {
         style={{
           width:           10,
           height:          10,
+          transform:       AWAY,
           // Resting and "View": the accent (white on dark, black on light).
           // Grown (hover, light): always white. Difference blending inverts
           // whatever is underneath on either theme, and black would blend
@@ -163,6 +177,7 @@ export function CustomCursor() {
         style={{
           width:   36,
           height:  36,
+          transform: AWAY,
           opacity: variant === 'default' ? 1 : 0,
           transition: 'opacity 160ms ease',
         }}
