@@ -64,7 +64,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               {t('skip')}
             </a>
             <CustomCursor />
-            <Navbar email={company.email} internship={internship.open} articles={sectionLocales(posts)} />
+            <Navbar company={company} internship={internship.open} articles={sectionLocales(posts)} />
             <main id="main-content">{children}</main>
             <Footer company={company} internship={internship.open} />
           </div>

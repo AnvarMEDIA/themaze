@@ -21,8 +21,8 @@ function IconInstagram() {
 
 function IconBehance() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M7.443 5.35c.639 0 1.23.05 1.77.198.541.148.984.395 1.328.742.344.348.574.793.689 1.34.116.546.141 1.19.067 1.885-.173 1.42-.73 2.44-1.674 3.006-.944.57-2.162.856-3.658.856H2V5.35h5.443zm-.35 5.907c.508 0 .943-.05 1.302-.148.36-.1.656-.257.89-.47.235-.214.4-.491.494-.834.093-.343.121-.756.084-1.23-.05-.44-.168-.81-.354-1.109-.187-.298-.444-.52-.77-.667-.328-.147-.72-.22-1.177-.22H4.8v4.678h2.293zm8.963-5.905h5.476v1.44h-5.476V5.352zm.54 8.948c-.235.44-.59.793-1.064 1.063-.474.27-1.064.404-1.77.404-.706 0-1.317-.14-1.836-.42-.52-.28-.94-.672-1.262-1.175-.32-.503-.543-1.082-.667-1.737-.124-.656-.17-1.352-.14-2.088.03-.706.13-1.373.3-2.002.17-.63.44-1.18.81-1.647.37-.468.836-.84 1.397-1.114.562-.274 1.226-.411 1.99-.411.764 0 1.427.148 1.99.444.562.297 1.02.7 1.372 1.21.353.51.591 1.094.716 1.75.124.656.148 1.353.07 2.09H14.8c-.03.78.124 1.387.46 1.82zm-1.97-4.79c-.323-.348-.82-.522-1.49-.522-.436 0-.8.074-1.09.222-.29.148-.52.336-.694.564-.172.228-.295.474-.367.74-.073.264-.112.522-.115.772h4.01c-.06-.748-.254-1.428-.254-1.776z"/>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M16.969 16.927a2.561 2.561 0 0 0 1.901.677 2.501 2.501 0 0 0 1.531-.475c.362-.235.636-.584.779-.99h2.585a5.091 5.091 0 0 1-1.9 2.896 5.292 5.292 0 0 1-3.091.88 5.839 5.839 0 0 1-2.284-.433 4.871 4.871 0 0 1-1.723-1.211 5.657 5.657 0 0 1-1.08-1.874 7.057 7.057 0 0 1-.383-2.393c-.005-.8.129-1.595.396-2.349a5.313 5.313 0 0 1 5.088-3.604 4.87 4.87 0 0 1 2.376.563c.661.362 1.231.87 1.668 1.485a6.2 6.2 0 0 1 .943 2.133c.194.821.263 1.666.205 2.508h-7.699c-.063.79.184 1.574.688 2.187ZM6.947 4.084a8.065 8.065 0 0 1 1.928.198 4.29 4.29 0 0 1 1.49.638c.418.303.748.711.958 1.182.241.579.357 1.203.341 1.83a3.506 3.506 0 0 1-.506 1.961 3.726 3.726 0 0 1-1.503 1.287 3.588 3.588 0 0 1 2.027 1.437c.464.747.697 1.615.67 2.494a4.593 4.593 0 0 1-.423 2.032 3.945 3.945 0 0 1-1.163 1.413 5.114 5.114 0 0 1-1.683.807 7.135 7.135 0 0 1-1.928.259H0V4.084h6.947Zm-.235 12.9c.308.004.616-.029.916-.099a2.18 2.18 0 0 0 .766-.332c.228-.158.411-.371.534-.619.142-.317.208-.663.191-1.009a2.08 2.08 0 0 0-.642-1.715 2.618 2.618 0 0 0-1.696-.505h-3.54v4.279h3.471Zm13.635-5.967a2.13 2.13 0 0 0-1.654-.619 2.336 2.336 0 0 0-1.163.259 2.474 2.474 0 0 0-.738.62 2.359 2.359 0 0 0-.396.792c-.074.239-.12.485-.137.734h4.769a3.239 3.239 0 0 0-.679-1.785l-.002-.001Zm-13.813-.648a2.254 2.254 0 0 0 1.423-.433c.399-.355.607-.88.56-1.413a1.916 1.916 0 0 0-.178-.891 1.298 1.298 0 0 0-.495-.533 1.851 1.851 0 0 0-.711-.274 3.966 3.966 0 0 0-.835-.073H3.241v3.631h3.293v-.014ZM21.62 5.122h-5.976v1.527h5.976V5.122Z"/>
     </svg>
   )
 }
@@ -33,6 +33,14 @@ function IconLinkedIn() {
       <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
       <rect x="2" y="9" width="4" height="12"/>
       <circle cx="4" cy="4" r="2"/>
+    </svg>
+  )
+}
+
+function IconPhone() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.06 6.06l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
     </svg>
   )
 }
@@ -65,6 +73,11 @@ function IconTwitterX() {
 const SOCIAL_ICON: Record<string, () => React.ReactNode> = {
   Instagram: IconInstagram, Behance: IconBehance, LinkedIn: IconLinkedIn, Telegram: IconTelegram, 'X (Twitter)': IconTwitterX,
 }
+
+// 44px a line under a finger, closer together under a mouse.
+const ROW = 'flex items-center gap-2.5 min-h-[44px] lg:min-h-[34px] text-sm leading-snug text-maze-muted hover:text-maze-cream transition-colors duration-200'
+
+const LEGAL = 'inline-flex items-center min-h-[44px] lg:min-h-[32px] text-left hover:text-maze-cream transition-colors duration-200'
 
 interface Props {
   company: Company
@@ -106,57 +119,40 @@ export function Footer({ company, internship = false }: Props) {
   return (
     <footer className="border-t border-maze-border bg-maze-black">
 
-      {/* ── CTA strip ──────────────────────────────────────────────────────────── */}
-      <div className="px-6 md:px-10 py-20 md:py-28 border-b border-maze-border">
-        <p className="label-sm text-maze-muted mb-6 tracking-widest uppercase">{t('readyLabel')}</p>
-
-        {/* Email — largest */}
-        <a
-          href={`mailto:${email}`}
-          className="group display-lg text-maze-cream hover:text-maze-lime transition-colors duration-300 inline-flex items-center gap-3"
-          data-cursor="hover"
-        >
-          {email}
-          <Arrow direction="up-right" className="w-[0.5em] h-[0.5em] transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-2" />
-        </a>
-
-        {/* Phone, Telegram, WhatsApp — large; three in a row wrap on a narrow tablet */}
-        <div className="mt-14 flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-x-10">
-          <a
-            href={phone.href}
-            className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-maze-lime flex-shrink-0">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.06 6.06l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
-            </svg>
-            {phone.text}
+      {/* ── Contacts ─────────────────────────────────────────────────────────────
+          Not one more "ready to start?": most pages end with that already. */}
+      <div className="px-6 md:px-10 py-12 md:py-16 border-b border-maze-border">
+        <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-x-12 gap-y-5">
+          <a href={`mailto:${email}`} className="group display-md text-maze-cream inline-flex items-center gap-3 min-h-[44px] self-start break-all">
+            {email}
+            <Arrow direction="up-right" className="btn-arrow text-[0.55em]" />
           </a>
-          <a
-            href={telegram.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
-          >
-            <span className="text-maze-lime flex-shrink-0"><IconTelegram /></span>
-            {telegram.text}
-          </a>
-          {/* The word, not a number: it is usually the phone's own, shown just before. */}
-          {whatsapp && (
-            <a
-              href={whatsapp.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-2xl md:text-3xl font-bold text-maze-muted hover:text-maze-lime transition-colors duration-200 inline-flex items-center gap-3"
-            >
-              <span className="text-maze-lime flex-shrink-0"><IconWhatsApp /></span>
-              WhatsApp
-            </a>
-          )}
+
+          <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-x-8">
+            {([
+              [phone.href, phone.text, <IconPhone key="i" />],
+              [telegram.href, telegram.text, <IconTelegram key="i" />],
+              // The word, not a number: it is usually the phone's own, shown just before.
+              ...(whatsapp ? [[whatsapp.href, 'WhatsApp', <IconWhatsApp key="i" />] as const] : []),
+            ] as const).map(([href, text, icon]) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="inline-flex items-center gap-3 min-h-[48px] text-lg md:text-xl font-semibold text-maze-cream underline decoration-transparent underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-maze-cream"
+                >
+                  {icon}
+                  {text}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       {/* ── Main links grid ─────────────────────────────────────────────────────── */}
-      <div className="px-6 md:px-10 pt-16 pb-12 grid grid-cols-2 lg:grid-cols-5 gap-x-10 gap-y-12">
+      <div className="px-6 md:px-10 pt-14 md:pt-16 pb-10">
+      <div className="max-w-[1440px] mx-auto grid grid-cols-2 lg:grid-cols-5 gap-x-6 md:gap-x-10 gap-y-10">
 
         {/* Logo + tagline — spans 2 cols on mobile */}
         <div className="col-span-2 lg:col-span-1">
@@ -189,11 +185,11 @@ export function Footer({ company, internship = false }: Props) {
           ['studio',   t('groups.Studio'), studioLinks],
         ] as const).map(([id, heading, links]) => (
           <nav key={id} aria-labelledby={`footer-${id}`}>
-            <p id={`footer-${id}`} className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase">{heading}</p>
-            <ul className="space-y-3">
+            <p id={`footer-${id}`} className="text-sm font-semibold text-maze-cream mb-2 lg:mb-3">{heading}</p>
+            <ul>
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="link-underline text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200">
+                  <Link href={link.href} className={ROW}>
                     {link.label}
                   </Link>
                 </li>
@@ -204,8 +200,8 @@ export function Footer({ company, internship = false }: Props) {
 
         {/* Social — with icons */}
         <div>
-          <p className="text-xs font-semibold text-maze-muted mb-5 tracking-widest uppercase">{t('groups.Social')}</p>
-          <ul className="space-y-3">
+          <p className="text-sm font-semibold text-maze-cream mb-2 lg:mb-3">{t('groups.Social')}</p>
+          <ul>
             {company.socials.map((link) => {
               const Icon = SOCIAL_ICON[link.label]
               return (
@@ -214,7 +210,7 @@ export function Footer({ company, internship = false }: Props) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 text-sm text-maze-muted hover:text-maze-cream transition-colors duration-200"
+                    className={ROW}
                   >
                     <span>{Icon && <Icon />}</span>
                     {link.label}
@@ -225,33 +221,20 @@ export function Footer({ company, internship = false }: Props) {
           </ul>
         </div>
       </div>
+      </div>
 
       {/* ── Bottom bar ──────────────────────────────────────────────────────────── */}
-      <div className="px-6 md:px-10 py-5 border-t border-maze-border flex flex-col sm:flex-row justify-between items-center gap-3">
-        <p className="text-xs text-maze-muted tracking-widest">
-          © {COMPANY.foundedIn}–{currentYear} {COMPANY.name}. {t('rights')}
-        </p>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-maze-muted">
-          <Link href="/legal/privacy" className="link-underline hover:text-maze-cream transition-colors">
-            {tLegal('privacy.title')}
-          </Link>
-          <Link href="/legal/terms" className="link-underline hover:text-maze-cream transition-colors">
-            {tLegal('terms.title')}
-          </Link>
-          <Link href="/legal/cookies" className="link-underline hover:text-maze-cream transition-colors">
-            {tLegal('cookies.title')}
-          </Link>
-          <button
-            type="button"
-            onClick={() => resetConsent()}
-            className="hover:text-maze-cream transition-colors text-left"
-          >
-            {tLegal('cookieSettings')}
-          </button>
-        </nav>
-        <p className="text-xs text-maze-muted tracking-wide">
-          {t('builtBy')}
-        </p>
+      <div className="px-6 md:px-10 py-4 border-t border-maze-border">
+        <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-x-8 text-xs text-maze-muted">
+          <p className="py-2">© {COMPANY.foundedIn}–{currentYear} {COMPANY.name}. {t('rights')}</p>
+          <nav className="flex flex-wrap gap-x-5">
+            {(['privacy', 'terms', 'cookies'] as const).map((doc) => (
+              <Link key={doc} href={`/legal/${doc}`} className={LEGAL}>{tLegal(`${doc}.title`)}</Link>
+            ))}
+            <button type="button" onClick={() => resetConsent()} className={LEGAL}>{tLegal('cookieSettings')}</button>
+          </nav>
+          <p className="py-2">{t('builtBy')}</p>
+        </div>
       </div>
     </footer>
   )

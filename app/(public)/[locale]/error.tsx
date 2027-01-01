@@ -33,13 +33,13 @@ export default function LocaleError({ error, reset }: Props) {
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 px-6 py-3.5 bg-maze-lime text-maze-ink font-bold rounded-full label-sm hover:bg-maze-paper transition-colors"
+            className="btn btn-primary"
           >
             {t('retry')}
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3.5 border border-maze-border text-maze-muted font-bold rounded-full label-sm hover:border-maze-cream hover:text-maze-cream transition-colors"
+            className="btn btn-outline"
           >
             {t('home')}
           </Link>

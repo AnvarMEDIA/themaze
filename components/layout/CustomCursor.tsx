@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useLocale } from 'next-intl'
 import { usePathname } from '@/i18n/navigation'
+import { pick } from '@/lib/locale'
 
 // 'light' is for coloured surfaces (the gradient button): see the dot's
 // blend mode below.
@@ -19,10 +21,15 @@ type Variant = 'default' | 'hover' | 'view' | 'light'
  * disabled the component adds `native-cursor` to <html> so globals.css
  * restores the system cursor.
  */
+/** A finger has no cursor: a phone still sends one mouse move after every tap,
+ *  and the disc used to appear under it and stay there. */
+const MOUSE = '(hover: hover) and (pointer: fine)'
+
 export function CustomCursor() {
   const dotRef   = useRef<HTMLDivElement>(null)
   const ringRef  = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
+  const view     = pick(useLocale(), { en: 'View', ru: 'Смотреть', uz: 'Koʻrish' })
   const [variant, setVariant] = useState<Variant>('default')
 
   // Portfolio list (/portfolio) and any project page (/portfolio/<slug>).
@@ -36,6 +43,7 @@ export function CustomCursor() {
 
   // ── Position tracking (RAF, no React) ──────────────────────────────────
   useEffect(() => {
+    if (!window.matchMedia(MOUSE).matches) return
     let mx = -200, my = -200
     let dx = -200, dy = -200
     let rx = -200, ry = -200
@@ -67,6 +75,7 @@ export function CustomCursor() {
 
   // ── Hover detection (event delegation) ─────────────────────────────────
   useEffect(() => {
+    if (!window.matchMedia(MOUSE).matches) return
     const SELECTOR = 'a, button, [data-cursor]'
 
     const onOver = (e: MouseEvent) => {
@@ -116,7 +125,8 @@ export function CustomCursor() {
       <div
         ref={dotRef}
         data-custom-cursor=""
-        className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full will-change-transform"
+        aria-hidden="true"
+        className="hidden [@media(hover:hover)_and_(pointer:fine)]:block fixed top-0 left-0 pointer-events-none z-[9999] rounded-full will-change-transform"
         style={{
           width:           10,
           height:          10,
@@ -133,14 +143,14 @@ export function CustomCursor() {
       >
         {/* "View" label — opacity fade only (no layout change) */}
         <span
-          className="absolute inset-0 flex items-center justify-center text-maze-ink font-bold tracking-[0.15em] uppercase select-none"
+          className="absolute inset-0 flex items-center justify-center text-maze-ink font-semibold select-none"
           style={{
-            fontSize: 9 / scale,  // compensate for scale so text reads at ~9px
+            fontSize: 12 / 7.2,  // the dot is scaled up 7.2 times: this reads at 12px
             opacity:  variant === 'view' ? 1 : 0,
             transition: 'opacity 100ms ease',
           }}
         >
-          View
+          {view}
         </span>
       </div>
 
@@ -148,7 +158,8 @@ export function CustomCursor() {
       <div
         ref={ringRef}
         data-custom-cursor=""
-        className="fixed top-0 left-0 pointer-events-none z-[9998] rounded-full border border-[#444] will-change-transform"
+        aria-hidden="true"
+        className="hidden [@media(hover:hover)_and_(pointer:fine)]:block fixed top-0 left-0 pointer-events-none z-[9998] rounded-full border border-[#444] will-change-transform"
         style={{
           width:   36,
           height:  36,

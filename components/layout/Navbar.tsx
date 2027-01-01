@@ -5,20 +5,23 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { m, AnimatePresence, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import type { Company } from '@/lib/company'
 import type { SiteLocale } from '@/lib/locale'
 import { LangToggle } from '@/components/ui/LangToggle'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { Arrow } from '@/components/ui/Arrow'
 import { AuroraFill, auroraStir } from '@/components/ui/AuroraFill'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
-// `email` comes from the admin settings, like the footer's and the contact
-// page's; a copy typed in here had drifted to an address no longer used.
+// `company` carries the contacts from the admin settings, like the footer's and
+// the contact page's; a copy typed in here had drifted to an address no longer
+// used.
 // `internship` is the intake switch in the admin: the link exists only while
 // applications are open. `articles` are the languages that have an article to
 // read: in the others the section does not exist.
-export function Navbar({ email, internship = false, articles = [] }: {
-  email: string
+export function Navbar({ company, internship = false, articles = [] }: {
+  company: Company
   internship?: boolean
   articles?: SiteLocale[]
 }) {
@@ -44,6 +47,14 @@ export function Navbar({ email, internship = false, articles = [] }: {
     { href: '/contact',   label: t('contact') },
   ]
 
+  const { phone, telegram, whatsapp, email } = company
+  const contacts = [
+    phone,
+    telegram,
+    ...(whatsapp ? [{ href: whatsapp.href, text: 'WhatsApp' }] : []),
+    { href: `mailto:${email}`, text: email },
+  ]
+
   // Match the deepest segment so /portfolio/[slug] still highlights "Work".
   const activeHref = [...navLinks]
     .sort((a, b) => b.href.length - a.href.length)
@@ -64,10 +75,18 @@ export function Navbar({ email, internship = false, articles = [] }: {
   // Close menu on route change.
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
-  // Lock body scroll while menu is open.
+  // While the menu is open the page under it neither scrolls nor takes the
+  // keyboard: Tab goes round the menu and the header, not through a page
+  // nobody can see.
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!menuOpen) return
+    const behind = document.querySelectorAll('#main-content, footer')
+    document.body.style.overflow = 'hidden'
+    behind.forEach((el) => el.setAttribute('inert', ''))
+    return () => {
+      document.body.style.overflow = ''
+      behind.forEach((el) => el.removeAttribute('inert'))
+    }
   }, [menuOpen])
 
   // ESC closes the mobile menu (helpful for keyboard users on tablets).
@@ -84,13 +103,15 @@ export function Navbar({ email, internship = false, articles = [] }: {
     <>
       <m.header
         className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color,backdrop-filter] duration-500',
+          'fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color,backdrop-filter] duration-300 ease-out',
           scrolled
-            ? 'py-3 bg-maze-black/80 backdrop-blur-xl border-b border-maze-border'
-            : 'py-6 border-b border-transparent'
+            ? 'py-2.5 bg-maze-black/80 backdrop-blur-xl border-b border-maze-border'
+            : 'py-5 md:py-6 border-b border-transparent'
         )}
         animate={{ y: hidden && !menuOpen ? '-100%' : '0%' }}
-        transition={{ duration: shouldReduce ? 0 : 0.35, ease: EASE_OUT }}
+        transition={{ duration: shouldReduce ? 0 : 0.3, ease: EASE_OUT }}
+        // Reached with Tab while it is scrolled away: it comes back.
+        onFocusCapture={() => setHidden(false)}
       >
         <nav className="flex items-center justify-between px-6 md:px-10 max-w-[1440px] mx-auto">
           {/* Logo */}
@@ -139,7 +160,7 @@ export function Navbar({ email, internship = false, articles = [] }: {
 
           {/* Right side: theme + lang toggles + CTA + hamburger. On a phone
               the header has no room for the theme switch; it sits in the menu. */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle className="hidden sm:grid" />
             <LangToggle articles={articles} />
 
@@ -175,25 +196,25 @@ export function Navbar({ email, internship = false, articles = [] }: {
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="lg:hidden flex flex-col gap-1.5 p-2 -m-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
+              className="lg:hidden w-11 h-11 -mr-2.5 flex flex-col items-center justify-center gap-1.5 rounded-full transition-transform duration-150 ease-out active:scale-[0.94] focus:outline-none focus-visible:ring-2 focus-visible:ring-maze-lime"
               aria-label={menuOpen ? t('menuClose') : t('menuOpen')}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
             >
               <m.span
-                animate={menuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
+                animate={menuOpen ? { rotate: 45, y: 7.5 } : { rotate: 0, y: 0 }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="block w-6 h-px bg-maze-cream origin-center"
+                className="block w-6 h-[1.5px] bg-maze-cream origin-center"
               />
               <m.span
-                animate={menuOpen ? { opacity: 0, x: -8 } : { opacity: 1, x: 0 }}
+                animate={{ opacity: menuOpen ? 0 : 1 }}
                 transition={{ duration: 0.15, ease: EASE_OUT }}
-                className="block w-4 h-px bg-maze-cream"
+                className="block w-6 h-[1.5px] bg-maze-cream"
               />
               <m.span
-                animate={menuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
+                animate={menuOpen ? { rotate: -45, y: -7.5 } : { rotate: 0, y: 0 }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="block w-6 h-px bg-maze-cream origin-center"
+                className="block w-6 h-[1.5px] bg-maze-cream origin-center"
               />
             </button>
           </div>
@@ -211,54 +232,40 @@ export function Navbar({ email, internship = false, articles = [] }: {
       <AnimatePresence>
         {menuOpen && (
           <m.div
-            initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
-            exit={{   opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
-            transition={{
-              // Enter is a touch slower; exit snaps back fast.
-              duration: shouldReduce ? 0 : (menuOpen ? 0.55 : 0.25),
-              ease: [0.32, 0.72, 0, 1], // --ease-drawer
-            }}
+            initial={shouldReduce ? { opacity: 0 } : { opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+            animate={shouldReduce ? { opacity: 1 } : { opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
+            // In a touch slower, out at once.
+            exit={{ opacity: 0, transition: { duration: 0.15, ease: EASE_OUT } }}
+            transition={{ duration: 0.3, ease: EASE_OUT }}
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
             aria-label={t('menu')}
-            className="fixed inset-0 z-40 bg-maze-dark flex flex-col justify-between px-8 pt-28 pb-10 overflow-y-auto"
+            className="fixed inset-0 z-40 bg-maze-black flex flex-col justify-between gap-6 px-6 md:px-10 pt-24 pb-6 overflow-y-auto overscroll-contain"
           >
-            <ul className="space-y-1">
+            <ul>
               {navLinks.map((link, i) => {
-                const num    = String(i + 1).padStart(2, '0')
                 const active = activeHref === link.href
                 return (
                   <m.li
                     key={link.href}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.12 + i * 0.06, duration: 0.5, ease: EASE_OUT }}
+                    initial={{ opacity: 0, transform: `translateY(${shouldReduce ? 0 : 12}px)` }}
+                    animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                    transition={{ delay: 0.05 + i * 0.04, duration: 0.3, ease: EASE_OUT }}
                   >
                     <Link
                       href={link.href}
                       aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'group/m flex items-baseline gap-5 py-2 transition-colors duration-200',
-                        active ? 'text-maze-lime' : 'text-maze-cream hover:text-maze-lime',
-                      )}
+                      className="flex items-center justify-between gap-5 py-2.5 text-maze-cream transition-transform duration-150 ease-out active:scale-[0.98] origin-left"
                     >
-                      <span className="label-sm text-maze-muted shrink-0 tabular-nums w-7">{num}</span>
-                      {/* 3rem, eased down on narrow phones so the longest
-                          label ("Стажировка") still fits beside its number
-                          at 320px instead of running past the edge. */}
-                      <span className="text-[clamp(2rem,calc(17vw_-_19px),3rem)] sm:text-7xl font-bold leading-[0.95] tracking-tight">
+                      <span className={cn(
+                        // Smaller on a short screen, so the button below stays in sight.
+                        'text-[clamp(1.75rem,min(11vw,5.2svh),3.25rem)] font-bold leading-none tracking-tight',
+                        active && 'underline decoration-[3px] underline-offset-[10px]',
+                      )}>
                         {link.label}
                       </span>
-                      <span
-                        className={cn(
-                          'h-px flex-1 self-end mb-3 bg-maze-border origin-right',
-                          'transition-transform duration-300 ease-out',
-                          active ? 'scale-x-100' : 'scale-x-0 group-hover/m:scale-x-100',
-                        )}
-                        aria-hidden="true"
-                      />
+                      <Arrow className="text-2xl text-maze-muted shrink-0" />
                     </Link>
                   </m.li>
                 )
@@ -266,33 +273,40 @@ export function Navbar({ email, internship = false, articles = [] }: {
             </ul>
 
             <m.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.55, duration: 0.5, ease: EASE_OUT }}
-              className="mt-12 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 pt-8 border-t border-maze-border"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.25, ease: EASE_OUT }}
+              className="pt-5 border-t border-maze-border"
             >
+              {/* A phone in the hand: a call or a chat is one tap from here. */}
+              <p className="text-sm text-maze-muted">{t('getInTouch')}</p>
+              <ul className="grid grid-cols-2 gap-x-4 mb-3">
+                {contacts.map((c) => (
+                  <li key={c.href} className="max-[374px]:col-span-2 min-w-0">
+                    <a
+                      href={c.href}
+                      {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="flex items-center min-h-[44px] text-base sm:text-lg font-semibold text-maze-cream break-words"
+                    >
+                      {c.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
               {/* Phones only: from sm up the switch is in the header, which
                   stays above the open menu. */}
-              <div className="sm:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-                <p className="label-sm text-maze-muted">{t('theme')}</p>
+              <div className="sm:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4">
+                <p className="text-sm text-maze-muted">{t('theme')}</p>
                 <ThemeToggle labels />
-              </div>
-              <div>
-                <p className="label-sm text-maze-muted mb-2">{t('getInTouch')}</p>
-                <a
-                  href={`mailto:${email}`}
-                  className="text-lg font-semibold text-maze-cream hover:text-maze-lime transition-colors"
-                >
-                  {email}
-                </a>
               </div>
               <Link
                 href="/contact"
                 data-cursor="light"
-                className="aurora-btn inline-flex items-center gap-3 px-8 py-4 font-bold rounded-full text-lg transition-transform duration-150 ease-out"
+                className="aurora-btn flex sm:inline-flex items-center justify-center gap-3 px-8 min-h-[52px] font-semibold rounded-full text-lg transition-transform duration-150 ease-out"
               >
                 <AuroraFill />
-                {t('startProject')} ↗
+                {t('startProject')}
+                <Arrow direction="up-right" className="btn-arrow" />
               </Link>
             </m.div>
           </m.div>
@@ -305,11 +319,11 @@ export function Navbar({ email, internship = false, articles = [] }: {
 function MazeLogo({ scrolled }: { scrolled: boolean }) {
   return (
     <div
-      className="logo-ink relative transition-[height,width] duration-300 ease-out"
-      style={{
-        height: scrolled ? '36px' : '52px',
-        width:  scrolled ? '92px' : '136px',
-      }}
+      className={cn(
+        'logo-ink relative transition-[height,width] duration-300 ease-out',
+        // A phone 320px wide has to fit the three languages and the menu beside it.
+        scrolled ? 'h-9 w-[92px]' : 'h-11 w-[115px] sm:h-[52px] sm:w-[136px]',
+      )}
     >
       {/* SVG kept as <img> so the optimiser doesn't rasterise the vector. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

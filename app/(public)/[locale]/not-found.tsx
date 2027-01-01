@@ -19,19 +19,11 @@ export default function LocaleNotFound() {
         <h1 className="display-md text-maze-lime mb-6 leading-[0.9]">{t('heading')}</h1>
         <p className="body-lg text-maze-muted mb-10">{t('body')}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 px-6 py-3.5 bg-maze-lime text-maze-ink font-bold rounded-full label-sm hover:bg-maze-paper transition-colors active:scale-[0.97]"
-          >
+          <Link href="/" className="btn btn-primary">
             {t('home')}
-            <Arrow direction="up-right" className="text-sm transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <Arrow className="btn-arrow" />
           </Link>
-          <Link
-            href="/portfolio"
-            className="inline-flex items-center gap-2 px-6 py-3.5 border border-maze-border text-maze-muted font-bold rounded-full label-sm hover:border-maze-cream hover:text-maze-cream transition-colors"
-          >
-            {t('work')}
-          </Link>
+          <Link href="/portfolio" className="btn btn-outline">{t('work')}</Link>
         </div>
       </div>
     </div>
