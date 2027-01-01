@@ -25,8 +25,8 @@ export default function GlobalError({ error, reset }: Props) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'rgb(var(--bg, 245 244 240))',
-          color: 'rgb(var(--text, 10 10 10))',
+          background: 'rgb(var(--bg, 255 255 255))',
+          color: 'rgb(var(--text, 0 0 0))',
           // The variable lives on the root layout's <html>, which this page does
           // not always have; without a fallback inside var() the whole
           // declaration is dropped and the page falls to Times.
@@ -36,17 +36,17 @@ export default function GlobalError({ error, reset }: Props) {
         }}
       >
         <div style={{ maxWidth: 560 }}>
-          <p style={{ fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'rgb(var(--muted, 112 110 100))' }}>
+          <p style={{ fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'rgb(var(--muted, 107 107 107))' }}>
             Error · 500
           </p>
-          <h1 style={{ fontSize: 'clamp(2.5rem, 8vw, 6rem)', fontWeight: 900, margin: '1rem 0', lineHeight: 0.95, color: 'rgb(var(--text, 10 10 10))' }}>
+          <h1 style={{ fontSize: 'clamp(2.5rem, 8vw, 6rem)', fontWeight: 900, margin: '1rem 0', lineHeight: 0.95, color: 'rgb(var(--text, 0 0 0))' }}>
             Something broke.
           </h1>
-          <p style={{ color: 'rgb(var(--muted, 112 110 100))', fontSize: 18, lineHeight: 1.6, marginBottom: '2rem' }}>
+          <p style={{ color: 'rgb(var(--muted, 107 107 107))', fontSize: 18, lineHeight: 1.6, marginBottom: '2rem' }}>
             An unexpected error occurred. Our team has been notified.
           </p>
           {error.digest && (
-            <p style={{ color: 'rgb(var(--muted, 112 110 100))', fontFamily: 'monospace', fontSize: 12, marginBottom: '2rem' }}>
+            <p style={{ color: 'rgb(var(--muted, 107 107 107))', fontFamily: 'monospace', fontSize: 12, marginBottom: '2rem' }}>
               Reference: {error.digest}
             </p>
           )}
@@ -56,7 +56,7 @@ export default function GlobalError({ error, reset }: Props) {
               style={{
                 padding: '14px 28px',
                 borderRadius: 999,
-                background: 'rgb(var(--lime, 10 10 10))',
+                background: 'rgb(var(--lime, 0 0 0))',
                 color: 'rgb(var(--on-accent, 255 255 255))',
                 fontWeight: 700,
                 border: 'none',
@@ -74,8 +74,8 @@ export default function GlobalError({ error, reset }: Props) {
                 padding: '14px 28px',
                 borderRadius: 999,
                 background: 'transparent',
-                color: 'rgb(var(--muted, 112 110 100))',
-                border: '1px solid rgb(var(--border, 208 207 199))',
+                color: 'rgb(var(--muted, 107 107 107))',
+                border: '1px solid rgb(var(--border, 217 217 217))',
                 fontWeight: 700,
                 textDecoration: 'none',
                 fontSize: 13,

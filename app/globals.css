@@ -12,56 +12,56 @@
    previews put on a box of their own. .dark, below, is the override.      */
 :root,
 .light {
-  --bg:      245 244 240;
-  --surface: 236 234 226;
-  --gray:    210 208 200;
-  --border:  208 207 199;
-  --text:    10 10 10;
-  /* Darkened from #7A7870 → #706E64 so muted text clears WCAG AA (4.5:1)
-     on the light background (was ~3.96:1). */
-  --muted:   112 110 100;
-  /* The accent. The site is black and white: this was lime (#C8FF47) and
-     is now black on the light page, white on the dark one — primary
-     buttons, focus rings, highlights, selection. The name stays so every
-     `maze-lime` class keeps working. The admin sets
+  /* Pure white and pure black; everything between is a neutral grey. */
+  --bg:      255 255 255;
+  --surface: 245 245 245;
+  --gray:    214 214 214;
+  --border:  217 217 217;
+  --text:    0 0 0;
+  /* Small grey text: 5.3:1 on the page, 4.9:1 on a grey block (WCAG AA). */
+  --muted:   107 107 107;
+  /* The accent: black on the light page, white on the dark one (primary
+     buttons, focus rings, highlights, selection). It was lime once, and the
+     name stays so that every `maze-lime` class keeps working. The admin sets
      all of these to its own (lib/admin/theme.ts). */
-  --lime:    10 10 10;
+  --lime:    0 0 0;
   /* On an accent-filled element (a black button): white text, and a dark
      grey when it is hovered. */
   --on-accent:    255 255 255;
   --accent-hover: 51 51 51;
   /* Decorative dot grids: dark dots on the light page. */
-  --dot:          10 10 10;
+  --dot:          0 0 0;
 
   /* Legacy hex vars (kept for components not yet on CSS vars) */
-  --color-bg:      #F5F4F0;
-  --color-surface: #ECEAE2;
-  --color-border:  #D0CFC7;
-  --color-text:    #0A0A0A;
-  --color-muted:   #706E64;
-  --color-lime:    #0A0A0A;
+  --color-bg:      #FFFFFF;
+  --color-surface: #F5F5F5;
+  --color-border:  #D9D9D9;
+  --color-text:    #000000;
+  --color-muted:   #6B6B6B;
+  --color-lime:    #000000;
 }
 
 /* Dark theme overrides */
 .dark {
-  --bg:      8 8 8;
+  --bg:      0 0 0;
   --surface: 17 17 17;
   --gray:    30 30 30;
-  --border:  37 37 37;
-  --text:    237 235 227;
-  --muted:   90 90 90;
+  --border:  38 38 38;
+  --text:    255 255 255;
+  /* 6.1:1 on the page, 5.5:1 on a grey block. */
+  --muted:   138 138 138;
   /* White accent, and what sits on it is black. */
   --lime:    255 255 255;
-  --on-accent:    10 10 10;
+  --on-accent:    0 0 0;
   --accent-hover: 214 214 214;
   /* …and light dots on the dark page. */
   --dot:          255 255 255;
 
-  --color-bg:      #080808;
+  --color-bg:      #000000;
   --color-surface: #111111;
-  --color-border:  #252525;
-  --color-text:    #EDEBE3;
-  --color-muted:   #5A5A5A;
+  --color-border:  #262626;
+  --color-text:    #FFFFFF;
+  --color-muted:   #8A8A8A;
   --color-lime:    #FFFFFF;
 }
 
@@ -357,14 +357,14 @@ body {
    theme class is, hence the second selector) */
 .light .glass-lime,
 :root:not(.dark) .glass-lime {
-  background: rgba(10, 10, 10, 0.08);
-  border-color: rgba(10, 10, 10, 0.25);
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.25);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.50),
     inset 0 -1px 0 rgba(0, 0, 0, 0.08),
-    0 4px 20px rgba(10, 10, 10, 0.12),
+    0 4px 20px rgba(0, 0, 0, 0.12),
     0 2px 6px rgba(0, 0, 0, 0.15);
-  color: #0A0A0A;
+  color: #000000;
 }
 
 .light .glass-clear,
@@ -1185,7 +1185,7 @@ html.theme-vt::view-transition-new(root) {
      label; it also keeps the rounded clip intact while the layers move. */
   isolation: isolate;
   overflow: hidden;
-  color: #0a0a0a;
+  color: #000000;
   /* What shows if the layers ever don't: the first reference's warm-to-blue. */
   background: linear-gradient(105deg, #fa583a, #ee6e8c 38%, #b79cdc 68%, #6fa8e6);
 }
@@ -1283,7 +1283,7 @@ html.theme-vt::view-transition-new(root) {
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 0 0 0 1px rgb(10 10 10 / 0.07),
+    inset 0 0 0 1px rgb(0 0 0 / 0.07),
     inset 0 1px 0 rgb(255 255 255 / 0.4);
 }
 
@@ -1319,8 +1319,8 @@ a.aurora-btn:active {
    something lying on a desk; a dark card on the dark page, no shadow. */
 .brief-sheet {
   box-shadow:
-    0 1px 2px rgb(10 10 10 / 0.04),
-    0 24px 48px -28px rgb(10 10 10 / 0.3);
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 24px 48px -28px rgb(0 0 0 / 0.3);
 }
 .dark .brief-sheet {
   box-shadow: none;
@@ -1386,7 +1386,7 @@ a.aurora-btn:active {
    the desktop photos' own shape, 1913×822 (43vw high), so up to 1913px
    wide nothing of them is cut; wider screens keep their 822px height.
    Below 768px the frame is 4:3, the mobile picture's shape. While loading,
-   the page's own background: #F5F4F0 in the light theme. */
+   the page's own background. */
 .service-cover {
   display: block;
   width: 100%;

@@ -24,10 +24,10 @@ import { MAZE_LOGO } from './mazeLogo'
  *   Manrope instead (see `display`); a line never mixes the two.
  */
 
-const INK   = '#0A0A0A'
-const MUTED = '#6F6D64'
-const FAINT = '#A9A79C'
-const LINE  = '#E2E1DA'
+const INK   = '#000000'
+const MUTED = '#6B6B6B'
+const FAINT = '#A3A3A3'
+const LINE  = '#E0E0E0'
 
 const TEXT_FACE    = 'Manrope'
 const DISPLAY_FACE = 'GoogleSansFlex'

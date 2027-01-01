@@ -9,7 +9,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // The light page's background: light is the default theme. The theme
   // switch moves this to the dark one for a visitor who chose dark.
-  themeColor: '#F5F4F0',
+  themeColor: '#FFFFFF',
 }
 
 /**

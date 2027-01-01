@@ -55,7 +55,7 @@ export async function processCover(input: Buffer, slot: CoverSlot): Promise<Proc
       .rotate()
       .resize(COVER_OG.width, COVER_OG.height, { fit: 'cover', position: 'centre' })
       // JPEG has no transparency: a see-through PNG goes onto the page's own background.
-      .flatten({ background: '#F5F4F0' })
+      .flatten({ background: '#FFFFFF' })
       .jpeg({ quality: 82, mozjpeg: true })
       .toBuffer()
     : null

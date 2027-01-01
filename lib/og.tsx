@@ -72,8 +72,8 @@ export async function renderOg(input: OgInput): Promise<ImageResponse> {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '72px',
-          background: '#080808',
-          color: '#EDEBE3',
+          background: '#000000',
+          color: '#FFFFFF',
           fontFamily: 'Manrope, "Segoe UI", system-ui, sans-serif',
           position: 'relative',
           overflow: 'hidden',
@@ -114,7 +114,7 @@ export async function renderOg(input: OgInput): Promise<ImageResponse> {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ width: 36, height: 36, borderRadius: 8, background: accent, display: 'flex' }} />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: 2, color: '#EDEBE3' }}>MAZE STUDIO</span>
+              <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: 2, color: '#FFFFFF' }}>MAZE STUDIO</span>
               <span style={{ fontSize: 14, color: '#8A8A8A', letterSpacing: 4, marginTop: 2 }}>TASHKENT — SINCE 2019</span>
             </div>
           </div>
@@ -159,7 +159,7 @@ export async function renderOg(input: OgInput): Promise<ImageResponse> {
               fontWeight: 800,
               lineHeight: 1.02,
               letterSpacing: -2,
-              color: '#EDEBE3',
+              color: '#FFFFFF',
               display: 'flex',
             }}
           >
@@ -176,7 +176,7 @@ export async function renderOg(input: OgInput): Promise<ImageResponse> {
             </span>
           </div>
           {input.year && (
-            <span style={{ fontSize: 18, color: '#5A5A5A', letterSpacing: 4 }}>
+            <span style={{ fontSize: 18, color: '#8A8A8A', letterSpacing: 4 }}>
               {input.year}
             </span>
           )}

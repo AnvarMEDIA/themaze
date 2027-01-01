@@ -20,8 +20,8 @@ export default function NotFoundGlobal() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'rgb(var(--bg, 245 244 240))',
-          color: 'rgb(var(--text, 10 10 10))',
+          background: 'rgb(var(--bg, 255 255 255))',
+          color: 'rgb(var(--text, 0 0 0))',
           // The variable lives on the root layout's <html>, which this page does
           // not always have; without a fallback inside var() the whole
           // declaration is dropped and the page falls to Times.
@@ -31,13 +31,13 @@ export default function NotFoundGlobal() {
         }}
       >
         <div style={{ maxWidth: 520 }}>
-          <p style={{ fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'rgb(var(--muted, 112 110 100))' }}>
+          <p style={{ fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'rgb(var(--muted, 107 107 107))' }}>
             Error · 404
           </p>
-          <h1 style={{ fontSize: 'clamp(3rem, 10vw, 8rem)', fontWeight: 900, margin: '1rem 0', lineHeight: 0.9, color: 'rgb(var(--text, 10 10 10))' }}>
+          <h1 style={{ fontSize: 'clamp(3rem, 10vw, 8rem)', fontWeight: 900, margin: '1rem 0', lineHeight: 0.9, color: 'rgb(var(--text, 0 0 0))' }}>
             Lost in the maze.
           </h1>
-          <p style={{ color: 'rgb(var(--muted, 112 110 100))', fontSize: 18, lineHeight: 1.6, marginBottom: '2rem' }}>
+          <p style={{ color: 'rgb(var(--muted, 107 107 107))', fontSize: 18, lineHeight: 1.6, marginBottom: '2rem' }}>
             The page you were looking for can’t be found.
           </p>
           <Link
@@ -48,7 +48,7 @@ export default function NotFoundGlobal() {
               gap: 8,
               padding: '14px 28px',
               borderRadius: 999,
-              background: 'rgb(var(--lime, 10 10 10))',
+              background: 'rgb(var(--lime, 0 0 0))',
               color: 'rgb(var(--on-accent, 255 255 255))',
               fontWeight: 700,
               textDecoration: 'none',

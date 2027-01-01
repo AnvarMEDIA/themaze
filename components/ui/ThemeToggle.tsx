@@ -10,7 +10,7 @@ type Theme = 'light' | 'dark'
 
 // The page background of each theme (--bg in app/globals.css), for the
 // browser's own chrome: the address bar on a phone.
-const THEME_COLOR: Record<Theme, string> = { dark: '#080808', light: '#F5F4F0' }
+const THEME_COLOR: Record<Theme, string> = { dark: '#000000', light: '#FFFFFF' }
 
 const REVEAL_MS = 400
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
