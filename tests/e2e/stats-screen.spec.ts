@@ -153,7 +153,7 @@ async function answerStats(page: Page, reply: (query: string) => { status?: numb
 }
 
 async function signIn(page: Page) {
-  await page.context().addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }])
+  await page.context().addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }, { name: 'maze_admin_lang', value: 'ru', url: BASE }])
 }
 
 /** A headline figure's card: its number, how it moved, its line of context. */
@@ -245,7 +245,7 @@ test.describe('Admin → Статистика', () => {
     }
     await expect(tile(page, 'Посетители')).toContainText(nf.format(t.visitors))
     await expect(tile(page, 'Посетители')).toContainText(moved(t.visitors, before.visitors))
-    await expect(tile(page, 'Посетители')).toContainText('новых 80%')
+    await expect(tile(page, 'Посетители')).toContainText('80% новых')
     await expect(tile(page, 'Просмотры')).toContainText(nf.format(t.views))
     await expect(tile(page, 'Просмотры')).toContainText(moved(t.views, before.views))
     await expect(tile(page, 'Заявки')).toContainText(moved(t.leads, before.leads))
@@ -525,18 +525,16 @@ test.describe('Admin → Статистика', () => {
       await expect(today).not.toBeInViewport()
       return
     }
-    await expect(today).toBeInViewport()
-    expect((await bar.boundingBox())!.y).toBeLessThan(20)
-    await page.screenshot({ path: `test-results/screens/stats-stuck-${info.project.name}.png` })
-
-    // Between 640 and 1024px the admin's own header is fixed along the top: the bar stays under it.
-    await page.setViewportSize({ width: 800, height: 900 })
-    await toBottom()
-    await expect(today).toBeInViewport()
-    const y = (await bar.boundingBox())!.y
-    expect(y).toBeGreaterThanOrEqual(56)
-    expect(y).toBeLessThan(80)
-    await page.screenshot({ path: `test-results/screens/stats-stuck-800-${info.project.name}.png` })
+    // The panel's own bar is along the top: this one stays under it.
+    for (const width of [page.viewportSize()!.width, 800]) {
+      await page.setViewportSize({ width, height: 900 })
+      await toBottom()
+      await expect(today).toBeInViewport()
+      const y = (await bar.boundingBox())!.y
+      expect(y).toBeGreaterThanOrEqual(56)
+      expect(y).toBeLessThan(80)
+      await page.screenshot({ path: `test-results/screens/stats-stuck-${width}-${info.project.name}.png` })
+    }
 
     // And it still works from there.
     await today.click()

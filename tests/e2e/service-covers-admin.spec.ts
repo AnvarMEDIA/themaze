@@ -25,7 +25,7 @@ const token = () => new SignJWT({ role: 'admin' })
   .sign(new TextEncoder().encode(SECRET))
 
 async function signIn(page: Page) {
-  await page.context().addCookies([{ name: 'maze_admin_token', value: await token(), url: BASE }])
+  await page.context().addCookies([{ name: 'maze_admin_token', value: await token(), url: BASE }, { name: 'maze_admin_lang', value: 'ru', url: BASE }])
 }
 
 const dir = mkdtempSync(path.join(tmpdir(), 'maze-cover-files-'))
@@ -56,8 +56,9 @@ test('the summary lists every service and says what is missing', async ({ page }
   const branding = page.locator('a[href="/admin/services/branding"]')
   await expect(branding).toContainText('Брендинг')
   await expect(branding).toContainText('Нет обложки')
-  // The sidebar leads here.
-  await expect(page.getByRole('link', { name: 'Services' })).toBeVisible()
+  // The menu of all sections leads here.
+  await page.getByRole('button', { name: 'Все разделы' }).click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Услуги' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('one cover: uploaded, warned about, saved, removed after a confirmation', async ({ page }) => {

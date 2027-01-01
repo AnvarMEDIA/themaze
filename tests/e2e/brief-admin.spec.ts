@@ -154,7 +154,7 @@ test.describe('Brief admin signed in', () => {
     const briefs = await (await request.get('/api/brief', { headers: { cookie } })).json() as Array<{ name: string }>
     test.skip(briefs.length === 0, 'no brief on this server to open')
 
-    await context.addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }])
+    await context.addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }, { name: 'maze_admin_lang', value: 'ru', url: BASE }])
     await page.goto('/admin/briefs')
     await page.getByRole('button', { name: briefs[0].name }).first().click()
 
@@ -168,7 +168,7 @@ test.describe('Brief admin signed in', () => {
   })
 
   test('an edit shows as out of date in the other language until it is translated', async ({ page, context }) => {
-    await context.addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }])
+    await context.addCookies([{ name: 'maze_admin_token', value: await adminToken(), url: BASE }, { name: 'maze_admin_lang', value: 'ru', url: BASE }])
 
     // The translation is answered here: no request leaves for the API.
     const asked: Array<{ from: string; to: string; items: Array<{ id: string; text: string }> }> = []

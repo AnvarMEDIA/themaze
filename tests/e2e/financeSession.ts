@@ -19,6 +19,6 @@ export async function signIn(page: Page) {
   await page.context().addCookies([
     { name: 'maze_admin_token', value: await token('maze.uz/admin-ui'), url: BASE },
     { name: 'maze_finance_token', value: await token('maze.uz/finance'), url: BASE },
+    { name: 'maze_admin_lang', value: 'ru', url: BASE },
   ])
-  await page.addInitScript(() => localStorage.setItem('maze_finance_lang', 'ru'))
 }

@@ -10,6 +10,7 @@ import { CoverImageError, processCover } from '../../lib/serviceCoverImage'
 import { SERVICE_SLUGS } from '../../lib/services'
 import sharp from 'sharp'
 import { SignJWT } from 'jose'
+import { SAY } from '../../lib/admin/lang'
 
 const SECRET = process.env.JWT_SECRET
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${process.env.PLAYWRIGHT_PORT ?? 3100}`
@@ -79,23 +80,25 @@ test.describe('Service covers: what is kept', () => {
   })
 })
 
+const RU = SAY.ru
+
 test('a picture outside the recommended size is described, not refused', () => {
-  expect(coverSizeIssues('desktop', 1913, 822)).toEqual([])
-  expect(coverSizeIssues('desktop', 2560, 1100)).toEqual([])
+  expect(coverSizeIssues('desktop', 1913, 822, RU)).toEqual([])
+  expect(coverSizeIssues('desktop', 2560, 1100, RU)).toEqual([])
   // The old 3.2:1 size is now off: the frame is the studio photos' 2.33:1.
-  expect(coverSizeIssues('desktop', 2560, 800)).toEqual(['соотношение сторон 3,2:1, нужно 2,1–2,6:1'])
-  expect(coverSizeIssues('desktop', 1600, 900)).toEqual([
+  expect(coverSizeIssues('desktop', 2560, 800, RU)).toEqual(['соотношение сторон 3,2:1, нужно 2,1–2,6:1'])
+  expect(coverSizeIssues('desktop', 1600, 900, RU)).toEqual([
     'ширина 1600 px, нужно от 1900 px',
     'соотношение сторон 1,78:1, нужно 2,1–2,6:1',
   ])
-  expect(coverSizeIssues('mobile', 1080, 810)).toEqual([])
-  expect(coverSizeIssues('mobile', 1080, 1920)).toEqual(['соотношение сторон 0,56:1, нужно 1,2–1,45:1'])
+  expect(coverSizeIssues('mobile', 1080, 810, RU)).toEqual([])
+  expect(coverSizeIssues('mobile', 1080, 1920, RU)).toEqual(['соотношение сторон 0,56:1, нужно 1,2–1,45:1'])
 })
 
 test('a file is checked for its type and weight, and its name can say where it goes', () => {
-  expect(coverFileProblem({ name: 'a.jpg', type: 'image/jpeg', size: 1000 })).toBeNull()
-  expect(coverFileProblem({ name: 'a.gif', type: 'image/gif', size: 1000 })).toBe('Нужен JPG, PNG или WebP.')
-  expect(coverFileProblem({ name: 'a.webp', type: 'image/webp', size: 9 * 1024 * 1024 })).toBe('Файл 9 МБ, можно до 8 МБ.')
+  expect(coverFileProblem({ name: 'a.jpg', type: 'image/jpeg', size: 1000 }, RU)).toBeNull()
+  expect(coverFileProblem({ name: 'a.gif', type: 'image/gif', size: 1000 }, RU)).toBe('Нужен JPG, PNG или WebP.')
+  expect(coverFileProblem({ name: 'a.webp', type: 'image/webp', size: 9 * 1024 * 1024 }, RU)).toBe('Файл 9 МБ, можно до 8 МБ.')
 
   expect(coverFileTarget('ui-ux-d.JPG', SERVICE_SLUGS)).toEqual({ slug: 'ui-ux', slot: 'desktop' })
   expect(coverFileTarget('branding-m.webp', SERVICE_SLUGS)).toEqual({ slug: 'branding', slot: 'mobile' })
@@ -167,7 +170,7 @@ test.describe('Service covers: upload', () => {
 
     // A GIF, or a slot that does not exist, is refused before anything is stored.
     const gif = await request.post('/api/services/covers/upload', {
-      headers: { cookie: await adminCookie() },
+      headers: { cookie: `${await adminCookie()}; maze_admin_lang=ru` },
       multipart: { slug: 'strategy', slot: 'desktop', file: { name: 'x.gif', mimeType: 'image/gif', buffer: await picture(2000, 700, 'gif') } },
     })
     expect([gif.status(), (await gif.json()).error]).toEqual([400, 'Нужен JPG, PNG или WebP.'])

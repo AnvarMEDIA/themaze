@@ -2,10 +2,11 @@ import { test, expect, type Page } from '@playwright/test'
 import { answerAbout, writeBooks } from './financeAnswers'
 import { SIGNED_IN, signIn } from './financeSession'
 import { useFinanceSandbox } from './financeSandbox'
-import { CONTROLS, GLYPHS } from '../../components/admin/finance/mfc/glyphs'
+import { GLYPHS } from '../../components/admin/finance/mfc/glyphs'
+import { ADMIN_SERIES, ADMIN_THEMES } from '../../lib/admin/theme'
 import { DEFAULT_CATEGORIES } from '../../lib/mfc/defaults'
 import { DEFAULT_ICON, ICON_CHOICES, distinctIcons, iconFor, iconsByText } from '../../lib/mfc/icons'
-import { MFC_CHIP_SLOTS, MFC_THEME, contrastOnSurface, tileColors } from '../../lib/mfc/palette'
+import { TILE_TINT, contrastOnSurface } from '../../lib/mfc/palette'
 import { MfcCategorySchema } from '../../lib/mfc/validation'
 
 /** The look of MFC: the icon set, the tokens, and the windows on a phone. Made-up data. */
@@ -15,11 +16,10 @@ test.describe('category icons', () => {
     expect(new Set(ICON_CHOICES.map((c) => c.emoji)).size).toBe(ICON_CHOICES.length)
     expect(new Set(ICON_CHOICES.map((c) => c.glyph)).size).toBe(ICON_CHOICES.length)
     for (const c of ICON_CHOICES) {
-      expect(GLYPHS[c.glyph]?.[1], c.glyph).toBeTruthy()
+      expect(GLYPHS[c.glyph], c.glyph).toBeTruthy()
       // The family is five code points in one picture, and was refused.
       expect(MfcCategorySchema.safeParse({ name: 'x', icon: c.emoji }).success, `${c.emoji} ${c.ru}`).toBe(true)
     }
-    expect(Object.values(CONTROLS).every(Boolean)).toBe(true)
     expect(iconFor(DEFAULT_ICON)).toBeTruthy()
     for (const bad of ['', '🛒🚕', 'ab', '🛒 ']) {
       expect(MfcCategorySchema.safeParse({ name: 'x', icon: bad }).success, bad).toBe(bad === '🛒 ') // trimmed
@@ -54,15 +54,23 @@ test.describe('category icons', () => {
   })
 })
 
-test('text and icons can be read on every surface they are on', () => {
-  for (const surface of ['page', 'card', 'inset', 'raised'] as const) {
-    for (const ink of ['ink', 'soft', 'dim', 'lime', 'good', 'warn', 'bad'] as const) {
-      expect(contrastOnSurface(MFC_THEME[ink], MFC_THEME[surface]), `${ink} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+/** A colour laid thinly over what is under it. */
+const laid = (over: string, under: string, share: number) => '#' + [1, 3, 5].map((i) => {
+  const [a, b] = [over, under].map((h) => parseInt(h.slice(i, i + 2), 16))
+  return Math.round(a * share + b * (1 - share)).toString(16).padStart(2, '0')
+}).join('')
+
+test('the icon of a category is seen on its tile, and words on a tinted row are read, in both themes', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    const t = ADMIN_THEMES[theme]
+    for (const color of [...ADMIN_SERIES[theme], '#101030', '#FFFFFF']) {
+      for (const share of TILE_TINT) expect(contrastOnSurface(t.ink, laid(color, t.card, share)), `${color} in ${theme}`).toBeGreaterThanOrEqual(3)
     }
-  }
-  for (const color of [...MFC_CHIP_SLOTS, '#101030']) {
-    const { color: ink, background } = tileColors(color)
-    for (const [side] of background.matchAll(/#[0-9a-f]{6}/gi)) expect(contrastOnSurface(ink, side), color).toBeGreaterThanOrEqual(3)
+    // A row that is its own bar: about a fifth of the colour behind the words (fillOf).
+    for (const color of [...ADMIN_SERIES[theme], t.red, t.green, t.blue, t.yellow, t.step4]) {
+      const row = laid(color, laid(t.ink, t.card, 0.075), 0.21)
+      for (const ink of [t.ink, t.soft]) expect(contrastOnSurface(ink, row), `${ink} on ${color} in ${theme}`).toBeGreaterThanOrEqual(4.5)
+    }
   }
 })
 

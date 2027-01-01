@@ -89,10 +89,10 @@ test('a period is compared with the same number of days just before it', () => {
 test('this week and the last, this month and the last, as dates', () => {
   // 20.12.2026 is a Sunday: its week began on Monday the 14th.
   expect(calendarRanges(TODAY)).toEqual([
-    { id: 'week', label: 'Эта неделя', from: '2026-12-14', to: TODAY },
-    { id: 'last-week', label: 'Прошлая неделя', from: '2026-12-07', to: '2026-12-13' },
-    { id: 'month', label: 'Этот месяц', from: '2026-12-01', to: TODAY },
-    { id: 'last-month', label: 'Прошлый месяц', from: '2026-11-01', to: '2026-11-30' },
+    { id: 'week', label: ['This week', 'Эта неделя'], from: '2026-12-14', to: TODAY },
+    { id: 'last-week', label: ['Last week', 'Прошлая неделя'], from: '2026-12-07', to: '2026-12-13' },
+    { id: 'month', label: ['This month', 'Этот месяц'], from: '2026-12-01', to: TODAY },
+    { id: 'last-month', label: ['Last month', 'Прошлый месяц'], from: '2026-11-01', to: '2026-11-30' },
   ])
   // On a Monday the week is that one day; in January last month is last year's December.
   const monday = calendarRanges('2027-01-04')

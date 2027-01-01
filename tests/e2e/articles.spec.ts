@@ -38,8 +38,8 @@ test.describe('An article’s languages', () => {
   })
 
   test('an empty or unchecked article cannot be published', () => {
-    expect(publishProblem(words({ titleRu: 'Имя' }))).toContain('Nothing to publish')
-    expect(publishProblem(words({ titleRu: 'Имя', bodyRu: 'От [ПРОВЕРИТЬ] дней' }))).toContain('RU')
+    expect(publishProblem(words({ titleRu: 'Имя' }))?.[0]).toContain('Nothing to publish')
+    expect(publishProblem(words({ titleRu: 'Имя', bodyRu: 'От [ПРОВЕРИТЬ] дней' }))?.[0]).toContain('RU')
     expect(publishProblem(words({ titleRu: 'Имя', bodyRu: 'Текст' }))).toBeNull()
   })
 
@@ -175,7 +175,7 @@ test.describe('The section', () => {
 
 test('the list of drafts to import fits the screen, phone or not', async ({ page }) => {
   test.skip(!LOCAL || !SECRET, 'needs a local server and its JWT_SECRET')
-  await page.setExtraHTTPHeaders(await headers())
+  await page.setExtraHTTPHeaders({ cookie: `${(await headers()).cookie}; maze_admin_lang=en` })
   // Answered here, so nothing is written.
   await page.route('**/api/insights/import?dry=1', (r) => r.fulfill({ json: { dry: true, posts: [
     { slug: 'one', added: true, name: 'Логотип, фирменный стиль и брендбук: в чём разница', languages: ['ru', 'uz'] },
@@ -191,7 +191,7 @@ test('the list of drafts to import fits the screen, phone or not', async ({ page
 
 test('choosing Published says it is not saved yet, and saves from there', async ({ page }) => {
   test.skip(!LOCAL || !SECRET, 'needs a local server and its JWT_SECRET')
-  await page.setExtraHTTPHeaders(await headers())
+  await page.setExtraHTTPHeaders({ cookie: `${(await headers()).cookie}; maze_admin_lang=en` })
   // Answered here, so nothing is written.
   let sent: { status?: string } = {}
   await page.route('**/api/insights', (r) => {

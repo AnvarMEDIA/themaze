@@ -102,14 +102,14 @@ test.describe('IndexNow submission', () => {
 })
 
 test('the admin is told in words what IndexNow answered', () => {
-  expect(indexNowMessage(200, { ok: true, status: 200, submitted: 2 })).toEqual({ ok: true, text: 'IndexNow принял 2 адреса' })
-  expect(indexNowMessage(200, { ok: true, status: 202, submitted: 21 })).toEqual({ ok: true, text: 'IndexNow принял 21 адрес · ключ ещё проверяется' })
-  expect(indexNowMessage(200, { ok: true, submitted: 0 }).text).toBe('IndexNow: отправлять нечего')
-  expect(indexNowMessage(200, { ok: false, status: 422, submitted: 5 })).toEqual({
+  expect(indexNowMessage(200, { ok: true, status: 200, submitted: 2 }, 'ru')).toEqual({ ok: true, text: 'IndexNow принял 2 адреса' })
+  expect(indexNowMessage(200, { ok: true, status: 202, submitted: 21 }, 'ru')).toEqual({ ok: true, text: 'IndexNow принял 21 адрес · ключ ещё проверяется' })
+  expect(indexNowMessage(200, { ok: true, submitted: 0 }, 'ru').text).toBe('IndexNow: отправлять нечего')
+  expect(indexNowMessage(200, { ok: false, status: 422, submitted: 5 }, 'ru')).toEqual({
     ok: false, text: 'IndexNow отклонил адреса (422): они не относятся к сайту или к его файлу ключа',
   })
-  expect(indexNowMessage(200, { ok: false, status: 429, submitted: 5 }).text).toContain('повторите позже')
-  expect(indexNowMessage(200, { ok: false, submitted: 5 }).text).toBe('Нет связи с IndexNow — повторите позже')
-  expect(indexNowMessage(401, {})).toEqual({ ok: false, text: 'Сессия админки закончилась — войдите заново.' })
-  expect(indexNowMessage(500, {}).text).toBe('Не удалось отправить (ошибка 500)')
+  expect(indexNowMessage(200, { ok: false, status: 429, submitted: 5 }, 'ru').text).toContain('повторите позже')
+  expect(indexNowMessage(200, { ok: false, submitted: 5 }, 'ru').text).toBe('Нет связи с IndexNow — повторите позже')
+  expect(indexNowMessage(401, {}, 'ru')).toEqual({ ok: false, text: 'Сессия админки закончилась — войдите заново.' })
+  expect(indexNowMessage(500, {}, 'ru').text).toBe('Не удалось отправить (ошибка 500)')
 })
