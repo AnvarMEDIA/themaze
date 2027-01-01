@@ -164,7 +164,7 @@ test.describe('screens', () => {
 
   test('the lock says "locked" only when it is', async ({ page }) => {
     const server = await open(page, '/admin/mfc', 'ok')
-    await expect(page.getByText('Продукты').first()).toBeVisible()
+    await expect(page.getByText('Продукты').filter({ visible: true }).first()).toBeVisible()
     server.answer = 'down'
     await page.getByRole('button', { name: 'Заблокировать' }).first().click()
     await expect(page.getByText('Не удалось заблокировать раздел')).toBeVisible()

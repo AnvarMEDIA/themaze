@@ -66,7 +66,7 @@ const troubles = (page: Page) => page.evaluate(() => {
     if (e.closest('.truncate')) continue // cut on purpose, with an ellipsis
     const text = document.createRange()
     text.selectNodeContents(e)
-    const card = e.closest('.rounded-xl, .rounded-lg')?.getBoundingClientRect()
+    const card = e.closest('.rounded-xl, .rounded-lg, .rounded-mfc-card')?.getBoundingClientRect()
     const over = Math.round(text.getBoundingClientRect().right - (card?.right ?? innerWidth))
     if (over > 1) found.push(`${says} is ${over}px out`)
   }
@@ -112,7 +112,8 @@ test.describe('on a phone', () => {
     for (const path of ['/admin/finance', '/admin/finance/recurring', '/admin/finance/settings', '/admin/mfc/telegram']) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await open(page, path)
-      const tab = page.locator('nav.overflow-x-auto [aria-current=page]')
+      // Finance scrolls its tabs at the top; MFC has them all at the bottom.
+      const tab = page.locator('nav:visible [aria-current=page]').filter({ visible: true }).last()
       const [strip, box] = [await tab.locator('xpath=..').boundingBox(), await tab.boundingBox()]
       expect(box!.x, path).toBeGreaterThanOrEqual(strip!.x)
       expect(box!.x + box!.width, path).toBeLessThanOrEqual(strip!.x + strip!.width + 1)
@@ -127,7 +128,7 @@ test.describe('on a phone', () => {
     expect(last.y + last.height).toBeLessThan(add.y)
 
     // Failing to lock the section says so: the message stands above the bar.
-    await page.locator('button[title]').last().click()
+    await page.getByRole('button', { name: 'Заблокировать' }).click()
     const said = page.getByRole('status').first()
     await expect(said).toBeVisible()
     await expect.poll(async () => { const b = (await said.boundingBox())!; return b.y + b.height }).toBeLessThanOrEqual(add.y)
@@ -140,6 +141,7 @@ test.describe('on a phone', () => {
 
   test('the order of categories is changed with arrows a finger can hit', async ({ page }) => {
     const changed = await open(page, '/admin/mfc/categories')
+    await page.getByRole('button', { name: 'Порядок' }).tap()
     const down = page.getByRole('button', { name: 'Ниже' }).first()
     const box = (await down.boundingBox())!
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(32)
@@ -213,7 +215,7 @@ test.describe('from a keyboard', () => {
     await page.keyboard.press('Enter')
     await expect.poll(() => changed.length).toBe(1)
 
-    await sheet.getByRole('button', { name: 'Отмена' }).click()
+    await sheet.getByRole('button', { name: 'Закрыть' }).click()
     await expect(sheet).toHaveCount(0)
     await expect(add).toBeFocused()
   })
