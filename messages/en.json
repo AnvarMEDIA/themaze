@@ -33,7 +33,6 @@
     "subtitle": "MAZE Studio is a branding agency in Tashkent. Since 2019 we have been creating names, logos, visual identities and packaging for companies in Uzbekistan and Central Asia. We work in Russian, Uzbek and English.",
     "viewWork": "View Work",
     "startProject": "Start a Project",
-    "scroll": "Scroll",
     "est": "EST. 2019 — TASHKENT",
     "fillBrief": "Fill out brief"
   },
@@ -270,7 +269,7 @@
       "motion": "Motion design: logo animation, videos for social media and ads, explainer videos in the brand's style. The cases show the brand in motion.",
       "strategy": "Brand strategy: who the brand is for, what sets it apart and what it promises. The cases show how the strategy became the basis for the name, the logo and the identity."
     },
-    "backToWork": "← All Work",
+    "backToWork": "All Work",
     "aboutProject": "About the project",
     "task": "The task",
     "solution": "The solution",
@@ -350,7 +349,7 @@
     "heroHeading": "Branding and design for business.",
     "heroSub": "MAZE Studio is a branding and design studio in Tashkent. We work out how a brand should look and sound, and make everything it needs: from the name and logo to packaging, a website and video.",
     "whatYouGet": "What you get",
-    "enquire": "Enquire about",
+    "enquire": "Discuss a project",
     "learnMore": "Learn more",
     "notSureLabel": "Not sure what you need?",
     "notSureHeading": "Let's talk.",
@@ -1016,7 +1015,7 @@
     "metaTitle": "Contact — Branding Agency in Tashkent",
     "metaDesc": "Talk to MAZE Studio in Tashkent about branding, logo design or naming. Tell us about the project and we reply within 24 hours.",
     "label": "Get in touch",
-    "heading": "Let's build something great together.",
+    "heading": "Contact us: tell us about your project",
     "sub": "Whether you have a clear brief or just an idea, we'd love to hear from you. MAZE Studio works from Tashkent, Uzbekistan, in English, Russian and Uzbek — fill in the form and we'll respond within 24 hours.",
     "emailLabel": "Email",
     "phoneLabel": "Phone",
@@ -1105,6 +1104,7 @@
     "label": "Start a project",
     "heading": "Tell us about your project.",
     "sub": "Fill in the brief — it takes 3–5 minutes. We use it to prepare a tailored proposal within 24 hours.",
+    "stepOf": "Step {n} of {total}",
     "steps": [
       "Contact",
       "Project",
@@ -1131,7 +1131,7 @@
       "name": "Your name",
       "namePlaceholder": "Full name",
       "email": "Email address",
-      "emailPlaceholder": "go@themaze.uz",
+      "emailPlaceholder": "you@company.com",
       "phone": "Phone number",
       "company": "Company / Brand name",
       "companyPlaceholder": "Your company name",
@@ -1323,7 +1323,7 @@
     "nav": {
       "back": "Back",
       "next": "Continue",
-      "submit": "Send brief ↗",
+      "submit": "Send brief",
       "submitting": "Sending…"
     },
     "validation": {

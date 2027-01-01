@@ -51,7 +51,9 @@ export function LangToggle({ articles = [] }: { articles?: readonly SiteLocale[]
             aria-label={LANGUAGE_NAME[lang]}
             lang={lang}
             className={cn(
-              'relative z-10 px-3 py-1 rounded-full label-sm disabled:opacity-50',
+              // 36px to look at; the invisible edge takes a finger to 44px.
+              'relative z-10 h-9 px-2.5 sm:px-3 rounded-full text-xs font-semibold tracking-wide disabled:opacity-50',
+              'before:absolute before:-inset-y-1 before:inset-x-0',
               'transition-[color,transform] duration-150 active:scale-[0.95]',
               isActive
                 ? 'text-maze-ink'

@@ -28,6 +28,7 @@ export function Arrow({
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-to={direction}
       className={cn('w-[1em] h-[1em] shrink-0', className)}
     >
       <path d={PATHS[direction]} />

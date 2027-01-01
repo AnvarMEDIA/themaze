@@ -7,6 +7,9 @@ const config: Config = {
     './components/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   darkMode: 'class',
+  /* hover: and group-hover: only where there is a mouse. On a phone a tap
+     leaves the thing it touched looking hovered until the next tap. */
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

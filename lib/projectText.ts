@@ -83,3 +83,16 @@ export function caseFacts(p: Project, locale: string | undefined): CaseFacts {
     quote: first(p.quote), author: first(p.quoteAuthor, p.quoteAuthorUz, p.quoteAuthorRu), role: first(p.quoteRole),
   }
 }
+
+const plain = (v: string) => v.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/**
+ * The client's name, where it says something the title does not. Most cases
+ * are called by the client ("Benaz", client "Benaz"), and printing both read
+ * as a mistake on every card.
+ */
+export function clientBeside(p: Project, locale: string | undefined): string {
+  const client = plain(p.client)
+  const titles = [p.title, projectText(p, locale).title].map(plain)
+  return client && !titles.some((x) => x.includes(client) || client.includes(x)) ? p.client : ''
+}

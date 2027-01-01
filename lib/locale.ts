@@ -60,3 +60,9 @@ export const OG_LOCALE: Record<SiteLocale, string> = { en: 'en_US', ru: 'ru_RU',
 
 /** The language's own name, for a reader who speaks it. */
 export const LANGUAGE_NAME: Record<SiteLocale, string> = { en: 'English', ru: 'Русский', uz: 'Oʻzbekcha' }
+
+/** Somebody's words in the quotation marks of the language: «…» in Russian, “…” in English and Uzbek. */
+export function quoted(locale: string | undefined, text: string): string {
+  const [open, close] = pick(locale, { en: ['“', '”'], ru: ['«', '»'], uz: ['“', '”'] })
+  return `${open}${text}${close}`
+}

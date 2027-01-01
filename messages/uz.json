@@ -33,7 +33,6 @@
     "subtitle": "MAZE Studio — Toshkentdagi brending agentligi. 2019-yildan beri Oʻzbekiston va Markaziy Osiyo kompaniyalari uchun neyming, logotip, firma uslubi va qadoq ishlab chiqamiz. Rus, oʻzbek va ingliz tillarida ishlaymiz.",
     "viewWork": "Ishlarni koʻrish",
     "startProject": "Loyihani boshlash",
-    "scroll": "Varaqlang",
     "est": "2019-YILDAN — TOSHKENT",
     "fillBrief": "Brifni toʻldirish"
   },
@@ -270,7 +269,7 @@
       "motion": "Motion-dizayn: logotip animatsiyasi, ijtimoiy tarmoqlar va reklama uchun roliklar, brend uslubidagi tushuntiruvchi videolar. Keyslarda — brend harakatda qanday koʻrinishi.",
       "strategy": "Brend strategiyasi: brend kim uchun, nimasi bilan farq qiladi va nimani vaʼda qiladi. Keyslarda — strategiya qanday qilib nom, logotip va uslubga asos boʻlgani."
     },
-    "backToWork": "← Barcha ishlar",
+    "backToWork": "Barcha ishlar",
     "aboutProject": "Loyiha haqida",
     "task": "Vazifa",
     "solution": "Yechim",
@@ -350,7 +349,7 @@
     "heroHeading": "Biznes uchun brending va dizayn.",
     "heroSub": "MAZE Studio — Toshkentdagi brending va dizayn studiyasi. Brend qanday koʻrinishi va qanday ohangda gapirishini oʻylab topamiz hamda buning uchun kerak boʻlgan hamma narsani qilamiz: nom va logotipdan tortib qadoq, sayt va videogacha.",
     "whatYouGet": "Nimalarga ega boʻlasiz",
-    "enquire": "Xizmat haqida soʻrash",
+    "enquire": "Loyihani muhokama qilish",
     "learnMore": "Batafsil",
     "notSureLabel": "Nima kerakligini bilmayapsizmi?",
     "notSureHeading": "Keling, gaplashaylik.",
@@ -1016,7 +1015,7 @@
     "metaTitle": "Aloqa — Toshkentdagi brending agentligi",
     "metaDesc": "Toshkentdagi MAZE Studio bilan bogʻlaning: brending, logotip, neyming. Loyihangiz haqida aytib bering — 24 soat ichida javob beramiz.",
     "label": "Biz bilan bogʻlaning",
-    "heading": "Keling, birga ajoyib narsa yarataylik.",
+    "heading": "Aloqa: loyihangiz haqida aytib bering",
     "sub": "Aniq brif boʻlsin yoki shunchaki gʻoya — sizni eshitishdan xursandmiz. MAZE Studio Toshkentdan (Oʻzbekiston) rus, ingliz va oʻzbek tillarida ishlaydi — formani toʻldiring, biz 24 soat ichida javob beramiz.",
     "emailLabel": "Email",
     "phoneLabel": "Telefon",
@@ -1105,6 +1104,7 @@
     "label": "Loyihani boshlash",
     "heading": "Loyihangiz haqida aytib bering.",
     "sub": "Brifni toʻldiring — bu 3–5 daqiqa oladi. Shu brif asosida 24 soat ichida taklif tayyorlaymiz.",
+    "stepOf": "{total} bosqichdan {n}-bosqich",
     "steps": [
       "Aloqa",
       "Loyiha",
@@ -1131,7 +1131,7 @@
       "name": "Ismingiz",
       "namePlaceholder": "F.I.Sh.",
       "email": "Email",
-      "emailPlaceholder": "go@themaze.uz",
+      "emailPlaceholder": "you@company.com",
       "phone": "Telefon",
       "company": "Kompaniya / Brend",
       "companyPlaceholder": "Kompaniyangiz nomi",
@@ -1323,7 +1323,7 @@
     "nav": {
       "back": "Orqaga",
       "next": "Davom etish",
-      "submit": "Brifni yuborish ↗",
+      "submit": "Brifni yuborish",
       "submitting": "Yuborilmoqda…"
     },
     "validation": {
