@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { Triangle, segment } from '../ui'
 import { Modal } from './Modal'
 import { Field, Text, Area, Select, NumberField, FormActions } from './fields'
 import {
@@ -133,20 +134,16 @@ export function TransactionForm({
     <Modal open={open} onClose={onClose} title={initial ? t('tf.editTitle') : t('tf.newTitle')}>
       <form onSubmit={submit} className="space-y-4">
         {/* Type toggle */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1 rounded-adm bg-adm-panel p-[3px]">
           {TRANSACTION_TYPES.map((ty) => (
             <button
               type="button"
               key={ty}
               onClick={() => set('type')(ty)}
-              className={`py-2.5 rounded-lg text-sm font-medium border transition-colors active:scale-[0.98] ${
-                f.type === ty
-                  ? ty === 'income'
-                    ? 'border-[#6FA02E] bg-[#6FA02E]/12 text-[#8FC748]'
-                    : 'border-[#D9563A] bg-[#D9563A]/12 text-[#E27A5C]'
-                  : 'border-[#252525] text-[#888] hover:text-white'
-              }`}
+              aria-pressed={f.type === ty}
+              className={segment(f.type === ty, 'justify-center')}
             >
+              <Triangle up={ty === 'income'} />
               {ty === 'income' ? t('tf.income') : t('tf.expense')}
             </button>
           ))}
@@ -189,7 +186,7 @@ export function TransactionForm({
         {/* What kind of spending, and who got it. Only for expenses: income has
             a client and a project, which already say where it came from. */}
         {!income && (
-          <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] p-3.5">
+          <div className="grid grid-cols-2 gap-3 rounded-adm bg-adm-panel p-3.5">
             <Field label={t('tf.expenseKind')} hint={t('tf.expenseKindHint')}>
               <Select
                 value={f.expenseKind}
@@ -198,14 +195,7 @@ export function TransactionForm({
               />
             </Field>
             <Field label={t('tf.payee')} hint={t('tf.payeeHint')}>
-              <input
-                list="fin-payees"
-                value={f.payee}
-                onChange={(e) => set('payee')(e.target.value)}
-                maxLength={120}
-                placeholder={t('tf.payeePlaceholder')}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-3.5 py-2.5 text-sm text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
-              />
+              <Text value={f.payee} onChange={set('payee')} list="fin-payees" maxLength={120} placeholder={t('tf.payeePlaceholder')} />
               <datalist id="fin-payees">
                 {payees.map((p) => <option key={p} value={p} />)}
               </datalist>
@@ -216,11 +206,11 @@ export function TransactionForm({
         {/* What this row is pegged at. Shown only when it is in another
             currency, where the question actually arises. */}
         {initial && initial.currency !== initial.fxBase && initial.fxRate ? (
-          <p className="text-[11px] text-[#8FC748]">
+          <p className="text-[12px] text-adm-green-ink">
             {t('tf.fxLocked', { rate: initial.fxRate.toLocaleString(locale), date: initial.fxDate ?? initial.date })}
           </p>
         ) : initial && !initial.fxRate && initial.currency !== 'UZS' ? (
-          <p className="text-[11px] text-[#FFD447]">{t('tf.fxFloating')}</p>
+          <p className="text-[12px] text-adm-yellow-ink">{t('tf.fxFloating')}</p>
         ) : null}
 
         <Field label={t('tf.note')}><Area value={f.note} onChange={set('note')} placeholder={t('common.optional')} rows={2} /></Field>

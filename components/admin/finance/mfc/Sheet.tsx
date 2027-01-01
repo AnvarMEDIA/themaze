@@ -90,17 +90,17 @@ export function Sheet({ label, head, foot, children, wide = false, unsaved = fal
       aria-label={label}
       className="fixed inset-0 z-[110] flex items-end justify-center outline-none sm:items-center sm:p-6"
     >
-      <div className="fixed inset-0 bg-black/75 fin-fade" onMouseDown={keepFocus} onClick={onDismiss} />
+      <div className="fixed inset-0 bg-adm-shade/75 fin-fade" onMouseDown={keepFocus} onClick={onDismiss} />
 
       <div
         ref={panel}
-        className={`mfc-sheet relative flex max-h-[93dvh] w-full flex-col rounded-t-[28px] border-t border-mfc-line bg-mfc-card shadow-2xl sm:max-h-[90dvh] sm:rounded-[24px] sm:border ${wide ? 'sm:max-w-[780px]' : 'sm:max-w-[440px]'}`}
+        className={`mfc-sheet relative flex max-h-[93dvh] w-full flex-col rounded-t-[28px] border-t border-adm-line bg-adm-card shadow-2xl sm:max-h-[90dvh] sm:rounded-[24px] sm:border ${wide ? 'sm:max-w-[780px]' : 'sm:max-w-[440px]'}`}
       >
         <div {...pull} className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center sm:hidden">
-          <span className="h-1 w-10 rounded-full bg-mfc-dim/40" />
+          <span className="h-1 w-10 rounded-full bg-adm-dim/40" />
         </div>
 
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-mfc-line px-5 pb-4 sm:pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-adm-line px-5 pb-4 sm:pt-5">
           <div className="min-w-0 flex-1">{head}</div>
           <IconButton icon="x" label={t('common.close')} title={undefined} onClick={onClose} className="-mr-2 -mt-1.5" />
         </div>
@@ -108,10 +108,10 @@ export function Sheet({ label, head, foot, children, wide = false, unsaved = fal
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {children}
           {/* Fades a row cut by the edge; at the very end there is only padding under it. */}
-          <div aria-hidden="true" className="pointer-events-none sticky bottom-0 -mt-5 h-5 bg-gradient-to-t from-mfc-card to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none sticky bottom-0 -mt-5 h-5 bg-gradient-to-t from-adm-card to-transparent" />
         </div>
 
-        {foot && <div className="shrink-0 border-t border-mfc-line px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{foot}</div>}
+        {foot && <div className="shrink-0 border-t border-adm-line px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{foot}</div>}
       </div>
       {overlay}
     </div>

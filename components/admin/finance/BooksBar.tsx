@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ARCHIVES, booksOf, CURRENT, type Books } from '@/lib/finance/books'
 import { todayStudio } from '@/lib/finance/date'
+import { segment } from '../ui'
 import { useFinanceLang } from './lang'
 import { booksRoot, inArchive, useBooks } from './useBooks'
 
@@ -29,9 +30,7 @@ export function BooksBar() {
         key={label}
         href={booksRoot(to) + (to.year === null || inArchive(screen) ? screen : '')}
         aria-current={here ? 'page' : undefined}
-        className={`px-3 py-1.5 rounded-md text-[12px] font-semibold whitespace-nowrap tabular-nums transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] ${
-          here ? 'bg-[#C8FF47]/12 text-[#C8FF47]' : 'text-[#999] hover:text-white'
-        }`}
+        className={segment(here, 'tabular-nums')}
       >
         {label}
       </Link>
@@ -39,12 +38,12 @@ export function BooksBar() {
   }
 
   return (
-    <div className="px-4 sm:px-6 pt-4 max-w-[1400px] mx-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-      <nav aria-label={t('books.label')} className="flex items-center gap-0.5 rounded-lg border border-[#232323] bg-[#0D0D0D] p-0.5">
+    <div className="px-3 sm:px-4 pt-2 max-w-[1400px] mx-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+      <nav aria-label={t('books.label')} className="flex items-center gap-1 rounded-adm bg-adm-panel/70 p-[3px]">
         {tab(CURRENT, yearsInUse())}
         {[...ARCHIVES].reverse().map((b) => tab(b, t('books.archive', { year: b.year! })))}
       </nav>
-      {books.archived && <p className="text-[12px] text-[#FFD447]">{t('books.readOnly', { year: books.year! })}</p>}
+      {books.archived && <p className="text-[12px] text-adm-yellow-ink">{t('books.readOnly', { year: books.year! })}</p>}
     </div>
   )
 }
@@ -56,7 +55,7 @@ export function OtherBooksNote({ day }: { day: string }) {
   const { year } = booksOf(day)
   if (!day || year === here) return null
   return (
-    <p className="text-[12px] text-[#FFD447]">
+    <p className="text-[12px] text-adm-yellow-ink">
       {year === null ? t('books.goesToCurrent', { year: CURRENT.from.slice(0, 4) }) : t('books.goesToArchive', { year })}
     </p>
   )

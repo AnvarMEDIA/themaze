@@ -6,7 +6,7 @@ import type { FinanceSettings } from '@/lib/finance/types'
 import type { MfcCategory, MfcExpense } from '@/lib/mfc/types'
 import { useFinanceLang } from '../lang'
 import { byDay, catLabel, friendlyDate } from './shared'
-import { Card, CategoryIcon, Empty } from './ui'
+import { Card, CategoryIcon, Empty, TILE } from './ui'
 
 /**
  * The ledger, grouped by day with a subtotal per day.
@@ -49,26 +49,25 @@ export function ExpenseList({
     // becomes the scroll container for anything sticky inside it, and the
     // header was pushed down over the first row it was meant to label. The
     // corners are rounded on the pieces that paint a background.
-    <Card as="div" flush className={stickyDays ? '' : 'overflow-hidden'}>
-      {days.map((d, n) => (
-        <section key={d.date} className={n > 0 ? 'border-t border-mfc-line' : ''}>
+    <Card as="div" flush className={bare ? '!bg-transparent' : 'p-1'}>
+      {days.map((d) => (
+        <section key={d.date}>
           {!bare && (
             <header
-              className={`flex items-baseline justify-between gap-3 bg-mfc-card/95 px-5 pb-1.5 pt-3.5 backdrop-blur ${
-                // Right under what is pinned above: the admin's header (56) on
-                // a phone, and from 640px the section's own bar with its line
-                // (57) too; that bar alone once the sidebar takes over.
-                stickyDays ? 'sticky top-14 z-10 sm:top-[113px] lg:top-[57px]' : ''
-              } ${n === 0 ? 'rounded-t-mfc-card' : ''}`}
+              className={`flex items-baseline justify-between gap-3 rounded-adm bg-adm-panel/95 px-4 pb-2 pt-3.5 backdrop-blur ${
+                // Right under what is pinned above: the bar of the panel (64) on
+                // a phone, and from 640px the section's own tabs (56) too.
+                stickyDays ? 'sticky top-16 z-10 sm:top-[120px]' : ''
+              }`}
             >
-              <h3 className="text-[13px] font-semibold text-mfc-soft">
+              <h3 className="text-[13px] text-adm-soft">
                 {friendlyDate(d.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') })}
               </h3>
-              <span className="text-[12px] tabular-nums text-mfc-dim">{formatMoney(d.total, base, { locale })}</span>
+              <span className="text-[13px] tabular-nums text-adm-dim">{formatMoney(d.total, base, { locale })}</span>
             </header>
           )}
 
-          <ul className={bare ? 'p-2' : 'px-2 pb-2'}>
+          <ul className="space-y-[3px]">
             {d.rows.map((e) => {
               const cat = e.categoryId ? byId.get(e.categoryId) : undefined
               const { value, locked } = txBase(e, settings)
@@ -77,36 +76,36 @@ export function ExpenseList({
                 <li key={e.id}>
                   <Row
                     {...(onEdit ? { type: 'button' as const, onClick: () => onEdit(e) } : {})}
-                    className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left ${
-                      onEdit ? 'transition-[background-color,transform] duration-150 ease-out hover:bg-mfc-inset active:scale-[0.99]' : ''
+                    className={`${TILE} flex w-full items-center gap-3 px-3.5 py-2.5 text-left ${
+                      onEdit ? 'transition-[background-color,transform] duration-150 ease-out hover:bg-adm-pill active:scale-[0.99]' : ''
                     }`}
                   >
                     <CategoryIcon category={cat} />
                     <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-[14px] font-medium ${cat ? 'text-mfc-ink' : 'text-mfc-soft'}`}>
+                      <span className={`block truncate text-[14px] ${cat ? 'text-adm-ink' : 'text-adm-soft'}`}>
                         {catLabel(cat, lang, t('mfc.uncategorised'))}
                       </span>
                       {/* The method leads and the note follows: in the same
                           place on every row, so what was paid in cash can be
                           read straight down. */}
-                      <span className="mt-0.5 block truncate text-[12px] text-mfc-dim">
+                      <span className="mt-0.5 block truncate text-[12px] text-adm-dim">
                         {t(`method.${e.method}`)}{e.note && ` · ${e.note}`}
                       </span>
                     </span>
 
                     <span className="shrink-0 text-right">
-                      <span className="block text-[14px] font-semibold tabular-nums text-mfc-ink">
+                      <span className="block text-[14px] tabular-nums text-adm-ink">
                         {formatMoney(e.amount, e.currency, { locale })}
                       </span>
                       {e.currency !== base && (
                         <span
-                          className="mt-0.5 block text-[12px] tabular-nums text-mfc-dim"
+                          className="mt-0.5 block text-[12px] tabular-nums text-adm-dim"
                           title={locked
                             ? t('tf.fxLocked', { rate: e.fxRate ?? '—', date: e.fxDate ?? '—' })
                             : t('tf.fxFloating')}
                         >
                           {value === null ? '—' : formatMoney(value, base, { locale })}
-                          {!locked && <span className="ml-1 text-mfc-warn" aria-hidden="true">~</span>}
+                          {!locked && <span className="ml-1 text-adm-yellow-ink" aria-hidden="true">~</span>}
                         </span>
                       )}
                     </span>

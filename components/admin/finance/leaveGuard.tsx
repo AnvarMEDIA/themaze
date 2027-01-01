@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button } from '../ui'
 import { useFinanceLang } from './lang'
 
 /**
@@ -39,25 +40,12 @@ export function LeavePrompt({ onStay, onLeave }: { onStay: () => void; onLeave: 
     <div
       role="alertdialog"
       aria-label={t('form.leaveQ')}
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[120] mx-auto max-w-md flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl border border-[#333] bg-[#1A1A1A] p-2.5 sm:pl-4 shadow-2xl"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[120] mx-auto flex max-w-md flex-col gap-2 rounded-adm-lg bg-adm-pill p-2 shadow-adm-lg sm:flex-row sm:items-center sm:pl-5"
     >
-      <p className="py-1 text-center sm:text-left sm:mr-auto text-[13px] text-[#EDEBE3]">{t('form.leaveQ')}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onLeave}
-          className="px-3.5 py-2 rounded-lg text-[13px] text-[#FF8A8A] hover:bg-red-500/10 transition-[background-color,transform] duration-150 active:scale-[0.97]"
-        >
-          {t('form.leave')}
-        </button>
-        <button
-          type="button"
-          autoFocus
-          onClick={onStay}
-          className="px-3.5 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-[13px] font-bold hover:bg-[#D6FF6E] transition-[background-color,transform] duration-150 active:scale-[0.97]"
-        >
-          {t('form.stay')}
-        </button>
+      <p className="py-1 text-center text-[14px] text-adm-ink sm:mr-auto sm:text-left">{t('form.leaveQ')}</p>
+      <div className="grid grid-cols-2 gap-1">
+        <Button look="danger" onClick={onLeave}>{t('form.leave')}</Button>
+        <Button autoFocus onClick={onStay}>{t('form.stay')}</Button>
       </div>
     </div>
   )

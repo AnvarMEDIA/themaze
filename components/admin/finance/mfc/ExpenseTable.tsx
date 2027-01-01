@@ -44,19 +44,19 @@ export function ExpenseTable({ expenses, categories, settings, onEdit, emptyTitl
     <Card as="div" flush className="pb-2">
       <table className="w-full border-separate border-spacing-0 text-[14px]">
         <thead>
-          <tr className="text-left text-[12px] text-mfc-dim">
+          <tr className="text-left text-[12px] text-adm-dim">
             {/* Sticky on the cells rather than the row — the row-level version
                 is ignored by parts of Safari. The offset is where the MFC bar
                 ends. */}
             {[
-              { key: 'cat',    label: t('mfc.category'),   cls: 'pl-5 pr-3 w-[34%] rounded-tl-mfc-card' },
+              { key: 'cat',    label: t('mfc.category'),   cls: 'pl-5 pr-3 w-[34%] rounded-tl-adm-lg' },
               { key: 'method', label: t('mfc.colMethod'),  cls: 'px-3 w-[18%]' },
               { key: 'note',   label: t('mfc.note'),       cls: 'px-3' },
-              { key: 'amount', label: t('txns.colAmount'), cls: 'pl-3 pr-5 text-right whitespace-nowrap rounded-tr-mfc-card' },
+              { key: 'amount', label: t('txns.colAmount'), cls: 'pl-3 pr-5 text-right whitespace-nowrap rounded-tr-adm-lg' },
             ].map((c) => (
               <th
                 key={c.key}
-                className={`sticky top-[113px] z-10 border-b border-mfc-line bg-mfc-card/95 py-3 font-medium backdrop-blur lg:top-[57px] ${c.cls}`}
+                className={`sticky top-[120px] z-10 border-b border-adm-line bg-adm-card/95 py-3 font-medium backdrop-blur ${c.cls}`}
               >
                 {c.label}
               </th>
@@ -67,10 +67,10 @@ export function ExpenseTable({ expenses, categories, settings, onEdit, emptyTitl
         {days.map((d, n) => (
           <tbody key={d.date}>
             <tr>
-              <th scope="colgroup" colSpan={3} className={`px-5 pb-1.5 pt-4 text-left text-[13px] font-semibold text-mfc-soft ${n > 0 ? 'border-t border-mfc-line' : ''}`}>
+              <th scope="colgroup" colSpan={3} className={`px-5 pb-1.5 pt-4 text-left text-[13px] font-medium text-adm-soft ${n > 0 ? 'border-t border-adm-line' : ''}`}>
                 {friendlyDate(d.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') })}
               </th>
-              <td className={`px-5 pb-1.5 pt-4 text-right text-[12px] tabular-nums text-mfc-dim ${n > 0 ? 'border-t border-mfc-line' : ''}`}>
+              <td className={`px-5 pb-1.5 pt-4 text-right text-[12px] tabular-nums text-adm-dim ${n > 0 ? 'border-t border-adm-line' : ''}`}>
                 {formatMoney(d.total, base, { locale })}
               </td>
             </tr>
@@ -84,31 +84,31 @@ export function ExpenseTable({ expenses, categories, settings, onEdit, emptyTitl
                   onClick={() => onEdit(e)}
                   tabIndex={0}
                   onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onEdit(e) } }}
-                  className="cursor-pointer transition-colors duration-150 hover:bg-mfc-inset focus-visible:bg-mfc-inset focus-visible:-outline-offset-2"
+                  className="cursor-pointer transition-colors duration-150 hover:bg-adm-ink/[0.06] focus-visible:bg-adm-ink/[0.06] focus-visible:-outline-offset-2"
                 >
                   <td className="py-2 pl-5 pr-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <CategoryIcon category={cat} size={34} />
-                      <span className={`truncate font-medium ${cat ? 'text-mfc-ink' : 'text-mfc-soft'}`}>{catLabel(cat, lang, t('mfc.uncategorised'))}</span>
+                      <span className={`truncate font-medium ${cat ? 'text-adm-ink' : 'text-adm-soft'}`}>{catLabel(cat, lang, t('mfc.uncategorised'))}</span>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-[13px] text-mfc-soft">
-                    <span className="flex items-center gap-2"><Icon name={METHOD_ICON[e.method]} size={15} className="text-mfc-dim" />{t(`method.${e.method}`)}</span>
+                  <td className="whitespace-nowrap px-3 py-2 text-[13px] text-adm-soft">
+                    <span className="flex items-center gap-2"><Icon name={METHOD_ICON[e.method]} size={15} className="text-adm-dim" />{t(`method.${e.method}`)}</span>
                   </td>
-                  <td className="px-3 py-2 text-[13px] text-mfc-soft">
+                  <td className="px-3 py-2 text-[13px] text-adm-soft">
                     <span className="block max-w-[300px] truncate" title={e.note || undefined}>{e.note}</span>
                   </td>
                   <td className="whitespace-nowrap py-2 pl-3 pr-5 text-right">
-                    <span className="font-semibold tabular-nums text-mfc-ink">{formatMoney(e.amount, e.currency, { locale })}</span>
+                    <span className="font-medium tabular-nums text-adm-ink">{formatMoney(e.amount, e.currency, { locale })}</span>
                     {e.currency !== base && (
                       <span
-                        className="block text-[12px] tabular-nums text-mfc-dim"
+                        className="block text-[12px] tabular-nums text-adm-dim"
                         title={locked
                           ? t('tf.fxLocked', { rate: e.fxRate ?? '—', date: e.fxDate ?? '—' })
                           : t('tf.fxFloating')}
                       >
                         {value === null ? '—' : formatMoney(value, base, { locale })}
-                        {!locked && <span className="ml-1 text-mfc-warn" aria-hidden="true">~</span>}
+                        {!locked && <span className="ml-1 text-adm-yellow-ink" aria-hidden="true">~</span>}
                       </span>
                     )}
                   </td>

@@ -1,9 +1,11 @@
 'use client'
 
+import { tone } from '@/lib/admin/theme'
 import { useState } from 'react'
 import Link from 'next/link'
 import { formatMoney } from '@/lib/finance/money'
 import type { ClientSummary } from '@/lib/finance/clientSummary'
+import { Blank, HEAD, Icon, Notice, PAGE, PageTitle, Panel, PanelHead, TABLE, TILE, TILES, Triangle, button } from '@/components/admin/ui'
 import { MonthlyBars } from '@/components/admin/finance/Charts'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { Tile } from '@/components/admin/finance/Tile'
@@ -21,164 +23,130 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
   if (state === 'failed') return <LoadError page onRetry={load} />
   if (state === 'loading') {
     return (
-      <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-        <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-28 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />)}
-        </div>
-        <div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
+      <div className={PAGE}>
+        <div className="mb-6 h-9 w-56 rounded-adm-sm bg-adm-ink/[0.06] motion-safe:animate-pulse" />
+        <Blank className="mb-2 h-32" />
+        <Blank className="h-64" />
       </div>
     )
   }
 
-  if (!sum) {
-    return (
-      <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-        <Link href={books.href('/clients')} className="text-[13px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
-        <p className="mt-6 text-white">{t('cd.notFound')}</p>
-      </div>
-    )
-  }
+  const back = { href: books.href('/clients'), name: t('cd.back') }
+  if (!sum) return <div className={PAGE}><PageTitle back={back} title={t('cd.notFound')} /></div>
 
   const c = sum.client
   const cur = sum.baseCurrency
-  const money = (v: number) => formatMoney(v, cur, { locale })
   const compact = (v: number) => formatMoney(v, cur, { compact: true, locale })
 
   return (
-    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-      <Link href={books.href('/clients')} className="text-[13px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
+    <div className={PAGE}>
+      <PageTitle
+        back={back}
+        title={c.company || c.name}
+        hint={[c.company && c.name, c.email, c.phone].filter(Boolean).join(' · ')}
+        action={
+          <DownloadLink href={books.api(`/export?preset=all&clientId=${c.id}`)} className={button('pill')}>
+            <Icon name="download-simple" size={15} />{t('cd.statement')}
+          </DownloadLink>
+        }
+      />
 
-      <div className="flex flex-wrap items-start justify-between gap-4 mt-3 mb-6">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight truncate">{c.company || c.name}</h1>
-          <p className="text-sm text-[#8A8A8A] mt-1 truncate">
-            {c.company && c.name ? c.name : ''}
-            {c.email && <>{c.company && c.name ? ' · ' : ''}{c.email}</>}
-            {c.phone && <> · {c.phone}</>}
-          </p>
-        </div>
-        <DownloadLink
-          href={books.api(`/export?preset=all&clientId=${c.id}`)}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97] flex-shrink-0"
-        >
-          {t('cd.statement')}
-        </DownloadLink>
-      </div>
+      {sum.unratedCurrencies?.length > 0 && <Notice>{t('dash.unrated', { list: sum.unratedCurrencies.join(', ') })}</Notice>}
 
-      {sum.unratedCurrencies?.length > 0 && (
-        <div className="mb-5 rounded-xl border border-[#FFD447]/30 bg-[#FFD447]/[0.06] px-5 py-4 flex items-start gap-3">
-          <span className="text-[#FFD447] text-sm leading-5" aria-hidden="true">⚠</span>
-          <p className="text-[13px] text-[#E8D9A0]">{t('dash.unrated', { list: sum.unratedCurrencies.join(', ') })}</p>
+      <Panel flush className="mb-2 p-1">
+        <div className={`${TILES} grid-cols-2 lg:grid-cols-4`}>
+          <Tile label={t('cd.billed')} value={compact(sum.totals.billed)} accent={tone('blue')} hint={t('cd.billedHint')} />
+          <Tile label={t('cd.received')} value={compact(sum.totals.received)} accent={tone('green')} hint={t('cd.receivedHint')} />
+          <Tile
+            label={t('cd.outstanding')} value={compact(sum.totals.outstanding)} accent={tone('yellow')}
+            hint={sum.totals.overdue > 0 ? t('cd.overdueHint', { v: compact(sum.totals.overdue) }) : t('cd.onTime')}
+            hintAlert={sum.totals.overdue > 0}
+          />
+          <Tile
+            label={t('cd.projectsCount')} value={String(sum.totals.projects)}
+            hint={t('cd.activeOf', { n: sum.totals.activeProjects })}
+          />
+          {([['cd.firstPayment', sum.firstPayment], ['cd.lastPayment', sum.lastPayment]] as const).map(([name, day]) => (
+            <div key={name} className={`${TILE} flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 lg:col-span-2`}>
+              <p className="text-[13px] text-adm-soft">{t(name)}</p>
+              <p className="text-[14px] tabular-nums text-adm-ink">{day || t('cd.never')}</p>
+            </div>
+          ))}
         </div>
-      )}
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <Tile label={t('cd.billed')} value={compact(sum.totals.billed)} accent="#3E92C8" hint={t('cd.billedHint')} />
-        <Tile label={t('cd.received')} value={compact(sum.totals.received)} accent="#C8FF47" hint={t('cd.receivedHint')} />
-        <Tile
-          label={t('cd.outstanding')} value={compact(sum.totals.outstanding)} accent="#FFD447"
-          hint={sum.totals.overdue > 0 ? t('cd.overdueHint', { v: compact(sum.totals.overdue) }) : t('cd.onTime')}
-          hintAlert={sum.totals.overdue > 0}
-        />
-        <Tile
-          label={t('cd.projectsCount')} value={String(sum.totals.projects)} accent="#9166D6"
-          hint={t('cd.activeOf', { n: sum.totals.activeProjects })}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
-        <div className="rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] px-4 py-3.5">
-          <p className="text-[11px] text-[#8A8A8A] mb-1">{t('cd.firstPayment')}</p>
-          <p className="text-[15px] font-semibold text-white tabular-nums">{sum.firstPayment || t('cd.never')}</p>
-        </div>
-        <div className="rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] px-4 py-3.5">
-          <p className="text-[11px] text-[#8A8A8A] mb-1">{t('cd.lastPayment')}</p>
-          <p className="text-[15px] font-semibold text-white tabular-nums">{sum.lastPayment || t('cd.never')}</p>
-        </div>
-      </div>
+      </Panel>
 
       {sum.totals.received > 0 && (
-        <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 sm:p-6 mb-6">
-          <h2 className="text-sm font-semibold text-white mb-5">{t('cd.revenue12')}</h2>
+        <Panel glow className="mb-2">
+          <PanelHead className="mb-5" title={t('cd.revenue12')} />
           <MonthlyBars data={sum.monthly} currency={cur} />
-        </div>
+        </Panel>
       )}
 
-      {/* Their work */}
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] mb-6 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-[#1E1E1E]">
-          <h2 className="text-sm font-semibold text-white">{t('cd.projects')}</h2>
-        </div>
-        {sum.projects.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[#8A8A8A]">{t('cd.noProjects')}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-[13px] sm:min-w-[620px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
-              <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-[#8A8A8A] border-b border-[#1E1E1E]">
-                  <th className="px-5 sm:px-6 py-3 font-medium">{t('rep.project')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('pf.total')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('projs.received')}</th>
-                  <th className="px-5 sm:px-6 py-3 font-medium text-right">{t('projs.outstanding')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sum.projects.map((p) => (
-                  <tr key={p.id} className={`border-b border-[#151515] last:border-b-0 ${p.overdue ? 'bg-[#D9563A]/[0.04]' : ''}`}>
-                    <td className="px-5 sm:px-6 py-3">
-                      <p className="text-white truncate max-w-[150px] sm:max-w-[280px]">{p.title}</p>
-                      <p className="text-[11px] text-[#8A8A8A] truncate max-w-[150px] sm:max-w-none">
-                        {tStatus(p.status)}
-                        {p.endDate && ` · ${t('dash.due', { d: p.endDate })}`}
-                        {p.overdue && <span className="text-[#E27A5C]"> · {t('cd.overdueTag')}</span>}
-                      </p>
-                    </td>
-                    <td className="px-3 py-3 text-right tabular-nums text-[#999]">{formatMoney(p.amount, p.currency, { locale })}</td>
-                    <td className="px-3 py-3 text-right tabular-nums text-[#8FC748]">{formatMoney(p.received, p.currency, { locale })}</td>
-                    <td className={`px-5 sm:px-6 py-3 text-right tabular-nums ${p.outstanding > 0 ? 'text-[#FFD447]' : 'text-[#8A8A8A]'}`}>
-                      {p.outstanding > 0 ? formatMoney(p.outstanding, p.currency, { locale }) : '—'}
-                    </td>
+      <div className="grid gap-2 lg:grid-cols-12 lg:items-start">
+        {/* Their work */}
+        <Panel flush className="p-1 lg:col-span-7">
+          <PanelHead className={HEAD} title={t('cd.projects')} />
+          {sum.projects.length === 0 ? <p className="pb-10 pt-4 text-center text-[13px] text-adm-dim">{t('cd.noProjects')}</p> : (
+            <div className={`${TILE} overflow-x-auto`}>
+              <table className={`${TABLE} sm:min-w-[560px] [&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4`}>
+                <thead>
+                  <tr>
+                    <th>{t('rep.project')}</th>
+                    <th className="px-3 text-right">{t('pf.total')}</th>
+                    <th className="px-3 text-right">{t('projs.received')}</th>
+                    <th className="pl-3 text-right">{t('projs.outstanding')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody>
+                  {sum.projects.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-3">
+                        <p className="max-w-[150px] truncate text-[14px] text-adm-ink sm:max-w-[260px]">{p.title}</p>
+                        <p className="max-w-[150px] truncate text-[12px] text-adm-dim sm:max-w-none">
+                          {tStatus(p.status)}
+                          {p.endDate && ` · ${t('dash.due', { d: p.endDate })}`}
+                          {p.overdue && <span className="text-adm-red-ink"> · {t('cd.overdueTag')}</span>}
+                        </p>
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums text-adm-soft">{formatMoney(p.amount, p.currency, { locale })}</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-adm-green-ink">{formatMoney(p.received, p.currency, { locale })}</td>
+                      <td className={`py-3 pl-3 text-right tabular-nums ${p.outstanding > 0 ? 'text-adm-yellow-ink' : 'text-adm-dim'}`}>
+                        {p.outstanding > 0 ? formatMoney(p.outstanding, p.currency, { locale }) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
 
-      {/* Their money */}
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#1E1E1E]">
-          <h2 className="text-sm font-semibold text-white">{t('cd.payments')}</h2>
-          <Link href={books.href('/transactions')} className="text-xs text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('common.viewAll')}</Link>
-        </div>
-        {sum.payments.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[#8A8A8A]">{t('cd.noPayments')}</p>
-        ) : (
-          <div>
-            {sum.payments.map((tx) => (
-              <div key={tx.id} className="flex items-center gap-4 px-5 sm:px-6 py-3 border-b border-[#161616] last:border-b-0">
-                <span
-                  className="text-[11px] flex-shrink-0"
-                  style={{ color: tx.type === 'income' ? '#8FC748' : '#E27A5C' }}
-                  aria-hidden="true"
-                >
-                  {tx.type === 'income' ? '↑' : '↓'}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] text-white truncate">
-                    {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
-                  </p>
-                  <p className="text-[11px] text-[#8A8A8A] tabular-nums">{tx.date} · {tMethod(tx.method)}</p>
+        {/* Their money */}
+        <Panel flush className="p-1 lg:col-span-5">
+          <PanelHead
+            className={HEAD}
+            title={t('cd.payments')}
+            action={<Link href={books.href('/transactions')} className={button('pill', 'text-[13px]')}>{t('common.viewAll')}</Link>}
+          />
+          {sum.payments.length === 0 ? <p className="pb-10 pt-4 text-center text-[13px] text-adm-dim">{t('cd.noPayments')}</p> : (
+            <div className={TILES}>
+              {sum.payments.map((tx) => (
+                <div key={tx.id} className={`${TILE} flex items-center gap-3 px-4 py-2.5`}>
+                  <Triangle up={tx.type === 'income'} className="mx-1" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] text-adm-ink">
+                      {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
+                    </p>
+                    <p className="text-[12px] tabular-nums text-adm-dim">{tx.date} · {tMethod(tx.method)}</p>
+                  </div>
+                  <span className={`whitespace-nowrap text-[14px] tabular-nums ${tx.type === 'income' ? 'text-adm-green-ink' : 'text-adm-red-ink'}`}>
+                    {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
+                  </span>
                 </div>
-                <span className={`text-[13px] tabular-nums font-medium whitespace-nowrap ${tx.type === 'income' ? 'text-[#8FC748]' : 'text-[#E27A5C]'}`}>
-                  {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </Panel>
       </div>
     </div>
   )

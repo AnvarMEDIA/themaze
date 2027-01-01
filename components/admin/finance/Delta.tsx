@@ -1,5 +1,6 @@
 'use client'
 
+import { Triangle } from '../ui'
 import { useFinanceLang } from './lang'
 
 /**
@@ -29,14 +30,11 @@ export function Delta({
   const pct = fromNothing ? null : Math.round((diff / Math.abs(previous)) * 100)
 
   const good = goodWhen === 'up' ? diff > 0 : diff < 0
-  const colour = good ? 'text-[#8FC748]' : 'text-[#E27A5C]'
 
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${colour}`} title={label}>
-      <span aria-hidden="true">{diff > 0 ? '↑' : '↓'}</span>
-      <span className="tabular-nums">
-        {pct === null ? t('dash.vsFromNothing') : `${Math.abs(pct)}%`}
-      </span>
+    <span className="inline-flex items-center gap-1.5 text-[12px] text-adm-soft" title={label}>
+      <Triangle up={diff > 0} good={good} />
+      <span className="tabular-nums">{pct === null ? t('dash.vsFromNothing') : `${diff > 0 ? '+' : '−'}${Math.abs(pct)}%`}</span>
     </span>
   )
 }

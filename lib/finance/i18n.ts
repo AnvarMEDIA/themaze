@@ -1,7 +1,9 @@
+import { word } from '@/lib/admin/lang'
+
 /**
- * Self-contained EN/RU strings for the Finance area. The admin panel lives
- * outside next-intl's locale routing, so Finance carries its own tiny
- * dictionary + a localStorage-backed toggle (see components/admin/finance/lang).
+ * Self-contained EN/RU strings for the Finance area and MFC. The admin panel
+ * lives outside next-intl's locale routing, so Finance carries its own tiny
+ * dictionary; the language is the panel's own switch (lib/admin/lang).
  *
  * Client-safe (no server imports). `t()` falls back to English, then to the
  * raw key, so a missing translation never renders blank.
@@ -14,7 +16,6 @@ type Dict = Record<string, string>
 
 const en: Dict = {
   // Nav
-  'nav.finance': 'Finance',
   'nav.dashboard': 'Dashboard',
   'nav.transactions': 'Transactions',
   'nav.projects': 'Projects',
@@ -33,7 +34,7 @@ const en: Dict = {
   'common.saving': 'Saving…',
   'common.none': '— None —',
   'common.optional': 'Optional',
-  'common.viewAll': 'View all →',
+  'common.viewAll': 'View all',
   'form.leaveQ': 'Close without saving?',
   'form.leave': 'Close',
   'form.stay': 'Keep editing',
@@ -82,7 +83,7 @@ const en: Dict = {
   'unlock.setBtn': 'Set password & enter',
   'unlock.unlockBtn': 'Unlock',
   'unlock.note': 'This is different from your admin password. Keep it safe — it guards client and revenue data.',
-  'unlock.back': '← Back to admin',
+  'unlock.back': 'Back to admin',
   'unlock.mismatch': 'Passwords do not match',
   'unlock.tooMany': 'Too many attempts — try again later',
   'unlock.min8': 'Use at least 8 characters',
@@ -113,34 +114,23 @@ const en: Dict = {
   'dash.ofRevenue': '{p}% of revenue',
   'dash.marginOf': '{p}% margin',
   'dash.overdueHint': '{v} overdue',
-  'dash.allOnTime': 'Nothing overdue',
   'dash.expenseMix': 'Where the money went',
   'dash.noExpenses': 'No expenses in this period',
   'dash.uncategorised': 'Uncategorised',
   'dash.overdueTitle': 'Overdue receivables',
   'dash.daysLate': '{n} d late',
   'dash.due': 'due {d}',
-  'dash.noOverdue': 'Every signed project is within its deadline.',
   'dash.export': 'Export CSV',
-  'dash.kpiRevenueYear': 'Revenue · this year',
   'dash.kpiOutstanding': 'Outstanding',
-  'dash.kpiProfitYear': 'Net profit · this year',
-  'dash.kpiAllTime': 'All-time revenue',
-  'dash.hintThisMonth': '{v} this month',
   'dash.hintOutstanding': 'Unpaid balance on signed work',
-  'dash.hintExpenses': '{v} expenses',
-  'dash.hintSince': 'Since you started tracking',
   'dash.activeProjects': 'Active projects',
   'dash.clients': 'Clients',
   'dash.transactions': 'Transactions',
-  'dash.revByCurrency': 'Revenue by currency',
   'dash.showCurrencies': 'Show in other currencies',
   'dash.hideCurrencies': 'Hide other currencies',
   'dash.convertedCbu': 'converted at Central Bank rates',
   'dash.convertedManual': 'converted at your set rates',
   'dash.unrated': 'No exchange rate for {list} — amounts in {list} are counted as zero. Set a rate in Settings.',
-  'dash.revLast12': 'Revenue — last 12 months',
-  'dash.topClients': 'Top clients by revenue',
   'dash.unassignedClient': 'Unassigned',
   'dash.noIncome': 'No income recorded yet',
   'dash.projByStatus': 'Projects by status',
@@ -148,8 +138,6 @@ const en: Dict = {
   'dash.recentTxns': 'Recent transactions',
   'dash.nothingRecorded': 'Nothing recorded yet.',
   'dash.in': 'in',
-  'dash.out': 'out',
-  'dash.net': 'net',
   'txn.payment': 'Payment',
   'txn.expense': 'Expense',
 
@@ -162,14 +150,13 @@ const en: Dict = {
   'txns.filterExpense': 'expense',
   'txns.emptyFiltered': 'No transactions {f}.',
   'txns.emptyAll': 'No transactions yet.',
-  'txns.recordFirst': 'Record your first one →',
+  'txns.recordFirst': 'Record your first one',
   'txns.colDate': 'Date',
   'txns.colCategory': 'Category',
   'txns.colProject': 'Project',
   'txns.colClient': 'Client',
   'txns.colMethod': 'Method',
   'txns.colAmount': 'Amount',
-  'txns.filterPeriod': 'Period',
   'txns.filterClient': 'All clients',
   'txns.filterProject': 'All projects',
   'txns.search': 'Search category, note, client…',
@@ -254,8 +241,8 @@ const en: Dict = {
   // Transaction form
   'tf.newTitle': 'Record transaction',
   'tf.editTitle': 'Edit transaction',
-  'tf.income': '↑ Income',
-  'tf.expense': '↓ Expense',
+  'tf.income': 'Income',
+  'tf.expense': 'Expense',
   'tf.amountReceived': 'Amount received',
   'tf.amountSpent': 'Amount spent',
   'tf.currency': 'Currency',
@@ -312,7 +299,6 @@ const en: Dict = {
   'set.pwChanged': 'Finance password changed',
   'set.pwWrong': 'Current password is incorrect',
   'set.pwFail': 'Could not change password',
-  'set.language': 'Language',
 
   // Period comparison
   'dash.vsPrev': 'vs previous period',
@@ -322,7 +308,6 @@ const en: Dict = {
   'dash.vsPrevYear': 'vs last year',
   'dash.vsRange': 'vs {range}',
   'dash.vsFromNothing': 'it was 0 in the previous period',
-  'dash.prevRange': '{from} – {to}',
 
   // Recurring
   'nav.recurring': 'Recurring',
@@ -354,32 +339,28 @@ const en: Dict = {
   'rec.resume': 'Resume',
   'rec.nextDue': 'Next: {date}',
   'rec.ended': 'Finished',
-  'rec.every': 'Every {interval}',
   'rec.empty': 'No recurring payments yet.',
   'rec.emptyHint': 'Set up a retainer or a rent and it will remind you when it falls due.',
   'rec.added': 'Schedule created',
   'rec.updated': 'Schedule updated',
   'rec.saveFail': 'Could not save the schedule',
-  'rec.dueBanner': '{n} scheduled payment(s) due',
+  'rec.dueBanner': '{n} scheduled {n|payment|payments} due',
   'rec.dueBannerHint': 'Nothing is added to the books until you record it.',
   'rec.record': 'Record',
   'rec.recordAll': 'Record all',
-  'rec.recorded': 'Recorded {n} payment(s)',
+  'rec.recorded': 'Recorded {n} {n|payment|payments}',
   'rec.recordFail': 'Could not record the payment',
   'rec.alreadyPosted': 'Already recorded',
-  'rec.dueNone': 'Nothing due right now.',
   'rec.overdueBy': '{n} d late',
   'rec.dueToday': 'due today',
   'rec.truncated': 'Showing the first {n}; record these and the rest will follow.',
-  'rec.viewAll': 'Open recurring →',
+  'rec.viewAll': 'Open recurring',
 
   // Profitability report
   'nav.reports': 'Reports',
   'rep.title': 'Project profitability',
   'rep.subtitle': 'What each project actually earned, in {currency}',
   'rep.project': 'Project',
-  'rep.client': 'Client',
-  'rep.contracted': 'Contracted',
   'rep.received': 'Received',
   'rep.directCost': 'Direct costs',
   'rep.profit': 'Profit',
@@ -412,16 +393,14 @@ const en: Dict = {
   'cal.net': 'Net',
   'cal.nothing': 'Nothing recorded this month.',
   'cal.nothingDay': 'Nothing on this day.',
-  'cal.dayTitle': '{date}',
   'cal.close': 'Close',
   'cal.deadline': 'Deadline',
   'cal.deadlines': 'Deadlines',
   'cal.scheduled': 'Scheduled',
-  'cal.due': 'due',
   'cal.owed': '{v} still owed',
   'cal.notRecorded': 'not recorded yet',
   'cal.transactions': 'Transactions',
-  'cal.openLedger': 'Open in the ledger →',
+  'cal.openLedger': 'Open in the ledger',
   'cal.selectHint': 'Pick a day to see what moved.',
   'cal.legendIn': 'Income',
   'cal.legendOut': 'Expense',
@@ -436,14 +415,18 @@ const en: Dict = {
   'cal.sun': 'Sun',
 
   // Month-by-month view
+  'dash.insights': 'At a glance',
+  'dash.pinBest': 'most income',
+  'dash.pinSpend': 'most expenses',
+  'dash.pinOverdue': 'payment overdue',
+  'dash.pinDue': 'scheduled payment due',
+  'rec.later': 'Later',
   'dash.byMonth': 'Income and expenses by month',
-  'dash.byMonthHint': 'Open in the calendar →',
-  'dash.monthPick': 'Month',
-  'dash.viewingMonth': 'Viewing {month}',
+  'dash.byMonthHint': 'Open in the calendar',
 
   // Clients in the period
   'dash.clientsInPeriod': 'Clients this period',
-  'dash.clientsCount': '{n} client(s)',
+  'dash.clientsCount': '{n} {n|client|clients}',
 
   // Expense taxonomy
   'kind.payroll': 'Payroll',
@@ -462,19 +445,17 @@ const en: Dict = {
   'exp.subtitle': 'Where the money went, and who received it — in {currency}',
   'exp.unclassified': 'Not sorted yet',
   'exp.total': 'Total spent',
-  'exp.kinds': 'By kind',
-  'exp.payees': 'Who was paid',
-  'exp.payments': '{n} payment(s)',
+  'exp.payments': '{n} {n|payment|payments}',
   'exp.lastPaid': 'last {date}',
   'exp.empty': 'No spending in this period.',
   'exp.emptyHint': 'Record an expense and it will be broken down here.',
   'exp.share': '{p}% of spending',
-  'exp.viewRows': 'Show in the ledger →',
+  'exp.viewRows': 'Show in the ledger',
   'exp.filterKind': 'All kinds',
   'exp.filterPayee': 'Everyone paid',
 
   // Bulk classification
-  'cls.banner': '{n} expense(s) have no kind yet',
+  'cls.banner': '{n} {n|expense has|expenses have} no kind yet',
   'cls.bannerHint': 'They can be sorted automatically — you review every row before anything is saved.',
   'cls.review': 'Review and sort',
   'cls.title': 'Sort expenses by kind',
@@ -483,16 +464,16 @@ const en: Dict = {
   'cls.reasonKnown': 'known payee',
   'cls.reasonName': 'looks like a name',
   'cls.reasonNone': 'no match',
-  'cls.apply': 'Sort {n} expense(s)',
+  'cls.apply': 'Sort {n} {n|expense|expenses}',
   'cls.applying': 'Sorting…',
-  'cls.applied': 'Sorted {n} expense(s)',
+  'cls.applied': 'Sorted {n} {n|expense|expenses}',
   'cls.applyFail': 'Could not sort the expenses',
   'cls.nothing': 'Nothing left to sort.',
   'cls.selectAll': 'All',
   'cls.selectNone': 'None',
 
   // Client detail
-  'cd.back': '← All clients',
+  'cd.back': 'All clients',
   'cd.billed': 'Billed',
   'cd.billedHint': 'Agreed value of their work',
   'cd.received': 'Received',
@@ -541,22 +522,20 @@ const en: Dict = {
 
   // Duplicates
   'dup.badge': 'Possible duplicate',
-  'dup.filter': 'Possible duplicates',
-  'dup.found': '{n} possible duplicate(s)',
+  'dup.found': '{n} possible {n|duplicate|duplicates}',
   'dup.hint': 'Same amount, project and type within a few days. Check before deleting — a genuine repeat is possible.',
-  'dup.none': 'No possible duplicates.',
 
   // Backup
   'fx.title': 'Historical exchange rates',
   'fx.body': 'A payment in another currency is worth what it was worth on the day it happened. New records lock that day’s Central Bank rate automatically. Records made before this was added still convert at today’s rate, so their som value moves whenever the market does — settle them here and they stop moving.',
   'fx.allLocked': 'Every record is settled. Past figures no longer change.',
-  'fx.pending': '{n} record(s) still convert at today’s rate',
+  'fx.pending': '{n} {n|record still converts|records still convert} at today’s rate',
   'fx.range': 'from {from} to {to}',
   'fx.run': 'Settle historical rates',
   'fx.running': 'Fetching rates…',
-  'fx.done': 'Settled {n} record(s)',
+  'fx.done': 'Settled {n} {n|record|records}',
   'fx.fail': 'Could not settle the rates',
-  'fx.unavailable': 'The Central Bank had no rate for {n} date(s); those records were left as they are.',
+  'fx.unavailable': 'The Central Bank had no rate for {n} {n|date|dates}; those records were left as they are.',
   'fx.remaining': '{n} still to settle — run it again.',
   'fx.review.title': 'Check the rates on old records',
   'fx.review.body': 'A record could be given the rate of another day, last week’s for example. This compares every record with the Central Bank’s archive and lists the differences. Nothing changes until you confirm.',
@@ -565,18 +544,17 @@ const en: Dict = {
   'fx.review.fail': 'Could not check the rates. Try again.',
   'fx.review.clean': 'Records compared: {n}. No differences.',
   'fx.review.found': 'Different rates: {n}',
-  'fx.review.stale': 'another day’s rate',
   'fx.review.manual': 'rate from settings',
   'fx.review.manualHint': 'Records with a rate from settings are not ticked: you may have set it on purpose.',
-  'fx.review.unanswered': 'The Central Bank gave no answer for {n} record(s). Check again later.',
-  'fx.review.remaining': 'Not reached yet: {n} record(s). Check again after this.',
+  'fx.review.unanswered': 'The Central Bank gave no answer for {n} {n|record|records}. Check again later.',
+  'fx.review.remaining': 'Not reached yet: {n} {n|record|records}. Check again after this.',
   'fx.review.sum': 'Ticked records: {was} now, {now} after',
   'fx.review.fix': 'Correct ticked ({n})',
   'fx.review.fixing': 'Correcting…',
   'fx.review.copy': 'A copy of everything is saved first.',
-  'fx.review.fixed': 'Corrected {n} record(s)',
-  'fx.review.missed': '{n} record(s) were not corrected: they had changed, or the bank did not answer.',
-  'dash.fxUnlocked': '{n} foreign-currency record(s) still convert at today’s rate, so past figures can still shift. Settle them in Settings.',
+  'fx.review.fixed': 'Corrected {n} {n|record|records}',
+  'fx.review.missed': '{n} {n|record was|records were} not corrected: changed in the meantime, or the bank did not answer.',
+  'dash.fxUnlocked': '{n} foreign-currency {n|record still converts|records still convert} at today’s rate, so past figures can still shift. Settle them in Settings.',
   'tf.fxLocked': 'Rate {rate} locked on {date}',
   'tf.fxFloating': 'No rate locked — converts at today’s rate',
   'set.backup': 'Backup',
@@ -677,6 +655,7 @@ const en: Dict = {
   'tg.err.failed': 'Did not work',
 
   'mfc.spentIn': 'Spent in this period',
+  'mfc.ofPrevious': '{p}% of the previous period',
   'mfc.perDay': 'Per day',
   'mfc.perDayHint': 'Over the days that have passed',
   'mfc.records': 'Expenses',
@@ -743,7 +722,7 @@ const en: Dict = {
   'mfc.colMethod': 'Payment method',
   'mfc.colorCustom': 'Any colour',
   'mfc.colorReset': 'From the set',
-  'mfc.colorFaint': 'Barely visible on the dark panel — a bar in this colour will be hard to see.',
+  'mfc.colorFaint': 'Barely visible on the light or the dark panel: it will be hard to see.',
   'mfc.save': 'Save',
   'mfc.saveAndNext': 'Save and add another',
   'mfc.saved': 'Saved',
@@ -783,7 +762,7 @@ const en: Dict = {
   'mfc.unarchive': 'Restore',
   'mfc.archiveHint': 'Hidden from the picker; past expenses keep it',
   'mfc.deleteCatConfirm': 'Delete this category? Expenses recorded against it stay, but lose their label. Archiving keeps them grouped.',
-  'mfc.catCount': '{n} expense(s)',
+  'mfc.catCount': '{n} {n|expense|expenses}',
   'mfc.catUnused': 'No expenses yet',
   'mfc.catsSub': 'Categories: {n}',
   'mfc.limitsSub': 'limits add up to {amount} a month',
@@ -820,7 +799,6 @@ const en: Dict = {
 
 const ru: Dict = {
   // Nav
-  'nav.finance': 'Финансы',
   'nav.dashboard': 'Дашборд',
   'nav.transactions': 'Операции',
   'nav.projects': 'Проекты',
@@ -839,7 +817,7 @@ const ru: Dict = {
   'common.saving': 'Сохранение…',
   'common.none': '— Нет —',
   'common.optional': 'Необязательно',
-  'common.viewAll': 'Все →',
+  'common.viewAll': 'Все',
   'form.leaveQ': 'Закрыть без сохранения?',
   'form.leave': 'Закрыть',
   'form.stay': 'Продолжить',
@@ -888,7 +866,7 @@ const ru: Dict = {
   'unlock.setBtn': 'Задать пароль и войти',
   'unlock.unlockBtn': 'Разблокировать',
   'unlock.note': 'Этот пароль отличается от админского. Храните его в надёжном месте — он защищает данные клиентов и выручку.',
-  'unlock.back': '← Назад в админку',
+  'unlock.back': 'Назад в админку',
   'unlock.mismatch': 'Пароли не совпадают',
   'unlock.tooMany': 'Слишком много попыток — попробуйте позже',
   'unlock.min8': 'Нужно не меньше 8 символов',
@@ -919,34 +897,23 @@ const ru: Dict = {
   'dash.ofRevenue': '{p}% от выручки',
   'dash.marginOf': 'рентабельность {p}%',
   'dash.overdueHint': '{v} просрочено',
-  'dash.allOnTime': 'Просрочек нет',
   'dash.expenseMix': 'Куда ушли деньги',
   'dash.noExpenses': 'В этом периоде расходов нет',
   'dash.uncategorised': 'Без категории',
   'dash.overdueTitle': 'Просроченная дебиторка',
-  'dash.daysLate': 'просрочка {n} дн.',
+  'dash.daysLate': 'просрочка {n} {n|день|дня|дней}',
   'dash.due': 'срок {d}',
-  'dash.noOverdue': 'Все подписанные проекты в срок.',
   'dash.export': 'Выгрузить CSV',
-  'dash.kpiRevenueYear': 'Выручка · за год',
   'dash.kpiOutstanding': 'Дебиторка',
-  'dash.kpiProfitYear': 'Чистая прибыль · за год',
-  'dash.kpiAllTime': 'Выручка за всё время',
-  'dash.hintThisMonth': '{v} за месяц',
   'dash.hintOutstanding': 'Остаток по подписанным работам',
-  'dash.hintExpenses': '{v} расходы',
-  'dash.hintSince': 'С начала учёта',
   'dash.activeProjects': 'Активные проекты',
   'dash.clients': 'Клиенты',
   'dash.transactions': 'Операции',
-  'dash.revByCurrency': 'Выручка по валютам',
   'dash.showCurrencies': 'Показать в других валютах',
   'dash.hideCurrencies': 'Скрыть другие валюты',
   'dash.convertedCbu': 'по курсу ЦБ',
   'dash.convertedManual': 'по вашим курсам',
   'dash.unrated': 'Нет курса для {list} — суммы в {list} считаются нулём. Задайте курс в настройках.',
-  'dash.revLast12': 'Выручка — последние 12 месяцев',
-  'dash.topClients': 'Топ клиентов по выручке',
   'dash.unassignedClient': 'Без клиента',
   'dash.noIncome': 'Поступлений пока нет',
   'dash.projByStatus': 'Проекты по статусам',
@@ -954,8 +921,6 @@ const ru: Dict = {
   'dash.recentTxns': 'Последние операции',
   'dash.nothingRecorded': 'Пока ничего не внесено.',
   'dash.in': 'приход',
-  'dash.out': 'расход',
-  'dash.net': 'итог',
   'txn.payment': 'Платёж',
   'txn.expense': 'Расход',
 
@@ -968,14 +933,13 @@ const ru: Dict = {
   'txns.filterExpense': 'расход',
   'txns.emptyFiltered': 'Нет операций ({f}).',
   'txns.emptyAll': 'Операций пока нет.',
-  'txns.recordFirst': 'Внесите первую →',
+  'txns.recordFirst': 'Внести первую',
   'txns.colDate': 'Дата',
   'txns.colCategory': 'Категория',
   'txns.colProject': 'Проект',
   'txns.colClient': 'Клиент',
   'txns.colMethod': 'Способ',
   'txns.colAmount': 'Сумма',
-  'txns.filterPeriod': 'Период',
   'txns.filterClient': 'Все клиенты',
   'txns.filterProject': 'Все проекты',
   'txns.search': 'Поиск по категории, заметке, клиенту…',
@@ -1060,8 +1024,8 @@ const ru: Dict = {
   // Transaction form
   'tf.newTitle': 'Новая операция',
   'tf.editTitle': 'Изменить операцию',
-  'tf.income': '↑ Приход',
-  'tf.expense': '↓ Расход',
+  'tf.income': 'Приход',
+  'tf.expense': 'Расход',
   'tf.amountReceived': 'Получено',
   'tf.amountSpent': 'Потрачено',
   'tf.currency': 'Валюта',
@@ -1118,7 +1082,6 @@ const ru: Dict = {
   'set.pwChanged': 'Финансовый пароль изменён',
   'set.pwWrong': 'Неверный текущий пароль',
   'set.pwFail': 'Не удалось сменить пароль',
-  'set.language': 'Язык',
 
   // Period comparison
   'dash.vsPrev': 'к прошлому периоду',
@@ -1128,7 +1091,6 @@ const ru: Dict = {
   'dash.vsPrevYear': 'к прошлому году',
   'dash.vsRange': 'к {range}',
   'dash.vsFromNothing': 'в прошлом периоде было 0',
-  'dash.prevRange': '{from} – {to}',
 
   // Recurring
   'nav.recurring': 'Регулярные',
@@ -1160,32 +1122,28 @@ const ru: Dict = {
   'rec.resume': 'Возобновить',
   'rec.nextDue': 'Следующий: {date}',
   'rec.ended': 'Завершён',
-  'rec.every': '{interval}',
   'rec.empty': 'Регулярных платежей пока нет.',
   'rec.emptyHint': 'Заведите ретейнер или аренду — система напомнит, когда придёт срок.',
   'rec.added': 'График создан',
   'rec.updated': 'График обновлён',
   'rec.saveFail': 'Не удалось сохранить график',
-  'rec.dueBanner': 'Наступил срок: {n} платеж(ей)',
+  'rec.dueBanner': 'Наступил срок: {n} {n|платёж|платежа|платежей}',
   'rec.dueBannerHint': 'Ничего не попадёт в книгу, пока вы не внесёте платёж.',
   'rec.record': 'Внести',
   'rec.recordAll': 'Внести все',
   'rec.recorded': 'Внесено платежей: {n}',
   'rec.recordFail': 'Не удалось внести платёж',
   'rec.alreadyPosted': 'Уже внесено',
-  'rec.dueNone': 'Сроков пока нет.',
-  'rec.overdueBy': 'просрочка {n} дн.',
+  'rec.overdueBy': 'просрочка {n} {n|день|дня|дней}',
   'rec.dueToday': 'срок сегодня',
   'rec.truncated': 'Показаны первые {n}; внесите их — покажутся следующие.',
-  'rec.viewAll': 'К регулярным →',
+  'rec.viewAll': 'К регулярным',
 
   // Profitability report
   'nav.reports': 'Отчёты',
   'rep.title': 'Прибыль по проектам',
   'rep.subtitle': 'Сколько на самом деле заработал каждый проект, в {currency}',
   'rep.project': 'Проект',
-  'rep.client': 'Клиент',
-  'rep.contracted': 'По договору',
   'rep.received': 'Поступило',
   'rep.directCost': 'Прямые расходы',
   'rep.profit': 'Прибыль',
@@ -1218,16 +1176,14 @@ const ru: Dict = {
   'cal.net': 'Итого',
   'cal.nothing': 'В этом месяце ничего не записано.',
   'cal.nothingDay': 'В этот день ничего нет.',
-  'cal.dayTitle': '{date}',
   'cal.close': 'Закрыть',
   'cal.deadline': 'Срок',
   'cal.deadlines': 'Сроки по проектам',
   'cal.scheduled': 'Запланировано',
-  'cal.due': 'срок',
   'cal.owed': 'осталось {v}',
   'cal.notRecorded': 'ещё не внесено',
   'cal.transactions': 'Операции',
-  'cal.openLedger': 'Открыть в операциях →',
+  'cal.openLedger': 'Открыть в операциях',
   'cal.selectHint': 'Выберите день, чтобы увидеть движение.',
   'cal.legendIn': 'Приход',
   'cal.legendOut': 'Расход',
@@ -1242,10 +1198,14 @@ const ru: Dict = {
   'cal.sun': 'Вс',
 
   // Month-by-month view
+  'dash.insights': 'Коротко',
+  'dash.pinBest': 'больше всего пришло',
+  'dash.pinSpend': 'больше всего потрачено',
+  'dash.pinOverdue': 'просрочена оплата',
+  'dash.pinDue': 'срок регулярного платежа',
+  'rec.later': 'Позже',
   'dash.byMonth': 'Приход и расход по месяцам',
-  'dash.byMonthHint': 'Открыть в календаре →',
-  'dash.monthPick': 'Месяц',
-  'dash.viewingMonth': 'Показан {month}',
+  'dash.byMonthHint': 'Открыть в календаре',
 
   // Clients in the period
   'dash.clientsInPeriod': 'Клиенты за период',
@@ -1268,19 +1228,17 @@ const ru: Dict = {
   'exp.subtitle': 'Куда ушли деньги и кто их получил — в {currency}',
   'exp.unclassified': 'Без категории',
   'exp.total': 'Всего потрачено',
-  'exp.kinds': 'По видам',
-  'exp.payees': 'Кому платили',
   'exp.payments': 'платежей: {n}',
   'exp.lastPaid': 'последний {date}',
   'exp.empty': 'В этом периоде расходов не было.',
   'exp.emptyHint': 'Внесите расход — он появится здесь с разбивкой.',
   'exp.share': '{p}% расходов',
-  'exp.viewRows': 'Показать в операциях →',
+  'exp.viewRows': 'Показать в операциях',
   'exp.filterKind': 'Все виды',
   'exp.filterPayee': 'Все получатели',
 
   // Bulk classification
-  'cls.banner': 'Без категории: {n} расход(ов)',
+  'cls.banner': 'Без категории: {n} {n|расход|расхода|расходов}',
   'cls.bannerHint': 'Их можно разложить автоматически — вы просмотрите каждую строку до сохранения.',
   'cls.review': 'Просмотреть и разложить',
   'cls.title': 'Разложить расходы по видам',
@@ -1298,7 +1256,7 @@ const ru: Dict = {
   'cls.selectNone': 'Ничего',
 
   // Client detail
-  'cd.back': '← Все клиенты',
+  'cd.back': 'Все клиенты',
   'cd.billed': 'По договорам',
   'cd.billedHint': 'Согласованная стоимость работ',
   'cd.received': 'Поступило',
@@ -1347,10 +1305,8 @@ const ru: Dict = {
 
   // Duplicates
   'dup.badge': 'Возможный дубль',
-  'dup.filter': 'Возможные дубли',
   'dup.found': 'Возможных дублей: {n}',
   'dup.hint': 'Совпали сумма, проект и тип с разницей в пару дней. Проверьте перед удалением — повтор может быть настоящим.',
-  'dup.none': 'Возможных дублей нет.',
 
   // Backup
   'fx.title': 'Исторические курсы валют',
@@ -1362,7 +1318,7 @@ const ru: Dict = {
   'fx.running': 'Запрашиваю курсы…',
   'fx.done': 'Зафиксировано записей: {n}',
   'fx.fail': 'Не удалось зафиксировать курсы',
-  'fx.unavailable': 'У ЦБ нет курса на {n} дат(ы); эти записи оставлены как есть.',
+  'fx.unavailable': 'У ЦБ нет курса на {n} {n|дату|даты|дат}; эти записи оставлены как есть.',
   'fx.remaining': 'Осталось {n} — запустите ещё раз.',
   'fx.review.title': 'Проверка курсов в старых записях',
   'fx.review.body': 'Запись могла получить курс другого дня, например прошлой недели. Проверка сравнит все записи с архивом ЦБ и покажет расхождения. Без вашего подтверждения ничего не изменится.',
@@ -1371,7 +1327,6 @@ const ru: Dict = {
   'fx.review.fail': 'Не удалось проверить курсы. Попробуйте ещё раз.',
   'fx.review.clean': 'Сверено записей: {n}. Расхождений нет.',
   'fx.review.found': 'Курс отличается у записей: {n}',
-  'fx.review.stale': 'курс другого дня',
   'fx.review.manual': 'курс из настроек',
   'fx.review.manualHint': 'Записи с курсом из настроек не отмечены: возможно, вы указали его сами.',
   'fx.review.unanswered': 'ЦБ не ответил по записям: {n}. Проверьте их позже.',
@@ -1483,6 +1438,7 @@ const ru: Dict = {
   'tg.err.failed': 'Не получилось',
 
   'mfc.spentIn': 'Потрачено за период',
+  'mfc.ofPrevious': '{p}% от прошлого периода',
   'mfc.perDay': 'В день',
   'mfc.perDayHint': 'По прошедшим дням',
   'mfc.records': 'Записей',
@@ -1545,7 +1501,7 @@ const ru: Dict = {
   'mfc.colMethod': 'Способ оплаты',
   'mfc.colorCustom': 'Любой цвет',
   'mfc.colorReset': 'Из набора',
-  'mfc.colorFaint': 'На тёмном фоне почти не видно — полосу такого цвета будет трудно разглядеть.',
+  'mfc.colorFaint': 'На светлом или на тёмном фоне такой цвет почти не видно.',
   'mfc.save': 'Сохранить',
   'mfc.saveAndNext': 'Сохранить и добавить ещё',
   'mfc.saved': 'Сохранено',
@@ -1631,10 +1587,18 @@ export function monthShort(lang: FinLang, monthIndex0: number): string {
   return MONTHS[lang][monthIndex0] ?? ''
 }
 
-/** Translate a key with optional {var} interpolation. Falls back en → key. */
+/**
+ * Translate a key with optional {var} interpolation. Falls back en → key.
+ * `{n|payment|payments}` and `{n|платёж|платежа|платежей}` put the word in the
+ * form the number asks for.
+ */
 export function translate(lang: FinLang, key: string, vars?: Record<string, string | number>): string {
   let s = DICTS[lang][key] ?? DICTS.en[key] ?? key
   if (vars) {
+    s = s.replace(/\{(\w+)\|([^{}]+)\}/g, (_, k: string, forms: string) => {
+      const [one, few, many = few] = forms.split('|')
+      return word(lang, Number(vars[k]), [one, few], [one, few, many])
+    })
     // replaceAll, not replace — a placeholder may legitimately appear more
     // than once in a sentence, and a stray "{list}" would render to the user.
     for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v))

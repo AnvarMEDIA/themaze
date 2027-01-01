@@ -124,7 +124,7 @@ export function RecurringForm({
             <Select
               value={f.type}
               onChange={set('type')}
-              options={TRANSACTION_TYPES.map((x) => ({ value: x, label: x === 'income' ? t('txns.filterIncome') : t('txns.filterExpense') }))}
+              options={TRANSACTION_TYPES.map((x) => ({ value: x, label: x === 'income' ? t('tf.income') : t('tf.expense') }))}
             />
           </Field>
           <Field label={t('rec.interval')}>
@@ -185,9 +185,9 @@ export function RecurringForm({
             type="checkbox"
             checked={f.active}
             onChange={(e) => setF((p) => ({ ...p, active: e.target.checked }))}
-            className="w-4 h-4 rounded accent-[#C8FF47] cursor-pointer"
+            className="h-5 w-5 cursor-pointer accent-adm-red"
           />
-          <span className="text-[13px] text-[#bbb]">{t('rec.active')}</span>
+          <span className="text-[13px] text-adm-soft">{t('rec.active')}</span>
         </label>
 
         <FormActions

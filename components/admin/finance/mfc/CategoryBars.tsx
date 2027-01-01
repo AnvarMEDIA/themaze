@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { formatMoney } from '@/lib/finance/money'
-import { MFC_TRACK, MFC_UNSORTED, categoryColor } from '@/lib/mfc/palette'
+import { tone as paint } from '@/lib/admin/theme'
+import { MFC_UNSORTED, categoryColor } from '@/lib/mfc/palette'
 import type { Currency } from '@/lib/finance/types'
 import type { MfcCategoryTotal } from '@/lib/mfc/types'
 import { useFinanceLang } from '../lang'
 import { catLabel } from './shared'
-import { Bar, Card, CardHead, CategoryIcon, Icon, button } from './ui'
+import { Card, CardHead, CategoryIcon, FillRow, Icon, button } from './ui'
 
 /** Past this many the list folds: a screen of slivers says less than one line. */
 const FOLD_AT = 7
@@ -16,18 +17,12 @@ const FOLD_AT = 7
 /**
  * Where the money went — the answer this whole tab exists to give.
  *
- * A ranked bar list, not a pie. Spending splits across ~18 categories, and on
- * this surface no set of five or more hues clears the colour-blindness floors
- * when a slice can land anywhere in the ring (see lib/mfc/palette.ts for the
- * measured numbers). Here magnitude is carried by bar LENGTH, which stays
- * readable at any number of categories, and identity by the icon, the name,
- * the amount and the share printed on every row.
- *
- * The bar, the segment above it and the tile beside it all wear the category's
- * own colour. Colour is not doing the work — the row is fully labelled without
- * it — but it lets the eye join the strip to the list without a legend, and it
- * follows the category rather than its rank, so changing the period reorders
- * the list without repainting it.
+ * A ranked list, not a pie: spending splits across some eighteen categories,
+ * and no eight hues can be told apart when any two may be neighbours (see
+ * lib/mfc/palette.ts). Every row is its own bar: the tint reaches as far as its
+ * part of the largest one, and the icon, the name, the amount and the share are
+ * written on it. The tint and the segment of the strip have the category's own
+ * colour, so the eye finds one by the other.
  *
  * Every row opens the expenses behind it, for the same period. Money with no
  * category says what to do about it.
@@ -66,16 +61,16 @@ export function CategoryBars({ categories, total, currency }: {
   const ranked = folds && !all ? categories.slice(0, FOLD_AT) : categories
 
   return (
-    <Card flush className="overflow-hidden">
-      <div className="p-5">
+    <Card flush className="overflow-hidden p-1">
+      <div className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4">
         <CardHead title={t('mfc.whereItGoes')} hint={leadCount > 1 ? leading : t('mfc.whereItGoesHint')} />
-        <div className="mt-4 flex h-3 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={leading}>
+        <div className="mt-4 flex h-[7px] gap-[3px]" role="img" aria-label={leading}>
           {categories.slice(0, STRIP_MAX).map((c) => (
             <span
               key={key(c)}
-              className="h-full transition-opacity duration-150"
+              className="h-full rounded-full transition-opacity duration-150"
               style={{
-                width: `${Math.max(c.share * 100, 0.6)}%`,
+                width: `${Math.max(c.share * 100, 1)}%`,
                 background: tone(c),
                 opacity: focus && focus !== key(c) ? 0.28 : 1,
               }}
@@ -86,50 +81,40 @@ export function CategoryBars({ categories, total, currency }: {
           ))}
           {restTotal > 0 && (
             <span
-              className="h-full"
-              style={{ width: `${(restTotal / (total || 1)) * 100}%`, background: MFC_TRACK }}
+              className="h-full rounded-full"
+              style={{ width: `${(restTotal / (total || 1)) * 100}%`, background: paint('step2') }}
               title={`${t('mfc.otherCats', { n: categories.length - STRIP_MAX })} · ${money(restTotal)}`}
             />
           )}
         </div>
       </div>
 
-      <ul className="px-2 pb-2">
+      <ul className="space-y-[3px]">
         {ranked.map((c) => (
           <li key={key(c)}>
-            <Link
+            <FillRow
               href={`/admin/mfc/expenses?category=${key(c)}`}
               onMouseEnter={() => setFocus(key(c))}
               onMouseLeave={() => setFocus(null)}
-              className={`group flex items-center gap-3 rounded-[14px] px-3 py-2.5 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-mfc-inset active:scale-[0.99] ${
-                focus !== null && focus !== key(c) ? 'opacity-50' : ''
-              }`}
+              part={c.total / max}
+              color={tone(c)}
+              icon={<CategoryIcon category={c.categoryId ? c : null} size={34} />}
+              count={<span className="block text-right max-sm:hidden">{t('mfc.times', { n: c.count })}</span>}
+              value={<span className="block text-right">{money(c.total)}<span className="block text-[12px] text-adm-soft">{pct(c.share)}</span></span>}
+              className={`[&>span:nth-child(2)]:w-[34px] ${focus !== null && focus !== key(c) ? 'opacity-60' : ''}`}
             >
-              <CategoryIcon category={c.categoryId ? c : null} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-[14px] font-medium text-mfc-ink">{catLabel(c, lang, t('mfc.uncategorised'))}</span>
-                  <span className="shrink-0 text-[14px] font-semibold tabular-nums text-mfc-ink">{money(c.total)}</span>
-                </span>
-                <span className="mt-1.5 flex items-center gap-3">
-                  <Bar part={Math.max(c.total / max, 0.015)} color={tone(c)} className="flex-1" />
-                  <span className="w-[84px] shrink-0 text-right text-[12px] tabular-nums text-mfc-dim">{pct(c.share)} · {t('mfc.times', { n: c.count })}</span>
-                </span>
-                {!c.categoryId && <span className="mt-1.5 block text-[12px] font-medium text-mfc-lime">{t('mfc.sortThem')}</span>}
-              </span>
-              <Icon name="caret-right" size={13} className="text-mfc-dim opacity-50 transition-opacity duration-150 group-hover:opacity-100 max-sm:hidden" />
-            </Link>
+              <span className="block truncate">{catLabel(c, lang, t('mfc.uncategorised'))}</span>
+              {!c.categoryId && <span className="block text-[12px] text-adm-soft">{t('mfc.sortThem')}</span>}
+            </FillRow>
           </li>
         ))}
       </ul>
 
       {folds && (
-        <div className="px-5 pb-4">
-          <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className={button('calm', 'w-full text-[13px]')}>
-            {all ? t('mfc.showLess') : t('mfc.showAllCats', { n: categories.length })}
-            <Icon name={all ? 'caret-up' : 'caret-down'} size={12} />
-          </button>
-        </div>
+        <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className={button('quiet', 'mt-1 w-full text-[13px]')}>
+          {all ? t('mfc.showLess') : t('mfc.showAllCats', { n: categories.length })}
+          <Icon name={all ? 'caret-up' : 'caret-down'} size={12} />
+        </button>
       )}
     </Card>
   )

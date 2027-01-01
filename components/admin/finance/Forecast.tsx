@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { formatMoney } from '@/lib/finance/money'
+import { tone } from '@/lib/admin/theme'
+import { LineChart, LineLegend } from '../charts'
+import { Blank, Empty, Figure, Panel, PanelHead, TABLE, TILE, TILES, segment } from '../ui'
 import type { Forecast as ForecastData } from '@/lib/finance/forecast'
 import { useFinanceLang } from './lang'
 import { useLoad } from './useLoad'
@@ -23,6 +26,8 @@ export function Forecast() {
   const [months, setMonths] = useState<number>(6)
   const [data, setData] = useState<ForecastData | null>(null)
   const [ready, setReady] = useState(false)
+  const [picked, setPicked] = useState(0)
+  const [looked, setLooked] = useState<number | null>(null)
 
   useEffect(() => {
     try {
@@ -43,7 +48,7 @@ export function Forecast() {
 
   if (state === 'failed') return <LoadError onRetry={load} />
   if (state === 'loading' || !data) {
-    return <div className="h-72 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
+    return <Blank className="h-72" />
   }
 
   const cur = data.baseCurrency
@@ -51,78 +56,93 @@ export function Forecast() {
   const compact = (v: number) => formatMoney(v, cur, { compact: true, locale })
   const label = (m: string) => `${monthName(Number(m.slice(5, 7)) - 1)} ${m.slice(2, 4)}`
 
+  const short = (v: number) => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(v)
+  const at = Math.min(looked ?? picked, data.months.length - 1)
+  const lines = [
+    { name: t('fc.expectedIn'), color: 'green' as const, sign: () => '+', values: data.months.map((m) => m.receivables + m.overdue + m.scheduledIn) },
+    { name: t('fc.expectedOut'), color: 'red' as const, sign: () => '−', values: data.months.map((m) => m.scheduledOut + m.estimatedOut) },
+    { name: t('fc.cumulative'), color: 'blue' as const, sign: (v: number) => (v < 0 ? '= −' : '= '), values: data.months.map((m) => m.cumulative) },
+  ]
+
   const hasAnything =
     data.totals.expectedIn !== 0 || data.totals.expectedOut !== 0 || data.unscheduled !== 0
 
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-white">{t('fc.title')}</h2>
-          <p className="text-[12px] text-[#8A8A8A] mt-0.5">
-            {t('fc.subtitle', { n: data.months.length, currency: cur })}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#232323] bg-[#0B0B0B] p-0.5">
-          {SPANS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => changeSpan(n)}
-              aria-pressed={months === n}
-              className={`px-2.5 py-1.5 rounded-md text-[12px] font-medium whitespace-nowrap transition-colors ${
-                months === n ? 'bg-[#C8FF47]/12 text-[#C8FF47]' : 'text-[#888] hover:text-white'
-              }`}
-            >
-              {t(SPAN_KEY[n])}
-            </button>
-          ))}
-        </div>
-      </div>
+    <Panel glow>
+      <PanelHead
+        className="mb-5"
+        title={t('fc.title')}
+        hint={t('fc.subtitle', { n: data.months.length, currency: cur })}
+        action={
+          <div className="flex flex-wrap gap-1">
+            {SPANS.map((n) => (
+              <button key={n} type="button" onClick={() => changeSpan(n)} aria-pressed={months === n} className={segment(months === n, 'px-3.5')}>
+                {t(SPAN_KEY[n])}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {!hasAnything ? (
-        <div className="py-10 text-center">
-          <p className="text-white font-semibold mb-1 text-sm">{t('fc.empty')}</p>
-          <p className="text-[13px] text-[#8A8A8A]">{t('fc.emptyHint')}</p>
-        </div>
+        <Empty title={t('fc.empty')} hint={t('fc.emptyHint')} />
       ) : (
         <>
-          <div className="grid sm:grid-cols-3 gap-2 sm:gap-3 mb-5">
-            <Summary label={t('fc.expectedIn')} value={compact(data.totals.expectedIn)} tone="#8FC748" />
-            <Summary label={t('fc.expectedOut')} value={compact(data.totals.expectedOut)} tone="#E27A5C" />
+          <div className={`${TILES} mb-6 sm:grid-cols-3`}>
+            <Summary label={t('fc.expectedIn')} value={compact(data.totals.expectedIn)} tone={tone('green-ink')} />
+            <Summary label={t('fc.expectedOut')} value={compact(data.totals.expectedOut)} tone={tone('red-ink')} />
             <Summary
               label={t('fc.expectedNet')} value={compact(data.totals.net)}
-              tone={data.totals.net >= 0 ? '#FFFFFF' : '#E27A5C'}
+              tone={tone(data.totals.net >= 0 ? 'ink' : 'red-ink')}
+            />
+          </div>
+
+          <div className="mb-6">
+            <div className="mb-5 flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap sm:items-baseline">
+              <p className="text-[13px] font-medium text-adm-ink">{label(data.months[at].month)}</p>
+              <LineLegend items={lines.map((l) => ({ name: l.name, color: l.color, value: money(l.values[at]) }))} />
+            </div>
+            <LineChart
+              labels={data.months.map((m) => monthName(Number(m.month.slice(5, 7)) - 1))}
+              series={lines}
+              last={data.months.length - 1}
+              expected
+              picked={Math.min(picked, data.months.length - 1)}
+              shown={at}
+              onPick={setPicked}
+              onLook={setLooked}
+              nameOf={(i) => `${label(data.months[i].month)}. ${lines.map((l) => `${l.name}: ${money(l.values[i])}`).join(', ')}`}
+              axis={short}
             />
           </div>
 
           <div className={`overflow-x-auto transition-opacity ${data.months.length === months ? '' : 'opacity-50'}`}>
-            <table className="w-full text-[13px] sm:min-w-[720px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+            <table className={`${TABLE} sm:min-w-[720px]`}>
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-[#8A8A8A] border-b border-[#1E1E1E]">
-                  <th className="py-3 pr-3 font-medium">{t('fc.month')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('fc.receivables')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('fc.overdue')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('fc.scheduledIn')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('fc.scheduledOut')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('fc.estimatedOut')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('fc.net')}</th>
-                  <th className="pl-3 py-3 font-medium text-right">{t('fc.cumulative')}</th>
+                <tr>
+                  <th className="pr-3">{t('fc.month')}</th>
+                  <th className="px-3 text-right">{t('fc.receivables')}</th>
+                  <th className="px-3 text-right">{t('fc.overdue')}</th>
+                  <th className="px-3 text-right">{t('fc.scheduledIn')}</th>
+                  <th className="px-3 text-right">{t('fc.scheduledOut')}</th>
+                  <th className="px-3 text-right">{t('fc.estimatedOut')}</th>
+                  <th className="px-3 text-right">{t('fc.net')}</th>
+                  <th className="pl-3 text-right">{t('fc.cumulative')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.months.map((m) => (
-                  <tr key={m.month} className="border-b border-[#151515] last:border-b-0">
-                    <td className="py-3 pr-3 text-white tabular-nums whitespace-nowrap">{label(m.month)}</td>
-                    <Cell value={m.receivables} money={money} tone="#8FC748" />
-                    <Cell value={m.overdue} money={money} tone="#FFD447" />
-                    <Cell value={m.scheduledIn} money={money} tone="#8FC748" />
-                    <Cell value={m.scheduledOut} money={money} tone="#E27A5C" />
-                    <Cell value={m.estimatedOut} money={money} tone="#B5852F" />
-                    <td className={`px-3 py-3 text-right tabular-nums font-semibold ${m.net >= 0 ? 'text-white' : 'text-[#E27A5C]'}`}>
+                  <tr key={m.month}>
+                    <td className="py-3 pr-3 text-adm-ink tabular-nums whitespace-nowrap">{label(m.month)}</td>
+                    <Cell value={m.receivables} money={money} tone={tone('green-ink')} />
+                    <Cell value={m.overdue} money={money} tone={tone('yellow-ink')} />
+                    <Cell value={m.scheduledIn} money={money} tone={tone('green-ink')} />
+                    <Cell value={m.scheduledOut} money={money} tone={tone('red-ink')} />
+                    <Cell value={m.estimatedOut} money={money} tone={tone('soft')} />
+                    <td className={`px-3 py-3 text-right tabular-nums ${m.net >= 0 ? 'text-adm-ink' : 'text-adm-red-ink'}`}>
                       {money(m.net)}
                     </td>
-                    <td className={`pl-3 py-3 text-right tabular-nums ${m.cumulative >= 0 ? 'text-[#999]' : 'text-[#E27A5C]'}`}>
+                    <td className={`pl-3 py-3 text-right tabular-nums ${m.cumulative >= 0 ? 'text-adm-soft' : 'text-adm-red-ink'}`}>
                       {money(m.cumulative)}
                     </td>
                   </tr>
@@ -133,39 +153,39 @@ export function Forecast() {
 
           {/* Where the numbers come from. An estimate presented without its
               basis is indistinguishable from a measurement. */}
-          <div className="mt-4 pt-4 border-t border-[#1A1A1A] space-y-1.5">
-            <p className="text-[11px] text-[#8A8A8A] leading-relaxed">{t('fc.notBalance')}</p>
-            <p className="text-[11px] text-[#8A8A8A] leading-relaxed">
+          <div className="mt-4 pt-4 border-t border-adm-line space-y-1.5">
+            <p className="text-[12px] text-adm-dim leading-relaxed">{t('fc.notBalance')}</p>
+            <p className="text-[12px] text-adm-dim leading-relaxed">
               {data.runRate.hasHistory
                 ? t('fc.runRate', { v: money(data.runRate.monthlyAverage), n: data.runRate.months })
                 : t('fc.noHistory')}
             </p>
             {data.unscheduled > 0 && (
-              <p className="text-[11px] text-[#FFD447] leading-relaxed">
+              <p className="text-[12px] text-adm-yellow-ink leading-relaxed">
                 {t('fc.unscheduled', { v: money(data.unscheduled) })}
               </p>
             )}
           </div>
         </>
       )}
-    </div>
+    </Panel>
   )
 }
 
-function Summary({ label, value, tone }: { label: string; value: string; tone: string }) {
+function Summary({ label, value, tone: colour }: { label: string; value: string; tone: string }) {
   return (
     // A line on a phone, where three columns are narrower than the amounts.
-    <div className="flex sm:block items-baseline justify-between gap-3 rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] px-4 py-3">
-      <p className="text-[11px] text-[#8A8A8A] sm:mb-1">{label}</p>
-      <p className="text-[17px] font-bold tabular-nums leading-none" style={{ color: tone }}>{value}</p>
+    <div className={`${TILE} flex items-baseline justify-between gap-3 px-4 py-3.5 sm:block`}>
+      <p className="text-[13px] text-adm-soft sm:mb-2.5">{label}</p>
+      <p className="leading-none" style={{ color: colour }}><Figure text={value} className="text-[24px] !tracking-[-0.03em]" unit="text-[13px]" /></p>
     </div>
   )
 }
 
 /** A zero reads as a dash: an empty month should look empty, not like a total. */
-function Cell({ value, money, tone }: { value: number; money: (v: number) => string; tone: string }) {
+function Cell({ value, money, tone: colour }: { value: number; money: (v: number) => string; tone: string }) {
   return (
-    <td className="px-3 py-3 text-right tabular-nums" style={{ color: value > 0 ? tone : '#8A8A8A' }}>
+    <td className="px-3 py-3 text-right tabular-nums" style={{ color: value > 0 ? colour : tone('dim') }}>
       {value > 0 ? money(value) : '—'}
     </td>
   )

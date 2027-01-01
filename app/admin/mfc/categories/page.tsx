@@ -109,17 +109,17 @@ export default function MfcCategoriesPage() {
     const name = catLabel(c, lang, c.name)
     const count = counts.get(c.id) ?? 0
     return (
-      <li key={c.id} className="flex items-center rounded-mfc-card border border-mfc-line bg-mfc-card pr-1.5 transition-colors duration-150 hover:border-mfc-dim/40">
+      <li key={c.id} className="flex items-center rounded-adm-lg border border-adm-line bg-adm-card pr-1.5 transition-colors duration-150 hover:border-adm-dim/40">
         <button
           type="button"
           onClick={() => setForm(c)}
           disabled={ordering}
-          className={`flex min-w-0 flex-1 items-center gap-3.5 rounded-mfc-card py-3 pl-3.5 pr-2 text-left transition-transform duration-150 ease-out active:scale-[0.99] ${c.archived ? 'opacity-60' : ''}`}
+          className={`flex min-w-0 flex-1 items-center gap-3.5 rounded-adm-lg py-3 pl-3.5 pr-2 text-left transition-transform duration-150 ease-out active:scale-[0.99] ${c.archived ? 'opacity-60' : ''}`}
         >
           <CategoryIcon category={c} size={44} />
           <span className="min-w-0">
-            <span className="block truncate text-[14px] font-medium text-mfc-ink">{name}</span>
-            <span className="mt-0.5 block truncate text-[12px] tabular-nums text-mfc-dim">
+            <span className="block truncate text-[14px] font-medium text-adm-ink">{name}</span>
+            <span className="mt-0.5 block truncate text-[12px] tabular-nums text-adm-dim">
               {count > 0 ? t('mfc.catCount', { n: count }) : t('mfc.catUnused')}
               {c.monthlyLimit > 0 && ` · ${t('mfc.upTo', { amount: formatMoney(c.monthlyLimit, base, { locale }) })}`}
             </span>
@@ -159,7 +159,7 @@ export default function MfcCategoriesPage() {
         {ordering ? (
           <>
             <Button onClick={() => setOrdering(false)}><Icon name="check" />{t('mfc.orderDone')}</Button>
-            <p className="min-w-0 flex-1 basis-60 text-[13px] leading-snug text-mfc-soft">{t('mfc.orderHint')}</p>
+            <p className="min-w-0 flex-1 basis-60 text-[13px] leading-snug text-adm-soft">{t('mfc.orderHint')}</p>
           </>
         ) : (
           <>
@@ -176,9 +176,9 @@ export default function MfcCategoriesPage() {
             {proposed.map(({ category, icon }) => (
               <li key={category.id} className="flex items-center gap-2">
                 <CategoryIcon category={category} size={32} />
-                <Icon name="caret-right" size={11} className="text-mfc-dim" />
+                <Icon name="caret-right" size={11} className="text-adm-dim" />
                 <CategoryIcon category={{ ...category, icon }} size={32} />
-                <span className="ml-1 text-[13px] text-mfc-soft">{catLabel(category, lang, category.name)}</span>
+                <span className="ml-1 text-[13px] text-adm-soft">{catLabel(category, lang, category.name)}</span>
               </li>
             ))}
           </ul>

@@ -7,14 +7,16 @@ import { monthGrid, shiftMonth, currentMonth } from '@/lib/finance/calendar'
 import type { CalendarDeadline, CalendarSchedule, MonthLedger } from '@/lib/finance/calendar'
 import { booksOf } from '@/lib/finance/books'
 import { todayStudio } from '@/lib/finance/date'
+import { Button, IconButton, Icon, Panel, TILE, TILES, Triangle, cx, button, dot } from '../ui'
 import { useFinanceLang } from './lang'
+import { Tile } from './Tile'
 import { FIN_COLORS } from './tokens'
 import { useBooks } from './useBooks'
 
 const WEEKDAY_KEYS = ['cal.mon', 'cal.tue', 'cal.wed', 'cal.thu', 'cal.fri', 'cal.sat', 'cal.sun']
 
 /**
- * Month calendar for the dashboard.
+ * A month on a grid, and beside it the month's totals and the chosen day.
  *
  * Each day carries its own bar pair rather than a single net figure: a day
  * that took 10M and spent 9M is a busy day, and a net of 1M would hide that.
@@ -62,6 +64,7 @@ export function Calendar({
 
   const cur = ledger?.baseCurrency ?? 'UZS'
   const compact = (v: number | undefined) => (v === undefined ? '…' : formatMoney(v, cur, { compact: true, locale }))
+  const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
 
   const title = `${monthName(Number(month.slice(5, 7)) - 1)} ${month.slice(0, 4)}`
 
@@ -75,116 +78,104 @@ export function Calendar({
   const go = (by: number) => { onMonthChange(shiftMonth(month, by)); setSelected(null) }
 
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 sm:p-6">
-      {/* Header: month navigation + the month's totals */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-5">
-        <div className="flex items-center gap-1">
-          <NavButton onClick={() => go(-1)} disabled={!canGo(-1)} label={t('cal.prev')}>‹</NavButton>
-          <span className="text-sm font-semibold text-white tabular-nums min-w-[7.5rem] text-center">{title}</span>
-          <NavButton onClick={() => go(1)} disabled={!canGo(1)} label={t('cal.next')}>›</NavButton>
-          {!books.archived && month !== thisMonth && (
-            <button
-              type="button"
-              onClick={() => { onMonthChange(thisMonth); setSelected(null) }}
-              className="ml-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-medium text-[#888] hover:text-white border border-[#252525] hover:border-[#333] transition-colors active:scale-[0.97]"
-            >
-              {t('cal.today')}
-            </button>
-          )}
+    <div className="grid gap-2 lg:grid-cols-12 lg:items-start">
+      <Panel glow flush className="p-1 pb-4 lg:col-span-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pb-3 pt-2 sm:px-4 sm:pt-3">
+          <h2 className="text-[20px] font-light leading-tight tracking-[-0.01em] tabular-nums text-adm-ink">{title}</h2>
+          <div className="-mr-2 flex items-center">
+            {!books.archived && month !== thisMonth && (
+              <Button look="calm" onClick={() => { onMonthChange(thisMonth); setSelected(null) }} className="mr-1 text-[13px]">{t('cal.today')}</Button>
+            )}
+            <IconButton icon="caret-left" label={t('cal.prev')} onClick={() => go(-1)} disabled={!canGo(-1)} />
+            <IconButton icon="caret-right" label={t('cal.next')} onClick={() => go(1)} disabled={!canGo(1)} />
+          </div>
         </div>
 
-        <div className="flex items-center gap-x-4 gap-y-1 flex-wrap text-[12px] tabular-nums">
-          <span className="text-[#8FC748]">{t('cal.in')} {compact(ledger?.income)}</span>
-          <span className="text-[#E27A5C]">{t('cal.out')} {compact(ledger?.expense)}</span>
-          <span className={`font-semibold ${(ledger?.net ?? 0) >= 0 ? 'text-white' : 'text-[#E27A5C]'}`}>
-            {t('cal.net')} {compact(ledger?.net)}
-          </span>
+        <div className={`${TILES} mb-1 grid-cols-7`}>
+          {WEEKDAY_KEYS.map((k) => <span key={k} className="py-1 text-center text-[12px] text-adm-dim">{t(k)}</span>)}
         </div>
-      </div>
 
-      {/* Weekday header */}
-      <div className="grid grid-cols-7 gap-1 mb-1">
-        {WEEKDAY_KEYS.map((k) => (
-          <span key={k} className="text-[11px] uppercase tracking-wide text-[#8A8A8A] text-center py-1">
-            {t(k)}
-          </span>
-        ))}
-      </div>
+        <div className={`${TILES} grid-cols-7 transition-opacity duration-150 ease-out ${ledger ? '' : 'opacity-50'}`}>
+          {cells.map((cell) => {
+            const day = byDay.get(cell.date)
+            const deadlines = deadlinesByDay.get(cell.date) ?? []
+            const scheduled = scheduleByDay.get(cell.date) ?? []
+            const isToday = cell.date === today
+            const isSelected = selected === cell.date
+            const hasAnything = !!day || deadlines.length > 0 || scheduled.length > 0
+            const bar = (v: number, color: string) => (
+              <span
+                className="w-[7px] rounded-full"
+                style={{ height: `${Math.max((v / peak) * 100, v > 0 ? 12 : 0)}%`, background: color }}
+              />
+            )
 
-      {/* Grid */}
-      <div className={`grid grid-cols-7 gap-1 transition-opacity ${ledger ? 'opacity-100' : 'opacity-50'}`}>
-        {cells.map((cell) => {
-          const day = byDay.get(cell.date)
-          const deadlines = deadlinesByDay.get(cell.date) ?? []
-          const scheduled = scheduleByDay.get(cell.date) ?? []
-          const isToday = cell.date === today
-          const isSelected = selected === cell.date
-          const hasAnything = !!day || deadlines.length > 0 || scheduled.length > 0
-          const dayNum = Number(cell.date.slice(8, 10))
-
-          return (
-            <button
-              key={cell.date}
-              type="button"
-              onClick={() => setSelected(isSelected ? null : cell.date)}
-              aria-pressed={isSelected}
-              aria-label={cell.date}
-              className={`relative h-[62px] sm:h-[72px] rounded-lg border p-1.5 flex flex-col text-left transition-colors active:scale-[0.97] ${
-                isSelected
-                  ? 'border-[#C8FF47]/60 bg-[#C8FF47]/[0.07]'
-                  : hasAnything
-                    ? 'border-[#232323] bg-[#111] hover:border-[#333]'
-                    : 'border-[#161616] hover:border-[#232323]'
-              } ${cell.inMonth ? '' : 'opacity-35'}`}
-            >
-              <span className={`text-[11px] tabular-nums leading-none ${
-                isToday ? 'text-[#0A0A0A] bg-[#C8FF47] rounded px-1 py-0.5 font-bold self-start'
-                : cell.inMonth ? 'text-[#999]' : 'text-[#8A8A8A]'
-              }`}>
-                {dayNum}
-              </span>
-
-              {/* Day bars — income left, expense right, same order everywhere. */}
-              {day && (
-                <div className="flex items-end justify-start gap-[2px] h-full mt-1 pb-0.5">
-                  <span
-                    className="w-1.5 rounded-t-[2px]"
-                    style={{ height: `${Math.max((day.income / peak) * 100, day.income > 0 ? 8 : 0)}%`, background: FIN_COLORS.income }}
-                  />
-                  <span
-                    className="w-1.5 rounded-t-[2px]"
-                    style={{ height: `${Math.max((day.expense / peak) * 100, day.expense > 0 ? 8 : 0)}%`, background: FIN_COLORS.expense }}
-                  />
-                </div>
-              )}
-
-              {/* Planned things, as dots in the corner. */}
-              {(deadlines.length > 0 || scheduled.length > 0) && (
-                <span className="absolute top-1.5 right-1.5 flex items-center gap-[3px]">
-                  {deadlines.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-[#FFD447]" />}
-                  {scheduled.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-[#3E92C8]" />}
+            return (
+              <button
+                key={cell.date}
+                type="button"
+                onClick={() => setSelected(isSelected ? null : cell.date)}
+                aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
+                // What the bars and the dots say, in words.
+                aria-label={[
+                  dayName(cell.date),
+                  day && day.income > 0 && `${t('cal.legendIn')}: ${compact(day.income)}`,
+                  day && day.expense > 0 && `${t('cal.legendOut')}: ${compact(day.expense)}`,
+                  deadlines.length > 0 && t('cal.legendDeadline'),
+                  scheduled.length > 0 && t('cal.legendScheduled'),
+                ].filter(Boolean).join('. ')}
+                className={cx(
+                  'relative flex h-[66px] flex-col rounded-adm-sm p-2 text-left transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] sm:h-[92px] sm:rounded-adm sm:p-2.5',
+                  isSelected ? 'bg-adm-pill shadow-[inset_0_0_0_1.5px_rgb(var(--a-ink))]'
+                    : hasAnything ? 'bg-adm-card hover:bg-adm-pill'
+                      : 'bg-adm-ink/[0.035] hover:bg-adm-ink/[0.07]',
+                  !cell.inMonth && 'opacity-40',
+                )}
+              >
+                <span className={cx(
+                  'text-[13px] leading-none tabular-nums',
+                  isToday ? '-m-1 self-start rounded-full bg-adm-red px-1.5 py-1 font-medium text-adm-on-red' : hasAnything ? 'text-adm-ink' : 'text-adm-dim',
+                )}>
+                  {Number(cell.date.slice(8, 10))}
                 </span>
-              )}
-            </button>
-          )
-        })}
-      </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-4 pt-4 border-t border-[#1A1A1A]">
-        <Key color={FIN_COLORS.income} label={t('cal.legendIn')} />
-        <Key color={FIN_COLORS.expense} label={t('cal.legendOut')} />
-        <Key color="#FFD447" round label={t('cal.legendDeadline')} />
-        <Key color="#3E92C8" round label={t('cal.legendScheduled')} />
-      </div>
+                {/* Day bars: income left, expense right, same order everywhere. */}
+                {day && <span className="mt-1.5 flex min-h-0 flex-1 items-end gap-[3px]">{bar(day.income, FIN_COLORS.income)}{bar(day.expense, FIN_COLORS.expense)}</span>}
 
-      {/* Day detail */}
-      <div className="mt-4">
+                {/* Planned things, as dots in the corner. */}
+                {(deadlines.length > 0 || scheduled.length > 0) && (
+                  <span className="absolute right-2 top-2 flex items-center gap-[3px] sm:right-2.5 sm:top-3">
+                    {deadlines.length > 0 && <span className="h-2 w-2 rounded-full" style={dot('yellow')} />}
+                    {scheduled.length > 0 && <span className="h-2 w-2 rounded-full" style={dot('blue')} />}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 pt-4 text-[12px] text-adm-soft sm:px-4">
+          <Key color={dot('green')} label={t('cal.legendIn')} />
+          <Key color={dot('red')} label={t('cal.legendOut')} />
+          <Key color={dot('yellow')} round label={t('cal.legendDeadline')} />
+          <Key color={dot('blue')} round label={t('cal.legendScheduled')} />
+        </div>
+      </Panel>
+
+      <div className="grid gap-2 lg:sticky lg:top-[120px] lg:col-span-4">
+        <Panel flush className="p-1">
+          <div className={`${TILES} grid-cols-2`}>
+            <Tile label={t('cal.in')} value={compact(ledger?.income)} accent={FIN_COLORS.income} />
+            <Tile label={t('cal.out')} value={compact(ledger?.expense)} accent={FIN_COLORS.expense} />
+            <Tile label={t('cal.net')} value={compact(ledger?.net)} accent={FIN_COLORS.net} className="col-span-2" />
+          </div>
+        </Panel>
         {!selected ? (
-          <p className="text-[12px] text-[#8A8A8A]">{t('cal.selectHint')}</p>
+          <p className="rounded-adm-lg bg-adm-panel px-4 py-3.5 text-[13px] text-adm-dim sm:px-5">{t('cal.selectHint')}</p>
         ) : (
           <DayPanel
-            date={selected}
+            name={dayName(selected)}
             transactions={dayTxns}
             deadlines={deadlinesByDay.get(selected) ?? []}
             scheduled={scheduleByDay.get(selected) ?? []}
@@ -200,9 +191,9 @@ export function Calendar({
 const EMPTY_NAMES: MonthLedger['names'] = { projects: {}, clients: {} }
 
 function DayPanel({
-  date, transactions, deadlines, scheduled, names, onClose,
+  name, transactions, deadlines, scheduled, names, onClose,
 }: {
-  date: string
+  name: string
   transactions: MonthLedger['transactions']
   deadlines: MonthLedger['deadlines']
   scheduled: MonthLedger['schedule']
@@ -212,96 +203,94 @@ function DayPanel({
   const { t, locale } = useFinanceLang()
   const { href } = useBooks()
   const empty = transactions.length === 0 && deadlines.length === 0 && scheduled.length === 0
+  const amount = (type: 'income' | 'expense', text: string) => (
+    <span className={`ml-auto shrink-0 whitespace-nowrap text-[13px] leading-5 tabular-nums ${type === 'income' ? 'text-adm-green-ink' : 'text-adm-red-ink'}`}>
+      {type === 'income' ? '+' : '−'}{text}
+    </span>
+  )
 
   return (
-    <div className="rounded-lg border border-[#232323] bg-[#0B0B0B] p-4 fin-fade">
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <p className="text-[13px] font-semibold text-white tabular-nums">{date}</p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-[11px] text-[#8A8A8A] hover:text-white transition-colors"
-        >
-          {t('cal.close')}
-        </button>
+    <Panel flush className="fin-fade p-1 pb-2">
+      <div className="flex items-center justify-between gap-3 pb-2 pl-3 sm:pl-4">
+        <h3 className="text-[16px] font-light text-adm-ink first-letter:uppercase">{name}</h3>
+        <IconButton icon="x" label={t('cal.close')} onClick={onClose} />
       </div>
 
-      {empty && <p className="text-[12px] text-[#8A8A8A]">{t('cal.nothingDay')}</p>}
+      {empty && <p className="px-3 pb-3 text-[13px] text-adm-dim sm:px-4">{t('cal.nothingDay')}</p>}
 
-      {deadlines.length > 0 && (
-        <div className="mb-3">
-          <p className="text-[11px] uppercase tracking-wide text-[#8A8A8A] mb-1.5">{t('cal.deadlines')}</p>
-          {deadlines.map((d) => (
-            <div key={d.projectId} className="flex items-center gap-2 py-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FFD447] flex-shrink-0" />
-              <span className="text-[12px] text-white truncate">{d.title}</span>
-              {d.client && <span className="text-[11px] text-[#8A8A8A] truncate">{d.client}</span>}
-              {d.outstanding > 0 && (
-                <span className="text-[11px] text-[#FFD447] tabular-nums ml-auto whitespace-nowrap">
-                  {t('cal.owed', { v: formatMoney(d.outstanding, d.currency, { locale }) })}
+      <div className="space-y-3">
+        {deadlines.length > 0 && (
+          <Group name={t('cal.deadlines')}>
+            {deadlines.map((d) => (
+              <Row key={d.projectId} mark={<span className="h-2 w-2 rounded-full" style={dot('yellow')} />}>
+                <span className="min-w-0">
+                  <span className="block text-[14px] leading-5 text-adm-ink">{d.title}</span>
+                  {d.client && <span className="block truncate text-[12px] text-adm-dim">{d.client}</span>}
+                  {d.outstanding > 0 && (
+                    <span className="block text-[12px] tabular-nums text-adm-yellow-ink">{t('cal.owed', { v: formatMoney(d.outstanding, d.currency, { locale }) })}</span>
+                  )}
                 </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+              </Row>
+            ))}
+          </Group>
+        )}
 
-      {scheduled.length > 0 && (
-        <div className="mb-3">
-          <p className="text-[11px] uppercase tracking-wide text-[#8A8A8A] mb-1.5">{t('cal.scheduled')}</p>
-          {scheduled.map((s, i) => (
-            <div key={`${s.recurringId}-${i}`} className="flex items-start gap-2 py-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#3E92C8] flex-shrink-0 mt-2" />
-              <span className="min-w-0">
-                <span className="block text-[12px] text-white truncate">
-                  {s.title}
+        {scheduled.length > 0 && (
+          <Group name={t('cal.scheduled')}>
+            {scheduled.map((s, i) => (
+              <Row key={`${s.recurringId}-${i}`} mark={<span className="h-2 w-2 rounded-full" style={dot('blue')} />}>
+                <span className="min-w-0">
+                  <span className="block text-[14px] leading-5 text-adm-ink">{s.title}</span>
+                  <Attribution projectId={s.projectId} clientId={s.clientId} names={names} />
                   {/* These are plans, not entries — say so, or the day looks paid. */}
-                  <span className="text-[11px] text-[#8A8A8A] ml-1.5">{t('cal.notRecorded')}</span>
+                  <span className="block text-[12px] text-adm-dim">{t('cal.notRecorded')}</span>
                 </span>
-                <Attribution projectId={s.projectId} clientId={s.clientId} names={names} />
-              </span>
-              <span className={`text-[12px] tabular-nums ml-auto whitespace-nowrap leading-5 ${s.type === 'income' ? 'text-[#8FC748]' : 'text-[#E27A5C]'}`}>
-                {s.type === 'income' ? '+' : '−'}{formatMoney(s.amount, s.currency, { locale })}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+                {amount(s.type, formatMoney(s.amount, s.currency, { locale }))}
+              </Row>
+            ))}
+          </Group>
+        )}
 
-      {transactions.length > 0 && (
-        <div>
-          <p className="text-[11px] uppercase tracking-wide text-[#8A8A8A] mb-1.5">{t('cal.transactions')}</p>
-          {transactions.map((tx) => (
-            <div key={tx.id} className="flex items-start gap-2 py-1">
-              <span
-                className="text-[11px] flex-shrink-0 leading-5"
-                style={{ color: tx.type === 'income' ? '#8FC748' : '#E27A5C' }}
-                aria-hidden="true"
-              >
-                {tx.type === 'income' ? '↑' : '↓'}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[12px] text-white truncate">
-                  {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
+        {transactions.length > 0 && (
+          <Group name={t('cal.transactions')}>
+            {transactions.map((tx) => (
+              <Row key={tx.id} mark={<Triangle up={tx.type === 'income'} />}>
+                <span className="min-w-0">
+                  <span className="block text-[14px] leading-5 text-adm-ink">
+                    {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
+                  </span>
+                  {/* Which project the money was for. Two payments on one day are
+                      routinely both "Prepayment"; without this they are the same
+                      row twice. */}
+                  <Attribution projectId={tx.projectId} clientId={tx.clientId} names={names} />
                 </span>
-                {/* Which project the money was for. Two payments on one day are
-                    routinely both "Prepayment"; without this they are the same
-                    row twice. */}
-                <Attribution projectId={tx.projectId} clientId={tx.clientId} names={names} />
-              </span>
-              <span className={`text-[12px] tabular-nums ml-auto whitespace-nowrap leading-5 ${tx.type === 'income' ? 'text-[#8FC748]' : 'text-[#E27A5C]'}`}>
-                {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
-              </span>
-            </div>
-          ))}
-          <Link
-            href={href('/transactions')}
-            className="inline-block mt-2 text-[11px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors"
-          >
-            {t('cal.openLedger')}
-          </Link>
-        </div>
-      )}
+                {amount(tx.type, formatMoney(tx.amount, tx.currency, { locale }))}
+              </Row>
+            ))}
+            <Link href={href('/transactions')} className={button('quiet', 'w-full justify-between text-[13px]')}>
+              {t('cal.openLedger')}<Icon name="arrow-up-right" size={14} />
+            </Link>
+          </Group>
+        )}
+      </div>
+    </Panel>
+  )
+}
+
+function Group({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="px-3 pb-1.5 text-[12px] text-adm-dim sm:px-4">{name}</p>
+      <div className={TILES}>{children}</div>
+    </div>
+  )
+}
+
+function Row({ mark, children }: { mark: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className={`${TILE} flex items-start gap-3 px-4 py-3`}>
+      <span aria-hidden="true" className="flex h-5 w-3 shrink-0 items-center justify-center">{mark}</span>
+      {children}
     </div>
   )
 }
@@ -324,28 +313,13 @@ function Attribution({
   const client = clientId ? names.clients[clientId] : ''
   const label = project || client
   if (!label) return null
-  return <span className="block text-[11px] text-[#8A8A8A] truncate">{label}</span>
+  return <span className="block text-[12px] leading-snug text-adm-dim">{label}</span>
 }
 
-function NavButton({ onClick, label, disabled, children }: { onClick: () => void; label: string; disabled: boolean; children: React.ReactNode }) {
+function Key({ color, label, round = false }: { color: React.CSSProperties; label: string; round?: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#888] hover:text-white hover:bg-[#161616] transition-colors active:scale-[0.97] text-lg leading-none disabled:opacity-25 disabled:pointer-events-none"
-    >
-      {children}
-    </button>
-  )
-}
-
-function Key({ color, label, round = false }: { color: string; label: string; round?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[11px] text-[#888]">
-      <span className={`w-2.5 h-2.5 ${round ? 'rounded-full' : 'rounded-[3px]'}`} style={{ background: color }} />
+    <span className="inline-flex items-center gap-1.5">
+      <span className={round ? 'h-2 w-2 rounded-full' : 'h-3 w-[6px] rounded-full'} style={color} />
       {label}
     </span>
   )

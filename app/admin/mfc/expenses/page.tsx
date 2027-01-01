@@ -102,7 +102,7 @@ function Expenses() {
         title={t('mfc.allExpenses')}
         sub={(
           <>
-            <span className="font-semibold tabular-nums text-mfc-ink">{formatMoney(total, cur, { locale })}</span>
+            <span className="font-medium tabular-nums text-adm-ink">{formatMoney(total, cur, { locale })}</span>
             {' · '}{t('mfc.showing', { n: filtered.length, total: data.expenses.length })}
           </>
         )}
@@ -112,7 +112,7 @@ function Expenses() {
 
       <div className="mb-5 flex flex-wrap gap-2">
         <span className="relative min-w-0 flex-1 basis-full sm:basis-56">
-          <Icon name="magnifying-glass" size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mfc-dim" />
+          <Icon name="magnifying-glass" size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-adm-dim" />
           <input
             type="search"
             value={query}

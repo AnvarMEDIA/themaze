@@ -250,15 +250,15 @@ export function QuickAdd({
       overlay={asking && <LeavePrompt onStay={stay} onLeave={onClose} />}
       head={(
         <>
-          <p className="text-[13px] font-medium text-mfc-dim">{editing ? t('mfc.edit') : t('mfc.amount')}</p>
+          <p className="text-[13px] font-medium text-adm-dim">{editing ? t('mfc.edit') : t('mfc.amount')}</p>
           <p
-            className={`mt-1 truncate font-bold leading-none tabular-nums ${shown.length > 11 ? 'text-[28px]' : 'text-[38px]'} ${digits ? 'text-mfc-ink' : 'text-mfc-dim'}`}
+            className={`mt-1 truncate font-medium leading-none tabular-nums ${shown.length > 11 ? 'text-[28px]' : 'text-[38px]'} ${digits ? 'text-adm-ink' : 'text-adm-dim'}`}
             aria-live="polite"
           >
-            {shown}<span className="ml-2 text-[20px] font-semibold text-mfc-dim">{unitOf(currency, lang)}</span>
+            {shown}<span className="ml-2 text-[20px] font-medium text-adm-dim">{unitOf(currency, lang)}</span>
           </p>
           <div className="mt-3 flex gap-1.5" role="group" aria-label={t('common.currency')}>
-            {CURRENCIES.map((c) => <Chip key={c} on={currency === c} onClick={() => setCurrency(c)} className="!h-9 px-3 text-[12px] font-semibold">{c}</Chip>)}
+            {CURRENCIES.map((c) => <Chip key={c} on={currency === c} onClick={() => setCurrency(c)} className="!h-9 px-3 text-[12px] font-medium">{c}</Chip>)}
           </div>
         </>
       )}
@@ -270,13 +270,13 @@ export function QuickAdd({
             type="button"
             onClick={openDetail}
             aria-expanded={showDetail}
-            className="mb-3 flex h-10 w-full items-center gap-2 rounded-mfc-ctl px-1 text-[13px] text-mfc-soft transition-colors duration-150 hover:text-mfc-ink"
+            className="mb-3 flex h-10 w-full items-center gap-2 rounded-adm-sm px-1 text-[13px] text-adm-soft transition-colors duration-150 hover:text-adm-ink"
           >
-            <Icon name="calendar-blank" size={15} className="text-mfc-dim" />{friendly(date)}
-            <Icon name={METHOD_ICON[method]} size={15} className="ml-2 text-mfc-dim" />{t(`method.${method}`)}
-            <Icon name="note-pencil" size={15} className="ml-2 text-mfc-dim" />
+            <Icon name="calendar-blank" size={15} className="text-adm-dim" />{friendly(date)}
+            <Icon name={METHOD_ICON[method]} size={15} className="ml-2 text-adm-dim" />{t(`method.${method}`)}
+            <Icon name="note-pencil" size={15} className="ml-2 text-adm-dim" />
             <span className="min-w-0 truncate">{note.trim() || t('mfc.note')}</span>
-            <Icon name={showDetail ? 'caret-down' : 'caret-up'} size={12} className="ml-auto text-mfc-dim" />
+            <Icon name={showDetail ? 'caret-down' : 'caret-up'} size={12} className="ml-auto text-adm-dim" />
           </button>
 
           <div className="grid grid-cols-3 gap-1.5">
@@ -287,15 +287,15 @@ export function QuickAdd({
                 type="button"
                 onClick={() => press(k)}
                 aria-label={k === 'back' ? t('mfc.backspace') : k}
-                className="flex h-12 items-center justify-center rounded-mfc-ctl bg-mfc-inset text-[19px] font-semibold tabular-nums text-mfc-ink
-                           transition-[background-color,transform] duration-100 ease-out hover:bg-mfc-raised active:scale-[0.97]"
+                className="flex h-12 items-center justify-center rounded-adm-sm bg-adm-ink/[0.06] text-[20px] font-normal tabular-nums text-adm-ink
+                           transition-[background-color,transform] duration-100 ease-out hover:bg-adm-ink/[0.1] active:scale-[0.97]"
               >
                 {k === 'back' ? <Icon name="backspace" size={22} /> : k}
               </button>
             ))}
           </div>
 
-          <button type="button" onClick={() => save(false)} disabled={!ready || busy} className={button('main', 'mt-3 !h-12 w-full text-[15px] disabled:bg-mfc-raised disabled:text-mfc-soft disabled:opacity-100')}>
+          <button type="button" onClick={() => save(false)} disabled={!ready || busy} className={button('main', 'mt-3 !h-12 w-full text-[15px] disabled:bg-adm-pill disabled:text-adm-soft disabled:opacity-100')}>
             {busy
               ? t('common.saving')
               : ready
@@ -329,7 +329,7 @@ export function QuickAdd({
     >
       <div ref={top}>
         {showDetail && (
-          <div className="space-y-4 border-b border-mfc-line px-5 py-4 fin-fade">
+          <div className="space-y-4 border-b border-adm-line px-5 py-4 fin-fade">
             <Labelled group label={t('mfc.date')}>
               <span className="flex items-center gap-1.5">
                 {[todayIso(), yesterdayIso()].map((day) => <Chip key={day} on={date === day} onClick={() => setDate(day)}>{friendly(day)}</Chip>)}
@@ -357,7 +357,7 @@ export function QuickAdd({
 
         <div className="px-4 pb-6 pt-3">
           {pickable.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-mfc-dim">{t('mfc.noCategories')}</p>
+            <p className="py-6 text-center text-[13px] text-adm-dim">{t('mfc.noCategories')}</p>
           ) : (
             <div className="grid grid-cols-4 gap-1 sm:grid-cols-5" role="group" aria-label={t('mfc.category')}>
               {pickable.map((c) => {
@@ -370,11 +370,11 @@ export function QuickAdd({
                     aria-pressed={on}
                     data-category
                     className={`flex flex-col items-center gap-1.5 rounded-[16px] border px-0.5 py-2 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.96] ${
-                      on ? 'border-mfc-lime/50 bg-mfc-lime/[0.09]' : 'border-transparent hover:bg-mfc-inset'
+                      on ? 'border-adm-ink/40 bg-adm-pill' : 'border-transparent hover:bg-adm-ink/[0.06]'
                     }`}
                   >
                     <CategoryIcon category={c} size={42} />
-                    <span className={`line-clamp-2 w-full break-words text-center text-[12px] leading-tight max-[379px]:text-[11px] ${on ? 'font-medium text-mfc-lime' : 'text-mfc-soft'}`}>
+                    <span className={`line-clamp-2 w-full break-words text-center text-[12px] leading-tight max-[379px]:text-[11px] ${on ? 'font-medium text-adm-ink' : 'text-adm-soft'}`}>
                       {catLabel(c, lang, '—')}
                     </span>
                   </button>

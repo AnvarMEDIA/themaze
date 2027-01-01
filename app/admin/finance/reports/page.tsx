@@ -1,8 +1,10 @@
 'use client'
 
+import { tone } from '@/lib/admin/theme'
 import { useState } from 'react'
 import { formatMoney } from '@/lib/finance/money'
 import type { ProfitabilityReport } from '@/lib/finance/types'
+import { Blank, Empty, Icon, Notice, PAGE, PageTitle, Panel, TABLE, TILE, TILES, button } from '@/components/admin/ui'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { PeriodPicker, periodQuery } from '@/components/admin/finance/PeriodPicker'
 import { FIN_COLORS } from '@/components/admin/finance/tokens'
@@ -29,9 +31,10 @@ export default function ReportsPage() {
   if (state === 'failed') return <LoadError page onRetry={load} />
   if (state === 'loading' || !rep || !period) {
     return (
-      <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-        <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
-        <div className="h-72 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
+      <div className={PAGE}>
+        <div className="mb-6 h-9 w-56 rounded-adm-sm bg-adm-ink/[0.06] motion-safe:animate-pulse" />
+        <Blank className="mb-2 h-32" />
+        <Blank className="h-72" />
       </div>
     )
   }
@@ -42,134 +45,109 @@ export default function ReportsPage() {
   const rows = rep.projects
 
   return (
-    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-      <div className="flex items-start justify-between gap-4 mb-5">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('rep.title')}</h1>
-          <p className="text-sm text-[#8A8A8A] mt-1">{t('rep.subtitle', { currency: cur })}</p>
-        </div>
-      </div>
+    <div className={PAGE}>
+      <PageTitle title={t('rep.title')} hint={t('rep.subtitle', { currency: cur })} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <PeriodPicker value={period} onChange={changePeriod} books={books} />
-        <DownloadLink
-          href={books.api(`/profitability/export?${periodQuery(period)}`)}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
-        >
-          {t('rep.export')}
+        <DownloadLink href={books.api(`/profitability/export?${periodQuery(period)}`)} className={button('pill')}>
+          <Icon name="download-simple" size={15} />{t('rep.export')}
         </DownloadLink>
       </div>
 
-      {rep.unratedCurrencies?.length > 0 && (
-        <div className="mb-5 rounded-xl border border-[#FFD447]/30 bg-[#FFD447]/[0.06] px-5 py-4 flex items-start gap-3">
-          <span className="text-[#FFD447] text-sm leading-5" aria-hidden="true">⚠</span>
-          <p className="text-[13px] text-[#E8D9A0]">
-            {t('dash.unrated', { list: rep.unratedCurrencies.join(', ') })}
-          </p>
-        </div>
-      )}
+      {rep.unratedCurrencies?.length > 0 && <Notice>{t('dash.unrated', { list: rep.unratedCurrencies.join(', ') })}</Notice>}
 
       {/* Bottom line first — the number an accountant opens this page for.
           The "other income" tile appears only when there is any, so the row
           stays four across in the common case. */}
-      <div className={`grid grid-cols-2 gap-3 sm:gap-4 mb-6 ${rep.totals.otherIncome > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
-        <Tile label={t('rep.totalReceived')} value={compact(rep.totals.received)} accent="#C8FF47" />
-        {rep.totals.otherIncome > 0 && (
+      <Panel flush className="mb-2 p-1">
+        <div className={`${TILES} grid-cols-2 ${rep.totals.otherIncome > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+          <Tile label={t('rep.totalReceived')} value={compact(rep.totals.received)} accent={tone('green')} />
+          {rep.totals.otherIncome > 0 && (
+            <Tile
+              label={t('rep.otherIncome')} value={compact(rep.totals.otherIncome)} accent={tone('green')}
+              hint={t('rep.otherIncomeHint')}
+            />
+          )}
+          <Tile label={t('rep.totalCost')} value={compact(rep.totals.directCost)} accent={FIN_COLORS.expense} />
           <Tile
-            label={t('rep.otherIncome')} value={compact(rep.totals.otherIncome)} accent="#6FA02E"
-            hint={t('rep.otherIncomeHint')}
+            label={t('rep.overhead')} value={compact(rep.totals.overhead)} accent={tone('yellow')}
+            hint={t('rep.overheadHint')}
           />
-        )}
-        <Tile label={t('rep.totalCost')} value={compact(rep.totals.directCost)} accent={FIN_COLORS.expense} />
-        <Tile
-          label={t('rep.overhead')} value={compact(rep.totals.overhead)} accent="#B5852F"
-          hint={t('rep.overheadHint')}
-        />
-        <Tile
-          label={t('rep.net')} value={compact(rep.totals.netProfit)}
-          accent={rep.totals.netProfit >= 0 ? '#6FA02E' : '#D9563A'}
-          hint={t('rep.netHint')}
-        />
-      </div>
-
-      {rows.length === 0 ? (
-        <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-14 text-center">
-          <p className="text-white font-semibold mb-1">{t('rep.empty')}</p>
-          <p className="text-sm text-[#8A8A8A]">{t('rep.emptyHint')}</p>
+          <Tile
+            className={`adm-glow-${rep.totals.netProfit >= 0 ? 'green' : 'red'} ${rep.totals.otherIncome > 0 ? 'max-lg:col-span-2' : ''}`}
+            label={t('rep.net')} value={compact(rep.totals.netProfit)}
+            accent={tone('blue')}
+            hint={t('rep.netHint')}
+          />
         </div>
-      ) : (
-        <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-          {/* The table scrolls inside its own box; the page never does. */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-[13px] sm:min-w-[720px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+      </Panel>
+
+      <Panel flush className="mb-2 p-1">
+        {rows.length === 0 ? <Empty title={t('rep.empty')} hint={t('rep.emptyHint')} /> : (
+          // The table scrolls inside its own box; the page never does.
+          <div className={`${TILE} overflow-x-auto`}>
+            <table className={`${TABLE} sm:min-w-[720px] sm:text-[14px] [&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4`}>
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-[#8A8A8A] border-b border-[#1E1E1E]">
-                  <th className="px-5 py-3 font-medium">{t('rep.project')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('rep.received')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('rep.directCost')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('rep.profit')}</th>
-                  <th className="px-3 py-3 font-medium text-right">{t('rep.margin')}</th>
-                  <th className="px-5 py-3 font-medium text-right">{t('rep.outstanding')}</th>
+                <tr>
+                  <th>{t('rep.project')}</th>
+                  <th className="px-3 text-right">{t('rep.received')}</th>
+                  <th className="px-3 text-right">{t('rep.directCost')}</th>
+                  <th className="px-3 text-right">{t('rep.profit')}</th>
+                  <th className="px-3 text-right">{t('rep.margin')}</th>
+                  <th className="pl-3 text-right">{t('rep.outstanding')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((p) => (
-                  <tr key={p.id} className="border-b border-[#151515] last:border-b-0 hover:bg-[#111] transition-colors">
-                    <td className="px-5 py-3">
-                      <p className="text-white truncate max-w-[150px] sm:max-w-[260px]">{p.title}</p>
-                      <p className="text-[11px] text-[#8A8A8A] truncate max-w-[150px] sm:max-w-[260px]">
+                  <tr key={p.id} className="transition-colors duration-150 hover:bg-adm-ink/[0.04]">
+                    <td className="py-3">
+                      <p className="max-w-[150px] truncate text-[14px] text-adm-ink sm:max-w-[320px]">{p.title}</p>
+                      <p className="max-w-[150px] truncate text-[12px] text-adm-dim sm:max-w-[320px]">
                         {p.client || t('dash.unassignedClient')} · {tStatus(p.status)}
                       </p>
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums text-[#8FC748]">{money(p.received)}</td>
-                    <td className="px-3 py-3 text-right tabular-nums text-[#E27A5C]">
-                      {p.directCost > 0 ? money(p.directCost) : <span className="text-[#8A8A8A]">—</span>}
+                    <td className="px-3 py-3 text-right tabular-nums text-adm-green-ink">{money(p.received)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-adm-red-ink">
+                      {p.directCost > 0 ? money(p.directCost) : <span className="text-adm-dim">—</span>}
                     </td>
-                    <td className={`px-3 py-3 text-right tabular-nums font-semibold ${p.profit >= 0 ? 'text-white' : 'text-[#E27A5C]'}`}>
-                      {money(p.profit)}
-                    </td>
-                    <td className="px-3 py-3 text-right tabular-nums text-[#999]">
+                    <td className={`px-3 py-3 text-right tabular-nums ${p.profit >= 0 ? 'text-adm-ink' : 'text-adm-red-ink'}`}>{money(p.profit)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-adm-soft">
                       {p.margin === null
-                        ? <span className="text-[#8A8A8A]">{t('rep.noMargin')}</span>
+                        ? <span className="text-adm-dim">{t('rep.noMargin')}</span>
                         : `${Math.round(p.margin * 100)}%`}
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-[#FFD447]">
-                      {p.outstanding > 0 ? money(p.outstanding) : <span className="text-[#8A8A8A]">—</span>}
+                    <td className="py-3 pl-3 text-right tabular-nums text-adm-yellow-ink">
+                      {p.outstanding > 0 ? money(p.outstanding) : <span className="text-adm-dim">—</span>}
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t border-[#232323] bg-[#0B0B0B] font-semibold">
-                  <td className="px-5 py-3 text-[#999]">{t('rep.gross')}</td>
-                  <td className="px-3 py-3 text-right tabular-nums text-[#8FC748]">{money(rep.totals.received)}</td>
-                  <td className="px-3 py-3 text-right tabular-nums text-[#E27A5C]">{money(rep.totals.directCost)}</td>
-                  <td className="px-3 py-3 text-right tabular-nums text-white">{money(rep.totals.grossProfit)}</td>
+                <tr className="border-t border-adm-line bg-adm-ink/[0.035] text-adm-ink">
+                  <td className="py-3">{t('rep.gross')}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{money(rep.totals.received)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{money(rep.totals.directCost)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{money(rep.totals.grossProfit)}</td>
                   <td />
                   <td />
                 </tr>
               </tfoot>
             </table>
           </div>
-        </div>
-      )}
+        )}
+        {/* How the numbers are arrived at — an accountant will ask, and guessing
+            at an overhead allocation would look authoritative and be wrong. */}
+        <p className="max-w-[90ch] px-3 py-3 text-[12px] leading-relaxed text-adm-dim sm:px-4">{t('rep.basis')}</p>
+      </Panel>
 
-      {/* How the numbers are arrived at — an accountant will ask, and guessing
-          at an overhead allocation would look authoritative and be wrong. */}
-      <p className="text-[11px] text-[#8A8A8A] leading-relaxed mt-4 max-w-[760px]">{t('rep.basis')}</p>
-
-      {/* Where the money went — same period as the profit table above. */}
-      <div className="mt-8">
+      <div className="grid gap-2">
+        {/* Where the money went — same period as the profit table above. */}
         <Spending period={period} />
+        {/* Looking forward. Independent of the period above: a forecast always
+            starts from today, whatever window you were reviewing. */}
+        {!books.archived && <Forecast />}
       </div>
-
-      {/* Looking forward. Independent of the period above: a forecast always
-          starts from today, whatever window you were reviewing. */}
-      {!books.archived && (
-        <div className="mt-8">
-          <Forecast />
-        </div>
-      )}
     </div>
   )
 }

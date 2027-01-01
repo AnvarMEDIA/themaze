@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { RestorePreview, StoredCopy } from '@/lib/finance/backup'
 import { formatSiteTime } from '@/lib/siteTime'
+import { Button, Icon, Panel, PanelHead, TILE, TILES, button } from '../ui'
 import { send, unlockHref } from './access'
 import { useFinanceLang } from './lang'
 
@@ -17,8 +18,6 @@ interface Look { source: Source; name: string; preview: RestorePreview }
 const FIRST = 5
 /** A nightly copy older than this means the nights are being missed. */
 const OLD_AFTER = 48 * 60 * 60 * 1000
-
-const quiet = 'rounded-lg bg-[#161616] border border-[#2A2A2A] text-white font-semibold hover:border-[#333] transition-colors active:scale-[0.97] disabled:opacity-60'
 
 const ask = (body: object) => send('/api/finance/backup/restore', {
   method: 'POST',
@@ -114,29 +113,27 @@ export function BackupCard({ onRestored }: { onRestored: () => void }) {
   const same = look?.preview.changes.every((c) => c.added + c.removed + c.changed === 0)
 
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
-      <h2 className="text-sm font-semibold text-white">{t('set.backup')}</h2>
-      <p className="text-[12px] text-[#8A8A8A] mt-1 leading-relaxed">{t('set.backupBody')}</p>
+    <Panel>
+      <PanelHead title={t('set.backup')} />
+      <p className="mt-2 text-[13px] leading-relaxed text-adm-dim">{t('set.backupBody')}</p>
 
       {listed && (
-        <p className={`text-[13px] mt-3 ${!listed.lastNightly || old ? 'text-[#FFD447]' : 'text-[#8FC748]'}`}>
+        <p className={`mt-3 text-[13px] ${!listed.lastNightly || old ? 'text-adm-yellow-ink' : 'text-adm-green-ink'}`}>
           {!listed.lastNightly
             ? t('bk.noNightly')
             : t(old ? 'bk.stale' : 'bk.lastNightly', { when: when(listed.lastNightly) })}
         </p>
       )}
       {stored === 'failed' && (
-        <p className="text-[13px] text-[#FFD447] mt-3">
+        <p className="mt-3 text-[13px] text-adm-yellow-ink">
           {t('bk.loadFail')}{' '}
           <button type="button" onClick={() => { setStored(null); load() }} className="underline underline-offset-2">{t('load.retry')}</button>
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 mt-4">
-        <a href="/api/finance/backup" className={`px-5 py-2.5 text-sm ${quiet}`}>{t('set.backupBtn')}</a>
-        <button type="button" onClick={() => picker.current?.click()} disabled={busy !== null} className={`px-5 py-2.5 text-sm ${quiet}`}>
-          {t('bk.fromFile')}
-        </button>
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        <a href="/api/finance/backup" className={button('calm')}><Icon name="download-simple" size={15} />{t('set.backupBtn')}</a>
+        <Button look="calm" onClick={() => picker.current?.click()} disabled={busy !== null}><Icon name="upload-simple" size={15} />{t('bk.fromFile')}</Button>
         <input
           ref={picker}
           type="file"
@@ -149,84 +146,65 @@ export function BackupCard({ onRestored }: { onRestored: () => void }) {
 
       {listed && listed.copies.length > 0 && (
         <>
-          <h3 className="text-[12px] font-semibold text-[#999] mt-6 mb-2">{t('bk.stored')}</h3>
-          <ul className="rounded-lg border border-[#1E1E1E] divide-y divide-[#1A1A1A]">
+          <h3 className="mb-2 mt-6 text-[13px] font-medium text-adm-soft">{t('bk.stored')}</h3>
+          <ul className={TILES}>
             {(all ? listed.copies : listed.copies.slice(0, FIRST)).map((c) => (
-              <li key={c.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5">
+              <li key={c.name} className={`${TILE} flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5`}>
                 <span className="min-w-0 flex-1 basis-40">
-                  <span className="block text-[13px] text-white tabular-nums">{when(c.at)}</span>
-                  <span className="block text-[12px] text-[#888]">{t(`bk.r.${c.reason}`)}</span>
+                  <span className="block text-[14px] tabular-nums text-adm-ink">{when(c.at)}</span>
+                  <span className="block text-[12px] text-adm-dim">{t(`bk.r.${c.reason}`)}</span>
                 </span>
-                <span className="flex gap-2">
-                  <a href={`/api/finance/backup?copy=${encodeURIComponent(c.name)}`} className={`px-3 py-1.5 text-[13px] ${quiet}`}>
-                    {t('bk.download')}
-                  </a>
-                  <button type="button" onClick={() => compare({ copy: c.name }, when(c.at))} disabled={busy !== null} className={`px-3 py-1.5 text-[13px] ${quiet}`}>
+                <span className="flex gap-1">
+                  <a href={`/api/finance/backup?copy=${encodeURIComponent(c.name)}`} className={button('calm', '!px-3 text-[13px]')}>{t('bk.download')}</a>
+                  <Button look="calm" onClick={() => compare({ copy: c.name }, when(c.at))} disabled={busy !== null} className="!px-3 text-[13px]">
                     {busy === c.name ? t('bk.looking') : t('bk.look')}
-                  </button>
+                  </Button>
                 </span>
               </li>
             ))}
           </ul>
           {!all && listed.copies.length > FIRST && (
-            <button type="button" onClick={() => setAll(true)} className="mt-2 py-1.5 text-[13px] text-[#999] hover:text-white transition-colors">
-              {t('bk.showAll', { n: listed.copies.length })}
-            </button>
+            <Button look="quiet" onClick={() => setAll(true)} className="mt-1 w-full text-[13px]">{t('bk.showAll', { n: listed.copies.length })}</Button>
           )}
         </>
       )}
 
       {look && (
-        <div ref={panel} role="region" aria-label={t('bk.previewTitle')} className="mt-5 rounded-lg border border-[#FFD447]/30 bg-[#FFD447]/[0.04] p-4">
-          <h3 className="text-[13px] font-semibold text-white">{t('bk.previewTitle')}</h3>
-          <p className="text-[12px] text-[#999] mt-0.5 break-words">{t('bk.previewFrom', { name: look.name })}</p>
-          {same ? (
-            <p className="text-[13px] text-[#8FC748] mt-3">{t('bk.same')}</p>
-          ) : (
+        <div ref={panel} role="region" aria-label={t('bk.previewTitle')} className={`${TILE} adm-glow-yellow mt-4 p-4`}>
+          <h3 className="text-[16px] font-light text-adm-ink">{t('bk.previewTitle')}</h3>
+          <p className="mt-0.5 break-words text-[12px] text-adm-soft">{t('bk.previewFrom', { name: look.name })}</p>
+          {same ? <p className="mt-3 text-[13px] text-adm-green-ink">{t('bk.same')}</p> : (
             <>
               <ul className="mt-3 space-y-2">
                 {look.preview.changes.map((c) => (
-                  <li key={c.section} className="flex flex-wrap items-baseline justify-between gap-x-4 text-[13px]">
-                    <span className="text-[#ddd]">
+                  <li key={c.section} className="flex flex-wrap items-baseline justify-between gap-x-4 text-[14px]">
+                    <span className="text-adm-ink">
                       {t(`bk.s.${c.section}`)}
                       {c.section !== 'settings' && (
-                        <span className="text-[12px] text-[#888] tabular-nums">
+                        <span className="text-[12px] text-adm-dim tabular-nums">
                           {' · '}{c.now === c.inCopy ? c.now : t('bk.nowToCopy', { now: c.now, copy: c.inCopy })}
                         </span>
                       )}
                     </span>
-                    <span className="text-[12px] tabular-nums flex flex-wrap gap-x-3">
-                      {c.added > 0 && <span className="text-[#8FC748]">{t('bk.added', { n: c.added })}</span>}
-                      {c.changed > 0 && <span className="text-[#FFD447]">{t('bk.changed', { n: c.changed })}</span>}
-                      {c.removed > 0 && <span className="text-[#FF8A8A]">{t('bk.removed', { n: c.removed })}</span>}
-                      {c.added + c.changed + c.removed === 0 && <span className="text-[#888]">{t('bk.unchanged')}</span>}
+                    <span className="flex flex-wrap gap-x-3 text-[12px] tabular-nums">
+                      {c.added > 0 && <span className="text-adm-green-ink">{t('bk.added', { n: c.added })}</span>}
+                      {c.changed > 0 && <span className="text-adm-yellow-ink">{t('bk.changed', { n: c.changed })}</span>}
+                      {c.removed > 0 && <span className="text-adm-red-ink">{t('bk.removed', { n: c.removed })}</span>}
+                      {c.added + c.changed + c.removed === 0 && <span className="text-adm-dim">{t('bk.unchanged')}</span>}
                     </span>
                   </li>
                 ))}
               </ul>
-              {!look.preview.changes.some((c) => c.section === 'expenses') && (
-                <p className="text-[12px] text-[#999] mt-3">{t('bk.noMfc')}</p>
-              )}
-              <p className="text-[12px] text-[#999] mt-3">{t('bk.safety')}</p>
+              {!look.preview.changes.some((c) => c.section === 'expenses') && <p className="mt-3 text-[12px] text-adm-soft">{t('bk.noMfc')}</p>}
+              <p className="mt-3 text-[12px] leading-snug text-adm-soft">{t('bk.safety')}</p>
             </>
           )}
-          <div className="flex flex-wrap gap-3 mt-4">
-            {!same && (
-              <button
-                type="button"
-                onClick={() => restore(look)}
-                disabled={busy !== null}
-                className="px-5 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors disabled:opacity-60 active:scale-[0.97]"
-              >
-                {busy === 'restore' ? t('bk.restoring') : t('bk.restore')}
-              </button>
-            )}
-            <button type="button" onClick={() => setLook(null)} disabled={busy !== null} className={`px-5 py-2.5 text-sm ${quiet}`}>
-              {t('common.cancel')}
-            </button>
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {!same && <Button onClick={() => restore(look)} disabled={busy !== null}>{busy === 'restore' ? t('bk.restoring') : t('bk.restore')}</Button>}
+            <Button look="calm" onClick={() => setLook(null)} disabled={busy !== null}>{t('common.cancel')}</Button>
           </div>
         </div>
       )}
-    </div>
+    </Panel>
   )
 }

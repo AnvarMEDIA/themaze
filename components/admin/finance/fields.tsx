@@ -1,23 +1,16 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import { AREA, Button, FIELD, Labelled, SelectField } from '../ui'
 import { useFinanceLang } from './lang'
 
-const inputCls =
-  'w-full bg-[#111] border border-[#252525] rounded-lg px-3.5 py-2.5 text-sm text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors'
-
+/** The admin's own fields (components/admin/ui), handing over a value instead of an event. */
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
-  return (
-    <label className="block">
-      <span className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] block mb-1.5">{label}</span>
-      {children}
-      {hint && <span className="text-[11px] text-[#8A8A8A] mt-1 block">{hint}</span>}
-    </label>
-  )
+  return <Labelled label={label} hint={hint}>{children}</Labelled>
 }
 
 export function Text({
-  value, onChange, placeholder, required, type = 'text', maxLength,
+  value, onChange, placeholder, required, type = 'text', maxLength, list,
 }: {
   value: string
   onChange: (v: string) => void
@@ -25,6 +18,8 @@ export function Text({
   required?: boolean
   type?: string
   maxLength?: number
+  /** The id of a <datalist> with what can be picked. */
+  list?: string
 }) {
   return (
     <input
@@ -33,8 +28,9 @@ export function Text({
       required={required}
       maxLength={maxLength}
       placeholder={placeholder}
+      list={list}
       onChange={(e) => onChange(e.target.value)}
-      className={inputCls}
+      className={FIELD}
     />
   )
 }
@@ -53,7 +49,7 @@ export function Area({
       rows={rows}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className={`${inputCls} resize-none`}
+      className={`${AREA} !resize-none`}
     />
   )
 }
@@ -66,11 +62,9 @@ export function Select({
   options: { value: string; label: string }[]
 }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} appearance-none cursor-pointer`}>
-      {options.map((o) => (
-        <option key={o.value} value={o.value} className="bg-[#111]">{o.label}</option>
-      ))}
-    </select>
+    <SelectField value={value} onChange={(e) => onChange(e.target.value)}>
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </SelectField>
   )
 }
 
@@ -91,7 +85,7 @@ export function NumberField({
       value={value}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className={`${inputCls} tabular-nums`}
+      className={`${FIELD} tabular-nums`}
     />
   )
 }
@@ -108,34 +102,22 @@ export function FormActions({
   const { t } = useFinanceLang()
   const [deleting, setDeleting] = useState(false)
   return (
-    <div className="flex items-center gap-2 pt-2">
+    <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2">
       {onDelete && (
-        <button
-          type="button"
+        <Button
+          look="danger"
           onClick={async () => {
             setDeleting(true)
             try { await onDelete() } finally { setDeleting(false) }
           }}
           disabled={busy || deleting}
-          className="mr-auto px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors active:scale-[0.97] disabled:opacity-60"
+          className="mr-auto !px-3"
         >
           {t('common.delete')}
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
-        onClick={onCancel}
-        className={`${onDelete ? '' : 'ml-auto'} px-4 py-2.5 rounded-lg text-sm text-[#999] hover:text-white hover:bg-[#161616] transition-colors active:scale-[0.97]`}
-      >
-        {t('common.cancel')}
-      </button>
-      <button
-        type="submit"
-        disabled={busy}
-        className="px-5 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors disabled:opacity-60 active:scale-[0.97]"
-      >
-        {busy ? t('common.saving') : (submitLabel ?? t('common.save'))}
-      </button>
+      <Button look="calm" onClick={onCancel}>{t('common.cancel')}</Button>
+      <Button type="submit" disabled={busy}>{busy ? t('common.saving') : (submitLabel ?? t('common.save'))}</Button>
     </div>
   )
 }

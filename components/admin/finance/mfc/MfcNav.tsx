@@ -5,10 +5,10 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import toast from 'react-hot-toast'
 import { send } from '../access'
-import { useFinanceLang, LangToggle } from '../lang'
+import { useFinanceLang } from '../lang'
 import { LoadError } from '../LoadError'
 import { TabStrip } from '../TabStrip'
-import { Button, Glyph, Icon, IconButton, PRESS, Page } from './ui'
+import { Button, Icon, IconButton, PRESS, Page } from './ui'
 
 const TABS = [
   { href: '/admin/mfc',            key: 'mfc.tabDash',     icon: 'squares-four' },
@@ -56,7 +56,7 @@ export function useAdding(open: () => void) {
  * The lock closes Finance too: the vault behind it is the same one, and that is
  * the honest thing for a button that says "lock" to do.
  */
-function LockButton({ worded = false }: { worded?: boolean }) {
+function LockButton() {
   const router = useRouter()
   const { t } = useFinanceLang()
   const [locking, setLocking] = useState(false)
@@ -71,9 +71,7 @@ function LockButton({ worded = false }: { worded?: boolean }) {
     router.refresh()
   }
 
-  return worded
-    ? <Button look="quiet" onClick={lock} disabled={locking} title={t('nav.lockTitle')} className="px-3 text-[13px]"><Icon name="lock-simple" />{t('nav.lock')}</Button>
-    : <IconButton icon="lock-simple" label={t('nav.lock')} hint={t('nav.lockTitle')} onClick={lock} disabled={locking} />
+  return <IconButton icon="lock-simple" label={t('nav.lock')} hint={t('nav.lockTitle')} onClick={lock} disabled={locking} className="!h-10 !w-10" />
 }
 
 /**
@@ -96,9 +94,9 @@ export function MfcNav() {
         key={href}
         href={href}
         aria-current={on ? 'page' : undefined}
-        className={`flex min-w-0 flex-col items-center justify-center gap-1 ${PRESS} ${on ? 'text-mfc-lime' : 'text-mfc-dim'}`}
+        className={`flex min-w-0 flex-col items-center justify-center gap-1 ${PRESS} ${on ? 'text-adm-ink' : 'text-adm-dim'}`}
       >
-        <Icon name={`${icon}-${on ? 'fill' : 'regular'}`} size={23} />
+        <Icon name={icon} size={22} />
         <span className="max-w-full truncate px-0.5 text-[11px] font-medium leading-none">{t(key)}</span>
       </Link>
     )
@@ -106,23 +104,18 @@ export function MfcNav() {
 
   return (
     <>
-      <div className="sticky top-14 z-30 hidden border-b border-mfc-line bg-mfc-page/85 backdrop-blur sm:block lg:top-0">
-        <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-1 px-4 lg:px-6">
-          <span className="mr-4 flex shrink-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-mfc-lime text-mfc-black"><Glyph name="piggy-bank" size={19} /></span>
-            <span className="text-[14px] font-semibold tracking-tight text-mfc-ink">{t('nav.mfc')}</span>
-          </span>
+      <div className="sticky top-16 z-30 hidden bg-adm-page/90 backdrop-blur sm:block">
+        <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-1 px-3 sm:px-4">
           <TabStrip tabs={TABS} />
           <div className="ml-auto flex shrink-0 items-center gap-2 pl-1.5">
-            <LangToggle />
-            <LockButton worded />
+            <LockButton />
           </div>
         </div>
       </div>
 
       <nav
         aria-label={t('nav.mfc')}
-        className="mfc-add-bar fixed inset-x-0 bottom-0 z-30 border-t border-mfc-line bg-mfc-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        className="mfc-add-bar fixed inset-x-0 bottom-0 z-30 rounded-t-adm-lg bg-adm-card/95 shadow-adm-lg pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
         <div className="grid h-16 grid-cols-5 px-1">
           {TABS.slice(0, 2).map(tab)}
@@ -131,7 +124,7 @@ export function MfcNav() {
               type="button"
               onClick={add}
               aria-label={t('mfc.add')}
-              className={`flex h-12 w-14 items-center justify-center rounded-[18px] bg-mfc-lime text-mfc-black ${PRESS}`}
+              className={`flex h-12 w-14 items-center justify-center rounded-adm bg-adm-red text-adm-on-red ${PRESS}`}
             >
               <Icon name="plus" size={22} />
             </button>
@@ -148,11 +141,11 @@ export function PageHead({ title, sub, action }: { title: string; sub?: ReactNod
   return (
     <div className="mb-5 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-[22px] font-bold leading-tight tracking-tight text-mfc-ink sm:text-[26px]">{title}</h1>
-        {sub && <p className="mt-1 text-[13px] leading-snug text-mfc-dim sm:text-[14px]">{sub}</p>}
+        <h1 className="text-[26px] font-light leading-tight tracking-[-0.02em] text-adm-ink sm:text-[30px]">{title}</h1>
+        {sub && <p className="mt-1 text-[13px] leading-snug text-adm-dim sm:text-[14px]">{sub}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <div className="-mr-2 flex items-center sm:hidden"><LangToggle compact /><LockButton /></div>
+        <span className="sm:hidden"><LockButton /></span>
         {action}
       </div>
     </div>
@@ -176,7 +169,7 @@ export function Waiting({ title, width, blocks, onRetry }: {
       <PageHead title={title} />
       {onRetry
         ? <LoadError onRetry={onRetry} />
-        : blocks.map((h, n) => <div key={n} className={`mb-4 rounded-mfc-card border border-mfc-line bg-mfc-card animate-pulse ${h}`} />)}
+        : blocks.map((h, n) => <div key={n} className={`mb-2 rounded-adm-lg bg-adm-panel animate-pulse ${h}`} />)}
     </Page>
   )
 }

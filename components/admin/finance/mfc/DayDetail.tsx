@@ -76,8 +76,8 @@ function Detail({
       onEscape={onClose}
       head={(
         <>
-          <p className="text-[13px] font-medium text-mfc-dim">{title}{rows && ` · ${t('mfc.catCount', { n: rows.length })}`}</p>
-          <p className="mt-1 text-[26px] font-bold leading-none tabular-nums text-mfc-ink">
+          <p className="text-[13px] font-medium text-adm-dim">{title}{rows && ` · ${t('mfc.catCount', { n: rows.length })}`}</p>
+          <p className="mt-1 text-[26px] font-light leading-none tabular-nums text-adm-ink">
             {rows ? formatMoney(total, settings.baseCurrency, { locale }) : '…'}
           </p>
         </>
@@ -85,7 +85,7 @@ function Detail({
     >
       <div className="p-4 pb-8">
         {state === 'failed' ? <LoadError onRetry={load} /> : rows === null ? (
-          <div className="h-24 rounded-mfc-card bg-mfc-inset animate-pulse" />
+          <div className="h-24 rounded-adm-lg bg-adm-ink/[0.06] animate-pulse" />
         ) : (
           <ExpenseList
             expenses={rows}

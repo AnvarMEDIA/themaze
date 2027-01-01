@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { CURRENCIES, type Currency } from '@/lib/finance/types'
 import { formatMoney } from '@/lib/finance/money'
+import { Blank, Button, Figure, Icon, PAGE, PageTitle, Panel, PanelHead, Switch, TILE, TILES } from '@/components/admin/ui'
 import { Field, Text, Select, NumberField } from '@/components/admin/finance/fields'
-import { useFinanceLang, LangToggle } from '@/components/admin/finance/lang'
+import { useFinanceLang } from '@/components/admin/finance/lang'
 import { FxBackfill } from '@/components/admin/finance/FxBackfill'
 import { FxReview } from '@/components/admin/finance/FxReview'
 import { BackupCard } from '@/components/admin/finance/BackupCard'
@@ -125,138 +126,108 @@ export default function FinanceSettingsPage() {
   }
 
   if (state === 'failed') return <LoadError page onRetry={load} />
-  if (state === 'loading') {
-    return <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[720px] mx-auto"><div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" /></div>
-  }
+  if (state === 'loading') return <div className={PAGE}><Blank className="h-96" /></div>
 
   const others = CURRENCIES.filter((c) => c !== base)
 
   return (
-    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[720px] mx-auto space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-white tracking-tight">{t('set.title')}</h1>
-        <p className="text-sm text-[#8A8A8A] mt-0.5">{t('set.subtitle')}</p>
-      </div>
+    <div className={PAGE}>
+      <PageTitle title={t('set.title')} hint={t('set.subtitle')} />
 
-      {/* Language */}
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6 flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-sm font-semibold text-white">{t('set.language')}</h2>
-          <p className="text-[12px] text-[#8A8A8A] mt-0.5">EN · RU</p>
-        </div>
-        <LangToggle />
-      </div>
+      <div className="grid gap-2 lg:grid-cols-2 lg:items-start">
+        <div className="grid min-w-0 gap-2">
+          {/* Currency & rates */}
+          <Panel>
+            <form onSubmit={saveSettings} className="space-y-5">
+              <PanelHead title={t('set.currencyTitle')} />
+              <Field label={t('set.baseCurrency')} hint={t('set.baseHint')}>
+                <Select value={base} onChange={(v) => setBase(v as Currency)} options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
+              </Field>
 
-      {/* Currency & rates */}
-      <form onSubmit={saveSettings} className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6 space-y-5">
-        <h2 className="text-sm font-semibold text-white">{t('set.currencyTitle')}</h2>
-        <Field label={t('set.baseCurrency')} hint={t('set.baseHint')}>
-          <Select value={base} onChange={(v) => setBase(v as Currency)} options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
-        </Field>
-
-        {/* Auto-update toggle */}
-        <div className="flex items-start justify-between gap-4 rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-white">{t('set.autoRates')}</p>
-            <p className="text-[12px] text-[#8A8A8A] mt-0.5">{t('set.autoRatesHint')}</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoRates}
-            onClick={() => setAutoRates((v) => !v)}
-            className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${autoRates ? 'bg-[#C8FF47]' : 'bg-[#2A2A2A]'}`}
-          >
-            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform duration-200 ease-out ${autoRates ? 'translate-x-5' : ''}`} />
-          </button>
-        </div>
-
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#8A8A8A] mb-2">{t('set.rates')}</p>
-
-          {autoRates ? (
-            <>
-              {/* Read-only CBU rates */}
-              <div className="space-y-2">
-                {others.map((c) => (
-                  <div key={c} className="flex items-center justify-between gap-3 rounded-lg bg-[#111] border border-[#1E1E1E] px-3.5 py-2.5">
-                    <span className="text-sm text-[#999] tabular-nums">1 {c}</span>
-                    <span className="text-sm text-white tabular-nums">
-                      {effective[c] ? `= ${formatMoney(effective[c] as number, base, { locale })}` : '—'}
-                    </span>
-                  </div>
-                ))}
+              <div className={`${TILE} flex items-center justify-between gap-4 p-4`}>
+                <div className="min-w-0">
+                  <p className="text-[14px] text-adm-ink">{t('set.autoRates')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-adm-dim">{t('set.autoRatesHint')}</p>
+                </div>
+                <Switch on={autoRates} onChange={setAutoRates} label={t('set.autoRates')} />
               </div>
-              <div className="flex items-center justify-between gap-3 mt-3 flex-wrap">
-                <p className="text-[11px] text-[#8A8A8A]">
-                  {source === 'cbu'
-                    ? `${t('set.cbuSource')} · ${t('set.ratesUpdated', { date: fmtDate(updatedAt) })}`
-                    : t('set.cbuUnavailable')}
-                </p>
-                <button
-                  type="button"
-                  onClick={refresh}
-                  disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#161616] border border-[#2A2A2A] text-[13px] text-[#ddd] hover:border-[#333] transition-colors active:scale-[0.97] disabled:opacity-60"
-                >
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" className={refreshing ? 'animate-spin' : ''}>
-                    <path d="M13.5 8a5.5 5.5 0 10-1.6 3.9M13.5 12V8.5H10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {refreshing ? t('set.refreshing') : t('set.refreshNow')}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              {/* Manual rate inputs */}
-              <div className="space-y-2.5">
-                {others.map((c) => (
-                  <div key={c} className="flex items-center gap-3">
-                    <span className="text-sm text-[#999] w-16 tabular-nums">1 {c}</span>
-                    <span className="text-[#8A8A8A]">=</span>
-                    <div className="flex-1">
-                      <NumberField value={rates[c] ?? ''} onChange={(v) => setRates((p) => ({ ...p, [c]: v }))} placeholder="0" />
+
+              <div>
+                <p className="mb-1.5 text-[13px] font-medium text-adm-soft">{t('set.rates')}</p>
+
+                {autoRates ? (
+                  <>
+                    {/* Read-only CBU rates */}
+                    <div className={TILES}>
+                      {others.map((c) => (
+                        <div key={c} className={`${TILE} flex items-baseline justify-between gap-3 px-4 py-3 tabular-nums`}>
+                          <span className="text-[13px] text-adm-soft">1 {c}</span>
+                          <span className="text-adm-ink">
+                            {effective[c] ? <Figure text={formatMoney(effective[c] as number, base, { locale })} className="text-[20px] leading-none !tracking-[-0.03em]" unit="text-[13px]" /> : '—'}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                    <span className="text-sm text-[#999] w-12">{base}</span>
-                  </div>
-                ))}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="min-w-0 flex-1 basis-48 text-[12px] leading-snug text-adm-dim">
+                        {source === 'cbu'
+                          ? `${t('set.cbuSource')} · ${t('set.ratesUpdated', { date: fmtDate(updatedAt) })}`
+                          : t('set.cbuUnavailable')}
+                      </p>
+                      <Button look="calm" onClick={refresh} disabled={refreshing}>
+                        <Icon name="arrow-clockwise" size={15} className={refreshing ? 'animate-spin' : ''} />
+                        {refreshing ? t('set.refreshing') : t('set.refreshNow')}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Manual rate inputs */}
+                    <div className="space-y-2">
+                      {others.map((c) => (
+                        <label key={c} className="flex items-center gap-3 text-[14px] text-adm-soft">
+                          <span className="w-16 shrink-0 tabular-nums">1 {c} =</span>
+                          <span className="min-w-0 flex-1"><NumberField value={rates[c] ?? ''} onChange={(v) => setRates((p) => ({ ...p, [c]: v }))} placeholder="0" /></span>
+                          <span className="w-10 shrink-0">{base}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[12px] leading-snug text-adm-dim">{t('set.ratesHint')}</p>
+                  </>
+                )}
               </div>
-              <p className="text-[11px] text-[#8A8A8A] mt-2">{t('set.ratesHint')}</p>
-            </>
-          )}
+
+              <div className="flex justify-end">
+                <Button type="submit" disabled={savingS}>{savingS ? t('common.saving') : t('set.saveSettings')}</Button>
+              </div>
+            </form>
+          </Panel>
+
+          {/* Change password */}
+          <Panel>
+            <form onSubmit={changePassword} className="space-y-4">
+              <PanelHead title={t('set.pwTitle')} hint={t('set.pwSub')} />
+              <Field label={t('set.pwCurrent')}><Text value={cur} onChange={setCur} type="password" required /></Field>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label={t('set.pwNew')}><Text value={nw} onChange={setNw} type="password" required /></Field>
+                <Field label={t('set.pwConfirm')}><Text value={confirm} onChange={setConfirm} type="password" required /></Field>
+              </div>
+              <div className="flex justify-end">
+                <Button look="calm" type="submit" disabled={savingP}>{savingP ? t('set.pwUpdating') : t('set.pwUpdate')}</Button>
+              </div>
+            </form>
+          </Panel>
         </div>
 
-        <div className="flex justify-end">
-          <button type="submit" disabled={savingS} className="px-5 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors disabled:opacity-60 active:scale-[0.97]">
-            {savingS ? t('common.saving') : t('set.saveSettings')}
-          </button>
-        </div>
-      </form>
+        <div className="grid min-w-0 gap-2">
+          {/* Backup — so the books are never hostage to this deployment. */}
+          <BackupCard onRestored={() => { setRestored((n) => n + 1); load() }} />
 
-      {/* Change password */}
-      <form onSubmit={changePassword} className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6 space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-white">{t('set.pwTitle')}</h2>
-          <p className="text-[12px] text-[#8A8A8A] mt-0.5">{t('set.pwSub')}</p>
+          {/* Historical rates — the fix for figures that used to move. */}
+          <FxBackfill key={`open-${restored}`} />
+          <FxReview key={`review-${restored}`} />
         </div>
-        <Field label={t('set.pwCurrent')}><Text value={cur} onChange={setCur} type="password" required /></Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('set.pwNew')}><Text value={nw} onChange={setNw} type="password" required /></Field>
-          <Field label={t('set.pwConfirm')}><Text value={confirm} onChange={setConfirm} type="password" required /></Field>
-        </div>
-        <div className="flex justify-end">
-          <button type="submit" disabled={savingP} className="px-5 py-2.5 rounded-lg bg-[#161616] border border-[#2A2A2A] text-white text-sm font-semibold hover:border-[#333] transition-colors disabled:opacity-60 active:scale-[0.97]">
-            {savingP ? t('set.pwUpdating') : t('set.pwUpdate')}
-          </button>
-        </div>
-      </form>
-
-      {/* Historical rates — the fix for figures that used to move. */}
-      <FxBackfill key={`open-${restored}`} />
-      <FxReview key={`review-${restored}`} />
-
-      {/* Backup — so the books are never hostage to this deployment. */}
-      <BackupCard onRestored={() => { setRestored((n) => n + 1); load() }} />
+      </div>
     </div>
   )
 }

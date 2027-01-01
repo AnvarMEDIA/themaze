@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { asOf, booksOf, type Books } from '@/lib/finance/books'
 import { PERIOD_PRESETS, resolvePeriod, type PeriodPreset } from '@/lib/finance/period'
+import { FIELD, segment } from '../ui'
 import { useFinanceLang } from './lang'
 
 export interface PeriodValue {
@@ -94,18 +95,14 @@ export function PeriodPicker({
       {/* Wraps rather than scrolls: on a phone the last presets ("All time",
           "Custom") fall off the end of a scroll container with nothing to
           hint they are there. On desktop all six still fit on one line. */}
-      <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#232323] bg-[#0D0D0D] p-0.5">
+      <div className="flex flex-wrap items-center gap-1 rounded-adm bg-adm-panel/70 p-[3px]">
         {choices.map((p) => (
           <button
             key={p.preset + p.from}
             type="button"
             onClick={() => onChange(p)}
             aria-pressed={same(p, value)}
-            className={`px-2.5 py-1.5 rounded-md text-[12px] font-medium whitespace-nowrap transition-colors ${
-              same(p, value)
-                ? 'bg-[#C8FF47]/12 text-[#C8FF47]'
-                : 'text-[#888] hover:text-white'
-            }`}
+            className={segment(same(p, value), 'px-3.5')}
           >
             {label(p)}
           </button>
@@ -114,11 +111,7 @@ export function PeriodPicker({
           type="button"
           onClick={() => setOpenCustom((v) => !v)}
           aria-pressed={custom}
-          className={`px-2.5 py-1.5 rounded-md text-[12px] font-medium whitespace-nowrap transition-colors ${
-            custom
-              ? 'bg-[#C8FF47]/12 text-[#C8FF47]'
-              : 'text-[#888] hover:text-white'
-          }`}
+          className={segment(custom, 'px-3.5')}
         >
           {t('dash.periodCustom')}
         </button>
@@ -133,9 +126,9 @@ export function PeriodPicker({
             max={value.to || books?.to || undefined}
             onChange={(e) => onChange({ preset: 'custom', from: e.target.value, to: value.to })}
             aria-label={t('dash.periodFrom')}
-            className="bg-[#111] border border-[#252525] rounded-lg px-2.5 py-1.5 text-[12px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors"
+            className={`${FIELD} !w-auto !bg-adm-panel`}
           />
-          <span className="text-[#8A8A8A] text-xs">–</span>
+          <span className="text-adm-dim text-xs">–</span>
           <input
             type="date"
             value={value.to}
@@ -143,7 +136,7 @@ export function PeriodPicker({
             max={books?.to || undefined}
             onChange={(e) => onChange({ preset: 'custom', from: value.from, to: e.target.value })}
             aria-label={t('dash.periodTo')}
-            className="bg-[#111] border border-[#252525] rounded-lg px-2.5 py-1.5 text-[12px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors"
+            className={`${FIELD} !w-auto !bg-adm-panel`}
           />
         </div>
       )}

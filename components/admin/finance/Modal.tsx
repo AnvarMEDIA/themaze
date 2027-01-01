@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
+import { IconButton } from '../ui'
 import { useFinanceLang } from './lang'
 import { useDialogFocus } from './useDialogFocus'
 import { LeavePrompt, keepFocus, useLeaveGuard } from './leaveGuard'
@@ -60,27 +61,14 @@ export function Modal({
       aria-modal="true"
       aria-label={title}
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/70 fin-fade"
-        onMouseDown={keepFocus}
-        onClick={tryClose}
-      />
-      {/* Panel. Every field's change bubbles up to it. */}
-      <div onChange={() => { touched.current = true }} className={`relative w-full ${maxWidth} my-8 rounded-2xl bg-[#0D0D0D] border border-[#232323] shadow-2xl fin-pop`}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E1E1E]">
-          <h2 className="text-sm font-semibold text-white">{title}</h2>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center rounded-md text-[#8A8A8A] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-95"
-            aria-label={t('common.close')}
-          >
-            <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-              <path d="M3 3l9 9M12 3l-9 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
+      <div className="fixed inset-0 bg-adm-shade/70 fin-fade" onMouseDown={keepFocus} onClick={tryClose} />
+      {/* Every field's change bubbles up to it. */}
+      <div onChange={() => { touched.current = true }} className={`fin-pop relative my-4 w-full sm:my-8 ${maxWidth} rounded-adm-lg bg-adm-card shadow-adm-lg`}>
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
+          <h2 className="pt-1.5 text-[20px] font-light leading-tight tracking-[-0.01em] text-adm-ink">{title}</h2>
+          <IconButton icon="x" label={t('common.close')} title={undefined} onClick={onClose} className="-mr-2 -mt-0.5" />
         </div>
-        <div className="px-6 py-5">{children}</div>
+        <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6">{children}</div>
       </div>
       {asking && <LeavePrompt onStay={stay} onLeave={onClose} />}
     </div>

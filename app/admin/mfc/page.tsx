@@ -16,7 +16,8 @@ import { TrendBars } from '@/components/admin/finance/mfc/TrendBars'
 import { DayDetail } from '@/components/admin/finance/mfc/DayDetail'
 import { Budgets } from '@/components/admin/finance/mfc/Budgets'
 import { ExpenseList } from '@/components/admin/finance/mfc/ExpenseList'
-import { Button, Card, Empty, Icon, Notice, Page, button } from '@/components/admin/finance/mfc/ui'
+import { Gauge } from '@/components/admin/charts'
+import { Button, Card, CardHead, Empty, Figure, Icon, Notice, Page, TILE, TILES, Triangle, button } from '@/components/admin/finance/mfc/ui'
 import { catLabel, friendlyDate, resolveWindow, windowQuery } from '@/components/admin/finance/mfc/shared'
 
 export default function MfcDashboard() {
@@ -66,57 +67,52 @@ export default function MfcDashboard() {
         </Notice>
       )}
 
-      {/* The one number this screen is opened for. */}
-      <Card className="mb-4 bg-[radial-gradient(110%_150%_at_0%_0%,rgba(200,255,71,0.09),transparent_55%)] sm:p-6">
-        <p className="text-[13px] font-medium text-mfc-soft">{t('mfc.spentIn')}</p>
-        <p className="mt-2 text-[clamp(30px,9.4vw,48px)] font-bold leading-none tracking-tight tabular-nums text-mfc-ink">{money(sum.total)}</p>
-        {sum.previous && <Change now={sum.total} before={sum.previous} money={money} />}
-
-        <div className="mt-5 grid gap-4 border-t border-mfc-line pt-5 sm:grid-cols-3">
-          <Stat icon="gauge" label={t('mfc.perDay')} value={money(sum.dailyAverage)} hint={t('mfc.perDayHint')} />
-          <Stat icon="receipt" label={t('mfc.records')} value={sum.count.toLocaleString(locale)} />
-          {sum.largest && (
-            <Stat
-              icon="trophy"
-              label={t('mfc.largest')}
-              value={money(sum.largest.amount)}
-              hint={[
-                catLabel(largestCat, lang, ''),
-                friendlyDate(sum.largest.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') }),
-              ].filter(Boolean).join(' · ')}
-            />
-          )}
-        </div>
-      </Card>
-
-      {sum.count === 0 ? (
-        <div className="space-y-4">
-          <Card>
-            <Empty
-              glyph="receipt"
-              title={t('mfc.emptyPeriod')}
-              hint={t('mfc.emptyPeriodHint')}
-              action={<Button onClick={add}><Icon name="plus" />{t('mfc.add')}</Button>}
-            />
-          </Card>
-          {sum.budgets.length > 0 && <Budgets budgets={sum.budgets} month={sum.budgetMonth} currency={cur} />}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="min-w-0 space-y-4 lg:col-span-2">
-            <CategoryBars categories={sum.categories} total={sum.total} currency={cur} />
-            <TrendBars buckets={sum.buckets} granularity={sum.granularity} currency={cur} onSelect={setOpenBucket} />
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
+        {/* The one number this screen is opened for. */}
+        <Card flush glow={!sum.previous} className={`flex flex-col p-1 ${sum.count ? 'lg:col-span-5' : 'lg:col-span-12'} ${sum.previous ? 'adm-glow-arc [--arc-from:var(--a-green)] [--arc-to:var(--a-red)]' : ''}`}>
+          <CardHead className="px-3 pt-3 sm:px-4 sm:pt-4" title={t('mfc.spentIn')} action={<Link href="/admin/mfc/expenses" className={button('pill', 'text-[13px]')}>{t('mfc.allOfThem')}</Link>} />
+          <div className="flex flex-1 flex-col justify-center px-3 py-5">
+            <Spent total={sum.total} before={sum.previous} money={money} />
           </div>
+          <div className={`${TILES} sm:grid-cols-3`}>
+            <Stat label={t('mfc.perDay')} value={money(sum.dailyAverage)} hint={t('mfc.perDayHint')} />
+            <Stat label={t('mfc.records')} value={sum.count.toLocaleString(locale)} />
+            {sum.largest && (
+              <Stat
+                label={t('mfc.largest')}
+                value={money(sum.largest.amount)}
+                hint={[
+                  catLabel(largestCat, lang, ''),
+                  friendlyDate(sum.largest.date, locale, { today: t('mfc.today'), yesterday: t('mfc.yesterday') }),
+                ].filter(Boolean).join(' · ')}
+              />
+            )}
+          </div>
+        </Card>
 
-          <div className="min-w-0 space-y-4">
-            <Budgets budgets={sum.budgets} month={sum.budgetMonth} currency={cur} />
-            <section>
-              <div className="mb-1 flex items-center justify-between gap-3 pl-5">
-                <h2 className="text-[15px] font-semibold text-mfc-ink">{t('mfc.recent')}</h2>
-                <Link href="/admin/mfc/expenses" className={button('quiet', 'px-3 text-[13px]')}>
-                  {t('mfc.allOfThem')}<Icon name="caret-right" size={12} />
-                </Link>
-              </div>
+        {sum.count === 0 ? (
+          <>
+            <Card className="lg:col-span-7">
+              <Empty
+                glyph="receipt"
+                title={t('mfc.emptyPeriod')}
+                hint={t('mfc.emptyPeriodHint')}
+                action={<Button onClick={add}><Icon name="plus" />{t('mfc.add')}</Button>}
+              />
+            </Card>
+            {sum.budgets.length > 0 && <div className="min-w-0 lg:col-span-5"><Budgets budgets={sum.budgets} month={sum.budgetMonth} currency={cur} /></div>}
+          </>
+        ) : (
+          <>
+            <TrendBars buckets={sum.buckets} granularity={sum.granularity} currency={cur} onSelect={setOpenBucket} className="lg:col-span-7" />
+            <div className="min-w-0 lg:col-span-7"><CategoryBars categories={sum.categories} total={sum.total} currency={cur} /></div>
+            <div className="min-w-0 lg:col-span-5 [&>*]:h-full"><Budgets budgets={sum.budgets} month={sum.budgetMonth} currency={cur} /></div>
+            <Card flush className="lg:col-span-12">
+              <CardHead
+                className="px-3 pt-3 sm:px-4 sm:pt-4"
+                title={t('mfc.recent')}
+                action={<Link href="/admin/mfc/expenses" className={button('pill', 'text-[13px]')}>{t('mfc.allOfThem')}</Link>}
+              />
               <ExpenseList
                 expenses={sum.recent}
                 categories={cats}
@@ -125,12 +121,12 @@ export default function MfcDashboard() {
                 emptyTitle={t('mfc.empty')}
                 emptyHint={t('mfc.emptyHint')}
               />
-            </section>
-          </div>
-        </div>
-      )}
+            </Card>
+          </>
+        )}
+      </div>
 
-      <p className="mt-6 max-w-[640px] text-[12px] leading-relaxed text-mfc-dim">{t('mfc.aboutTitle')}. {t('mfc.aboutBody')}</p>
+      <p className="mt-6 max-w-[640px] text-[12px] leading-relaxed text-adm-dim">{t('mfc.aboutTitle')}. {t('mfc.aboutBody')}</p>
 
       {/* What a column of the trend chart was made of. */}
       <DayDetail
@@ -144,6 +140,34 @@ export default function MfcDashboard() {
       />
       <QuickAdd {...sheet} categories={cats} baseCurrency={cur} />
     </Page>
+  )
+}
+
+/** Twice the period before is as far as the arc goes; the percentage goes on. */
+const STEPS = [0.25, 0.375, 0.5, 0.75, 1] as const
+
+/** The sum, on a scale where the middle is what the period before came to. */
+function Spent({ total, before, money }: { total: number; before: MfcSummary['previous']; money: (v: number) => string }) {
+  const { t } = useFinanceLang()
+  const change = before && <Change now={total} before={before} money={money} />
+  if (!before || before.total < 0.005) {
+    return (
+      <div className="px-1 sm:px-2">
+        <p className="text-adm-ink"><Figure text={money(total)} className="text-[clamp(38px,11vw,60px)] leading-none" /></p>
+        {change}
+      </div>
+    )
+  }
+  const ratio = total / before.total
+  const p = Math.round(ratio * 100)
+  return (
+    <>
+      <Gauge part={ratio / 2} steps={STEPS} format={(v) => `${Math.round(v * 200)}%`} lit={ratio <= 1 ? 'green' : ratio <= 1.2 ? 'yellow' : 'red'} label={t('mfc.ofPrevious', { p })}>
+        <p className="text-adm-ink"><Figure text={money(total)} className="block text-[clamp(28px,8.4vw,38px)] leading-none [&>span]:mt-1.5 [&>span]:block" unit="text-[14px]" /></p>
+        <p className="mt-2 text-[12px] text-adm-dim">{t('mfc.ofPrevious', { p })}</p>
+      </Gauge>
+      <div className="flex justify-center">{change}</div>
+    </>
   )
 }
 
@@ -161,29 +185,26 @@ function Change({ now, before, money }: {
   const diff = now - before.total
   // A period still under way is held against the same days of the one before.
   const range = before.partial ? rangeLabel(before.from, before.to, locale) : t('mfc.inPrev')
-  if (Math.abs(before.total) < 0.005) return <p className="mt-3 text-[13px] text-mfc-dim">{t('mfc.vsFromNothing')}</p>
-  if (Math.abs(diff) < 0.005) return <p className="mt-3 text-[13px] text-mfc-dim">{t('mfc.sameAs', { range })}</p>
+  if (Math.abs(before.total) < 0.005) return <p className="mt-3 text-[13px] text-adm-dim">{t('mfc.vsFromNothing')}</p>
+  if (Math.abs(diff) < 0.005) return <p className="mt-3 text-[13px] text-adm-dim">{t('mfc.sameAs', { range })}</p>
   return (
-    <p className={`mt-3 flex items-start gap-1.5 text-[13px] leading-snug ${diff < 0 ? 'text-mfc-good' : 'text-mfc-soft'}`}>
-      <Icon name={diff < 0 ? 'arrow-down' : 'arrow-up'} size={14} className="mt-0.5" />
+    <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-adm-soft">
+      <Triangle up={diff > 0} good={diff < 0} className="mt-[5px]" />
       <span className="tabular-nums">{t(diff < 0 ? 'mfc.lessBy' : 'mfc.moreBy', { amount: money(Math.abs(diff)), range })}</span>
     </p>
   )
 }
 
-/** A line on a phone, where a sum needs the width; a block on a desktop. */
-function Stat({ icon, label, value, hint }: { icon: 'gauge' | 'receipt' | 'trophy'; label: string; value: string; hint?: string }) {
+/** A line on a phone, where a sum needs the width; a tile on a desktop. */
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="flex items-center gap-3 sm:items-start">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-mfc-ctl bg-mfc-inset text-mfc-soft"><Icon name={icon} size={18} /></span>
-      <div className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:block">
-        <div className="min-w-0">
-          <p className="text-[13px] leading-snug text-mfc-soft">{label}</p>
-          {hint && <p className="text-[12px] leading-snug text-mfc-dim sm:hidden">{hint}</p>}
-        </div>
-        <p className="shrink-0 text-[16px] font-semibold tabular-nums text-mfc-ink sm:mt-0.5 sm:text-[18px]">{value}</p>
-        {hint && <p className="mt-1 text-[12px] leading-snug text-mfc-dim max-sm:hidden">{hint}</p>}
-      </div>
+    <div className={`${TILE} flex items-center justify-between gap-3 px-4 py-3 sm:flex-col sm:items-start sm:justify-start sm:gap-1`}>
+      <span className="min-w-0">
+        <span className="block text-[13px] leading-snug text-adm-soft">{label}</span>
+        {hint && <span className="block text-[12px] leading-snug text-adm-dim sm:hidden">{hint}</span>}
+      </span>
+      <Figure text={value} className="shrink-0 !font-light text-[18px] !tracking-[-0.02em] text-adm-ink" unit="text-[12px]" />
+      {hint && <span className="text-[12px] leading-snug text-adm-dim max-sm:hidden">{hint}</span>}
     </div>
   )
 }

@@ -1,9 +1,11 @@
 'use client'
 
+import { Gate } from '@/components/admin/Gate'
+import { Button, FIELD, Labelled, button, cx } from '@/components/admin/ui'
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { send } from '@/components/admin/finance/access'
-import { useFinanceLang, LangToggle } from '@/components/admin/finance/lang'
+import { useFinanceLang } from '@/components/admin/finance/lang'
 import { LoadError } from '@/components/admin/finance/LoadError'
 
 type Mode = 'loading' | 'failed' | 'set' | 'enter'
@@ -78,17 +80,8 @@ export default function FinanceUnlockPage() {
 
   if (mode === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#080808]">
-        <div className="w-6 h-6 rounded-full border-2 border-[#252525] border-t-[#C8FF47] animate-spin" />
-      </div>
-    )
-  }
-
-  if (mode === 'failed') {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-6 bg-[#080808]">
-        <div className="absolute top-5 right-5"><LangToggle /></div>
-        <div className="w-full max-w-sm"><LoadError onRetry={check} /></div>
+      <div className="flex min-h-screen items-center justify-center bg-adm-page">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-adm-ink/15 border-t-adm-ink/60" />
       </div>
     )
   }
@@ -96,27 +89,10 @@ export default function FinanceUnlockPage() {
   const setting = mode === 'set'
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-[#080808]">
-      <div className="absolute top-5 right-5"><LangToggle /></div>
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="inline-flex w-12 h-12 items-center justify-center rounded-xl bg-[#C8FF47]/12 text-[#C8FF47] mb-4">
-            <svg width="22" height="22" viewBox="0 0 16 16" fill="none">
-              <rect x="3" y="7" width="10" height="7" rx="1.8" stroke="currentColor" strokeWidth="1.4" />
-              <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
-          </div>
-          <p className="text-lg font-bold text-[#EDEBE3] tracking-tight">{t('unlock.title')}</p>
-          <p className="text-[13px] text-[#8A8A8A] mt-1">
-            {setting ? t('unlock.subSet') : t('unlock.subEnter')}
-          </p>
-        </div>
-
+    <Gate title={t('unlock.title')} text={setting ? t('unlock.subSet') : t('unlock.subEnter')}>
+      {mode === 'failed' ? <LoadError onRetry={check} /> : (
         <form onSubmit={submit} className="space-y-4">
-          <div>
-            <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8A8A] block mb-2">
-              {setting ? t('unlock.newLabel') : t('unlock.enterLabel')}
-            </label>
+          <Labelled label={setting ? t('unlock.newLabel') : t('unlock.enterLabel')}>
             <input
               type="password"
               required
@@ -126,60 +102,46 @@ export default function FinanceUnlockPage() {
               placeholder={setting ? t('unlock.newPlaceholder') : t('unlock.enterPlaceholder')}
               value={pw}
               onChange={(e) => setPw(e.target.value)}
-              className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
+              className={input}
             />
-          </div>
+          </Labelled>
 
           {setting && (
-            <div>
-              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8A8A] block mb-2">{t('unlock.confirm')}</label>
-              <input
-                type="password"
-                required
-                autoComplete="new-password"
-                placeholder={t('unlock.confirmPlaceholder')}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
-              />
-            </div>
+            <>
+              <Labelled label={t('unlock.confirm')}>
+                <input
+                  type="password"
+                  required
+                  autoComplete="new-password"
+                  placeholder={t('unlock.confirmPlaceholder')}
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className={input}
+                />
+              </Labelled>
+              <Labelled label={t('unlock.adminPw')} hint={t('unlock.adminPwHint')}>
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder={t('unlock.adminPwPlaceholder')}
+                  value={adminPw}
+                  onChange={(e) => setAdminPw(e.target.value)}
+                  className={input}
+                />
+              </Labelled>
+            </>
           )}
 
-          {setting && (
-            <div className="pt-1">
-              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8A8A] block mb-2">{t('unlock.adminPw')}</label>
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                placeholder={t('unlock.adminPwPlaceholder')}
-                value={adminPw}
-                onChange={(e) => setAdminPw(e.target.value)}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
-              />
-              <p className="text-[11px] text-[#8A8A8A] mt-1.5">{t('unlock.adminPwHint')}</p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full py-3.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60 active:scale-[0.99]"
-          >
+          <Button type="submit" disabled={busy} className="!h-12 w-full">
             {busy ? t('unlock.wait') : setting ? t('unlock.setBtn') : t('unlock.unlockBtn')}
-          </button>
+          </Button>
+          {setting && <p className="text-[12px] leading-relaxed text-adm-dim">{t('unlock.note')}</p>}
         </form>
-
-        {setting && (
-          <p className="text-[11px] text-[#8A8A8A] mt-4 text-center leading-relaxed">
-            {t('unlock.note')}
-          </p>
-        )}
-
-        <a href="/admin" className="block text-center text-xs text-[#8A8A8A] hover:text-[#EDEBE3] transition-colors mt-6">
-          {t('unlock.back')}
-        </a>
-      </div>
-    </div>
+      )}
+      <a href="/admin" className={button('quiet', 'mt-3 w-full')}>{t('unlock.back')}</a>
+    </Gate>
   )
 }
+
+const input = cx(FIELD, '!h-12 !bg-adm-card')

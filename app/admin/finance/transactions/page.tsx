@@ -1,5 +1,6 @@
 'use client'
 
+import { tone } from '@/lib/admin/theme'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
@@ -10,6 +11,10 @@ import { inPeriod, resolvePeriod } from '@/lib/finance/period'
 import { duplicateIds } from '@/lib/finance/duplicates'
 import { payeeKey } from '@/lib/finance/expenseKind'
 import { EXPENSE_KINDS } from '@/lib/finance/types'
+import {
+  Button, Chip, Empty, FIELD, Figure, Icon, IconButton, Notice, PAGE, PageTitle, Panel, SelectField, TABLE, TILE, TILES, Tag, Triangle, button, cx, segment,
+} from '@/components/admin/ui'
+import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { TransactionForm } from '@/components/admin/finance/TransactionForm'
 import { ClassifyExpenses } from '@/components/admin/finance/ClassifyExpenses'
 import { useFinanceLang } from '@/components/admin/finance/lang'
@@ -24,7 +29,7 @@ import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/
 type Filter = 'all' | TransactionType
 
 /** Half a phone, or as wide as it needs up to a limit: a client's name can be a line long. */
-const FILTER = 'w-full min-w-0 sm:w-auto sm:max-w-[220px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] transition-colors cursor-pointer'
+const FILTER = 'min-w-0 sm:max-w-[200px]'
 
 export default function TransactionsPage() {
   const router = useRouter()
@@ -179,229 +184,172 @@ export default function TransactionsPage() {
 
   if (state === 'failed') return <LoadError page onRetry={load} />
 
+  const money = (v: number) => formatMoney(v, settings.baseCurrency, { locale })
+
   return (
-    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-      <div className="flex items-center justify-between gap-4 mb-6">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold text-white tracking-tight">{t('txns.title')}</h1>
-          <p className="text-sm text-[#8A8A8A] mt-0.5">{t('txns.subtitle')}</p>
-        </div>
-        {!books.archived && (
-          <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
-            <span className="text-base leading-none">+</span> {t('txns.record')}
-          </button>
-        )}
-      </div>
+    <div className={PAGE}>
+      <PageTitle
+        title={t('txns.title')}
+        hint={t('txns.subtitle')}
+        action={!books.archived && <Button onClick={openNew}><Icon name="plus" size={15} />{t('txns.record')}</Button>}
+      />
 
       {/* Expenses that have never been given a kind. Offered, not nagged: it
           disappears the moment there is nothing left to sort. */}
       {!books.archived && unsortedCount > 0 && (
-        <div className="mb-4 rounded-xl border border-[#FFD447]/25 bg-[#FFD447]/[0.05] px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="min-w-0 flex-1 basis-[200px]">
-            <p className="text-[13px] font-semibold text-[#FFD447]">{t('cls.banner', { n: unsortedCount })}</p>
-            <p className="text-[12px] text-[#8a8272] mt-0.5">{t('cls.bannerHint')}</p>
-          </div>
-          <button
-            onClick={() => setClassifyOpen(true)}
-            className="px-3 py-2 rounded-lg bg-[#FFD447] text-[#0A0A0A] text-[13px] font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap"
-          >
-            {t('cls.review')}
-          </button>
-        </div>
+        <Notice icon="tag" action={<Button look="calm" onClick={() => setClassifyOpen(true)}>{t('cls.review')}</Button>}>
+          {t('cls.banner', { n: unsortedCount })}
+          <span className="mt-0.5 block text-[12px] text-adm-dim">{t('cls.bannerHint')}</span>
+        </Notice>
       )}
 
-      {/* Filters */}
-      <div className="space-y-3 mb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1">
-            {(['all', 'income', 'expense'] as Filter[]).map((k) => (
-              <button
-                key={k}
-                onClick={() => setFilter(k)}
-                className={`px-3 py-1.5 rounded-lg text-[13px] font-medium capitalize transition-colors ${
-                  filter === k ? 'bg-[#161616] text-white border border-[#2A2A2A]' : 'text-[#8A8A8A] hover:text-white border border-transparent'
-                }`}
-              >
-                {filterLabel[k]}
-              </button>
-            ))}
-          </div>
-          <PeriodPicker value={period} onChange={setPeriod} books={books} />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <div role="group" aria-label={t('txns.colCategory')} className="flex items-center gap-1 rounded-adm bg-adm-panel/70 p-[3px]">
+          {(['all', 'income', 'expense'] as Filter[]).map((k) => (
+            <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k} className={segment(filter === k, 'px-3.5 capitalize')}>
+              {filterLabel[k]}
+            </button>
+          ))}
         </div>
+        <PeriodPicker value={period} onChange={setPeriod} books={books} />
+      </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('txns.search')}
-            className="col-span-2 sm:flex-1 sm:min-w-[200px] bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-[13px] text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47] transition-colors"
-          />
-          <select
-            value={clientId}
-            onChange={(e) => setClientId(e.target.value)}
-            className={FILTER}
-          >
+      <Panel flush className="p-1">
+        <div className="grid grid-cols-2 items-center gap-1.5 p-2 sm:flex sm:flex-wrap">
+          <span className="relative col-span-2 block sm:min-w-[240px] sm:flex-1">
+            <Icon name="magnifying-glass" size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-adm-dim" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('txns.search')}
+              aria-label={t('txns.search')}
+              className={cx(FIELD, 'pl-10')}
+            />
+          </span>
+          <SelectField value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={t('txns.filterClient')} className={FILTER}>
             <option value="">{t('txns.filterClient')}</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.company || c.name}</option>)}
-          </select>
-          <select
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-            className={FILTER}
-          >
+          </SelectField>
+          <SelectField value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label={t('txns.filterProject')} className={FILTER}>
             <option value="">{t('txns.filterProject')}</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-          </select>
+          </SelectField>
           {/* Expense-only axes. Hidden while looking at income, where they
               would filter everything away and read as a broken screen. */}
           {filter !== 'income' && (
-            <select
-              value={kind}
-              onChange={(e) => setKind(e.target.value)}
-              className={FILTER}
-            >
+            <SelectField value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t('exp.filterKind')} className={FILTER}>
               <option value="">{t('exp.filterKind')}</option>
               {EXPENSE_KINDS.map((k) => <option key={k} value={k}>{tKind(k)}</option>)}
               <option value="unclassified">{t('exp.unclassified')}</option>
-            </select>
+            </SelectField>
           )}
           {filter !== 'income' && payeeOptions.length > 0 && (
-            <select
-              value={payee}
-              onChange={(e) => setPayee(e.target.value)}
-              className={FILTER}
-            >
+            <SelectField value={payee} onChange={(e) => setPayee(e.target.value)} aria-label={t('exp.filterPayee')} className={FILTER}>
               <option value="">{t('exp.filterPayee')}</option>
               {payeeOptions.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
-            </select>
+            </SelectField>
           )}
 
           {/* Only offered when there is something to find — a chip that always
               says zero is noise. */}
           {dupes.size > 0 && (
-            <button
-              onClick={() => setOnlyDupes((v) => !v)}
-              aria-pressed={onlyDupes}
-              title={t('dup.hint')}
-              className={`px-3 py-2 rounded-lg text-[13px] font-medium transition-colors active:scale-[0.97] border ${
-                onlyDupes
-                  ? 'border-[#FFD447]/50 bg-[#FFD447]/10 text-[#FFD447]'
-                  : 'border-[#252525] text-[#888] hover:text-white hover:border-[#333]'
-              }`}
-            >
+            <Chip on={onlyDupes} onClick={() => setOnlyDupes((v) => !v)} title={t('dup.hint')} className="sm:!h-11">
               {t('dup.found', { n: dupes.size })}
-            </button>
+            </Chip>
           )}
-          {filtersActive && (
-            <button
-              onClick={clearFilters}
-              className="px-3 py-2 rounded-lg text-[13px] text-[#888] hover:text-white border border-[#252525] hover:border-[#333] transition-colors active:scale-[0.97]"
-            >
-              {t('txns.clearFilters')}
-            </button>
-          )}
-          <DownloadLink
-            href={books.api(`/export?${exportQuery()}`)}
-            className="col-span-2 sm:ml-auto inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
-          >
-            {t('txns.export')}
+          {filtersActive && <Button look="quiet" onClick={clearFilters} className="sm:!h-11"><Icon name="x" size={14} />{t('txns.clearFilters')}</Button>}
+          <DownloadLink href={books.api(`/export?${exportQuery()}`)} className={button('calm', 'col-span-2 sm:ml-auto sm:!h-11')}>
+            <Icon name="download-simple" size={15} />{t('txns.export')}
           </DownloadLink>
         </div>
 
         {/* Totals for the current view — the number that actually answers
             "how much did this client pay us in Q2". */}
         {!loading && rows.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 rounded-lg bg-[#0D0D0D] border border-[#1E1E1E]">
-            <span className="text-[11px] text-[#8A8A8A]">{t('txns.showing', { n: rows.length, total: txns.length })}</span>
-            <span className="text-[13px] tabular-nums text-[#8FC748]">
-              {t('txns.sumIn')}: {formatMoney(totals.inc, settings.baseCurrency, { locale })}
-            </span>
-            <span className="text-[13px] tabular-nums text-[#E27A5C]">
-              {t('txns.sumOut')}: {formatMoney(totals.out, settings.baseCurrency, { locale })}
-            </span>
-            <span className={`text-[13px] tabular-nums font-semibold ${totals.net >= 0 ? 'text-white' : 'text-[#E27A5C]'}`}>
-              {t('txns.sumNet')}: {formatMoney(totals.net, settings.baseCurrency, { locale })}
-            </span>
-            {totals.unconverted.length > 0 && (
-              <span className="text-[11px] text-[#FFD447]">
-                {t('projs.unconverted', { list: totals.unconverted.join(', ') })}
-              </span>
-            )}
+          <div className={`${TILES} mb-[3px] sm:grid-cols-3`}>
+            {([[t('txns.sumIn'), totals.inc, FIN_COLORS.income], [t('txns.sumOut'), totals.out, FIN_COLORS.expense], [t('txns.sumNet'), totals.net, FIN_COLORS.net]] as const).map(([name, v, color]) => (
+              <div key={name} className={`${TILE} flex items-baseline justify-between gap-3 px-4 py-3 sm:block`}>
+                <p className="flex items-center gap-2 text-[13px] text-adm-soft sm:mb-1.5">
+                  <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full border-[1.5px]" style={{ borderColor: color }} />{name}
+                </p>
+                <p className="leading-tight text-adm-ink"><Figure text={money(v)} className="text-[20px] !tracking-[-0.03em] sm:text-[24px]" unit="text-[13px]" /></p>
+              </div>
+            ))}
           </div>
         )}
-      </div>
 
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-        {loading ? (
-          <div className="p-4 space-y-2">{[...Array(6)].map((_, i) => <div key={i} className="h-12 rounded bg-[#141414] animate-pulse" />)}</div>
-        ) : rows.length === 0 ? (
-          <div className="py-16 text-center">
-            <p className="text-sm text-[#8A8A8A] mb-3">{filtersActive ? t('txns.emptyFiltered', { f: filterLabel[filter] }) : t('txns.emptyAll')}</p>
-            {!books.archived && <button onClick={openNew} className="text-sm text-[#C8FF47] hover:underline">{t('txns.recordFirst')}</button>}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-[#8A8A8A] border-b border-[#1A1A1A]">
-                <th className="font-medium px-3 sm:px-5 py-3 hidden sm:table-cell">{t('txns.colDate')}</th>
-                <th className="font-medium px-3 py-3">{t('txns.colCategory')}</th>
-                <th className="font-medium px-3 py-3 hidden md:table-cell">{t('txns.colProject')}</th>
-                <th className="font-medium px-3 py-3 hidden lg:table-cell">{t('txns.colClient')}</th>
-                <th className="font-medium px-3 py-3 hidden sm:table-cell">{t('txns.colMethod')}</th>
-                <th className="font-medium px-3 py-3 text-right">{t('txns.colAmount')}</th>
-                <th className="px-3 sm:px-5 py-3 hidden sm:table-cell" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((tx) => (
-                <tr key={tx.id} onClick={sealed(tx) ? undefined : () => openEdit(tx)} className={`border-b border-[#151515] last:border-b-0 hover:bg-[#111] transition-colors group ${sealed(tx) ? '' : 'cursor-pointer'}`}>
-                  <td className="px-3 sm:px-5 py-3 text-[#999] tabular-nums whitespace-nowrap hidden sm:table-cell">{tx.date}</td>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs flex-shrink-0" style={{ color: tx.type === 'income' ? '#8FC748' : '#E27A5C' }} aria-hidden="true">
-                        {/* Up for money in, down for money out — matches the
-                            sign and colour on the amount, and the dashboard. */}
-                        {tx.type === 'income' ? '↑' : '↓'}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-white truncate sm:max-w-[220px]">
-                          {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
-                        </p>
-                        {/* Date moves under the category on mobile (its own column is hidden). */}
-                        <p className="text-[11px] text-[#8A8A8A] tabular-nums sm:hidden">{tx.date}</p>
-                        {/* A flag, never a verdict: an identical payment days
-                            apart can be perfectly real. */}
-                        {dupes.has(tx.id) && (
-                          <span className="inline-block mt-0.5 text-[11px] font-medium text-[#FFD447] bg-[#FFD447]/10 border border-[#FFD447]/25 rounded px-1.5 py-0.5">
-                            {t('dup.badge')}
+        <div className={`${TILE} overflow-hidden`}>
+          {loading ? (
+            <div className="space-y-2 p-4">{[...Array(6)].map((_, i) => <div key={i} className="h-11 rounded-adm-sm bg-adm-ink/[0.06] motion-safe:animate-pulse" />)}</div>
+          ) : rows.length === 0 ? (
+            <Empty title={filtersActive ? t('txns.emptyFiltered', { f: filterLabel[filter] }) : t('txns.emptyAll')}>
+              {!books.archived && <Button look="calm" onClick={openNew}>{t('txns.recordFirst')}</Button>}
+            </Empty>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className={`${TABLE} sm:text-[14px] [&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4`}>
+                <thead>
+                  <tr>
+                    <th className="hidden pr-3 sm:table-cell">{t('txns.colDate')}</th>
+                    <th className="pr-3 max-sm:pl-4">{t('txns.colCategory')}</th>
+                    <th className="hidden pr-3 md:table-cell">{t('txns.colProject')}</th>
+                    <th className="hidden pr-3 lg:table-cell">{t('txns.colClient')}</th>
+                    <th className="hidden pr-3 sm:table-cell">{t('txns.colMethod')}</th>
+                    <th className="text-right max-sm:pr-4">{t('txns.colAmount')}</th>
+                    <th className="hidden sm:table-cell" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((tx) => (
+                    <tr key={tx.id} onClick={sealed(tx) ? undefined : () => openEdit(tx)} className={cx('group transition-colors duration-150 hover:bg-adm-ink/[0.04]', !sealed(tx) && 'cursor-pointer')}>
+                      <td className="hidden py-3 pr-3 tabular-nums text-adm-soft sm:table-cell">{tx.date}</td>
+                      <td className="w-full max-w-0 py-3 pr-3 max-sm:pl-4 sm:w-auto sm:max-w-[260px]">
+                        <div className="flex items-center gap-3">
+                          {/* Up for money in, down for money out — matches the
+                              sign and colour on the amount, and the dashboard. */}
+                          <Triangle up={tx.type === 'income'} />
+                          <div className="min-w-0">
+                            <p className="truncate text-[14px] text-adm-ink">
+                              {tx.category || (tx.type === 'income' ? t('txn.payment') : t('txn.expense'))}
+                            </p>
+                            {/* Date moves under the category on mobile (its own column is hidden). */}
+                            <p className="text-[12px] tabular-nums text-adm-dim sm:hidden">{tx.date}</p>
+                            {/* A flag, never a verdict: an identical payment days
+                                apart can be perfectly real. */}
+                            {dupes.has(tx.id) && <Tag color={tone('yellow')} className="mt-1">{t('dup.badge')}</Tag>}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="hidden max-w-[200px] truncate py-3 pr-3 text-adm-soft md:table-cell">{(tx.projectId && projName.get(tx.projectId)) || tx.otherProject || '—'}</td>
+                      <td className="hidden max-w-[180px] truncate py-3 pr-3 text-adm-soft lg:table-cell">{tx.clientId ? cliName.get(tx.clientId) ?? '—' : '—'}</td>
+                      <td className="hidden py-3 pr-3 text-adm-dim sm:table-cell">{tMethod(tx.method)}</td>
+                      <td className={`py-3 text-right tabular-nums max-sm:pr-4 ${tx.type === 'income' ? 'text-adm-green-ink' : 'text-adm-red-ink'}`}>
+                        {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
+                      </td>
+                      <td className="hidden py-1 text-right sm:table-cell">
+                        {!sealed(tx) && (
+                          <span className="inline-flex transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100">
+                            <IconButton icon="note-pencil" label={t('common.edit')} onClick={(e) => { e.stopPropagation(); openEdit(tx) }} />
+                            <IconButton icon="trash" label={t('common.delete')} onClick={(e) => { e.stopPropagation(); del(tx) }} className="hover:!text-adm-red-ink" />
                           </span>
                         )}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-3 py-3 text-[#888] hidden md:table-cell truncate max-w-[160px]">{(tx.projectId && projName.get(tx.projectId)) || tx.otherProject || '—'}</td>
-                  <td className="px-3 py-3 text-[#888] hidden lg:table-cell truncate max-w-[140px]">{tx.clientId ? cliName.get(tx.clientId) ?? '—' : '—'}</td>
-                  <td className="px-3 py-3 text-[#8A8A8A] hidden sm:table-cell">{tMethod(tx.method)}</td>
-                  <td className="px-3 py-3 text-right tabular-nums font-medium whitespace-nowrap" style={{ color: tx.type === 'income' ? '#8FC748' : '#E27A5C' }}>
-                    {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
-                  </td>
-                  <td className="px-3 sm:px-5 py-3 text-right whitespace-nowrap hidden sm:table-cell">
-                    {!sealed(tx) && (
-                      <span className="transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
-                        <button onClick={(e) => { e.stopPropagation(); openEdit(tx) }} className="text-xs text-[#888] hover:text-[#C8FF47] mr-3">{t('common.edit')}</button>
-                        <button onClick={(e) => { e.stopPropagation(); del(tx) }} className="text-xs text-[#888] hover:text-red-400">{t('common.delete')}</button>
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {!loading && rows.length > 0 && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-3 text-[12px] text-adm-dim sm:px-4">
+            <span>{t('txns.showing', { n: rows.length, total: txns.length })}</span>
+            {totals.unconverted.length > 0 && <span className="text-adm-yellow-ink">{t('projs.unconverted', { list: totals.unconverted.join(', ') })}</span>}
+          </p>
         )}
-      </div>
+      </Panel>
 
       <ClassifyExpenses
         open={classifyOpen}

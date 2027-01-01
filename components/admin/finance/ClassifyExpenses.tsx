@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/finance/money'
 import { EXPENSE_KINDS, type Currency, type ExpenseKind } from '@/lib/finance/types'
 import { isSure } from '@/lib/finance/expenseKind'
 import { send, unlockHref } from './access'
+import { Blank, Button, FIELD, SelectField, TILES } from '../ui'
 import { useFinanceLang } from './lang'
 import { LoadError } from './LoadError'
 import type { LoadState } from './useLoad'
@@ -101,82 +102,51 @@ export function ClassifyExpenses({
 
   return (
     <Modal open={open} onClose={onClose} title={t('cls.title')}>
-      <p className="text-[12px] text-[#8A8A8A] leading-relaxed mb-4">{t('cls.intro')}</p>
+      <p className="mb-4 text-[13px] leading-relaxed text-adm-dim">{t('cls.intro')}</p>
 
-      {state === 'failed' ? <LoadError onRetry={load} /> : state === 'loading' ? (
-        <div className="space-y-2">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-14 rounded-lg bg-[#111] animate-pulse" />)}
-        </div>
-      ) : rows.length === 0 ? (
-        <p className="py-8 text-center text-sm text-[#8A8A8A]">{t('cls.nothing')}</p>
+      {state === 'failed' ? <LoadError onRetry={load} /> : state === 'loading' ? <Blank className="h-64" /> : rows.length === 0 ? (
+        <p className="py-8 text-center text-[14px] text-adm-dim">{t('cls.nothing')}</p>
       ) : (
         <>
-          <div className="flex items-center gap-2 mb-2">
-            <button type="button" onClick={() => setAll(true)} className="text-[11px] text-[#888] hover:text-white px-2 py-1 rounded border border-[#252525]">{t('cls.selectAll')}</button>
-            <button type="button" onClick={() => setAll(false)} className="text-[11px] text-[#888] hover:text-white px-2 py-1 rounded border border-[#252525]">{t('cls.selectNone')}</button>
-            <span className="ml-auto text-[11px] text-[#8A8A8A] tabular-nums">{selected.length} / {rows.length}</span>
+          <div className="mb-2 flex items-center gap-1.5">
+            <Button look="calm" onClick={() => setAll(true)} className="!px-3 text-[13px]">{t('cls.selectAll')}</Button>
+            <Button look="calm" onClick={() => setAll(false)} className="!px-3 text-[13px]">{t('cls.selectNone')}</Button>
+            <span className="ml-auto text-[13px] tabular-nums text-adm-dim">{selected.length} / {rows.length}</span>
           </div>
 
-          <div className="max-h-[46vh] overflow-y-auto space-y-1.5 pr-1 -mr-1">
+          <div className={`${TILES} max-h-[46vh] overflow-y-auto rounded-adm`}>
             {rows.map((r) => {
               const c = chosen[r.id]
               if (!c) return null
+              const put = (change: Partial<typeof c>) => setChosen((s) => ({ ...s, [r.id]: { ...c, ...change } }))
               return (
-                <div key={r.id} className={`rounded-lg border p-2.5 transition-colors ${c.on ? 'border-[#252525] bg-[#0B0B0B]' : 'border-[#161616] bg-transparent opacity-60'}`}>
-                  <div className="flex items-start gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={c.on}
-                      onChange={(e) => setChosen((s) => ({ ...s, [r.id]: { ...c, on: e.target.checked } }))}
-                      aria-label={r.category || r.id}
-                      className="mt-1 w-4 h-4 rounded accent-[#C8FF47] cursor-pointer flex-shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[13px] text-white truncate">{r.category || t('txn.expense')}</span>
-                        <span className="text-[12px] text-[#E27A5C] tabular-nums whitespace-nowrap">
-                          {formatMoney(r.amount, r.currency, { locale })}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#8A8A8A] tabular-nums">
-                        {r.date} · {t(REASON_KEY[r.reason])}
-                      </p>
-
-                      <div className="grid grid-cols-2 gap-2 mt-2">
-                        <select
-                          value={c.kind}
-                          onChange={(e) => setChosen((s) => ({ ...s, [r.id]: { ...c, kind: e.target.value as ExpenseKind } }))}
-                          className="bg-[#111] border border-[#252525] rounded-md px-2 py-1.5 text-[12px] text-[#EDEBE3] focus:outline-none focus:border-[#C8FF47] cursor-pointer"
-                        >
-                          {EXPENSE_KINDS.map((k) => <option key={k} value={k}>{tKind(k)}</option>)}
-                        </select>
-                        <input
-                          value={c.payee}
-                          onChange={(e) => setChosen((s) => ({ ...s, [r.id]: { ...c, payee: e.target.value } }))}
-                          placeholder={t('tf.payeePlaceholder')}
-                          maxLength={120}
-                          className="bg-[#111] border border-[#252525] rounded-md px-2 py-1.5 text-[12px] text-[#EDEBE3] placeholder:text-[#8A8A8A] focus:outline-none focus:border-[#C8FF47]"
-                        />
-                      </div>
+                <div key={r.id} className="rounded-adm bg-adm-panel p-3">
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input type="checkbox" checked={c.on} onChange={(e) => put({ on: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-adm-red" />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-3 text-[14px]">
+                        <span className="min-w-0 truncate text-adm-ink">{r.category || t('txn.expense')}</span>
+                        <span className="whitespace-nowrap tabular-nums text-adm-red-ink">{formatMoney(r.amount, r.currency, { locale })}</span>
+                      </span>
+                      <span className="block text-[12px] tabular-nums text-adm-dim">{r.date} · {t(REASON_KEY[r.reason])}</span>
+                    </span>
+                  </label>
+                  {c.on && (
+                    <div className="mt-2.5 grid grid-cols-2 gap-2 pl-8">
+                      <SelectField value={c.kind} onChange={(e) => put({ kind: e.target.value as ExpenseKind })} aria-label={t('tf.expenseKind')}>
+                        {EXPENSE_KINDS.map((k) => <option key={k} value={k}>{tKind(k)}</option>)}
+                      </SelectField>
+                      <input value={c.payee} onChange={(e) => put({ payee: e.target.value })} placeholder={t('tf.payeePlaceholder')} aria-label={t('tf.payee')} maxLength={120} className={FIELD} />
                     </div>
-                  </div>
+                  )}
                 </div>
               )
             })}
           </div>
 
-          <div className="flex items-center gap-2 pt-4">
-            <button type="button" onClick={onClose} className="ml-auto px-4 py-2.5 rounded-lg text-sm text-[#999] hover:text-white hover:bg-[#161616] transition-colors active:scale-[0.97]">
-              {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              onClick={apply}
-              disabled={busy || selected.length === 0}
-              className="px-5 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors disabled:opacity-50 active:scale-[0.97]"
-            >
-              {busy ? t('cls.applying') : t('cls.apply', { n: selected.length })}
-            </button>
+          <div className="flex flex-wrap items-center justify-end gap-1.5 pt-4">
+            <Button look="calm" onClick={onClose}>{t('common.cancel')}</Button>
+            <Button onClick={apply} disabled={busy || selected.length === 0}>{busy ? t('cls.applying') : t('cls.apply', { n: selected.length })}</Button>
           </div>
         </>
       )}

@@ -137,7 +137,7 @@ export function ProjectForm({
         </div>
 
         {!initial && (
-          <div className="rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] p-3.5">
+          <div className="rounded-adm bg-adm-panel p-3.5">
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('pf.prepayment')} hint={t('pf.prepaymentHint')}>
                 <NumberField value={f.prepayment} onChange={set('prepayment')} placeholder="0" />
@@ -146,7 +146,7 @@ export function ProjectForm({
             </div>
             {Number(f.prepayment || 0) > 0 && <OtherBooksNote day={f.prepaymentDate} />}
             {Number(f.prepayment || 0) > 0 && Number(f.amount || 0) > 0 && (
-              <p className="text-[11px] text-[#8A8A8A] mt-2 tabular-nums">
+              <p className="text-[12px] text-adm-dim mt-2 tabular-nums">
                 {t('pf.remainingAfter', { v: formatMoney(Math.max(0, Number(f.amount) - Number(f.prepayment)), f.currency as Currency, { locale }) })}
               </p>
             )}

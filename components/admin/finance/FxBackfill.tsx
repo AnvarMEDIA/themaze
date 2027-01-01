@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { send, unlockHref } from './access'
+import { Button, Panel, PanelHead, TILE } from '../ui'
 import { useFinanceLang } from './lang'
 import { useLoad } from './useLoad'
 import { LoadError } from './LoadError'
@@ -53,34 +54,23 @@ export function FxBackfill() {
   const settled = pending.total === 0
 
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
-      <h2 className="text-sm font-semibold text-white">{t('fx.title')}</h2>
-      <p className="text-[12px] text-[#8A8A8A] mt-1 leading-relaxed">{t('fx.body')}</p>
+    <Panel>
+      <PanelHead title={t('fx.title')} />
+      <p className="mt-2 text-[13px] leading-relaxed text-adm-dim">{t('fx.body')}</p>
 
-      {settled ? (
-        <p className="text-[13px] text-[#8FC748] mt-4">{t('fx.allLocked')}</p>
-      ) : (
+      {settled ? <p className="mt-4 text-[13px] text-adm-green-ink">{t('fx.allLocked')}</p> : (
         <>
-          <div className="mt-4 rounded-lg border border-[#FFD447]/25 bg-[#FFD447]/[0.05] px-4 py-3">
-            <p className="text-[13px] font-semibold text-[#FFD447]">{t('fx.pending', { n: pending.total })}</p>
-            <p className="text-[11px] text-[#8a8272] mt-0.5 tabular-nums">
+          <div className={`${TILE} adm-glow-yellow mt-4 px-4 py-3`}>
+            <p className="text-[14px] text-adm-ink">{t('fx.pending', { n: pending.total })}</p>
+            <p className="mt-0.5 text-[12px] tabular-nums text-adm-dim">
               {`Finance ${pending.ledgers.finance} · MFC ${pending.ledgers.mfc} · `}
               {Object.entries(pending.byCurrency).map(([c, n]) => `${c} ${n}`).join(' · ')}
               {pending.earliest && pending.latest && ` · ${t('fx.range', { from: pending.earliest, to: pending.latest })}`}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 mt-4">
-            <button
-              type="button"
-              onClick={run}
-              disabled={busy}
-              className="px-5 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors disabled:opacity-60 active:scale-[0.97]"
-            >
-              {busy ? t('fx.running') : t('fx.run')}
-            </button>
-          </div>
+          <Button onClick={run} disabled={busy} className="mt-4">{busy ? t('fx.running') : t('fx.run')}</Button>
         </>
       )}
-    </div>
+    </Panel>
   )
 }

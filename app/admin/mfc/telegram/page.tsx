@@ -70,19 +70,19 @@ export default function MfcTelegramPage() {
       <PageHead title={t('tg.title')} sub={t('tg.subtitle')} />
 
       {/* State, in one line, before any of the machinery. */}
-      <Card className={`mb-4 flex items-start gap-3 !py-4 ${ready ? '!border-mfc-lime/25 !bg-mfc-lime/[0.05]' : ''}`}>
-        <Icon name={ready ? 'check-circle-fill' : 'warning-circle-fill'} size={22} className={ready ? 'text-mfc-lime' : 'text-mfc-warn'} />
+      <Card className={`mb-4 flex items-start gap-3 !py-4 ${ready ? 'adm-glow' : ''}`}>
+        <Icon name={ready ? 'check-circle' : 'warning-circle'} size={22} className={ready ? 'text-adm-ink' : 'text-adm-yellow-ink'} />
         <div className="min-w-0">
-          <p className="text-[14px] font-medium leading-snug text-mfc-ink">
+          <p className="text-[14px] font-medium leading-snug text-adm-ink">
             {ready ? t('tg.ready') : !st.hasToken ? t('tg.noToken') : !st.webhook.registered ? t('tg.notRegistered') : t('tg.notLinked')}
           </p>
-          {!st.hasToken && <p className="mt-1 break-words text-[13px] leading-snug text-mfc-dim">{t('tg.noTokenHint')}</p>}
+          {!st.hasToken && <p className="mt-1 break-words text-[13px] leading-snug text-adm-dim">{t('tg.noTokenHint')}</p>}
           {ready && st.lastMessageAt && (
-            <p className="mt-1 text-[13px] text-mfc-dim">
+            <p className="mt-1 text-[13px] text-adm-dim">
               {t('tg.lastMessage', { when: new Date(st.lastMessageAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })}
             </p>
           )}
-          {st.webhook.lastError && <p className="mt-1 break-words text-[13px] text-mfc-bad">{st.webhook.lastError}</p>}
+          {st.webhook.lastError && <p className="mt-1 break-words text-[13px] text-adm-red-ink">{st.webhook.lastError}</p>}
         </div>
       </Card>
 
@@ -95,13 +95,13 @@ export default function MfcTelegramPage() {
                 <Button look="danger" onClick={() => act('disconnect')} disabled={busy !== null} className="-mr-3 -mt-2 px-3 text-[13px]">{t('tg.disconnect')}</Button>
               )}
             />
-            <p className="mt-2 text-[13px] leading-relaxed text-mfc-soft">{t('tg.connectBody')}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-adm-soft">{t('tg.connectBody')}</p>
 
             {st.pendingCode && (
-              <div className="mt-4 rounded-[16px] border border-mfc-lime/30 bg-mfc-lime/[0.06] p-4">
-                <p className="text-[13px] text-mfc-soft">{t('tg.sendThis')}</p>
-                <p className="my-1.5 select-all text-[24px] font-bold tracking-[0.12em] tabular-nums text-mfc-lime">/link {st.pendingCode.code}</p>
-                <p className="text-[12px] text-mfc-dim">
+              <div className="mt-4 rounded-[16px] border border-adm-ink/40 bg-adm-pill p-4">
+                <p className="text-[13px] text-adm-soft">{t('tg.sendThis')}</p>
+                <p className="my-1.5 select-all text-[24px] font-light tabular-nums text-adm-ink">/link {st.pendingCode.code}</p>
+                <p className="text-[12px] text-adm-dim">
                   {t('tg.codeExpires', { when: new Date(st.pendingCode.expiresAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}
                 </p>
               </div>
@@ -135,17 +135,17 @@ export default function MfcTelegramPage() {
         {/* What to write: as it looks in the chat, then the rules one by one. */}
         <Card>
           <CardHead title={t('tg.howTitle')} />
-          <ul className="mt-4 flex flex-col items-end gap-1.5 rounded-[16px] bg-mfc-inset p-3">
+          <ul className="mt-4 flex flex-col items-end gap-1.5 rounded-[16px] bg-adm-ink/[0.06] p-3">
             {EXAMPLES.map((ex) => (
-              <li key={ex} className="max-w-full rounded-[14px] rounded-br-[4px] bg-mfc-lime/[0.13] px-3 py-1.5 text-[14px] leading-snug text-mfc-ink">{ex}</li>
+              <li key={ex} className="max-w-full rounded-[14px] rounded-br-[4px] bg-adm-pill px-3 py-1.5 text-[14px] leading-snug text-adm-ink">{ex}</li>
             ))}
           </ul>
           <ul className="mt-5 space-y-3.5">
             {RULES.map(({ icon, key }) => (
               <li key={key} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-mfc-inset text-mfc-soft"><Icon name={icon} /></span>
-                <span className="text-[13px] leading-relaxed text-mfc-dim">
-                  <span className="font-medium text-mfc-ink">{t(`tg.rule.${key}`)}</span><br />{t(`tg.rule.${key}Text`)}
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-adm-ink/[0.06] text-adm-soft"><Icon name={icon} /></span>
+                <span className="text-[13px] leading-relaxed text-adm-dim">
+                  <span className="font-medium text-adm-ink">{t(`tg.rule.${key}`)}</span><br />{t(`tg.rule.${key}Text`)}
                 </span>
               </li>
             ))}
