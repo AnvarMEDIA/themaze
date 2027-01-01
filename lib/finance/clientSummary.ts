@@ -12,7 +12,7 @@
 import { txBaseValue, toBase, missingRates } from './money'
 import { studioNow } from './date'
 import { isAgreed, projectRollup } from './rollup'
-import { isoDate, monthOf } from './period'
+import { chartMonths, isoDate, monthOf } from './period'
 import type {
   Currency,
   FinanceClient,
@@ -58,7 +58,7 @@ export interface ClientSummary {
   projects: ClientProjectLine[]
   /** Their payments, newest first. */
   payments: FinanceTransaction[]
-  /** Income from this client over the last 12 months, in the base currency. */
+  /** Income from this client over twelve months, in the base currency: see chartMonths. */
   monthly: MonthlyPoint[]
   unratedCurrencies: Currency[]
 }
@@ -81,6 +81,8 @@ export function buildClientSummary(
   txns: FinanceTransaction[],
   settings: FinanceSettings,
   now: Date = studioNow(),
+  /** The first day of the books these rows are from. */
+  opened = '',
 ): ClientSummary {
   const today = isoDate(now)
   const theirProjects = projects.filter((p) => p.clientId === client.id)
@@ -128,12 +130,11 @@ export function buildClientSummary(
 
   const dates = income.map((t) => t.date).filter(Boolean).sort()
 
-  // Trailing 12 months, including empty ones so the shape reads as a timeline.
+  // Twelve months, including empty ones so the shape reads as a timeline.
   const monthly: MonthlyPoint[] = []
   const index = new Map<string, MonthlyPoint>()
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    const pt: MonthlyPoint = { month: monthOf(isoDate(d)), income: 0, expense: 0 }
+  for (const month of chartMonths(now, opened)) {
+    const pt: MonthlyPoint = { month, income: 0, expense: 0 }
     monthly.push(pt)
     index.set(pt.month, pt)
   }

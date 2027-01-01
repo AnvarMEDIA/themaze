@@ -5,16 +5,17 @@ import {
   saveFinanceSettings,
   getEffectiveFinanceSettings,
 } from '@/lib/finance/settings'
+import { askedBooks } from '@/lib/finance/openBooks'
 import { FinanceSettingsSchema } from '@/lib/finance/validation'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const blocked = await requireFinance()
   if (blocked) return blocked
   const [manual, effective] = await Promise.all([
     getFinanceSettings(),
-    getEffectiveFinanceSettings(),
+    getEffectiveFinanceSettings(askedBooks(req.nextUrl.searchParams).to),
   ])
   return NextResponse.json({
     baseCurrency: manual.baseCurrency,

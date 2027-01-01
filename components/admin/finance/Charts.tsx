@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { currentMonth } from '@/lib/finance/calendar'
 import { formatMoney } from '@/lib/finance/money'
 import type { Currency, MonthlyPoint } from '@/lib/finance/types'
 import { FIN_COLORS } from './tokens'
@@ -37,7 +38,9 @@ export function MonthlyBars({
   const money = (v: number) => formatMoney(v, currency, { locale })
 
   const find = (m: string) => data.find((d) => d.month === m)
-  const picked = find(selected ?? own) ?? data[data.length - 1]
+  // Books just opened show their whole first year: the months to come are on it, but not first.
+  const begun = data.filter((d) => d.month <= currentMonth())
+  const picked = find(selected ?? own) ?? begun[begun.length - 1] ?? data[data.length - 1]
   const shown = find(looked) ?? picked
   const figures = (d: MonthlyPoint) => [
     { name: t('cal.legendIn'), value: d.income, color: FIN_COLORS.income },

@@ -17,6 +17,8 @@ test.beforeEach(writeBooks)
 const SCREENS = [
   '/admin/finance', '/admin/finance/calendar', '/admin/finance/transactions', '/admin/finance/projects', '/admin/finance/clients',
   '/admin/finance/clients/c1', '/admin/finance/recurring', '/admin/finance/reports', '/admin/finance/settings',
+  '/admin/finance/archive/2026', '/admin/finance/archive/2026/calendar', '/admin/finance/archive/2026/transactions',
+  '/admin/finance/archive/2026/projects', '/admin/finance/archive/2026/clients/c1', '/admin/finance/archive/2026/reports',
   '/admin/mfc', '/admin/mfc/expenses', '/admin/mfc/categories', '/admin/mfc/telegram',
 ]
 
@@ -110,7 +112,7 @@ test.describe('on a phone', () => {
     for (const path of ['/admin/finance', '/admin/finance/recurring', '/admin/finance/settings', '/admin/mfc/telegram']) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await open(page, path)
-      const tab = page.locator('nav [aria-current=page]').last()
+      const tab = page.locator('nav.overflow-x-auto [aria-current=page]')
       const [strip, box] = [await tab.locator('xpath=..').boundingBox(), await tab.boundingBox()]
       expect(box!.x, path).toBeGreaterThanOrEqual(strip!.x)
       expect(box!.x + box!.width, path).toBeLessThanOrEqual(strip!.x + strip!.width + 1)
@@ -145,7 +147,7 @@ test.describe('on a phone', () => {
     await expect.poll(() => changed.length).toBe(1)
   })
 
-  for (const path of ['/admin/finance', '/admin/finance/clients/c1']) {
+  for (const path of ['/admin/finance/archive/2026', '/admin/finance/archive/2026/clients/c1']) {
     test(`a tap on a month shows its exact amounts: ${path}`, async ({ page }) => {
       await open(page, path)
       const months = page.locator('main button[aria-label*="Приход:"]')
@@ -156,9 +158,9 @@ test.describe('on a phone', () => {
       await expect(months.nth(-2)).toHaveAttribute('aria-pressed', 'true')
       await expect(figures).toContainText(/Приход\s*235\s567\s890\sсум/)
       expect(new URL(page.url()).pathname).toBe(path)
-      if (path === '/admin/finance') {
+      if (path === '/admin/finance/archive/2026') {
         await page.getByRole('link', { name: 'Открыть в календаре' }).tap()
-        await expect(page).toHaveURL(/calendar\?.*\d{4}-11/)
+        await expect(page).toHaveURL(/archive\/2026\/calendar\?month=2026-11$/)
       }
     })
   }

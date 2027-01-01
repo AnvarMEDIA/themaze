@@ -59,8 +59,7 @@ export function projectPayments(
   project: FinanceProject,
   txns: FinanceTransaction[],
 ): FinanceTransaction[] {
-  return txns
-    .filter((t) => t.type === 'income' && t.projectId === project.id)
+  return [...(project.carried ?? []), ...txns.filter((t) => t.type === 'income' && t.projectId === project.id)]
     .sort((a, b) => {
       const d = (a.date || '').localeCompare(b.date || '')
       // Same-day payments: fall back to creation order for a stable result.

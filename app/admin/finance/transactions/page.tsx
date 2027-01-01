@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { formatMoney, txBase, DEFAULT_FINANCE_SETTINGS } from '@/lib/finance/money'
 import type { Currency, FinanceClient, FinanceProject, FinanceSettings, FinanceTransaction, TransactionType } from '@/lib/finance/types'
+import { asOf, isSealed, transactionDay } from '@/lib/finance/books'
 import { inPeriod, resolvePeriod } from '@/lib/finance/period'
 import { duplicateIds } from '@/lib/finance/duplicates'
 import { payeeKey } from '@/lib/finance/expenseKind'
@@ -14,6 +15,7 @@ import { ClassifyExpenses } from '@/components/admin/finance/ClassifyExpenses'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 import { convertingAt, send, unlockHref, type EffectiveRates } from '@/components/admin/finance/access'
+import { useBooks } from '@/components/admin/finance/useBooks'
 import { useLoad } from '@/components/admin/finance/useLoad'
 import { LoadError } from '@/components/admin/finance/LoadError'
 import { DownloadLink } from '@/components/admin/finance/DownloadLink'
@@ -28,6 +30,7 @@ export default function TransactionsPage() {
   const router = useRouter()
   const { t, locale, tMethod, tKind } = useFinanceLang()
   const undoToast = useUndoDelete()
+  const books = useBooks()
   const [txns, setTxns] = useState<FinanceTransaction[]>([])
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
@@ -45,7 +48,7 @@ export default function TransactionsPage() {
   const [classifyOpen, setClassifyOpen] = useState(false)
 
   const { state, load } = useLoad<[FinanceTransaction[], FinanceProject[], FinanceClient[], EffectiveRates]>([
-    '/api/finance/transactions', '/api/finance/projects', '/api/finance/clients', '/api/finance/settings',
+    books.api('/transactions'), books.api('/projects'), books.api('/clients'), books.api('/settings'),
   ], (rows, projs, clis, rates) => {
     setTxns(rows)
     setProjects(projs)
@@ -55,18 +58,19 @@ export default function TransactionsPage() {
   const loading = state === 'loading'
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search)
-    if (qs.get('new')) openNew()
+    if (qs.get('new') && !books.archived) openNew()
     // Arriving from a total on the Spending report: show exactly those rows.
     const k = qs.get('kind'); const pe = qs.get('payee')
     if (k) { setKind(k); setFilter('expense') }
     if (pe) { setPayee(pe); setFilter('expense') }
-  }, [])
+  }, [books.archived])
 
   const projName = useMemo(() => new Map(projects.map((p) => [p.id, p.title])), [projects])
   const cliName = useMemo(() => new Map(clients.map((c) => [c.id, c.company || c.name])), [clients])
 
   const openNew = () => { setEditing(null); setFormOpen(true) }
   const openEdit = (tx: FinanceTransaction) => { setEditing(tx); setFormOpen(true) }
+  const sealed = (tx: FinanceTransaction) => isSealed(transactionDay(tx), tx.createdAt)
 
   const del = async (tx: FinanceTransaction): Promise<boolean> => {
     // Off the screen at once, so that a second click has nothing to hit.
@@ -92,8 +96,8 @@ export default function TransactionsPage() {
   const range = useMemo(
     () => (period.preset === 'custom'
       ? { from: period.from, to: period.to }
-      : resolvePeriod(period.preset)),
-    [period.preset, period.from, period.to],
+      : resolvePeriod(period.preset, asOf(books))),
+    [period.preset, period.from, period.to, books],
   )
 
   // Computed over the WHOLE ledger, not the filtered view: a duplicate's twin
@@ -182,14 +186,16 @@ export default function TransactionsPage() {
           <h1 className="text-xl font-bold text-white tracking-tight">{t('txns.title')}</h1>
           <p className="text-sm text-[#8A8A8A] mt-0.5">{t('txns.subtitle')}</p>
         </div>
-        <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
-          <span className="text-base leading-none">+</span> {t('txns.record')}
-        </button>
+        {!books.archived && (
+          <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
+            <span className="text-base leading-none">+</span> {t('txns.record')}
+          </button>
+        )}
       </div>
 
       {/* Expenses that have never been given a kind. Offered, not nagged: it
           disappears the moment there is nothing left to sort. */}
-      {unsortedCount > 0 && (
+      {!books.archived && unsortedCount > 0 && (
         <div className="mb-4 rounded-xl border border-[#FFD447]/25 bg-[#FFD447]/[0.05] px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-[200px]">
             <p className="text-[13px] font-semibold text-[#FFD447]">{t('cls.banner', { n: unsortedCount })}</p>
@@ -220,7 +226,7 @@ export default function TransactionsPage() {
               </button>
             ))}
           </div>
-          <PeriodPicker value={period} onChange={setPeriod} />
+          <PeriodPicker value={period} onChange={setPeriod} books={books} />
         </div>
 
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
@@ -296,7 +302,7 @@ export default function TransactionsPage() {
             </button>
           )}
           <DownloadLink
-            href={`/api/finance/export?${exportQuery()}`}
+            href={books.api(`/export?${exportQuery()}`)}
             className="col-span-2 sm:ml-auto inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
           >
             {t('txns.export')}
@@ -332,7 +338,7 @@ export default function TransactionsPage() {
         ) : rows.length === 0 ? (
           <div className="py-16 text-center">
             <p className="text-sm text-[#8A8A8A] mb-3">{filtersActive ? t('txns.emptyFiltered', { f: filterLabel[filter] }) : t('txns.emptyAll')}</p>
-            <button onClick={openNew} className="text-sm text-[#C8FF47] hover:underline">{t('txns.recordFirst')}</button>
+            {!books.archived && <button onClick={openNew} className="text-sm text-[#C8FF47] hover:underline">{t('txns.recordFirst')}</button>}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -350,7 +356,7 @@ export default function TransactionsPage() {
             </thead>
             <tbody>
               {rows.map((tx) => (
-                <tr key={tx.id} onClick={() => openEdit(tx)} className="border-b border-[#151515] last:border-b-0 hover:bg-[#111] transition-colors group cursor-pointer">
+                <tr key={tx.id} onClick={sealed(tx) ? undefined : () => openEdit(tx)} className={`border-b border-[#151515] last:border-b-0 hover:bg-[#111] transition-colors group ${sealed(tx) ? '' : 'cursor-pointer'}`}>
                   <td className="px-3 sm:px-5 py-3 text-[#999] tabular-nums whitespace-nowrap hidden sm:table-cell">{tx.date}</td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2">
@@ -382,10 +388,12 @@ export default function TransactionsPage() {
                     {tx.type === 'income' ? '+' : '−'}{formatMoney(tx.amount, tx.currency, { locale })}
                   </td>
                   <td className="px-3 sm:px-5 py-3 text-right whitespace-nowrap hidden sm:table-cell">
-                    <span className="transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
-                      <button onClick={(e) => { e.stopPropagation(); openEdit(tx) }} className="text-xs text-[#888] hover:text-[#C8FF47] mr-3">{t('common.edit')}</button>
-                      <button onClick={(e) => { e.stopPropagation(); del(tx) }} className="text-xs text-[#888] hover:text-red-400">{t('common.delete')}</button>
-                    </span>
+                    {!sealed(tx) && (
+                      <span className="transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
+                        <button onClick={(e) => { e.stopPropagation(); openEdit(tx) }} className="text-xs text-[#888] hover:text-[#C8FF47] mr-3">{t('common.edit')}</button>
+                        <button onClick={(e) => { e.stopPropagation(); del(tx) }} className="text-xs text-[#888] hover:text-red-400">{t('common.delete')}</button>
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}

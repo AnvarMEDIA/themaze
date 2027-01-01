@@ -5,9 +5,12 @@ import toast from 'react-hot-toast'
 import { Modal } from './Modal'
 import { Field, Text, Area, Select, NumberField, FormActions } from './fields'
 import { CURRENCIES, PROJECT_STATUSES, type Currency, type FinanceClient, type FinanceProject } from '@/lib/finance/types'
+import { booksOf } from '@/lib/finance/books'
 import { formatMoney } from '@/lib/finance/money'
 import { send, unlockHref } from './access'
+import { OtherBooksNote } from './BooksBar'
 import { useFinanceLang } from './lang'
+import { useBooks } from './useBooks'
 import { todayStudio } from '@/lib/finance/date'
 
 const today = todayStudio
@@ -22,6 +25,7 @@ export function ProjectForm({
   onSaved: () => void
 }) {
   const { t, locale, tStatus } = useFinanceLang()
+  const books = useBooks()
   const blank = {
     title: '', clientId: '', amount: '', currency: 'UZS',
     status: 'active', startDate: today(), endDate: '', description: '',
@@ -99,7 +103,9 @@ export function ProjectForm({
         }
       }
 
-      toast.success(initial ? t('pf.updated') : t('pf.added'))
+      const { year } = booksOf(f.startDate || today())
+      toast.success(year !== null && year !== books.year ? t('books.savedToArchive', { year })
+        : initial ? t('pf.updated') : t('pf.added'))
       onSaved()
       onClose()
     } finally {
@@ -138,6 +144,7 @@ export function ProjectForm({
               </Field>
               <Field label={t('pf.prepaymentDate')}><Text value={f.prepaymentDate} onChange={set('prepaymentDate')} type="date" /></Field>
             </div>
+            {Number(f.prepayment || 0) > 0 && <OtherBooksNote day={f.prepaymentDate} />}
             {Number(f.prepayment || 0) > 0 && Number(f.amount || 0) > 0 && (
               <p className="text-[11px] text-[#8A8A8A] mt-2 tabular-nums">
                 {t('pf.remainingAfter', { v: formatMoney(Math.max(0, Number(f.amount) - Number(f.prepayment)), f.currency as Currency, { locale }) })}
@@ -150,6 +157,7 @@ export function ProjectForm({
           <Field label={t('pf.startDate')}><Text value={f.startDate} onChange={set('startDate')} type="date" /></Field>
           <Field label={t('pf.endDate')}><Text value={f.endDate} onChange={set('endDate')} type="date" /></Field>
         </div>
+        <OtherBooksNote day={f.startDate} />
         <Field label={t('pf.description')}><Area value={f.description} onChange={set('description')} placeholder={t('pf.descriptionPlaceholder')} rows={2} /></Field>
         <FormActions busy={busy} onCancel={onClose} submitLabel={initial ? t('pf.saveChanges') : t('pf.add')} />
       </form>

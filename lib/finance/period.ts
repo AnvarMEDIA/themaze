@@ -100,6 +100,13 @@ export function addMonths(date: string, months: number, anchorDay?: number): str
   return `${ny}-${pad(nm + 1)}-${pad(Math.min(day, daysInMonth(ny, nm)))}`
 }
 
+/** The twelve months ending with this one; books younger than that start with their first. */
+export function chartMonths(now: Date, opened = ''): string[] {
+  const back = addMonths(`${monthOf(isoDate(now))}-01`, -11)
+  const first = back < opened ? opened : back
+  return Array.from({ length: 12 }, (_, i) => monthOf(addMonths(first, i, 1)))
+}
+
 /** Whole days between two calendar dates (b − a). */
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)

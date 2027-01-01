@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { listClients, listProjects, listTransactions } from '@/lib/finance/data'
-import { getEffectiveFinanceSettings } from '@/lib/finance/settings'
+import { openBooks } from '@/lib/finance/openBooks'
 import { txBase } from '@/lib/finance/money'
-import { periodFromParams, inPeriod } from '@/lib/finance/period'
+import { inPeriod } from '@/lib/finance/period'
 import { csvBody, csvHeaders, periodStamp } from '@/lib/finance/csv'
 import { payeeKey } from '@/lib/finance/expenseKind'
 
@@ -22,12 +21,7 @@ export async function GET(req: NextRequest) {
   const blocked = await requireFinance()
   if (blocked) return blocked
 
-  const { searchParams } = new URL(req.url)
-  const period = periodFromParams({
-    preset: searchParams.get('preset'),
-    from: searchParams.get('from'),
-    to: searchParams.get('to'),
-  })
+  const { searchParams } = req.nextUrl
   const type = searchParams.get('type')
   const clientId = searchParams.get('clientId')
   const projectId = searchParams.get('projectId')
@@ -35,12 +29,7 @@ export async function GET(req: NextRequest) {
   const kind = searchParams.get('kind')
   const payee = searchParams.get('payee')
 
-  const [txns, projects, clients, settings] = await Promise.all([
-    listTransactions(),
-    listProjects(),
-    listClients(),
-    getEffectiveFinanceSettings(),
-  ])
+  const { txns, projects, clients, settings, period } = await openBooks(searchParams)
 
   const projName = new Map(projects.map((p) => [p.id, p.title]))
   const cliName = new Map(clients.map((c) => [c.id, c.company.trim() || c.name.trim()]))

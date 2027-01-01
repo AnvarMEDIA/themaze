@@ -7,6 +7,7 @@ import type { ExpenseBreakdown } from '@/lib/finance/expenseBreakdown'
 import { useFinanceLang } from './lang'
 import { FIN_COLORS } from './tokens'
 import { periodQuery, type PeriodValue } from './PeriodPicker'
+import { useBooks } from './useBooks'
 import { useLoad } from './useLoad'
 import { LoadError } from './LoadError'
 
@@ -20,10 +21,11 @@ import { LoadError } from './LoadError'
  */
 export function Spending({ period }: { period: PeriodValue }) {
   const { t, locale, tKind } = useFinanceLang()
+  const books = useBooks()
   const [data, setData] = useState<ExpenseBreakdown | null>(null)
   const [open, setOpen] = useState<string | null>(null)
 
-  const { state, load } = useLoad<[ExpenseBreakdown]>([`/api/finance/expenses?${periodQuery(period)}`], setData)
+  const { state, load } = useLoad<[ExpenseBreakdown]>([books.api(`/expenses?${periodQuery(period)}`)], setData)
 
   if (state === 'failed') return <LoadError onRetry={load} />
   if (state === 'loading' || !data) return <div className="h-64 rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] animate-pulse" />
@@ -112,7 +114,7 @@ export function Spending({ period }: { period: PeriodValue }) {
                               <span className="text-[13px] tabular-nums text-[#E27A5C]">{money(p.total)}</span>
                               {/* Straight from a total to the rows behind it. */}
                               <Link
-                                href={`/admin/finance/transactions?kind=${encodeURIComponent(k.kind)}&payee=${encodeURIComponent(p.key)}`}
+                                href={books.href(`/transactions?kind=${encodeURIComponent(k.kind)}&payee=${encodeURIComponent(p.key)}`)}
                                 className="text-[11px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors whitespace-nowrap"
                               >
                                 {t('exp.viewRows')}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { CURRENT, inBooks, isSealed, transactionDay } from '@/lib/finance/books'
 import { requireFinance } from '@/lib/finance/guard'
 import { listTransactions, updateTransaction } from '@/lib/finance/data'
 import { knownPayees, suggestKind, unclassified } from '@/lib/finance/expenseKind'
@@ -21,7 +22,8 @@ export async function GET() {
 
   const txns = await listTransactions()
   const known = knownPayees(txns)
-  const rows = unclassified(txns).map((t) => {
+  // Names are known from every year; what is left to sort is only this one's.
+  const rows = unclassified(inBooks({ txns }, CURRENT).txns).map((t) => {
     const s = suggestKind(t, known)
     return {
       id: t.id,
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
     // Only ever fills a gap: a row that is not an expense, has vanished, or has
     // already been classified is left exactly as it is. Re-running the sweep
     // can therefore never overwrite a decision someone made by hand.
-    if (!tx || tx.type !== 'expense' || tx.expenseKind) { skipped.push(row.id); continue }
+    if (!tx || tx.type !== 'expense' || tx.expenseKind || isSealed(transactionDay(tx), tx.createdAt)) { skipped.push(row.id); continue }
     await updateTransaction(row.id, {
       expenseKind: row.expenseKind,
       ...(row.payee ? { payee: row.payee } : {}),

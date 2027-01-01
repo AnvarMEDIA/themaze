@@ -7,6 +7,7 @@ import { periodFromParams, resolvePeriod } from '../../lib/finance/period'
 import { postOccurrences } from '../../lib/finance/postRecurring'
 import { dueDates } from '../../lib/finance/recurring'
 import { buildSummary } from '../../lib/finance/stats'
+import { openBooks } from '../../lib/finance/openBooks'
 import { mfcNow } from '../../lib/mfc/period'
 import { writeStore } from '../../lib/store'
 import { useFinanceSandbox } from './financeSandbox'
@@ -52,9 +53,9 @@ test('at half past two at night on the 1st, it is the 1st', async () => {
   const settings = { baseCurrency: 'UZS' as const, rates: {}, autoRates: false, updatedAt: '' }
   expect(buildForecast([], [], [], settings, 2).months.map((m) => m.month)).toEqual(['2027-01', '2027-02'])
 
-  const summary = await buildSummary()
+  const summary = buildSummary(await openBooks(new URLSearchParams()))
   expect(summary.period.from).toBe('2027-01-01')
-  expect(summary.monthly.at(-1)?.month).toBe('2027-01')
+  expect(summary.monthly.map((m) => m.month)).toEqual(Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, '0')}`))
   expect(summary.generatedAt).toBe(NIGHT)
 })
 

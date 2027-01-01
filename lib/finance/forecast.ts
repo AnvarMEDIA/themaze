@@ -84,6 +84,8 @@ export function buildForecast(
   settings: FinanceSettings,
   months: number = DEFAULT_FORECAST_MONTHS,
   now: Date = studioNow(),
+  /** The first day of the books: what was due before it is recorded in the year it was due. */
+  opened = '',
 ): Forecast {
   const span = Math.min(Math.max(1, Math.trunc(months)), MAX_FORECAST_MONTHS)
   const today = isoDate(now)
@@ -139,6 +141,7 @@ export function buildForecast(
     // inside it. Occurrences already due but unposted count too: they are
     // still money the studio expects to move.
     for (const date of dueDates(rec, horizonEnd, PLAN_AHEAD).dates) {
+      if (date < opened) continue
       const row = index.get(monthOf(date)) ?? (date < today ? first : undefined)
       if (!row) continue
       const value = toBase(rec.amount, rec.currency, settings)

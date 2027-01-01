@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { brokenLink, listTransactions, createTransaction } from '@/lib/finance/data'
+import { inBooks } from '@/lib/finance/books'
+import { brokenLink, listProjects, listTransactions, createTransaction } from '@/lib/finance/data'
+import { askedBooks } from '@/lib/finance/openBooks'
 import { TransactionSchema } from '@/lib/finance/validation'
 import { lockFor } from '@/lib/finance/fxLock'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const blocked = await requireFinance()
   if (blocked) return blocked
-  return NextResponse.json(await listTransactions())
+  const [txns, projects] = await Promise.all([listTransactions(), listProjects()])
+  return NextResponse.json(inBooks({ txns, projects }, askedBooks(req.nextUrl.searchParams)).txns)
 }
 
 export async function POST(req: NextRequest) {

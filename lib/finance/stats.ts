@@ -12,13 +12,11 @@
  * All money is converted to the base currency via the editable/CBU rates;
  * `revenueByCurrency` keeps native amounts so the conversion can be checked.
  */
-import { listClients, listProjects, listRecurring, listTransactions } from './data'
-import { getEffectiveFinanceSettings } from './settings'
 import { toBase, txBaseValue, unlockedRows, missingRates } from './money'
-import { studioNow } from './date'
+import type { OpenBooks } from './openBooks'
 import { projectRollup } from './rollup'
 import { collectDue } from './recurring'
-import { inPeriod, isoDate, monthOf, previousPeriod, resolvePeriod, type Period } from './period'
+import { chartMonths, inPeriod, isoDate, monthOf, previousPeriod } from './period'
 import type {
   FinanceSummary,
   MonthlyPoint,
@@ -34,18 +32,10 @@ import type {
 /** Month key for a calendar date string, timezone-proof. */
 const monthKeyOf = (date: string) => monthOf(date)
 
-export async function buildSummary(period?: Period): Promise<FinanceSummary> {
-  const [clients, projects, txns, recurring, settings] = await Promise.all([
-    listClients(),
-    listProjects(),
-    listTransactions(),
-    listRecurring(),
-    getEffectiveFinanceSettings(),
-  ])
-
-  const nowDate = studioNow()
-  const today = isoDate(nowDate)
-  const range = period ?? resolvePeriod('year', nowDate)
+export function buildSummary(
+  { clients, projects, txns, recurring, settings, books, now, period: range }: OpenBooks,
+): FinanceSummary {
+  const today = isoDate(now)
 
   // Locked rate first: a past payment keeps the value it had on its own day.
   const base = (t: FinanceTransaction) => txBaseValue(t, settings)
@@ -65,9 +55,10 @@ export async function buildSummary(period?: Period): Promise<FinanceSummary> {
 
   /* ── The comparable window before this one ───────────────────────────── */
 
+  // Days from before the books were opened are not days of earning nothing.
   const prevRange = previousPeriod(range, today)
   let previous: FinanceSummary['previous'] = null
-  if (prevRange) {
+  if (prevRange && prevRange.from >= books.from) {
     const prevIn = (t: FinanceTransaction) => inPeriod(t.date, prevRange)
     const prevRevenue = sumBase(income.filter(prevIn))
     const prevExpense = sumBase(expense.filter(prevIn))
@@ -125,9 +116,8 @@ export async function buildSummary(period?: Period): Promise<FinanceSummary> {
 
   const monthly: MonthlyPoint[] = []
   const monthIndex = new Map<string, MonthlyPoint>()
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(nowDate.getFullYear(), nowDate.getMonth() - i, 1)
-    const pt: MonthlyPoint = { month: monthOf(isoDate(d)), income: 0, expense: 0 }
+  for (const month of chartMonths(now, books.from)) {
+    const pt: MonthlyPoint = { month, income: 0, expense: 0 }
     monthly.push(pt)
     monthIndex.set(pt.month, pt)
   }

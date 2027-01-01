@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
 import { brokenLink, getRecurring, updateRecurring } from '@/lib/finance/data'
+import { keepUnseenLink } from '@/lib/finance/openBooks'
 import { deleteWithUndo } from '@/lib/finance/trash'
 import { RecurringUpdateSchema, parsePatch } from '@/lib/finance/validation'
 
@@ -28,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const broken = await brokenLink(parsed.data, before)
   if (broken) return NextResponse.json({ error: `No such ${broken}` }, { status: 400 })
-  const row = await updateRecurring(params.id, parsed.data)
+  const row = await updateRecurring(params.id, await keepUnseenLink(parsed.data, before))
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json(row)
 }

@@ -1,6 +1,6 @@
 import { readStoreStrict, writeStore } from '../store'
 import { DEFAULT_FINANCE_SETTINGS } from './money'
-import { getCbuRates } from './cbuRates'
+import { getCbuRates, getCbuRatesOn } from './cbuRates'
 import { CURRENCIES, type Currency, type FinanceSettings } from './types'
 
 const STORE_KEY = 'finance_settings'
@@ -51,14 +51,18 @@ export interface EffectiveSettings extends FinanceSettings {
  * and overlaid on top of the manual rates; any currency CBU doesn't cover, or
  * a total CBU outage, falls back to the manual rate. This is what stats/summary
  * consume, so the dashboard always reflects the Central Bank when available.
+ *
+ * `day` asks for the bank's rates of that day instead of today's: an archived
+ * year is counted at its last one, or its debts would change with the dollar.
  */
-export async function getEffectiveFinanceSettings(): Promise<EffectiveSettings> {
+export async function getEffectiveFinanceSettings(day = ''): Promise<EffectiveSettings> {
   const settings = await getFinanceSettings()
   if (!settings.autoRates) {
     return { ...settings, ratesSource: 'manual', ratesUpdatedAt: null }
   }
 
-  const cbu = await getCbuRates()
+  const dated = day ? await getCbuRatesOn(day) : null
+  const cbu = dated ? { rates: dated.rates, fetchedAt: dated.date } : await getCbuRates()
   const cbuInUzs: Record<string, number> = { UZS: 1, ...cbu.rates }
   const baseInUzs = cbuInUzs[settings.baseCurrency]
 

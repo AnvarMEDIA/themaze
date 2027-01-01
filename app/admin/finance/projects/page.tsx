@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
+import { isSealed, projectDay } from '@/lib/finance/books'
 import { formatMoney, DEFAULT_FINANCE_SETTINGS } from '@/lib/finance/money'
 import { projectRollup, type ProjectRollup } from '@/lib/finance/rollup'
 import type { FinanceClient, FinanceProject, FinanceSettings, FinanceTransaction } from '@/lib/finance/types'
@@ -11,6 +12,7 @@ import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
 import { convertingAt, send, unlockHref, type EffectiveRates } from '@/components/admin/finance/access'
+import { useBooks } from '@/components/admin/finance/useBooks'
 import { useLoad } from '@/components/admin/finance/useLoad'
 import { LoadError } from '@/components/admin/finance/LoadError'
 
@@ -18,6 +20,7 @@ export default function ProjectsPage() {
   const router = useRouter()
   const { t, locale, tStatus } = useFinanceLang()
   const undoToast = useUndoDelete()
+  const books = useBooks()
   const [projects, setProjects] = useState<FinanceProject[]>([])
   const [clients, setClients] = useState<FinanceClient[]>([])
   const [txns, setTxns] = useState<FinanceTransaction[]>([])
@@ -26,14 +29,14 @@ export default function ProjectsPage() {
   const [editing, setEditing] = useState<FinanceProject | null>(null)
 
   const { state, load } = useLoad<[FinanceProject[], FinanceClient[], FinanceTransaction[], EffectiveRates]>([
-    '/api/finance/projects', '/api/finance/clients', '/api/finance/transactions', '/api/finance/settings',
+    books.api('/projects'), books.api('/clients'), books.api('/transactions'), books.api('/settings'),
   ], (projs, clis, rows, rates) => {
     setProjects(projs)
     setClients(clis)
     setTxns(rows)
     setSettings(convertingAt(rates))
   })
-  useEffect(() => { if (new URLSearchParams(window.location.search).get('new')) openNew() }, [])
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('new') && !books.archived) openNew() }, [books.archived])
 
   const cliName = useMemo(() => new Map(clients.map((c) => [c.id, c.company || c.name])), [clients])
 
@@ -65,9 +68,11 @@ export default function ProjectsPage() {
           <h1 className="text-xl font-bold text-white tracking-tight">{t('projs.title')}</h1>
           <p className="text-sm text-[#8A8A8A] mt-0.5">{t('projs.subtitle')}</p>
         </div>
-        <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
-          <span className="text-base leading-none">+</span> {t('projs.add')}
-        </button>
+        {!books.archived && (
+          <button onClick={openNew} className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] whitespace-nowrap flex-shrink-0">
+            <span className="text-base leading-none">+</span> {t('projs.add')}
+          </button>
+        )}
       </div>
 
       {state === 'loading' ? (
@@ -75,8 +80,8 @@ export default function ProjectsPage() {
       ) : projects.length === 0 ? (
         <div className="rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] py-16 text-center">
           <p className="text-white font-semibold mb-1">{t('projs.emptyTitle')}</p>
-          <p className="text-sm text-[#8A8A8A] mb-5">{t('projs.emptyBody')}</p>
-          <button onClick={openNew} className="px-4 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]">{t('projs.addFirst')}</button>
+          {!books.archived && <p className="text-sm text-[#8A8A8A] mb-5">{t('projs.emptyBody')}</p>}
+          {!books.archived && <button onClick={openNew} className="px-4 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]">{t('projs.addFirst')}</button>}
         </div>
       ) : (
         <div className="space-y-3">
@@ -144,10 +149,10 @@ export default function ProjectsPage() {
                   </>
                 )}
 
-                <div className="flex items-center gap-4 pt-1.5 -mb-1.5 mt-2 border-t border-[#161616] transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
+                {!isSealed(projectDay(p), p.createdAt) && <div className="flex items-center gap-4 pt-1.5 -mb-1.5 mt-2 border-t border-[#161616] transition-opacity [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100">
                   <button onClick={() => openEdit(p)} className="text-xs text-[#888] hover:text-[#C8FF47] py-2">{t('common.edit')}</button>
                   <button onClick={() => del(p)} className="text-xs text-[#888] hover:text-red-400 py-2">{t('common.delete')}</button>
-                </div>
+                </div>}
               </div>
             )
           })}

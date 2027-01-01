@@ -7,14 +7,16 @@ import type { ClientSummary } from '@/lib/finance/clientSummary'
 import { MonthlyBars } from '@/components/admin/finance/Charts'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { Tile } from '@/components/admin/finance/Tile'
+import { useBooks } from '@/components/admin/finance/useBooks'
 import { useLoad } from '@/components/admin/finance/useLoad'
 import { LoadError } from '@/components/admin/finance/LoadError'
 import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 
 export default function ClientDetailPage({ params }: { params: { id: string } }) {
   const { t, locale, tStatus, tMethod } = useFinanceLang()
+  const books = useBooks()
   const [sum, setSum] = useState<ClientSummary | null>(null)
-  const { state, load } = useLoad<[ClientSummary]>([`/api/finance/clients/${params.id}/summary`], setSum)
+  const { state, load } = useLoad<[ClientSummary]>([books.api(`/clients/${params.id}/summary`)], setSum)
 
   if (state === 'failed') return <LoadError page onRetry={load} />
   if (state === 'loading') {
@@ -32,7 +34,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
   if (!sum) {
     return (
       <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-        <Link href="/admin/finance/clients" className="text-[13px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
+        <Link href={books.href('/clients')} className="text-[13px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
         <p className="mt-6 text-white">{t('cd.notFound')}</p>
       </div>
     )
@@ -45,7 +47,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
 
   return (
     <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
-      <Link href="/admin/finance/clients" className="text-[13px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
+      <Link href={books.href('/clients')} className="text-[13px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('cd.back')}</Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4 mt-3 mb-6">
         <div className="min-w-0">
@@ -57,7 +59,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
           </p>
         </div>
         <DownloadLink
-          href={`/api/finance/export?preset=all&clientId=${c.id}`}
+          href={books.api(`/export?preset=all&clientId=${c.id}`)}
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97] flex-shrink-0"
         >
           {t('cd.statement')}
@@ -149,7 +151,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
       <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#1E1E1E]">
           <h2 className="text-sm font-semibold text-white">{t('cd.payments')}</h2>
-          <Link href={`/admin/finance/transactions`} className="text-xs text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('common.viewAll')}</Link>
+          <Link href={books.href('/transactions')} className="text-xs text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('common.viewAll')}</Link>
         </div>
         {sum.payments.length === 0 ? (
           <p className="py-10 text-center text-sm text-[#8A8A8A]">{t('cd.noPayments')}</p>

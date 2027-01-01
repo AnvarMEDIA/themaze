@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { listClients, listProjects, listTransactions } from '@/lib/finance/data'
-import { getEffectiveFinanceSettings } from '@/lib/finance/settings'
+import { openBooks } from '@/lib/finance/openBooks'
 import { buildProfitability } from '@/lib/finance/profitability'
-import { periodFromParams } from '@/lib/finance/period'
 import { csvBody, csvHeaders, periodStamp } from '@/lib/finance/csv'
 
 export const dynamic = 'force-dynamic'
@@ -13,20 +11,7 @@ export async function GET(req: NextRequest) {
   const blocked = await requireFinance()
   if (blocked) return blocked
 
-  const { searchParams } = new URL(req.url)
-  const period = periodFromParams({
-    preset: searchParams.get('preset'),
-    from: searchParams.get('from'),
-    to: searchParams.get('to'),
-  })
-
-  const [projects, txns, clients, settings] = await Promise.all([
-    listProjects(),
-    listTransactions(),
-    listClients(),
-    getEffectiveFinanceSettings(),
-  ])
-
+  const { projects, txns, clients, settings, period } = await openBooks(req.nextUrl.searchParams)
   const report = buildProfitability(projects, txns, clients, settings, period)
   const cur = report.baseCurrency
 

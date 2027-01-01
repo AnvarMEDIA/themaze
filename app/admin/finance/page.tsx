@@ -7,58 +7,43 @@ import { CURRENCIES, type Currency, type FinanceSummary } from '@/lib/finance/ty
 import { MonthlyBars, HBars } from '@/components/admin/finance/Charts'
 import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { useFinanceLang } from '@/components/admin/finance/lang'
-import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
+import { PeriodPicker, periodQuery } from '@/components/admin/finance/PeriodPicker'
 import { Delta } from '@/components/admin/finance/Delta'
-import { calendarHref, readCalMonth, writeCalMonth } from '@/components/admin/finance/calendarMonth'
+import { calendarPath, readCalMonth, writeCalMonth } from '@/components/admin/finance/calendarMonth'
+import { monthAt } from '@/lib/finance/books'
 import { rangeLabel } from '@/lib/finance/date'
 import { Tile } from '@/components/admin/finance/Tile'
+import { useBooks } from '@/components/admin/finance/useBooks'
 import { useLoad } from '@/components/admin/finance/useLoad'
+import { usePeriod } from '@/components/admin/finance/usePeriod'
 import { LoadError } from '@/components/admin/finance/LoadError'
 import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 
-const PERIOD_KEY = 'maze_finance_period'
-const DEFAULT_PERIOD: PeriodValue = { preset: 'year', from: '', to: '' }
-
 export default function FinanceDashboard() {
   const { t, locale, tStatus, tKind } = useFinanceLang()
+  const books = useBooks()
   const [sum, setSum] = useState<FinanceSummary | null>(null)
-  const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
-  const [ready, setReady] = useState(false)
+  const [period, changePeriod] = usePeriod(books)
   // "Show in other currencies" — remembered like the language choice.
   const [multiCurrency, setMultiCurrency] = useState(false)
   // Which month the chart marks as current — the same one the Calendar tab
   // will open, so the two screens never disagree about where you left off.
   const [calMonth, setCalMonth] = useState('')
 
-  // Restore the remembered period/currency preference before the first fetch,
-  // so the dashboard doesn't flash the default window and refetch.
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(PERIOD_KEY)
-      if (raw) {
-        const p = JSON.parse(raw) as PeriodValue
-        if (p?.preset) setPeriod({ preset: p.preset, from: p.from ?? '', to: p.to ?? '' })
-      }
-      setMultiCurrency(window.localStorage.getItem('maze_finance_multicurrency') === '1')
-    } catch { /* ignore */ }
-    setCalMonth(readCalMonth())
-    setReady(true)
-  }, [])
+    try { setMultiCurrency(window.localStorage.getItem('maze_finance_multicurrency') === '1') } catch { /* ignore */ }
+    setCalMonth(readCalMonth(books))
+  }, [books])
 
   const { state, load } = useLoad<[FinanceSummary]>(
-    ready ? [`/api/finance/summary?${periodQuery(period)}`] : null, setSum,
+    period && [books.api(`/summary?${periodQuery(period)}`)], setSum,
   )
 
   // Picking a month on the chart shows its amounts; the Calendar tab opens on
   // the same month, from the link by the chart or on its own later.
   const pickMonth = (m: string) => {
     setCalMonth(m)
-    writeCalMonth(m)
-  }
-
-  const changePeriod = (p: PeriodValue) => {
-    setPeriod(p)
-    try { window.localStorage.setItem(PERIOD_KEY, JSON.stringify(p)) } catch { /* ignore */ }
+    writeCalMonth(m, books)
   }
 
   const toggleMultiCurrency = () => {
@@ -70,7 +55,7 @@ export default function FinanceDashboard() {
   }
 
   if (state === 'failed') return <LoadError page onRetry={load} />
-  if (state === 'loading' || !sum) {
+  if (state === 'loading' || !sum || !period) {
     return (
       <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
         <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
@@ -84,7 +69,7 @@ export default function FinanceDashboard() {
 
   const { kpis, baseCurrency } = sum
   const fmt = (v: number) => formatMoney(v, baseCurrency, { compact: true, locale })
-  const hasData = kpis.revenueAllTime > 0 || sum.statusBreakdown.some((s) => s.count > 0)
+  const hasData = sum.totalTransactions > 0 || sum.statusBreakdown.some((s) => s.count > 0)
 
   // Re-express a base-currency figure in every other currency we have a rate
   // for, using the rates the summary itself was computed with.
@@ -154,10 +139,10 @@ export default function FinanceDashboard() {
         color: FIN_COLORS.expense,
       }))
 
-  // A remembered month may be outside this period: then the chart's last one.
-  const chartMonth = sum.monthly.some((d) => d.month === calMonth) ? calMonth : sum.monthly[sum.monthly.length - 1]?.month ?? calMonth
+  // A remembered month may be off the chart: then the one these books stand at.
+  const chartMonth = sum.monthly.some((d) => d.month === calMonth) ? calMonth : monthAt(books)
 
-  const exportHref = `/api/finance/export?${periodQuery(period)}`
+  const exportHref = books.api(`/export?${periodQuery(period)}`)
 
   return (
     <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
@@ -191,19 +176,21 @@ export default function FinanceDashboard() {
               <span className="md:hidden tabular-nums">{otherCurrencies.join(' · ')}</span>
             </button>
           )}
-          <Link
-            href="/admin/finance/transactions?new=1"
-            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]"
-          >
-            <span className="text-base leading-none">+</span>
-            <span className="hidden sm:inline">{t('dash.recordPayment')}</span>
-          </Link>
+          {!books.archived && (
+            <Link
+              href={books.href('/transactions?new=1')}
+              className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]"
+            >
+              <span className="text-base leading-none">+</span>
+              <span className="hidden sm:inline">{t('dash.recordPayment')}</span>
+            </Link>
+          )}
         </div>
       </div>
 
       {/* Reporting period */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <PeriodPicker value={period} onChange={changePeriod} />
+        <PeriodPicker value={period} onChange={changePeriod} books={books} />
         <DownloadLink
           href={exportHref}
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
@@ -259,12 +246,12 @@ export default function FinanceDashboard() {
 
       {!hasData && (
         <div className="mb-6 rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] px-6 py-10 text-center">
-          <p className="text-white font-semibold mb-1">{t('dash.emptyTitle')}</p>
-          <p className="text-sm text-[#8A8A8A] mb-5">{t('dash.emptyBody')}</p>
-          <div className="flex items-center justify-center gap-3">
-            <Link href="/admin/finance/clients?new=1" className="px-4 py-2 rounded-lg bg-[#161616] border border-[#252525] text-sm text-[#ddd] hover:border-[#333] transition-colors">{t('dash.addClient')}</Link>
-            <Link href="/admin/finance/transactions?new=1" className="px-4 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]">{t('dash.recordAPayment')}</Link>
-          </div>
+          <p className="text-white font-semibold mb-1">{t(books.archived ? 'dash.emptyTitle' : 'books.emptyTitle', { year: books.from.slice(0, 4) })}</p>
+          {!books.archived && <p className="text-sm text-[#8A8A8A]">{t('books.emptyBody', { year: Number(books.from.slice(0, 4)) - 1 })}</p>}
+          {!books.archived && <div className="flex items-center justify-center gap-3 mt-5">
+            <Link href={books.href('/clients?new=1')} className="px-4 py-2 rounded-lg bg-[#161616] border border-[#252525] text-sm text-[#ddd] hover:border-[#333] transition-colors">{t('dash.addClient')}</Link>
+            <Link href={books.href('/transactions?new=1')} className="px-4 py-2 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#F0EEE6] transition-colors active:scale-[0.97]">{t('dash.recordAPayment')}</Link>
+          </div>}
         </div>
       )}
 
@@ -300,11 +287,11 @@ export default function FinanceDashboard() {
 
       {/* Secondary counts */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        <MiniStat label={t('dash.activeProjects')} value={kpis.activeProjects} href="/admin/finance/projects" />
-        <MiniStat label={t('dash.clients')} value={kpis.totalClients} href="/admin/finance/clients" />
-        <MiniStat label={t('dash.transactions')} value={sum.totalTransactions ?? sum.recentTransactions.length} href="/admin/finance/transactions" />
+        <MiniStat label={t('dash.activeProjects')} value={kpis.activeProjects} href={books.href('/projects')} />
+        <MiniStat label={t('dash.clients')} value={kpis.totalClients} href={books.href('/clients')} />
+        <MiniStat label={t('dash.transactions')} value={sum.totalTransactions ?? sum.recentTransactions.length} href={books.href('/transactions')} />
         <div className="rounded-xl bg-[#0D0D0D] border border-[#1A1A1A] px-4 py-3.5 flex flex-col justify-center">
-          <p className="text-[11px] text-[#8A8A8A] mb-1">{t('dash.revenueAllTime')}</p>
+          <p className="text-[11px] text-[#8A8A8A] mb-1">{t(books.archived ? 'books.revenueTo' : 'books.revenueFrom', { year: books.year ?? books.from.slice(0, 4) })}</p>
           <p className="text-[clamp(15px,4.4vw,20px)] font-bold text-white tabular-nums">{fmt(kpis.revenueAllTime)}</p>
         </div>
       </div>
@@ -341,7 +328,7 @@ export default function FinanceDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
           <h2 className="text-sm font-semibold text-white">{t('dash.byMonth')}</h2>
           <Link
-            href={calendarHref(chartMonth)}
+            href={books.href(calendarPath(chartMonth))}
             className="text-[11px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors"
           >
             {t('dash.byMonthHint')}
@@ -386,7 +373,7 @@ export default function FinanceDashboard() {
       <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E]">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E1E1E]">
           <h2 className="text-sm font-semibold text-white">{t('dash.recentTxns')}</h2>
-          <Link href="/admin/finance/transactions" className="text-xs text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('common.viewAll')}</Link>
+          <Link href={books.href('/transactions')} className="text-xs text-[#8A8A8A] hover:text-[#C8FF47] transition-colors">{t('common.viewAll')}</Link>
         </div>
         {sum.recentTransactions.length === 0 ? (
           <p className="py-10 text-center text-sm text-[#8A8A8A]">{t('dash.nothingRecorded')}</p>

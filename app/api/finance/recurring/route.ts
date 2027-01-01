@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
-import { brokenLink, listRecurring, createRecurring } from '@/lib/finance/data'
+import { CURRENT, inBooks } from '@/lib/finance/books'
+import { brokenLink, listProjects, listRecurring, createRecurring } from '@/lib/finance/data'
 import { RecurringSchema } from '@/lib/finance/validation'
 
 export const dynamic = 'force-dynamic'
@@ -8,7 +9,8 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   const blocked = await requireFinance()
   if (blocked) return blocked
-  return NextResponse.json(await listRecurring())
+  const [recurring, projects] = await Promise.all([listRecurring(), listProjects()])
+  return NextResponse.json(inBooks({ recurring, projects }, CURRENT).recurring)
 }
 
 export async function POST(req: NextRequest) {

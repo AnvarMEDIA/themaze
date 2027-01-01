@@ -95,7 +95,6 @@ const en: Dict = {
   'dash.figuresIn': 'Figures in',
   'dash.recordPayment': 'Record payment',
   'dash.emptyTitle': 'No financial records yet',
-  'dash.emptyBody': 'Add your clients and projects, then record incoming payments to see the picture here.',
   'dash.addClient': 'Add a client',
   'dash.recordAPayment': 'Record a payment',
   'dash.periodMonth': 'This month',
@@ -123,7 +122,6 @@ const en: Dict = {
   'dash.due': 'due {d}',
   'dash.noOverdue': 'Every signed project is within its deadline.',
   'dash.export': 'Export CSV',
-  'dash.revenueAllTime': 'All-time revenue',
   'dash.kpiRevenueYear': 'Revenue · this year',
   'dash.kpiOutstanding': 'Outstanding',
   'dash.kpiProfitYear': 'Net profit · this year',
@@ -512,7 +510,7 @@ const en: Dict = {
   'cd.payments': 'Payment history',
   'cd.noPayments': 'No payments recorded yet.',
   'cd.overdueTag': 'overdue',
-  'cd.revenue12': 'Revenue — last 12 months',
+  'cd.revenue12': 'Revenue by month',
   'cd.statement': 'Export statement',
   'cd.open': 'Open',
   'cd.notFound': 'Client not found.',
@@ -763,6 +761,22 @@ const en: Dict = {
 
   'mfc.aboutTitle': 'Separate from the studio ledger',
   'mfc.aboutBody': 'Nothing here touches Finance. These are your own expenses; company money stays in the other tabs.',
+
+  /* books by year */
+  'books.label': 'Books by year',
+  'books.archive': 'Archive {year}',
+  'books.readOnly': '{year} is closed: its records are here to view and export.',
+  'books.wholeYear': 'All of {year}',
+  'books.quarter': 'Q{n}',
+  'books.revenueFrom': 'Revenue since {year}',
+  'books.revenueTo': 'Revenue up to the end of {year}',
+  'books.emptyTitle': '{year} starts from zero',
+  'books.emptyBody': 'Everything recorded before is in “Archive {year}” above. Clients and recurring payments have stayed.',
+  'books.goesToArchive': 'This date is in {year}: the record goes to the archive and will not count this year.',
+  'books.goesToCurrent': 'This date is no longer in the archive: the record goes to the books of {year}.',
+  'books.savedToArchive': 'Saved to the {year} archive',
+  'books.dueToArchive': 'Goes to the {year} archive: {list}',
+  'clients.inArchive': 'This client has records in the {year} archive, so they cannot be deleted. Edit the client and set the status to “Archived” instead.',
 }
 
 const ru: Dict = {
@@ -848,7 +862,6 @@ const ru: Dict = {
   'dash.figuresIn': 'Суммы в',
   'dash.recordPayment': 'Внести платёж',
   'dash.emptyTitle': 'Пока нет финансовых записей',
-  'dash.emptyBody': 'Добавьте клиентов и проекты, затем вносите поступления — и здесь появится общая картина.',
   'dash.addClient': 'Добавить клиента',
   'dash.recordAPayment': 'Внести платёж',
   'dash.periodMonth': 'Этот месяц',
@@ -876,7 +889,6 @@ const ru: Dict = {
   'dash.due': 'срок {d}',
   'dash.noOverdue': 'Все подписанные проекты в срок.',
   'dash.export': 'Выгрузить CSV',
-  'dash.revenueAllTime': 'Выручка за всё время',
   'dash.kpiRevenueYear': 'Выручка · за год',
   'dash.kpiOutstanding': 'Дебиторка',
   'dash.kpiProfitYear': 'Чистая прибыль · за год',
@@ -1265,7 +1277,7 @@ const ru: Dict = {
   'cd.payments': 'История платежей',
   'cd.noPayments': 'Платежей пока не было.',
   'cd.overdueTag': 'просрочка',
-  'cd.revenue12': 'Выручка — последние 12 месяцев',
+  'cd.revenue12': 'Выручка по месяцам',
   'cd.statement': 'Выгрузить выписку',
   'cd.open': 'Открыть',
   'cd.notFound': 'Клиент не найден.',
@@ -1512,6 +1524,22 @@ const ru: Dict = {
 
   'mfc.aboutTitle': 'Отдельно от учёта студии',
   'mfc.aboutBody': 'Ничто отсюда не попадает в Финансы. Это ваши личные расходы; деньги студии остаются в остальных вкладках.',
+
+  /* books by year */
+  'books.label': 'Учёт по годам',
+  'books.archive': 'Архив {year}',
+  'books.readOnly': '{year} год закрыт: записи можно смотреть и выгружать.',
+  'books.wholeYear': 'Весь {year}',
+  'books.quarter': '{n} кв.',
+  'books.revenueFrom': 'Выручка с {year} года',
+  'books.revenueTo': 'Выручка до конца {year} года',
+  'books.emptyTitle': '{year} год начинается с нуля',
+  'books.emptyBody': 'Всё, что внесено раньше, лежит в «Архив {year}» наверху. Клиенты и регулярные платежи остались.',
+  'books.goesToArchive': 'Это дата {year} года: запись уйдёт в архив и в этом году не посчитается.',
+  'books.goesToCurrent': 'Это уже не дата из архива: запись уйдёт в учёт {year} года.',
+  'books.savedToArchive': 'Сохранено в архив {year}',
+  'books.dueToArchive': 'Уйдёт в архив {year}: {list}',
+  'clients.inArchive': 'У клиента есть записи в архиве {year}, поэтому удалить его нельзя. Нажмите «Изменить» и поставьте статус «В архиве».',
 }
 
 const DICTS: Record<FinLang, Dict> = { en, ru }

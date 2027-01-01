@@ -1,51 +1,33 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { formatMoney } from '@/lib/finance/money'
 import type { ProfitabilityReport } from '@/lib/finance/types'
 import { useFinanceLang } from '@/components/admin/finance/lang'
-import { PeriodPicker, periodQuery, type PeriodValue } from '@/components/admin/finance/PeriodPicker'
+import { PeriodPicker, periodQuery } from '@/components/admin/finance/PeriodPicker'
 import { FIN_COLORS } from '@/components/admin/finance/tokens'
 import { Forecast } from '@/components/admin/finance/Forecast'
 import { Spending } from '@/components/admin/finance/Spending'
 import { Tile } from '@/components/admin/finance/Tile'
+import { useBooks } from '@/components/admin/finance/useBooks'
 import { useLoad } from '@/components/admin/finance/useLoad'
+import { usePeriod } from '@/components/admin/finance/usePeriod'
 import { LoadError } from '@/components/admin/finance/LoadError'
 import { DownloadLink } from '@/components/admin/finance/DownloadLink'
 
-const PERIOD_KEY = 'maze_finance_period'
-const DEFAULT_PERIOD: PeriodValue = { preset: 'year', from: '', to: '' }
-
 export default function ReportsPage() {
   const { t, locale, tStatus } = useFinanceLang()
+  const books = useBooks()
   const [rep, setRep] = useState<ProfitabilityReport | null>(null)
-  const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD)
-  const [ready, setReady] = useState(false)
-
-  // Share the dashboard's remembered window, so moving between the two screens
-  // doesn't silently change which months you're looking at.
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(PERIOD_KEY)
-      if (raw) {
-        const p = JSON.parse(raw) as PeriodValue
-        if (p?.preset) setPeriod({ preset: p.preset, from: p.from ?? '', to: p.to ?? '' })
-      }
-    } catch { /* ignore */ }
-    setReady(true)
-  }, [])
+  // The dashboard's period: see usePeriod.
+  const [period, changePeriod] = usePeriod(books)
 
   const { state, load } = useLoad<[ProfitabilityReport]>(
-    ready ? [`/api/finance/profitability?${periodQuery(period)}`] : null, setRep,
+    period && [books.api(`/profitability?${periodQuery(period)}`)], setRep,
   )
 
-  const changePeriod = (p: PeriodValue) => {
-    setPeriod(p)
-    try { window.localStorage.setItem(PERIOD_KEY, JSON.stringify(p)) } catch { /* ignore */ }
-  }
-
   if (state === 'failed') return <LoadError page onRetry={load} />
-  if (state === 'loading' || !rep) {
+  if (state === 'loading' || !rep || !period) {
     return (
       <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1400px] mx-auto">
         <div className="h-8 w-56 bg-[#141414] rounded animate-pulse mb-8" />
@@ -69,9 +51,9 @@ export default function ReportsPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <PeriodPicker value={period} onChange={changePeriod} />
+        <PeriodPicker value={period} onChange={changePeriod} books={books} />
         <DownloadLink
-          href={`/api/finance/profitability/export?${periodQuery(period)}`}
+          href={books.api(`/profitability/export?${periodQuery(period)}`)}
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#2A2A2A] bg-[#161616] text-[13px] font-medium text-[#bbb] hover:text-white hover:border-[#333] transition-colors active:scale-[0.97]"
         >
           {t('rep.export')}
@@ -183,9 +165,11 @@ export default function ReportsPage() {
 
       {/* Looking forward. Independent of the period above: a forecast always
           starts from today, whatever window you were reviewing. */}
-      <div className="mt-8">
-        <Forecast />
-      </div>
+      {!books.archived && (
+        <div className="mt-8">
+          <Forecast />
+        </div>
+      )}
     </div>
   )
 }

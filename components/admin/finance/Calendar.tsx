@@ -5,9 +5,11 @@ import Link from 'next/link'
 import { formatMoney } from '@/lib/finance/money'
 import { monthGrid, shiftMonth, currentMonth } from '@/lib/finance/calendar'
 import type { CalendarDeadline, CalendarSchedule, MonthLedger } from '@/lib/finance/calendar'
+import { booksOf } from '@/lib/finance/books'
 import { todayStudio } from '@/lib/finance/date'
 import { useFinanceLang } from './lang'
 import { FIN_COLORS } from './tokens'
+import { useBooks } from './useBooks'
 
 const WEEKDAY_KEYS = ['cal.mon', 'cal.tue', 'cal.wed', 'cal.thu', 'cal.fri', 'cal.sat', 'cal.sun']
 
@@ -29,6 +31,7 @@ export function Calendar({
   onMonthChange: (month: string) => void
 }) {
   const { t, locale, month: monthName } = useFinanceLang()
+  const books = useBooks()
   const [selected, setSelected] = useState<string | null>(null)
   const today = todayStudio()
   const thisMonth = currentMonth()
@@ -67,6 +70,8 @@ export function Calendar({
     [selected, ledger],
   )
 
+  // The books end where another year's begin.
+  const canGo = (by: number) => booksOf(`${shiftMonth(month, by)}-01`).year === books.year
   const go = (by: number) => { onMonthChange(shiftMonth(month, by)); setSelected(null) }
 
   return (
@@ -74,10 +79,10 @@ export function Calendar({
       {/* Header: month navigation + the month's totals */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-5">
         <div className="flex items-center gap-1">
-          <NavButton onClick={() => go(-1)} label={t('cal.prev')}>‹</NavButton>
+          <NavButton onClick={() => go(-1)} disabled={!canGo(-1)} label={t('cal.prev')}>‹</NavButton>
           <span className="text-sm font-semibold text-white tabular-nums min-w-[7.5rem] text-center">{title}</span>
-          <NavButton onClick={() => go(1)} label={t('cal.next')}>›</NavButton>
-          {month !== thisMonth && (
+          <NavButton onClick={() => go(1)} disabled={!canGo(1)} label={t('cal.next')}>›</NavButton>
+          {!books.archived && month !== thisMonth && (
             <button
               type="button"
               onClick={() => { onMonthChange(thisMonth); setSelected(null) }}
@@ -205,6 +210,7 @@ function DayPanel({
   onClose: () => void
 }) {
   const { t, locale } = useFinanceLang()
+  const { href } = useBooks()
   const empty = transactions.length === 0 && deadlines.length === 0 && scheduled.length === 0
 
   return (
@@ -289,7 +295,7 @@ function DayPanel({
             </div>
           ))}
           <Link
-            href="/admin/finance/transactions"
+            href={href('/transactions')}
             className="inline-block mt-2 text-[11px] text-[#8A8A8A] hover:text-[#C8FF47] transition-colors"
           >
             {t('cal.openLedger')}
@@ -321,14 +327,15 @@ function Attribution({
   return <span className="block text-[11px] text-[#8A8A8A] truncate">{label}</span>
 }
 
-function NavButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
+function NavButton({ onClick, label, disabled, children }: { onClick: () => void; label: string; disabled: boolean; children: React.ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       title={label}
-      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#888] hover:text-white hover:bg-[#161616] transition-colors active:scale-[0.97] text-lg leading-none"
+      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#888] hover:text-white hover:bg-[#161616] transition-colors active:scale-[0.97] text-lg leading-none disabled:opacity-25 disabled:pointer-events-none"
     >
       {children}
     </button>

@@ -8,9 +8,12 @@ import {
   CURRENCIES, EXPENSE_KINDS, PAYMENT_METHODS, TRANSACTION_TYPES,
   type FinanceClient, type FinanceProject, type FinanceTransaction,
 } from '@/lib/finance/types'
+import { booksOf } from '@/lib/finance/books'
 import { isSure, suggestKind } from '@/lib/finance/expenseKind'
 import { send, unlockHref } from './access'
+import { OtherBooksNote } from './BooksBar'
 import { useFinanceLang } from './lang'
+import { useBooks } from './useBooks'
 import { todayStudio } from '@/lib/finance/date'
 
 const today = todayStudio
@@ -37,6 +40,7 @@ export function TransactionForm({
   onDelete?: () => void | Promise<void>
 }) {
   const { t, locale, tMethod, tKind } = useFinanceLang()
+  const books = useBooks()
   const [f, setF] = useState(base())
   const [busy, setBusy] = useState(false)
 
@@ -113,7 +117,9 @@ export function TransactionForm({
       )
       if (res.status === 401) { window.location.href = unlockHref(); return }
       if (!res.ok) { toast.error(t('tf.saveFail')); setBusy(false); return }
-      toast.success(initial ? t('tf.updated') : f.type === 'income' ? t('tf.paymentRecorded') : t('tf.expenseRecorded'))
+      const { year } = booksOf(f.date)
+      toast.success(year !== null && year !== books.year ? t('books.savedToArchive', { year })
+        : initial ? t('tf.updated') : f.type === 'income' ? t('tf.paymentRecorded') : t('tf.expenseRecorded'))
       onSaved()
       onClose()
     } finally {
@@ -159,6 +165,7 @@ export function TransactionForm({
             <Select value={f.method} onChange={set('method')} options={PAYMENT_METHODS.map((m) => ({ value: m, label: tMethod(m) }))} />
           </Field>
         </div>
+        <OtherBooksNote day={f.date} />
 
         <Field label={t('tf.project')} hint={income ? t('tf.projectHint') : undefined}>
           <Select

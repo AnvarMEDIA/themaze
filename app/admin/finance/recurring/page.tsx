@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import { formatMoney } from '@/lib/finance/money'
 import type { FinanceClient, FinanceProject, FinanceRecurring } from '@/lib/finance/types'
 import { dueDates, MAX_CATCH_UP } from '@/lib/finance/recurring'
+import { ARCHIVES, booksOf } from '@/lib/finance/books'
 import { todayStudio } from '@/lib/finance/date'
 import { useFinanceLang } from '@/components/admin/finance/lang'
 import { useUndoDelete } from '@/components/admin/finance/useUndoDelete'
@@ -222,6 +223,10 @@ export default function RecurringPage() {
                     {due.truncated && (
                       <span className="text-[11px] text-[#FFD447]">{t('rec.truncated', { n: MAX_CATCH_UP })}</span>
                     )}
+                    {/* Overdue since a closed year: recorded there, by its own day. */}
+                    {ARCHIVES.map(({ year }) => ({ year: year!, of: due.dates.filter((d) => booksOf(d).year === year) })).map(({ year, of }) => of.length > 0 && (
+                      <p key={year} className="basis-full text-[12px] text-[#FFD447]">{t('books.dueToArchive', { year, list: of.join(', ') })}</p>
+                    ))}
                   </div>
                 )}
               </div>

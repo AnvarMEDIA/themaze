@@ -48,6 +48,8 @@ export interface FinanceProject {
   description: string
   createdAt: string
   updatedAt: string
+  /** Paid for it before the books it is in were opened. Never stored: see books.ts. */
+  carried?: FinanceTransaction[]
 }
 
 export interface FinanceTransaction {
@@ -339,7 +341,7 @@ export interface FinanceSummary {
   } | null
   /** Scheduled payments that have come due and are not yet in the ledger. */
   dueRecurring: DueOccurrence[]
-  monthly: MonthlyPoint[]    // last 12 months, base currency (trend, not period)
+  monthly: MonthlyPoint[]    // twelve months, base currency (trend, not period)
   /** Every client with income in the period, biggest first. */
   clients: ClientRevenue[]
   statusBreakdown: { status: ProjectStatus; count: number; value: number }[]

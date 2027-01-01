@@ -6,25 +6,27 @@ import toast from 'react-hot-toast'
 import { send } from './access'
 import { useFinanceLang, LangToggle } from './lang'
 import { TabStrip } from './TabStrip'
+import { inArchive, useBooks } from './useBooks'
 
 const TABS = [
-  { href: '/admin/finance',              key: 'nav.dashboard' },
-  { href: '/admin/finance/calendar',     key: 'nav.calendar' },
-  { href: '/admin/finance/transactions', key: 'nav.transactions' },
-  { href: '/admin/finance/projects',     key: 'nav.projects' },
-  { href: '/admin/finance/clients',      key: 'nav.clients' },
-  { href: '/admin/finance/recurring',    key: 'nav.recurring' },
-  { href: '/admin/finance/reports',      key: 'nav.reports' },
+  { path: '',              key: 'nav.dashboard' },
+  { path: '/calendar',     key: 'nav.calendar' },
+  { path: '/transactions', key: 'nav.transactions' },
+  { path: '/projects',     key: 'nav.projects' },
+  { path: '/clients',      key: 'nav.clients' },
+  { path: '/recurring',    key: 'nav.recurring' },
+  { path: '/reports',      key: 'nav.reports' },
   // Personal spending (MFC) used to sit here. It is a section of its own now,
   // in the sidebar next to Finance: a different subject from everything on
   // this strip, and one reached often enough not to be two rows deep.
-  { href: '/admin/finance/settings',     key: 'nav.settings' },
+  { path: '/settings',     key: 'nav.settings' },
 ]
 
 export function FinanceNav() {
   const pathname = usePathname()
   const router = useRouter()
   const { t } = useFinanceLang()
+  const { archived, href } = useBooks()
   const [locking, setLocking] = useState(false)
 
   // The unlock screen renders without the nav (user isn't in yet).
@@ -51,7 +53,7 @@ export function FinanceNav() {
           <span className="text-[13px] font-semibold text-white tracking-tight">{t('nav.finance')}</span>
         </div>
 
-        <TabStrip tabs={TABS} />
+        <TabStrip tabs={TABS.filter((tab) => !archived || inArchive(tab.path)).map(({ path, key }) => ({ href: href(path), key }))} />
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 flex-shrink-0 pl-1.5">
           <LangToggle compact />

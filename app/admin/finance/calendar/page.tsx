@@ -2,13 +2,15 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { monthIn } from '@/lib/finance/books'
 import type { MonthLedger } from '@/lib/finance/calendar'
 import { Calendar } from '@/components/admin/finance/Calendar'
 import { useFinanceLang } from '@/components/admin/finance/lang'
+import { useBooks } from '@/components/admin/finance/useBooks'
 import { useLoad } from '@/components/admin/finance/useLoad'
 import { LoadError } from '@/components/admin/finance/LoadError'
 import {
-  calendarHref, isValidMonth, readCalMonth, writeCalMonth,
+  calendarPath, isValidMonth, readCalMonth, writeCalMonth,
 } from '@/components/admin/finance/calendarMonth'
 
 export default function CalendarPage() {
@@ -23,6 +25,7 @@ export default function CalendarPage() {
 function CalendarTab() {
   const params = useSearchParams()
   const { t } = useFinanceLang()
+  const books = useBooks()
 
   const [month, setMonth] = useState('')
   const [ledger, setLedger] = useState<MonthLedger | null>(null)
@@ -33,19 +36,19 @@ function CalendarTab() {
   // fetch isn't fired against the wrong window.
   useEffect(() => {
     const fromUrl = params.get('month')
-    setMonth(isValidMonth(fromUrl) ? fromUrl : readCalMonth())
-  }, [params])
+    setMonth(isValidMonth(fromUrl) ? monthIn(fromUrl, books) : readCalMonth(books))
+  }, [params, books])
 
   const { state, load } = useLoad<[MonthLedger]>(
-    month ? [`/api/finance/calendar?month=${month}`] : null, setLedger,
+    month ? [books.api(calendarPath(month))] : null, setLedger,
   )
 
   const changeMonth = (m: string) => {
     setMonth(m)
-    writeCalMonth(m)
+    writeCalMonth(m, books)
     // history.replaceState, not router.replace: the URL should stay shareable
     // without re-running the route and re-mounting the grid on every ‹ › click.
-    try { window.history.replaceState(null, '', calendarHref(m)) } catch { /* ignore */ }
+    try { window.history.replaceState(null, '', books.href(calendarPath(m))) } catch { /* ignore */ }
   }
 
   if (!month) return <CalendarSkeleton />

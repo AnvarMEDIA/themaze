@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireFinance } from '@/lib/finance/guard'
 import { getClient, updateClient } from '@/lib/finance/data'
+import { archivedClient } from '@/lib/finance/openBooks'
 import { deleteWithUndo } from '@/lib/finance/trash'
 import { ClientUpdateSchema, parsePatch } from '@/lib/finance/validation'
 
@@ -32,6 +33,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const blocked = await requireFinance()
   if (blocked) return blocked
+  // An archive of payments from nobody would answer no question about them.
+  const year = await archivedClient(params.id)
+  if (year !== null) return NextResponse.json({ error: 'in_archive', year }, { status: 409 })
   const undo = await deleteWithUndo('client', params.id)
   if (!undo) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json({ ok: true, undo })
