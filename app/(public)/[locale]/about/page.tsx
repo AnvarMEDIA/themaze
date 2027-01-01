@@ -7,7 +7,8 @@ import { ABOUT_PAGE_STAT_IDS, localizeStats } from '@/lib/homeStats'
 import Image from 'next/image'
 import { JsonLd } from '@/components/JsonLd'
 import { aboutPageJsonLd, breadcrumbJsonLd, homeCrumb } from '@/lib/jsonLd'
-import { pageMeta } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { PageQuestions } from '@/components/PageQuestions'
 import { Reveal } from '@/components/ui/Reveal'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
@@ -139,6 +140,8 @@ export default async function AboutPage({ params: { locale } }: Props) {
           </div>
         </div>
       )}
+
+      <PageQuestions path="about" locale={locale} />
 
       {/* CTA */}
       <div className="px-6 md:px-10 py-20 text-center">

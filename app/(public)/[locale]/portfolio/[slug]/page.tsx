@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { publishedPosts, publishedProjects } from '@/lib/published'
 import { ProjectView } from '@/components/portfolio/ProjectView'
-import { pageMeta } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
 import { projectMetaTitle, projectMetaDescription } from '@/lib/projectMeta'
 

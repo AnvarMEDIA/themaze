@@ -9,7 +9,9 @@ import { Arrow } from '@/components/ui/Arrow'
 import { ApplyLink } from '@/components/internship/ApplyLink'
 import { InternshipForm } from '@/components/internship/InternshipForm'
 import { breadcrumbJsonLd, homeCrumb, internshipJsonLd } from '@/lib/jsonLd'
-import { pageMeta, SITE_URL } from '@/lib/seo'
+import { SITE_URL } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { PageQuestions } from '@/components/PageQuestions'
 import { internshipSettings } from '@/lib/published'
 import { pick } from '@/lib/locale'
 
@@ -201,6 +203,8 @@ export default async function InternshipPage({ params: { locale } }: Props) {
           )}
         </div>
       </section>
+
+      <PageQuestions path="internship" locale={locale} />
     </div>
   )
 }

@@ -51,6 +51,8 @@ yarn-error.log*
 /data/service-covers/
 # articles written in local development: a draft must not reach the public repository
 /data/posts.json
+# what is written in the panel's SEO section in local development
+/data/seo.json
 
 # vercel
 .vercel

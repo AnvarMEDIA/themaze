@@ -8,12 +8,11 @@ import path from 'node:path'
 import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb, legalPageJsonLd } from '@/lib/jsonLd'
-import { pageMeta, SITE_URL } from '@/lib/seo'
+import { SITE_URL } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
 import { pick } from '@/lib/locale'
-
-const LEGAL_SLUGS = ['privacy', 'terms', 'cookies'] as const
-type LegalSlug = (typeof LEGAL_SLUGS)[number]
+import { LEGAL_SLUGS, type LegalSlug } from '@/lib/legal'
 
 interface Props {
   params: { locale: string; slug: string }

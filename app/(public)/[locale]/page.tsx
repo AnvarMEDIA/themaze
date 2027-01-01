@@ -21,7 +21,8 @@ import {
 import { postsIn } from '@/lib/postText'
 import { localizeStats } from '@/lib/homeStats'
 import { sectionCountries } from '@/lib/geo/mapData'
-import { pageMeta } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { PageQuestions } from '@/components/PageQuestions'
 
 interface Props {
   params: { locale: string }
@@ -131,6 +132,7 @@ export default async function HomePage({ params: { locale } }: Props) {
       <ServicesSection />
       <ProcessSection />
       <InsightsSection posts={postsIn(posts, locale).slice(0, 3)} locale={locale} />
+      <PageQuestions path="" locale={locale} />
       <CTASection email={settings.email || 'go@themaze.uz'} />
     </>
   )

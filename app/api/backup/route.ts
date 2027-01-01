@@ -42,6 +42,7 @@ const KNOWN_KEYS = [
   'homestats',
   'internship_settings',
   'internship_applications',
+  'seo',
 ] as const
 
 export async function GET(req: NextRequest) {

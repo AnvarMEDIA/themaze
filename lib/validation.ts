@@ -3,6 +3,9 @@ import { STAT_IDS } from './homeStats'
 import { INTERN_STATUSES } from './internship'
 import { SERVICE_SLUGS } from './services'
 import { BRIEF_LIMITS, STYLE_IDS, TEXT_KEYS, isOptionalText } from './briefTexts'
+import { isBotId } from './aiBots'
+import { isSeoPage } from './seoPages'
+import { ANSWER_MAX, CODE_MAX, DESCRIPTION_MAX, LLMS_MAX, QUESTIONS_MAX, QUESTION_MAX, TITLE_MAX } from './seoSettings'
 
 /* ── Shared primitives ───────────────────────────────────────────────────── */
 
@@ -394,3 +397,24 @@ export const MfaVerifySchema = z.object({
   secret: z.string().trim().min(16).max(128),
   code:   z.string().trim().regex(/^\d{6}$/, 'TOTP must be 6 digits'),
 })
+
+/* ── The panel's SEO section (lib/seoSettings) ───────────────────────────── */
+
+const byLanguage = <T extends z.ZodTypeAny>(shape: T) => z.object({ en: shape, ru: shape, uz: shape }).partial()
+const seoPath = z.string().max(200).refine(isSeoPage, 'Unknown page')
+
+/**
+ * One part at a time, and only what changes in it: a text left empty, or
+ * questions sent as null, go back to the page's own.
+ */
+export const SeoChangeSchema = z.object({
+  pages: z.record(seoPath, byLanguage(z.object({ title: safeString(TITLE_MAX), description: safeString(DESCRIPTION_MAX) }))),
+  faq: z.record(seoPath, byLanguage(z.array(z.object({
+    q: safeString(QUESTION_MAX).min(1),
+    a: safeString(ANSWER_MAX).min(1),
+  })).max(QUESTIONS_MAX).nullable())),
+  closedBots: z.array(z.string()).max(50).refine((ids) => ids.every(isBotId), 'Unknown crawler'),
+  llms: safeString(LLMS_MAX),
+  code: z.object({ on: z.boolean(), head: z.string().max(CODE_MAX), bodyStart: z.string().max(CODE_MAX), bodyEnd: z.string().max(CODE_MAX) }),
+}).partial().strict()
+export type SeoChange = z.infer<typeof SeoChangeSchema>

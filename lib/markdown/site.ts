@@ -44,6 +44,9 @@ import { SUMMARY_EN, SUMMARY_RU, SUMMARY_UZ, creditBlock, madeFor } from '@/lib/
 import { SITE_LOCALES, LANGUAGE_NAME, localized, pick, type SiteLocale } from '@/lib/locale'
 import { caseFacts, projectText } from '@/lib/projectText'
 import { statLabel } from '@/lib/homeStats'
+import { LEGAL_SLUGS } from '@/lib/legal'
+import { seoSettings } from '@/lib/published'
+import { NO_SEO, pageTextFor, questionsFor } from '@/lib/seoSettings'
 import type { Project } from '@/lib/types'
 
 export type MdLocale = SiteLocale
@@ -61,7 +64,6 @@ export interface MdPage {
 }
 
 const LOCALES: readonly MdLocale[] = SITE_LOCALES
-const LEGAL = ['privacy', 'terms', 'cookies'] as const
 const M = { en, ru, uz } as const
 // Loose views of the message files: they are JSON, read as data here.
 const msg = (l: MdLocale): any => M[l]
@@ -195,6 +197,8 @@ const teamOf     = () => once('team', () => getTeam({ strict: true }))
 const partnersOf = () => once('partners', () => getPartners({ strict: true }))
 const statsOf    = () => once('stats', () => getHomeStats({ strict: true }))
 const internshipOf = () => once('internship', () => getInternshipSettings().catch(() => null))
+/** What the panel's SEO section puts over the pages' own words; kept until it changes (lib/published). Without it they say those. */
+const seoOf = () => seoSettings().catch(() => NO_SEO)
 
 /* ── projects ──────────────────────────────────────────────────────────── */
 
@@ -217,7 +221,7 @@ function projectLine(p: Project, l: MdLocale): string {
 
 /** Every page that has a `.md` twin, in both languages. */
 export async function inventory(): Promise<MdPage[]> {
-  const [projects, internship, posts] = await Promise.all([projectsOf(), internshipOf(), postsOf()])
+  const [projects, internship, posts, seo] = await Promise.all([projectsOf(), internshipOf(), postsOf(), seoOf()])
   const clients = clientSlugsOf(projects)
   const tags = indexedTagsOf(projects)
   const usedCategories = VALID_CATEGORIES.filter((c) => projects.some((p) => (p.categories as string[]).includes(c)))
@@ -257,10 +261,14 @@ export async function inventory(): Promise<MdPage[]> {
       const { title, excerpt } = postText(p, l)
       pages.push({ path: `insights/${p.slug}`, locale: l, topic: 'articles', title, description: excerpt, available: postLocales(p) })
     }
-    for (const s of LEGAL) add(`legal/${s}`, 'legal', m.legal[s].title, m.legal[s].description)
+    for (const s of LEGAL_SLUGS) add(`legal/${s}`, 'legal', m.legal[s].title, m.legal[s].description)
   }
-  return pages
+  return pages.map((p) => ({ ...p, ...pageTextFor(seo, p.path, p.locale) }))
 }
+
+/** The page's questions, or nothing. */
+const questions = (l: MdLocale, list: Array<{ q: string; a: string }> = []): string =>
+  list.length ? `## ${W[l].faq}\n\n${list.map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}` : ''
 
 /* ── page bodies ───────────────────────────────────────────────────────── */
 
@@ -281,6 +289,7 @@ async function home(page: MdPage): Promise<string> {
     `## ${w.selected}\n\n${list((featured.length ? featured : projects).slice(0, 12).map((p) => projectLine(p, l)))}\n\n${link(w.allWork, mdUrl(l, 'portfolio'))}`,
     `## ${w.process}\n\n${line(m.process.sub)}\n\n${(m.process.steps as Array<{ title: string; body: string }>).map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`,
     partners.length ? `## ${w.trusted}\n\n${partners.map((p) => p.name).join(', ')}.` : '',
+    questions(l, questionsFor(await seoOf(), '', l)),
     footer(l, [link(m.aboutPage.metaTitle, mdUrl(l, 'about')), link(m.portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
   )
 }
@@ -301,6 +310,7 @@ async function about(page: MdPage): Promise<string> {
       return `**${p.name}** — ${localized(l, p.role, p.roleRu, p.roleUz)}${bio ? `. ${line(bio)}` : ''}`
     }))}` : '',
     partners.length ? `## ${m.trustedBy}\n\n${partners.map((p) => p.name).join(', ')}.` : '',
+    questions(l, questionsFor(await seoOf(), 'about', l)),
     footer(l, [link(msg(l).servicesPage.metaTitle, mdUrl(l, 'services'))]),
   )
 }
@@ -321,6 +331,7 @@ async function contact(page: MdPage): Promise<string> {
     `${line(m.heading)}\n\n${t(m.sub)}`,
     `## ${w.contacts}\n\n${list(rows)}`,
     `## ${w.form}\n\n${list([link(w.form, htmlUrl(l, 'contact')), link(w.brief, htmlUrl(l, 'brief'))])}`,
+    questions(l, questionsFor(await seoOf(), 'contact', l)),
     footer(l),
   )
 }
@@ -348,6 +359,7 @@ async function internship(page: MdPage): Promise<string> {
     `## ${w.whatYouDo}\n\n${list((m.do as Array<{ title: string; body: string }>).map((d) => `**${d.title}.** ${line(d.body)}`))}`,
     `## ${w.whoWeLookFor}\n\n${list(m.look as string[])}`,
     `## ${w.steps}\n\n${(m.steps as Array<{ title: string; body: string }>).map((s, i) => `${i + 1}. **${s.title}.** ${line(s.body)}`).join('\n')}`,
+    questions(l, questionsFor(await seoOf(), 'internship', l)),
     footer(l),
   )
 }
@@ -361,13 +373,13 @@ async function servicesIndex(page: MdPage): Promise<string> {
       const c = m.cluster[s]
       return `## ${link(c.title, mdUrl(l, `services/${s}`))}\n\n${line(c.tagline)} ${line(c.metaDescription)}`
     }).join('\n\n'),
-    `## ${W[l].faq}\n\n${generalFaq(l).map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
+    questions(l, questionsFor(await seoOf(), 'services', l) ?? generalFaq(l)),
     footer(l, [link(msg(l).portfolio.metaTitle, mdUrl(l, 'portfolio'))]),
   )
 }
 
 async function service(page: MdPage, slug: ServiceSlug): Promise<string> {
-  const l = page.locale, w = W[l], c = serviceContent(l, slug)
+  const l = page.locale, w = W[l], c = serviceContent(l, slug, undefined, questionsFor(await seoOf(), `services/${slug}`, l))
   const all = await projectsOf()
   // The cases the page shows, then the rest of the category of the same name.
   const shown = casesByService(all)[slug]
@@ -389,7 +401,7 @@ async function service(page: MdPage, slug: ServiceSlug): Promise<string> {
       `| | ${logo.compare.logo} | ${logo.compare.identity} |`, '| --- | --- | --- |',
       ...logo.compare.rows.map((r) => `| ${r.label} | ${r.logo} | ${r.identity} |`),
     ].join('\n')}` : '',
-    `## ${w.faq}\n\n${c.faq.map((f) => `### ${line(f.q)}\n\n${line(f.a)}`).join('\n\n')}`,
+    questions(l, c.faq),
     projects.length ? `## ${w.projects}\n\n${list(projects.slice(0, 12).map((p) => projectLine(p, l)))}${projects.length > 12 ? `\n\n${link(w.allWork, mdUrl(l, `portfolio/category/${slug}`))}` : ''}` : '',
     footer(l, [
       ...RELATED_SERVICES[slug].map((s) => link(serviceContent(l, s).title, mdUrl(l, `services/${s}`))),
@@ -407,6 +419,7 @@ async function portfolio(page: MdPage): Promise<string> {
     t(m.subtitle),
     `## ${w.categories}\n\n${list(used.map((c) => link(categoryLabel(c, l), mdUrl(l, `portfolio/category/${c}`))))}`,
     `## ${w.allWork}\n\n${list(projects.map((p) => projectLine(p, l)))}`,
+    questions(l, questionsFor(await seoOf(), 'portfolio', l)),
     footer(l),
   )
 }

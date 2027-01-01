@@ -78,8 +78,11 @@ const inOneLine = (items: string[]) =>
  * A service in one language, with its price and term when there are some:
  * the figure comes first, then what the text says it depends on, and the
  * first question on the page is the one about the price.
+ *
+ * `written` are the questions written in the panel (lib/seoSettings), in
+ * place of the page's own; the one about the price is still made here.
  */
-export function serviceContent(locale: string, slug: ServiceSlug, prices: Prices = PRICES): ServiceContent {
+export function serviceContent(locale: string, slug: ServiceSlug, prices: Prices = PRICES, written?: ServiceFaq[]): ServiceContent {
   const raw   = messages[siteLocale(locale)].servicesPage.cluster[slug]
   const price = priceOf(slug, prices)
   const cost  = priceSentence(locale, slug, price)
@@ -87,7 +90,7 @@ export function serviceContent(locale: string, slug: ServiceSlug, prices: Prices
   const block = (figure: string | null, text: string) =>
     figure ? `${figure} ${text}` : FIGURES_ONLY.has(slug) ? null : text
 
-  const questions = raw.faq.filter((f) => !(cost && f.about === 'price')).map(({ q, a }) => ({ q, a }))
+  const questions = written ? [...written] : serviceQuestions(locale, slug, prices)
   if (cost) questions.unshift({
     q: priceQuestion(locale, slug as PricedService),
     a: [cost, term, `${INCLUDED[siteLocale(locale)]}: ${inOneLine(raw.deliverables)}.`, raw.pricing].filter(Boolean).join(' '),
@@ -107,6 +110,13 @@ export function serviceContent(locale: string, slug: ServiceSlug, prices: Prices
     faq:             questions,
     priceFrom:       price.from,
   }
+}
+
+/** The questions in the message files: without the general one about the price once there is a price. */
+export function serviceQuestions(locale: string, slug: ServiceSlug, prices: Prices = PRICES): ServiceFaq[] {
+  const priced = priceSentence(locale, slug, priceOf(slug, prices)) !== null
+  return messages[siteLocale(locale)].servicesPage.cluster[slug].faq
+    .filter((f) => !(priced && f.about === 'price')).map(({ q, a }) => ({ q, a }))
 }
 
 /** The questions on /services, with the rule about revisions put in. */

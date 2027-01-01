@@ -226,7 +226,7 @@ export const readForKeeps = <T>(read: () => Promise<T>): Promise<T> => forKeeps.
 /** What the public pages show. A write to any of these rebuilds the pages that use it. */
 export const PUBLIC_KEYS = [
   'portfolio', 'settings', 'team', 'partners', 'testimonials', 'homestats',
-  'worldmap', 'internship_settings', 'service-covers', 'briefcontent', 'posts',
+  'worldmap', 'internship_settings', 'service-covers', 'briefcontent', 'posts', 'seo',
 ] as const
 export type PublicKey = (typeof PUBLIC_KEYS)[number]
 

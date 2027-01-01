@@ -2,7 +2,9 @@ import type { Viewport } from 'next'
 import { getLocale } from 'next-intl/server'
 import { ThemeProvider } from 'next-themes'
 import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/GoogleTagManager'
+import { BodyCode, HeadCode } from '@/components/SiteCode'
 import { manrope, spaceMono } from '@/lib/fonts'
+import { seoSettings } from '@/lib/published'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -27,7 +29,7 @@ export const viewport: Viewport = {
  * from the segment that `generateStaticParams` already enumerates.
  */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale()
+  const [locale, { code }] = await Promise.all([getLocale(), seoSettings()])
   return (
     <html
       lang={locale}
@@ -39,9 +41,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       // hydration warning is suppressed.
       className={`${manrope.variable} ${spaceMono.variable} light`}
     >
+      <head>
+        <HeadCode code={code} />
+      </head>
       <body>
-        {/* Google Tag Manager (noscript) — must be the first element
-            inside <body> per Google's install instructions. */}
+        <BodyCode code={code} place="bodyStart" />
+        {/* Google Tag Manager (noscript): at the top of <body>, as Google's
+            install instructions ask. */}
         <GoogleTagManagerNoScript />
         <ThemeProvider
           attribute="class"
@@ -57,6 +63,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             & Vercel Analytics are still loaded by <Analytics /> in
             app/(public)/[locale]/layout.tsx — only after consent. */}
         <GoogleTagManager />
+        <BodyCode code={code} place="bodyEnd" />
       </body>
     </html>
   )

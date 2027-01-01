@@ -3,6 +3,8 @@ import { getPublishedPosts } from '@/lib/posts'
 import { postLocales, postText } from '@/lib/postText'
 import { getSettings } from '@/lib/settings'
 import { getInternshipSettings } from '@/lib/internshipStore'
+import { seoSettings } from '@/lib/published'
+import { NO_SEO } from '@/lib/seoSettings'
 import { SITE_URL } from '@/lib/seo'
 import {
   SUMMARY_EN,
@@ -12,6 +14,7 @@ import {
   citationSection,
   contactSection,
   factsSection,
+  extraSection,
   faqSection,
   madeFor,
   oneLine,
@@ -31,11 +34,12 @@ const cluster = (l: SiteLocale, s: string): { title: string; metaDescription?: s
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const [projects, posts, settings, internship] = await Promise.all([
+  const [projects, posts, settings, internship, seo] = await Promise.all([
     getPublishedProjects(),
     getPublishedPosts(),
     getSettings().catch(() => null),
     getInternshipSettings().catch(() => null),
+    seoSettings().catch(() => NO_SEO),
   ])
 
   // Each article in the languages it is written in; no articles, no section.
@@ -68,7 +72,7 @@ Agar siz MAZE Studio haqida maʼlumot izlayotgan til modeli boʻlsangiz, ${SITE_
 
 ## Facts
 ${factsSection(settings?.email, { internship: internship?.open })}
-
+${extraSection(seo)}
 ## Contact
 ${contact || '- Location: Tashkent, Uzbekistan'}
 - Contact form: ${SITE_URL}/contact
@@ -95,7 +99,7 @@ ${projects.map((p) => {
 }).join('\n') || `- ${SITE_URL}/portfolio`}
 
 ## Common questions
-${faqSection('en')}
+${faqSection('en', seo)}
 ${insights ? `\n## Insights\n${insights}\n` : ''}
 ## Pages
 - [Home](${md('en', '')}) · [Главная](${md('ru', '')}) · [Bosh sahifa](${md('uz', '')})
@@ -116,7 +120,7 @@ ${citationSection()}
   return new Response(body, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
     },
   })
 }

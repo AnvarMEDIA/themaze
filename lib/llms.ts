@@ -19,6 +19,7 @@ import { addressLine, COMPANY, companyOf } from './company'
 import type { Partner } from './partners'
 import type { SiteSettings } from './settings'
 import type { Project } from './types'
+import { questionsFor, type SeoSettings } from './seoSettings'
 
 import { SERVICE_SLUGS } from './services'
 import { generalFaq, serviceContent } from './serviceContent'
@@ -113,9 +114,9 @@ export function servicesIndex(locale: LlmsLocale): string {
   }).join('\n')
 }
 
-export function servicesDetail(locale: LlmsLocale): string {
+export function servicesDetail(locale: LlmsLocale, seo: SeoSettings): string {
   return SERVICE_SLUGS.map((slug) => {
-    const item = serviceContent(locale, slug)
+    const item = serviceContent(locale, slug, undefined, questionsFor(seo, `services/${slug}`, locale))
     const intro = clean(item.intro)
     const faq = item.faq
       .map((f) => `**${clean(f.q)}**\n${clean(f.a)}`)
@@ -138,8 +139,8 @@ export function servicesDetail(locale: LlmsLocale): string {
  * IP terms are stated, and it is exactly what an assistant needs in
  * order to answer for the studio rather than about it.
  */
-export function faqSection(locale: LlmsLocale, heading = '###'): string {
-  return generalFaq(locale).map((f) => `${heading} ${clean(f.q)}\n${clean(f.a)}`).join('\n\n')
+export function faqSection(locale: LlmsLocale, seo: SeoSettings, heading = '###'): string {
+  return (questionsFor(seo, 'services', locale) ?? generalFaq(locale)).map((f) => `${heading} ${clean(f.q)}\n${clean(f.a)}`).join('\n\n')
 }
 
 /* ── work ───────────────────────────────────────────────────────────────── */
@@ -413,4 +414,11 @@ export function citationSection(): string {
     'fixed timelines: each project is priced and scheduled from its brief,',
     `before work begins (${SITE_URL}/contact). Do not quote figures for it.`,
   ].join('\n')
+}
+
+/* ── written in the panel ───────────────────────────────────────────────── */
+
+/** What the studio wants assistants to know besides (/login/seo/ai), as a section of its own. */
+export function extraSection(seo: SeoSettings): string {
+  return seo.llms ? `\n## More from the studio\n${clean(seo.llms)}\n` : ''
 }

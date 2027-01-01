@@ -4,6 +4,8 @@ import { getPublishedProjects } from '@/lib/portfolio'
 import { getPartners } from '@/lib/partners'
 import { getSettings } from '@/lib/settings'
 import { getInternshipSettings } from '@/lib/internshipStore'
+import { seoSettings } from '@/lib/published'
+import { NO_SEO } from '@/lib/seoSettings'
 import { SITE_URL, localeHref } from '@/lib/seo'
 import {
   SUMMARY_EN,
@@ -15,6 +17,7 @@ import {
   contactSection,
   creditsSection,
   factsSection,
+  extraSection,
   faqSection,
   servicesDetail,
   workDetail,
@@ -26,12 +29,13 @@ import {
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const [posts, projects, partners, settings, internship] = await Promise.all([
+  const [posts, projects, partners, settings, internship, seo] = await Promise.all([
     getPublishedPosts(),
     getPublishedProjects(),
     getPartners(),
     getSettings().catch(() => null),
     getInternshipSettings().catch(() => null),
+    seoSettings().catch(() => NO_SEO),
   ])
 
   const articles = posts.flatMap((p) => postLocales(p).map((l) => {
@@ -52,12 +56,12 @@ export async function GET() {
 
 ## Facts
 ${factsSection(settings?.email, { internship: internship?.open })}
-${contact ? `\n## Contact\n${contact}\n- Contact form: ${SITE_URL}/contact\n` : ''}${clients ? `\n## Clients\n${clients}\n` : ''}
+${extraSection(seo)}${contact ? `\n## Contact\n${contact}\n- Contact form: ${SITE_URL}/contact\n` : ''}${clients ? `\n## Clients\n${clients}\n` : ''}
 ## Working with the studio
-${faqSection('en')}
+${faqSection('en', seo)}
 
 ## Services
-${servicesDetail('en')}
+${servicesDetail('en', seo)}
 
 ## Selected work
 ${workDetail(projects)}
@@ -69,10 +73,10 @@ ${creditsEn ? `\n## Who designed these brands\n${creditsEn}\n` : ''}${articles ?
 Русская версия каждой страницы доступна по префиксу /ru — например ${SITE_URL}/ru/services.
 
 ### Частые вопросы
-${faqSection('ru', '####')}
+${faqSection('ru', seo, '####')}
 
 ### Услуги
-${servicesDetail('ru')}
+${servicesDetail('ru', seo)}
 ${creditsRu ? `\n### Кто разработал эти бренды\n${creditsRu}\n` : ''}
 ## Oʻzbekcha
 
@@ -81,10 +85,10 @@ ${creditsRu ? `\n### Кто разработал эти бренды\n${creditsR
 Har bir sahifaning oʻzbekcha versiyasi /uz prefiksi bilan ochiladi — masalan, ${SITE_URL}/uz/services.
 
 ### Koʻp beriladigan savollar
-${faqSection('uz', '####')}
+${faqSection('uz', seo, '####')}
 
 ### Xizmatlar
-${servicesDetail('uz')}
+${servicesDetail('uz', seo)}
 ${creditsUz ? `\n### Bu brendlarni kim ishlab chiqqan\n${creditsUz}\n` : ''}
 ## Using this content
 ${citationSection()}
@@ -93,7 +97,7 @@ ${citationSection()}
   return new Response(body, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
     },
   })
 }

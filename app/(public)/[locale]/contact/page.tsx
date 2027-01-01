@@ -5,7 +5,9 @@ import { siteSettings } from '@/lib/published'
 import { addressLine, companyOf } from '@/lib/company'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, contactPageJsonLd, homeCrumb } from '@/lib/jsonLd'
-import { pageMeta, SITE_URL } from '@/lib/seo'
+import { SITE_URL } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { PageQuestions } from '@/components/PageQuestions'
 import { Reveal } from '@/components/ui/Reveal'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
@@ -137,6 +139,8 @@ export default async function ContactPage({ params: { locale } }: Props) {
           </Reveal>
         </div>
       </div>
+
+      <PageQuestions path="contact" locale={locale} />
     </div>
   )
 }

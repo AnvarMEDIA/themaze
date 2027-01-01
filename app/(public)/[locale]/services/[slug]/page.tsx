@@ -4,14 +4,17 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
-import { publishedProjects, serviceCovers } from '@/lib/published'
+import { publishedProjects, seoSettings, serviceCovers } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import {
   breadcrumbJsonLd,
   faqJsonLd,
   homeCrumb,
 } from '@/lib/jsonLd'
-import { pageMeta, SITE_URL } from '@/lib/seo'
+import { SITE_URL } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { questionsFor } from '@/lib/seoSettings'
+import { QuestionList } from '@/components/PageQuestions'
 import { missingPage } from '@/lib/missingPage'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { Arrow } from '@/components/ui/Arrow'
@@ -60,15 +63,16 @@ export default async function ServiceClusterPage({ params }: Props) {
   setRequestLocale(params.locale)
   const { locale, slug } = params
 
-  const [tLabels, tCommon, projects, covers] = await Promise.all([
+  const [tLabels, tCommon, projects, covers, seo] = await Promise.all([
     getTranslations({ locale, namespace: 'servicesPage.cluster._labels' }),
     getTranslations({ locale, namespace: 'servicesPage' }),
     publishedProjects(),
     serviceCovers(),
+    seoSettings(),
   ])
   const cover = covers[slug]
 
-  const content = serviceContent(locale, slug)
+  const content = serviceContent(locale, slug, undefined, questionsFor(seo, `services/${slug}`, locale))
   // The logo is not a portfolio category: its page shows logos picked from
   // the cases, sets a logo against an identity, and ends with the form.
   const logo = slug === 'logo' ? logoBlocks(locale) : null
@@ -174,7 +178,7 @@ export default async function ServiceClusterPage({ params }: Props) {
         data={[
           crumbs,
           serviceLd,
-          faqJsonLd(content.faq.map((f) => ({ question: f.q, answer: f.a })), locale),
+          ...(content.faq.length ? [faqJsonLd(content.faq.map((f) => ({ question: f.q, answer: f.a })), locale)] : []),
         ]}
       />
 
@@ -315,8 +319,8 @@ export default async function ServiceClusterPage({ params }: Props) {
 
       <RelatedServices slug={slug} locale={locale} heading={tLabels('related')} />
 
-      {/* FAQ */}
-      <section className="px-6 md:px-10 py-16 md:py-24 border-b border-maze-border">
+      {/* FAQ: hidden when the panel says there are no questions here */}
+      {content.faq.length > 0 && <section className="px-6 md:px-10 py-16 md:py-24 border-b border-maze-border">
         <div className="max-w-3xl mx-auto">
           <h2 className="display-md text-maze-cream mb-5">{tLabels('faq')}</h2>
           {/* Who is answering, and from where.
@@ -326,26 +330,9 @@ export default async function ServiceClusterPage({ params }: Props) {
               in Tashkent". One factual line, next to the questions it belongs
               to — and it reads as normal page furniture to a person too. */}
           <p className="body-lg text-maze-muted mb-12 leading-relaxed">{tLabels('studioLine')}</p>
-          <div className="divide-y divide-maze-border border-y border-maze-border">
-            {content.faq.map((item, i) => (
-              <details key={i} className="group">
-                <summary className="flex items-baseline justify-between gap-4 cursor-pointer py-5 list-none [&::-webkit-details-marker]:hidden">
-                  <span className="heading-md text-maze-cream group-hover:text-maze-lime transition-colors">
-                    {item.q}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="label-sm text-maze-muted shrink-0 transition-transform duration-200 group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="body-lg text-maze-muted pb-6 leading-relaxed">{item.a}</p>
-              </details>
-            ))}
-          </div>
+          <QuestionList items={content.faq} />
         </div>
-      </section>
+      </section>}
 
       {/* The form itself on the logo page, the way to it on the others */}
       {logo ? (

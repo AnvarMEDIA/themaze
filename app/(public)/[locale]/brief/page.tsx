@@ -7,7 +7,8 @@ import { localizeBrief } from '@/lib/briefContent'
 import { briefContent } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, homeCrumb } from '@/lib/jsonLd'
-import { pageMeta, SITE_URL } from '@/lib/seo'
+import { SITE_URL } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
 import { pick, siteLocale } from '@/lib/locale'
 
 interface Props {

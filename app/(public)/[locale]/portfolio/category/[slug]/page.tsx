@@ -7,8 +7,10 @@ import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
 import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
-import { pageMeta, SITE_URL } from '@/lib/seo'
+import { SITE_URL } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
+import { categoryText } from '@/lib/pageTexts'
 import { VALID_CATEGORIES, categoryLabel } from '@/lib/utils'
 import type { ProjectCategory } from '@/lib/types'
 import { pick } from '@/lib/locale'
@@ -34,22 +36,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isCategory(params.slug)) return missingPage(params.locale)
   // Empty: only a step on the way to the service (see below).
   if ((await inCategory(params.slug)).length === 0) return { robots: { index: false, follow: true } }
-  const label = categoryLabel(params.slug, params.locale)
-  const title = pick(params.locale, {
-    en: `${label} — Portfolio Work in Tashkent`,
-    ru: `${label} — портфолио студии в Ташкенте`,
-    uz: `${label} — Toshkentdagi studiya portfoliosi`,
-  })
-  const description = pick(params.locale, {
-    en: `MAZE Studio ${label.toLowerCase()} case studies. A Tashkent-based branding studio working with brands across Uzbekistan and Central Asia.`,
-    ru: `Кейсы MAZE Studio в категории «${label}». Брендинговая студия в Ташкенте, проекты для компаний Узбекистана и Центральной Азии.`,
-    uz: `MAZE Studio keyslari: «${label}» yoʻnalishi. Toshkentdagi brending studiyasi Oʻzbekiston va Markaziy Osiyo kompaniyalari bilan ishlaydi.`,
-  })
   return pageMeta({
     locale: params.locale,
     path: `portfolio/category/${params.slug}`,
-    title,
-    description,
+    ...categoryText(params.slug, params.locale),
   })
 }
 

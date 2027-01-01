@@ -4,7 +4,10 @@ import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, servicesJsonLd, faqJsonLd, homeCrumb } from '@/lib/jsonLd'
-import { pageMeta } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { seoSettings } from '@/lib/published'
+import { questionsFor } from '@/lib/seoSettings'
+import { QuestionList } from '@/components/PageQuestions'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { SERVICE_SLUGS } from '@/lib/services'
 import { generalFaq } from '@/lib/serviceContent'
@@ -51,7 +54,7 @@ export default async function ServicesPage({ params: { locale } }: Props) {
     body:         cluster[slug].metaDescription,
     deliverables: cluster[slug].deliverables.slice(0, 6),
   }))
-  const faqItems = generalFaq(locale)
+  const faqItems = questionsFor(await seoSettings(), 'services', locale) ?? generalFaq(locale)
   const crumbs = breadcrumbJsonLd([
     homeCrumb(locale, pick(locale, { en: 'Home', ru: 'Главная', uz: 'Bosh sahifa' })),
     { name: pick(locale, { en: 'Services', ru: 'Услуги', uz: 'Xizmatlar' }), url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.maze.uz'}${locale === 'en' ? '' : '/' + locale}/services` },
@@ -137,26 +140,7 @@ export default async function ServicesPage({ params: { locale } }: Props) {
           <div className="max-w-3xl mx-auto">
             <p className="label-sm text-maze-muted mb-4">{t('faqLabel')}</p>
             <h2 className="display-md text-maze-cream mb-12">{t('faqHeading')}</h2>
-            <div className="divide-y divide-maze-border border-y border-maze-border">
-              {faqItems.map((item, i) => (
-                <details key={i} className="group">
-                  <summary className="flex items-baseline justify-between gap-4 cursor-pointer py-5 list-none [&::-webkit-details-marker]:hidden">
-                    <span className="heading-md text-maze-cream group-hover:text-maze-lime transition-colors">
-                      {item.q}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="label-sm text-maze-muted shrink-0 transition-transform duration-200 group-open:rotate-45"
-                    >
-                      +
-                    </span>
-                  </summary>
-                  <p className="body-lg text-maze-muted pb-6 max-w-2xl">
-                    {item.a}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <QuestionList items={faqItems} />
           </div>
         </section>
       )}

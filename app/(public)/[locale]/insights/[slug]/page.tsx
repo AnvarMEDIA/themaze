@@ -5,7 +5,8 @@ import { ArticleView } from '@/components/insights/ArticleView'
 import { publishedPosts, publishedProjects } from '@/lib/published'
 import { postLocales, postText, leadSentences } from '@/lib/postText'
 import { siteLocale } from '@/lib/locale'
-import { clampDescription, pageMeta } from '@/lib/seo'
+import { clampDescription } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
 import { missingPage } from '@/lib/missingPage'
 
 interface Props {

@@ -78,7 +78,7 @@ const scriptSrc = [
   'https://googleads.g.doubleclick.net',
 ].join(' ')
 
-const CSP = [
+const PANEL_CSP = [
   "default-src 'self'",
   `script-src ${scriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
@@ -88,6 +88,35 @@ const CSP = [
   // Yandex Metrika injects a hidden iframe for cross-domain ID sync; GTM's
   // <noscript> fallback is an iframe on ns.html.
   `frame-src 'self' https://mc.yandex.ru https://mc.yandex.com ${GTM}`,
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  ...(isProd ? ['upgrade-insecure-requests'] : []),
+].join('; ')
+
+/**
+ * The public site's own policy is wider: it carries the code pasted in the
+ * panel (/login/seo/code), a counter or a chat of any company, and a list of
+ * hosts made when the site was built cannot know whose. So it takes scripts,
+ * pictures, styles, frames and requests from any https address. What it still
+ * refuses is what such code never needs: plain http, plugins, another <base>,
+ * a form that sends elsewhere, and being framed by another site.
+ *
+ * The panel, where the books and the clients' requests are, never carries that
+ * code and keeps the list above.
+ */
+const SITE_CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${isProd ? '' : "'unsafe-eval' "}https: blob:`,
+  "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  "connect-src 'self' https: wss:",
+  "frame-src 'self' https:",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",
@@ -123,10 +152,9 @@ const nextConfig = {
   },
   async headers() {
     return [
-      {
-        source: '/(.*)',
-        headers: [{ key: 'Content-Security-Policy', value: CSP }],
-      },
+      { source: '/(.*)', headers: [{ key: 'Content-Security-Policy', value: SITE_CSP }] },
+      // The later rule wins.
+      { source: '/login/:path*', headers: [{ key: 'Content-Security-Policy', value: PANEL_CSP }] },
     ]
   },
   async rewrites() {

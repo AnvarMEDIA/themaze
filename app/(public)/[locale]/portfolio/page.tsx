@@ -5,7 +5,8 @@ import { PortfolioGrid } from '@/components/portfolio/PortfolioGrid'
 import { publishedProjects } from '@/lib/published'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbJsonLd, collectionPageJsonLd, freshest, portfolioListJsonLd, homeCrumb, portfolioCrumb } from '@/lib/jsonLd'
-import { pageMeta } from '@/lib/seo'
+import { pageMeta } from '@/lib/pageMeta'
+import { PageQuestions } from '@/components/PageQuestions'
 import { PageTitle } from '@/components/ui/PageTitle'
 import { pick } from '@/lib/locale'
 
@@ -75,6 +76,7 @@ export default async function PortfolioPage({ params: { locale } }: Props) {
         </div>
       </section>
 
+      <PageQuestions path="portfolio" locale={locale} />
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { getWorldMap } from './worldMap'
 import { getInternshipSettings } from './internshipStore'
 import { getServiceCovers } from './serviceCovers'
 import { getBriefContent } from './briefContent'
+import { getSeo } from './seoStore'
 
 /**
  * The studio's content as the public pages read it: kept, and shared by all
@@ -61,3 +62,4 @@ export const siteWorldMap        = kept('worldmap',            () => getWorldMap
 export const internshipSettings  = kept('internship_settings', () => getInternshipSettings())
 export const serviceCovers       = kept('service-covers',      () => getServiceCovers())
 export const briefContent        = kept('briefcontent',        () => getBriefContent())
+export const seoSettings         = kept('seo',                 () => getSeo())
