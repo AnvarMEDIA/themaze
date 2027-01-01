@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from 'next'
+import { Manrope } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { KeyboardShortcuts } from '@/components/admin/KeyboardShortcuts'
+import { AdminLangProvider } from '@/components/admin/lang'
+import { adminLang } from '@/lib/admin/lang.server'
+import { ADMIN_CSS, ADMIN_THEMES, ADMIN_THEME_SCRIPT } from '@/lib/admin/theme'
 
 // The public pages are built once and kept; the panel is made for each request.
 export const dynamic = 'force-dynamic'
@@ -14,52 +18,46 @@ export const dynamic = 'force-dynamic'
  * (several AI agents do) see the noindex; those that honour it never arrive.
  */
 export const metadata: Metadata = {
+  title: { absolute: 'MAZE Admin' },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 }
 
-// The site's default theme is light and so is its browser-chrome colour;
-// the admin is always dark, so it names its own.
+// The bar of a phone's browser. It is written before the choice of theme is
+// known, so it follows the light one; the switch is inside the page.
 export const viewport: Viewport = {
-  themeColor: '#080808',
+  themeColor: ADMIN_THEMES.light.page,
 }
+
+/**
+ * The site loads Manrope from 400 up. The large figures and the headings of
+ * the panel are 200 and 300, so it has the whole weight axis, in one file.
+ */
+const thin = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-admin', display: 'swap' })
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      {/* The public site went black and white; the admin keeps its lime.
-          It is also dark whatever theme the site is in: the site's default
-          is light, and the theme switch puts .light or .dark on <html> for
-          every page, admin included. So all three cases (no class, .light,
-          .dark) are answered here with the dark values, and with the dark
-          colour scheme, which next-themes otherwise sets inline. A preview
-          box that is itself .light or .dark still gets the site's own
-          values from globals.css, because these rules name <html> only. */}
-      <style>{`
-        :root, html.light, html.dark {
-          --bg: 8 8 8; --surface: 17 17 17; --gray: 30 30 30; --border: 37 37 37;
-          --text: 237 235 227; --muted: 90 90 90;
-          --lime: 200 255 71; --on-accent: 10 10 10; --accent-hover: 240 238 230; --dot: 255 255 255;
-          --color-bg: #080808; --color-surface: #111111; --color-border: #252525;
-          --color-text: #EDEBE3; --color-muted: #5A5A5A; --color-lime: #C8FF47;
-          color-scheme: dark !important;
-        }
-        body { background: #080808; color: #EDEBE3; }
-        * { cursor: auto !important; }
-      `}</style>
-      <AdminShell>{children}</AdminShell>
-      <KeyboardShortcuts />
+    <div className={`adm ${thin.variable}`}>
+      <style dangerouslySetInnerHTML={{ __html: ADMIN_CSS }} />
+      <script dangerouslySetInnerHTML={{ __html: ADMIN_THEME_SCRIPT }} />
+      <AdminLangProvider initial={adminLang()}>
+        <AdminShell>{children}</AdminShell>
+        <KeyboardShortcuts />
+      </AdminLangProvider>
       <Toaster
         position="bottom-right"
         containerStyle={{ bottom: 'var(--toast-bottom, 16px)' }}
         toastOptions={{
           style: {
-            background: '#1A1A1A',
-            color: '#EDEBE3',
-            border: '1px solid #252525',
-            fontFamily: 'var(--font-sans)',
+            background: 'rgb(var(--a-ink))',
+            color: 'rgb(var(--a-page))',
+            borderRadius: 14,
+            fontFamily: 'var(--font-admin)',
+            fontSize: 14,
           },
+          success: { iconTheme: { primary: 'rgb(var(--a-green))', secondary: 'rgb(var(--a-ink))' } },
+          error: { iconTheme: { primary: 'rgb(var(--a-red))', secondary: 'rgb(var(--a-ink))' } },
         }}
       />
-    </>
+    </div>
   )
 }

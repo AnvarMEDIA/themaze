@@ -1,43 +1,40 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { tinykeys } from 'tinykeys'
+import { useDialogFocus } from '@/components/admin/finance/useDialogFocus'
+import { useSay } from '@/components/admin/lang'
+import { IconButton, TILE, cx } from '@/components/admin/ui'
+import type { Two } from '@/lib/admin/lang'
 
 interface Shortcut {
   keys:        string | string[]
-  label:       string
-  description: string
+  label:       Two
+  description: Two
   action:     (ctx: { router: ReturnType<typeof useRouter>; setHelpOpen: (v: boolean) => void }) => void
 }
 
 const SHORTCUTS: Shortcut[] = [
-  { keys: '/',                label: '/',        description: 'Focus search',         action: () => focusSearch() },
-  { keys: 'g p',              label: 'g then p', description: 'Go to Projects',       action: ({ router }) => router.push('/admin/projects') },
-  { keys: 'g i',              label: 'g then i', description: 'Go to Insights',       action: ({ router }) => router.push('/admin/insights') },
-  { keys: 'g c',              label: 'g then c', description: 'Go to Inquiries',      action: ({ router }) => router.push('/admin/inquiries') },
-  { keys: 'g t',              label: 'g then t', description: 'Go to Team',           action: ({ router }) => router.push('/admin/team') },
-  { keys: 'g r',              label: 'g then r', description: 'Go to Testimonials',   action: ({ router }) => router.push('/admin/testimonials') },
-  { keys: 'g a',              label: 'g then a', description: 'Go to Partners',       action: ({ router }) => router.push('/admin/partners') },
-  { keys: 'g s',              label: 'g then s', description: 'Go to Settings',       action: ({ router }) => router.push('/admin/settings') },
-  { keys: 'g h',              label: 'g then h', description: 'Go to Dashboard',      action: ({ router }) => router.push('/admin') },
-  { keys: 'n p',              label: 'n then p', description: 'New project',          action: ({ router }) => router.push('/admin/projects/new') },
-  { keys: 'n i',              label: 'n then i', description: 'New insight post',     action: ({ router }) => router.push('/admin/insights/new') },
-  { keys: '?',                label: '?',        description: 'Show keyboard help',   action: ({ setHelpOpen }) => setHelpOpen(true) },
-  { keys: 'Shift+?',          label: 'Shift+?',  description: 'Show keyboard help',   action: ({ setHelpOpen }) => setHelpOpen(true) },
+  { keys: '/',                label: ['/', '/'], description: ['Search', 'Поиск'],         action: () => focusSearch() },
+  { keys: 'g p',              label: ['g then p', 'g, потом p'], description: ['Projects', 'Проекты'],       action: ({ router }) => router.push('/admin/projects') },
+  { keys: 'g i',              label: ['g then i', 'g, потом i'], description: ['Insights', 'Статьи'],       action: ({ router }) => router.push('/admin/insights') },
+  { keys: 'g c',              label: ['g then c', 'g, потом c'], description: ['Inquiries', 'Заявки'],      action: ({ router }) => router.push('/admin/inquiries') },
+  { keys: 'g t',              label: ['g then t', 'g, потом t'], description: ['Team', 'Команда'],           action: ({ router }) => router.push('/admin/team') },
+  { keys: 'g r',              label: ['g then r', 'g, потом r'], description: ['Testimonials', 'Отзывы'],   action: ({ router }) => router.push('/admin/testimonials') },
+  { keys: 'g a',              label: ['g then a', 'g, потом a'], description: ['Partners', 'Партнёры'],       action: ({ router }) => router.push('/admin/partners') },
+  { keys: 'g s',              label: ['g then s', 'g, потом s'], description: ['Settings', 'Настройки'],       action: ({ router }) => router.push('/admin/settings') },
+  { keys: 'g h',              label: ['g then h', 'g, потом h'], description: ['Home', 'Главная'],      action: ({ router }) => router.push('/admin') },
+  { keys: 'n p',              label: ['n then p', 'n, потом p'], description: ['New project', 'Новый проект'],          action: ({ router }) => router.push('/admin/projects/new') },
+  { keys: 'n i',              label: ['n then i', 'n, потом i'], description: ['New post', 'Новая статья'],     action: ({ router }) => router.push('/admin/insights/new') },
+  { keys: '?',                label: ['?', '?'], description: ['This list', 'Этот список'],   action: ({ setHelpOpen }) => setHelpOpen(true) },
+  { keys: 'Shift+?',          label: ['Shift+?', 'Shift+?'], description: ['This list', 'Этот список'],   action: ({ setHelpOpen }) => setHelpOpen(true) },
 ]
 
 function focusSearch() {
-  // Prefer the in-page search input; fall back to any type="search".
-  const selectors = ['input[type="search"]', 'input[aria-label*="Search" i]']
-  for (const s of selectors) {
-    const el = document.querySelector<HTMLInputElement>(s)
-    if (el) {
-      el.focus()
-      el.select()
-      return
-    }
-  }
+  const field = document.querySelector<HTMLInputElement>('input[type="search"]')
+  field?.focus()
+  field?.select()
 }
 
 export function KeyboardShortcuts() {
@@ -75,38 +72,34 @@ export function KeyboardShortcuts() {
 
   const close = useCallback(() => setHelpOpen(false), [])
 
-  if (!helpOpen) return null
+  return helpOpen ? <Help onClose={close} /> : null
+}
 
+// Opened from the keyboard, so it is there at once: nothing is animated.
+function Help({ onClose }: { onClose: () => void }) {
+  const say = useSay()
+  const box = useRef<HTMLDivElement>(null)
+  useDialogFocus(true, box)
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-      onClick={close}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Keyboard shortcuts"
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-adm-shade/40 p-3" onClick={onClose}>
       <div
-        className="max-w-md w-full mx-4 rounded-2xl bg-[#0D0D0D] border border-[#1E1E1E] shadow-2xl overflow-hidden"
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-label={say('Keyboard shortcuts', 'Горячие клавиши')}
+        tabIndex={-1}
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-adm-lg bg-adm-panel p-4 shadow-adm-lg outline-none sm:p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">Keyboard shortcuts</h2>
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close"
-            className="text-[#555] hover:text-white text-xl leading-none"
-          >
-            ×
-          </button>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-[20px] font-light leading-tight tracking-[-0.01em] text-adm-ink">{say('Keyboard shortcuts', 'Горячие клавиши')}</h2>
+          <IconButton icon="x" label={say('Close', 'Закрыть')} onClick={onClose} />
         </div>
-        <ul className="p-2">
-          {SHORTCUTS.filter((s, i, arr) => arr.findIndex((x) => x.description === s.description) === i).map((s) => (
-            <li key={s.description} className="flex items-center justify-between px-3 py-2 text-sm">
-              <span className="text-[#aaa]">{s.description}</span>
-              <kbd className="font-mono text-[11px] px-2 py-1 rounded-md bg-[#1A1A1A] border border-[#252525] text-[#C8FF47]">
-                {s.label}
-              </kbd>
+        <ul className="space-y-[3px]">
+          {SHORTCUTS.filter((s, i, all) => all.findIndex((x) => x.description === s.description || x.description[0] === s.description[0]) === i).map((s) => (
+            <li key={s.description[0]} className={cx(TILE, 'flex items-center justify-between gap-3 px-4 py-2.5 text-[14px] text-adm-ink')}>
+              {say(...s.description)}
+              <kbd className="rounded-[8px] bg-adm-ink/[0.06] px-2 py-1 font-sans text-[12px] text-adm-soft">{say(...s.label)}</kbd>
             </li>
           ))}
         </ul>

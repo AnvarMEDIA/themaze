@@ -1,11 +1,15 @@
 'use client'
 
+import { useSay } from '@/components/admin/lang'
+import { Gate } from '@/components/admin/Gate'
+import { Button, FIELD, Icon, Labelled, cx } from '@/components/admin/ui'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 
 type Step = 'password' | 'mfa'
 
 export default function AdminLoginPage() {
+  const say = useSay()
   const [pw,    setPw]    = useState('')
   const [code,  setCode]  = useState('')
   const [step,  setStep]  = useState<Step>('password')
@@ -43,16 +47,16 @@ export default function AdminLoginPage() {
       }
 
       toast.error(
-        data.error === 'Invalid code'        ? 'Wrong code, try again'
-        : data.error === 'mfa_required'      ? 'MFA code required'
-        : data.error === 'Incorrect password' ? 'Incorrect password'
-        : 'Sign-in failed',
+        data.error === 'Invalid code'        ? say('Wrong code, try again', 'Код не подошёл, попробуйте ещё раз')
+        : data.error === 'mfa_required'      ? say('The code from the app is needed', 'Нужен код из приложения')
+        : data.error === 'Incorrect password' ? say('Wrong password', 'Неверный пароль')
+        : say('Sign-in failed', 'Не удалось войти'),
       )
       if (step === 'password') setPw('')
       else                     setCode('')
       setLoading(false)
     } catch {
-      toast.error('Something went wrong')
+      toast.error(say('Something went wrong', 'Что-то пошло не так'))
       setLoading(false)
     }
   }
@@ -63,77 +67,47 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-[#080808]">
-      <div className="w-full max-w-sm">
-        <div className="mb-10 text-center">
-          <p className="text-3xl font-black text-[#EDEBE3] tracking-tight mb-2">MAZE</p>
-          <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#5A5A5A]">
-            Admin Panel
-          </p>
-        </div>
+    <Gate
+      title={step === 'mfa' ? say('Authentication code', 'Код подтверждения') : say('Admin panel', 'Админ-панель')}
+      text={step === 'mfa' ? say('Open your authenticator app and enter the current code.', 'Откройте приложение-аутентификатор и введите текущий код.') : say('Enter the password to go on.', 'Введите пароль, чтобы продолжить.')}
+    >
+      <form onSubmit={submit} className="space-y-4">
+        {step === 'password' ? (
+          <Labelled label={say('Password', 'Пароль')}>
+            <input
+              type="password"
+              required
+              autoFocus
+              autoComplete="current-password"
+              placeholder={say('The panel’s password', 'Пароль админки')}
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+              className={cx(FIELD, '!h-12 !bg-adm-card')}
+            />
+          </Labelled>
+        ) : (
+          <Labelled label={say('6 digits', '6 цифр')}>
+            <input
+              ref={codeRef}
+              type="text"
+              required
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className={cx(FIELD, '!h-14 !bg-adm-card text-center !text-[24px] font-light tabular-nums tracking-[0.2em]')}
+            />
+          </Labelled>
+        )}
 
-        <form onSubmit={submit} className="space-y-5">
-          {step === 'password' && (
-            <div>
-              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#5A5A5A] block mb-2">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                autoFocus
-                autoComplete="current-password"
-                placeholder="Enter admin password"
-                value={pw}
-                onChange={(e) => setPw(e.target.value)}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#5A5A5A] focus:outline-none focus:border-[#C8FF47] transition-colors"
-              />
-            </div>
-          )}
+        <Button type="submit" disabled={loading || (step === 'mfa' && code.length !== 6)} className="!h-12 w-full">
+          {loading ? say('Signing in…', 'Вхожу…') : step === 'mfa' ? say('Verify', 'Подтвердить') : say('Sign in', 'Войти')}
+        </Button>
 
-          {step === 'mfa' && (
-            <div>
-              <label className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#5A5A5A] block mb-2">
-                Authentication code
-              </label>
-              <input
-                ref={codeRef}
-                type="text"
-                required
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder="6-digit code"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full bg-[#111] border border-[#252525] rounded-lg px-4 py-3.5 text-[#EDEBE3] placeholder:text-[#5A5A5A] focus:outline-none focus:border-[#C8FF47] transition-colors text-center tracking-[0.5em] font-mono text-lg"
-              />
-              <p className="text-xs text-[#5A5A5A] mt-2 text-center">
-                Open your authenticator app and enter the current code.
-              </p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading || (step === 'mfa' && code.length !== 6)}
-            className="w-full py-3.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Signing in…' : step === 'mfa' ? 'Verify' : 'Sign in'}
-          </button>
-
-          {step === 'mfa' && (
-            <button
-              type="button"
-              onClick={back}
-              className="w-full text-xs text-[#5A5A5A] hover:text-[#EDEBE3] transition-colors"
-            >
-              ← Use a different password
-            </button>
-          )}
-        </form>
-      </div>
-    </div>
+        {step === 'mfa' && <Button look="quiet" onClick={back} className="w-full"><Icon name="caret-left" size={13} />{say('Use a different password', 'Ввести другой пароль')}</Button>}
+      </form>
+    </Gate>
   )
 }

@@ -1,5 +1,5 @@
 import type { Config } from 'tailwindcss'
-import { MFC_THEME } from './lib/mfc/palette'
+import { ADMIN_THEMES } from './lib/admin/theme'
 
 const config: Config = {
   content: [
@@ -24,12 +24,18 @@ const config: Config = {
            white text instead of black-on-black. */
         'maze-ink':    'rgb(var(--on-accent) / <alpha-value>)',
         'maze-paper':  'rgb(var(--accent-hover) / <alpha-value>)',
-        /* The MFC section of the admin: bg-mfc-card, text-mfc-dim… */
-        mfc: MFC_THEME,
+        /* The admin, Finance and MFC, light and dark: bg-adm-card, text-adm-dim… */
+        adm: Object.fromEntries(Object.keys(ADMIN_THEMES.light).map((c) => [c, `rgb(var(--a-${c}) / <alpha-value>)`])),
       },
       borderRadius: {
-        'mfc-card': '20px',
-        'mfc-ctl': '12px',
+        /* A panel, a tile on it, a control. */
+        'adm-lg': '22px',
+        'adm': '16px',
+        'adm-sm': '12px',
+      },
+      boxShadow: {
+        'adm': '0 1px 2px rgb(var(--a-shade, 0 0 0) / 0.05)',
+        'adm-lg': '0 24px 60px -12px rgb(var(--a-shade, 0 0 0) / 0.28)',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

@@ -971,6 +971,61 @@ html.lenis, html.lenis body {
   }
 }
 
+/* ─── Admin ────────────────────────────────────────────────────────────────
+   Colours are the --a-* variables of lib/admin/theme.ts. A glow is the soft
+   light the panels have along an edge: several colours on the one panel a
+   screen is about, one colour in the corner of a tile whose figure moved.
+   They are backgrounds, so nothing is drawn over what is read. */
+.adm {
+  --glow: 0.15;
+  font-family: var(--font-admin), var(--font-sans), system-ui, sans-serif;
+  min-height: 100dvh;
+}
+html[data-admin="dark"] .adm { --glow: 0.13; }
+/* No transition: a page that opens dark would fade in from the light of the site. */
+body:has(.adm) { background: rgb(var(--a-page)); color: rgb(var(--a-ink)); transition: none; }
+/* The custom cursor of the site is not here, whatever the page before had. */
+.adm * { cursor: auto; }
+.adm :is(a[href], button:not(:disabled), select, summary, [role="button"], label:has(> input[type="checkbox"], > input[type="radio"], > input[type="file"])),
+.adm :is(a[href], button:not(:disabled), summary) * { cursor: pointer; }
+.adm .cursor-grab, .adm .cursor-grab * { cursor: grab; }
+.adm :is(h1, h2, h3) { text-wrap: balance; }
+
+.adm-glow {
+  background-image:
+    radial-gradient(46% 62% at 2% 104%, rgb(var(--a-red) / var(--glow)), transparent 72%),
+    radial-gradient(38% 54% at 34% 108%, rgb(var(--a-yellow) / var(--glow)), transparent 72%),
+    radial-gradient(40% 58% at 64% 108%, rgb(var(--a-green) / var(--glow)), transparent 72%),
+    radial-gradient(40% 58% at 98% 106%, rgb(var(--a-blue) / calc(var(--glow) * 0.8)), transparent 72%);
+}
+/* Around a gauge: warm on the left, where it is little, green on the right. */
+.adm-glow-arc {
+  background-image:
+    radial-gradient(52% 56% at 16% 50%, rgb(var(--arc-from, var(--a-red)) / calc(var(--glow) * 0.8)), transparent 78%),
+    radial-gradient(52% 56% at 86% 46%, rgb(var(--arc-to, var(--a-green)) / calc(var(--glow) * 0.9)), transparent 78%);
+}
+.adm-glow-green, .adm-glow-red, .adm-glow-yellow, .adm-glow-blue {
+  background-image: radial-gradient(70% 90% at 100% 108%, rgb(var(--tint) / calc(var(--glow) * 1.5)), transparent 74%);
+}
+.adm-glow-green { --tint: var(--a-green); }
+.adm-glow-red { --tint: var(--a-red); }
+.adm-glow-yellow { --tint: var(--a-yellow); }
+.adm-glow-blue { --tint: var(--a-blue); }
+
+/* The little arrows of a number field are never used here and cover its end. */
+.adm input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+.adm input[type='number']::-webkit-inner-spin-button,
+.adm input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* The menu comes out of the button it was opened with. */
+.adm-menu {
+  transform-origin: top right;
+  animation: fin-pop-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-menu { animation: fin-fade-in 160ms ease-out; }
+}
+
 /* ─── Finance modal enter (Emil rules: scale .97 + opacity, ease-out) ──── */
 .fin-fade {
   animation: fin-fade-in 160ms ease-out;
