@@ -4,6 +4,7 @@ import { isServiceSlug } from '@/lib/services'
 import { coverFileProblem, type CoverSlot } from '@/lib/serviceCoverSpec'
 import { CoverImageError, processCover } from '@/lib/serviceCoverImage'
 import { coverFileName, putCoverFile } from '@/lib/serviceCoverFiles'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -20,21 +21,21 @@ export const maxDuration = 30
  * Answer: { url, ogUrl, width, height, bytes, source: { width, height, format } }.
  */
 export async function POST(req: NextRequest) {
-  if (!await getAdminSession()) return NextResponse.json({ error: 'Нужно войти в админку.' }, { status: 401 })
+  if (!await getAdminSession()) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Нужно войти в админку.') }, { status: 401 })
 
   let form: FormData
   try {
     form = await req.formData()
   } catch {
-    return NextResponse.json({ error: 'Ожидалась форма с файлом.' }, { status: 400 })
+    return NextResponse.json({ error: adminText('A form with a file was expected.', 'Ожидалась форма с файлом.') }, { status: 400 })
   }
   const slug = String(form.get('slug') ?? '')
   const slot = String(form.get('slot') ?? '') as CoverSlot
   const file = form.get('file')
-  if (!isServiceSlug(slug)) return NextResponse.json({ error: 'Нет такой услуги.' }, { status: 400 })
-  if (slot !== 'desktop' && slot !== 'mobile') return NextResponse.json({ error: 'Нет такого слота.' }, { status: 400 })
-  if (!(file instanceof File)) return NextResponse.json({ error: 'Нет файла.' }, { status: 400 })
-  const problem = coverFileProblem(file)
+  if (!isServiceSlug(slug)) return NextResponse.json({ error: adminText('There is no such service.', 'Нет такой услуги.') }, { status: 400 })
+  if (slot !== 'desktop' && slot !== 'mobile') return NextResponse.json({ error: adminText('There is no such place for a cover.', 'Нет такого слота.') }, { status: 400 })
+  if (!(file instanceof File)) return NextResponse.json({ error: adminText('No file was sent.', 'Нет файла.') }, { status: 400 })
+  const problem = coverFileProblem(file, adminText)
   if (problem) return NextResponse.json({ error: problem }, { status: 400 })
 
   try {
@@ -44,8 +45,8 @@ export async function POST(req: NextRequest) {
     const ogUrl = out.og ? await putCoverFile(slug, coverFileName('og', stamp), out.og, 'image/jpeg') : null
     return NextResponse.json({ url, ogUrl, width: out.width, height: out.height, bytes: out.webp.length, source: out.source })
   } catch (err) {
-    if (err instanceof CoverImageError) return NextResponse.json({ error: err.message }, { status: 400 })
+    if (err instanceof CoverImageError) return NextResponse.json({ error: adminText(...err.two) }, { status: 400 })
     console.error('[covers] upload failed:', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: 'Не удалось обработать или сохранить файл. Попробуйте ещё раз.' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not read or save the file. Try again.', 'Не удалось обработать или сохранить файл. Попробуйте ещё раз.') }, { status: 500 })
   }
 }

@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import {
-  COUNTING_SINCE, PRESETS, calendarRanges, earliestDay, isIsoDate, rangeLabel, shortDay, type Period,
+  COUNTING_SINCE, PRESETS, calendarRanges, earliestDay, isIsoDate, type Period,
 } from '@/lib/stats/periods'
+import { Button, Chip, FIELD, Icon, segment } from '../ui'
+import { useWords } from './format'
 
 /**
  * The period the statistics are shown for: today, yesterday, 7, 30 or 90
@@ -13,17 +15,6 @@ import {
  * two rows, every label whole: a row cut off at the screen's edge would
  * hide the last ones.
  */
-
-function CalendarIcon() {
-  return (
-    <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="shrink-0">
-      <rect x="2" y="3" width="12" height="11" rx="2" />
-      <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
-    </svg>
-  )
-}
-
-const focusRing = 'outline-none focus-visible:ring-1 focus-visible:ring-[#C8FF47]/60'
 
 /**
  * Any span of dates: the calendar spans asked for most, one tap each, and
@@ -36,6 +27,7 @@ function RangePanel({ id, from, to, today, onApply, onClose }: {
   onApply: (from: string, to: string) => void
   onClose: () => void
 }) {
+  const { say, day, range } = useWords()
   const min = COUNTING_SINCE > earliestDay(today) ? COUNTING_SINCE : earliestDay(today)
   const [a, setA] = useState(from < min ? min : from)
   const [b, setB] = useState(to < min ? min : to)
@@ -50,29 +42,21 @@ function RangePanel({ id, from, to, today, onApply, onClose }: {
 
   const ok = isIsoDate(a) && isIsoDate(b)
   // 16px on a phone: below that, iOS zooms the page in when the field is focused.
-  const field = `mt-1 block w-full rounded-lg border border-[#2A2A2A] bg-[#111] px-3 py-2 text-base text-white [color-scheme:dark] transition-colors duration-150 focus:border-[#C8FF47]/60 focus:outline-none sm:text-[13px]`
+  const field = `mt-1.5 block ${FIELD}`
 
   return (
     <div
       ref={panel}
       id={id}
       role="group"
-      aria-label="Свой период"
+      aria-label={say('Own period', 'Свой период')}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
-      className="stats-panel rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] p-4"
+      className="stats-panel rounded-adm-lg bg-adm-card p-4 shadow-adm"
     >
       {named.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2">
           {named.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => onApply(r.from, r.to)}
-              title={rangeLabel(r.from, r.to, today)}
-              className={`rounded-full border border-[#2A2A2A] bg-[#111] px-3 py-1.5 text-[12px] text-[#bbb] transition-[border-color,color,transform] duration-150 ease-out hover:border-[#3A3A3A] hover:text-white active:scale-[0.97] ${focusRing}`}
-            >
-              {r.label}
-            </button>
+            <Chip key={r.id} on={r.from === a && r.to === b} onClick={() => onApply(r.from, r.to)} title={range(r.from, r.to, today)}>{say(...r.label)}</Chip>
           ))}
         </div>
       )}
@@ -85,33 +69,24 @@ function RangePanel({ id, from, to, today, onApply, onClose }: {
           onApply(f, t)
         }}
       >
-        <label className="min-w-0 flex-1 basis-[8.5rem] text-[12px] text-[#8A8A8A] sm:flex-none sm:basis-auto">
-          С
+        <label className="min-w-0 flex-1 basis-[8.5rem] text-[13px] font-medium text-adm-soft sm:flex-none sm:basis-auto">
+          {say('From', 'С')}
           <input type="date" required value={a} min={min} max={today} onChange={(e) => setA(e.target.value)} className={field} />
         </label>
-        <label className="min-w-0 flex-1 basis-[8.5rem] text-[12px] text-[#8A8A8A] sm:flex-none sm:basis-auto">
-          По
+        <label className="min-w-0 flex-1 basis-[8.5rem] text-[13px] font-medium text-adm-soft sm:flex-none sm:basis-auto">
+          {say('To', 'По')}
           <input type="date" required value={b} min={min} max={today} onChange={(e) => setB(e.target.value)} className={field} />
         </label>
         <div className="flex w-full gap-2 sm:w-auto">
-          <button
-            type="submit"
-            disabled={!ok}
-            className={`rounded-lg bg-[#C8FF47] px-4 py-2 text-[13px] font-bold text-[#0A0A0A] transition-[background-color,transform] duration-150 ease-out hover:bg-[#F0EEE6] active:scale-[0.97] disabled:opacity-50 ${focusRing}`}
-          >
-            Показать
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className={`rounded-lg border border-[#2A2A2A] px-3 py-2 text-[13px] text-[#bbb] transition-[border-color,color,transform] duration-150 ease-out hover:border-[#333] hover:text-white active:scale-[0.97] ${focusRing}`}
-          >
-            Отмена
-          </button>
+          <Button type="submit" disabled={!ok} className="!h-11">{say('Show', 'Показать')}</Button>
+          <Button look="calm" onClick={onClose} className="!h-11">{say('Cancel', 'Отмена')}</Button>
         </div>
       </form>
-      <p className="mt-3 text-[11px] text-[#6B6B6B]">
-        Счёт идёт с {shortDay(min, today)}. Для одного дня выберите одну и ту же дату в обоих полях.
+      <p className="mt-3 text-[12px] text-adm-dim">
+        {say(
+          `Counted since ${day(min, today)}. For a single day, pick the same date in both fields.`,
+          `Счёт идёт с ${day(min, today)}. Для одного дня выберите одну и ту же дату в обоих полях.`,
+        )}
       </p>
     </div>
   )
@@ -125,27 +100,24 @@ export function PeriodBar({ period, ready, range, onPick }: {
   range: { from: string; to: string; today: string } | null
   onPick: (period: Period) => void
 }) {
+  const words = useWords()
+  const { say } = words
   const [picking, setPicking] = useState(false)
   const datesButton = useRef<HTMLButtonElement>(null)
   const panelId = useId()
 
   const pick = (p: Period) => { setPicking(false); onPick(p) }
   const custom = ready && period.kind === 'custom'
-  const dates = period.kind === 'custom' ? rangeLabel(period.from, period.to, range?.today ?? period.to) : null
-
-  const segment = (active: boolean) =>
-    `inline-flex h-9 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-1 text-[13px] font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:h-8 sm:px-3 ${focusRing} ${
-      active ? 'bg-[#1E1E1E] text-white' : 'text-[#777] hover:text-white'
-    }`
+  const dates = period.kind === 'custom' ? words.range(period.from, period.to, range?.today ?? period.to) : null
 
   return (
     <div className="space-y-2">
-      <div role="group" aria-label="Период" className="grid grid-cols-4 gap-0.5 rounded-lg border border-[#252525] bg-[#0D0D0D] p-0.5 sm:inline-flex">
+      <div role="group" aria-label={say('Period', 'Период')} className="grid grid-cols-4 gap-1 rounded-adm bg-adm-panel/70 p-[3px] sm:inline-flex">
         {PRESETS.map((p) => {
           const active = ready && period.kind === 'preset' && period.preset === p.id
           return (
-            <button key={p.id} type="button" onClick={() => pick({ kind: 'preset', preset: p.id })} aria-pressed={active} className={segment(active)}>
-              {p.label}
+            <button key={p.id} type="button" onClick={() => pick({ kind: 'preset', preset: p.id })} aria-pressed={active} className={segment(active, 'min-w-0 justify-center !px-1 sm:!px-3.5')}>
+              {say(...p.label)}
             </button>
           )
         })}
@@ -156,11 +128,11 @@ export function PeriodBar({ period, ready, range, onPick }: {
           disabled={!range}
           aria-expanded={picking}
           aria-controls={panelId}
-          aria-label={custom && dates ? `Свой период: ${dates}. Изменить даты` : 'Выбрать даты'}
-          className={`${segment(custom || picking)} col-span-2 disabled:opacity-50`}
+          aria-label={custom && dates ? say(`Own period: ${dates}. Change the dates`, `Свой период: ${dates}. Изменить даты`) : say('Pick dates', 'Выбрать даты')}
+          className={segment(custom || picking, 'col-span-2 min-w-0 justify-center !px-1 sm:!px-3.5')}
         >
-          <CalendarIcon />
-          {custom && dates ? dates : 'Даты'}
+          <Icon name="calendar-blank" size={15} />
+          {custom && dates ? dates : say('Dates', 'Даты')}
         </button>
       </div>
 

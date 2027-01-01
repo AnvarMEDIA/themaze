@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache'
 import { getAdminSession } from '@/lib/auth'
 import { BriefContentSchema } from '@/lib/validation'
 import { DEFAULT_BRIEF_CONTENT, briefLabels, getBriefContent, saveBriefContent } from '@/lib/briefContent'
+import { adminSay, adminText } from '@/lib/admin/lang.server'
+import { problemText } from '@/lib/admin/problems'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +17,7 @@ export const dynamic = 'force-dynamic'
  * option ids read in each language (for the list of sent briefs).
  */
 export async function GET() {
-  if (!(await getAdminSession())) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!(await getAdminSession())) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   try {
     const content = await getBriefContent()
     return NextResponse.json({
@@ -25,18 +27,18 @@ export async function GET() {
     })
   } catch (err) {
     console.error('[brief-content GET]', err)
-    return NextResponse.json({ error: 'Failed to load the brief form' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not load the brief form', 'Не удалось загрузить форму брифа') }, { status: 500 })
   }
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await getAdminSession())) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!(await getAdminSession())) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   const parsed = BriefContentSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     const first = parsed.error.issues[0]
     return NextResponse.json(
-      { error: first?.message ?? 'Invalid data', path: first?.path.join('.') ?? '' },
+      { error: problemText(first?.message, adminSay()), path: first?.path.join('.') ?? '' },
       { status: 400 },
     )
   }
@@ -48,6 +50,6 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json(saved)
   } catch (err) {
     console.error('[brief-content PUT]', err)
-    return NextResponse.json({ error: 'Failed to save the brief form' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not save the brief form', 'Не удалось сохранить форму брифа') }, { status: 500 })
   }
 }

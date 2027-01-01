@@ -5,6 +5,7 @@ import { slugify }                      from '@/lib/utils'
 import { revalidatePath }               from 'next/cache'
 import { ProjectSchema }                from '@/lib/validation'
 import { notifyIndexNow, localePair }   from '@/lib/indexing'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,13 +19,13 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const authed = await getAdminSession()
   if (!authed) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
 
   try {
     const parsed = ProjectSchema.safeParse(await req.json())
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid data', details: parsed.error.flatten() }, { status: 400 })
+      return NextResponse.json({ error: adminText('Some fields are filled in wrong', 'Некоторые поля заполнены неверно'), details: parsed.error.flatten() }, { status: 400 })
     }
 
     const data    = parsed.data
@@ -45,6 +46,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(project, { status: 201 })
   } catch (err) {
     console.error(err)
-    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+    return NextResponse.json({ error: adminText('The site could not do it. Try again.', 'На сайте произошла ошибка. Повторите.') }, { status: 500 })
   }
 }

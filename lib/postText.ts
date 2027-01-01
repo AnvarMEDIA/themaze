@@ -1,3 +1,4 @@
+import type { Two } from './admin/lang'
 import type { Post } from './posts'
 import { SITE_LOCALES, siteLocale, type SiteLocale } from './locale'
 
@@ -53,13 +54,16 @@ export function postName(post: Words): string {
 /** A fact the author still has to check, as the drafts mark it. */
 const UNCHECKED = /\[\s*ПРОВЕРИТЬ/i
 
-/** Why the article cannot go public as it stands, or null. */
-export function publishProblem(post: Words): string | null {
-  if (postLocales(post).length === 0) return 'Nothing to publish yet: add a title and a text in at least one language.'
+/** Why the article cannot go public as it stands, in English and Russian, or null. */
+export function publishProblem(post: Words): Two | null {
+  if (postLocales(post).length === 0) return ['Nothing to publish yet: add a title and a text in at least one language.', 'Публиковать пока нечего: добавьте заголовок и текст хотя бы на одном языке.']
   for (const l of SITE_LOCALES) {
     const { title, excerpt, body } = postText(post, l)
     if (UNCHECKED.test(`${title}\n${excerpt}\n${body}`)) {
-      return `The ${l.toUpperCase()} text still has a [ПРОВЕРИТЬ] mark. Check the fact, remove the mark, then publish.`
+      return [
+        `The ${l.toUpperCase()} text still has a [ПРОВЕРИТЬ] mark. Check the fact, remove the mark, then publish.`,
+        `В тексте ${l.toUpperCase()} осталась пометка [ПРОВЕРИТЬ]. Проверьте факт, уберите пометку и опубликуйте.`,
+      ]
     }
   }
   return null

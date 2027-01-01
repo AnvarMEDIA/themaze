@@ -1,5 +1,9 @@
 'use client'
 
+import { useAdminLang, useSay, useSpeak } from '@/components/admin/lang'
+import { Blank, Button, FIELD, IconButton, Labelled, PAGE, PageTitle, Panel, PanelHead, SelectField, TILE, cx } from '@/components/admin/ui'
+import { word } from '@/lib/admin/lang'
+import { tone } from '@/lib/admin/theme'
 import {
   useCallback, useEffect, useMemo, useRef, useState,
   type MouseEvent, type PointerEvent,
@@ -15,7 +19,6 @@ import {
 import { PRESET_CITIES, type PresetCity } from '@/lib/geo/cities'
 import { MAP_COLS, MAP_ROWS, fromMap } from '@/lib/geo/projection'
 import dots from '@/lib/geo/world-dots.json'
-import { pluralRu } from '@/lib/utils'
 
 /**
  * The admin's "World map" page: the homepage section itself, drawn with the
@@ -92,18 +95,13 @@ const newCityId = () => `c-${Date.now().toString(36)}-${Math.random().toString(3
 const fmt = (n: number) => n.toFixed(2)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-const inputClass =
-  'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
-const chipClass =
-  'px-3 py-1.5 text-xs font-medium bg-[#1A1A1A] border border-[#252525] rounded-lg text-[#888] hover:border-[#C8FF47] hover:text-[#C8FF47] transition-colors active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none'
-const iconButton =
-  'w-7 h-7 flex items-center justify-center rounded-md text-[#555] hover:text-white hover:bg-[#1A1A1A] transition-colors active:scale-[0.97] disabled:opacity-30 disabled:pointer-events-none'
-
 export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
+  const { lang: own, say } = useAdminLang()
+  const speak = useSpeak()
   const [saved,   setSaved]   = useState<WorldMapData | null>(null)
   const [draft,   setDraft]   = useState<WorldMapData>({ countries: [] })
   const [saving,  setSaving]  = useState(false)
-  const [lang,    setLang]    = useState<PreviewLang>('ru')
+  const [lang,    setLang]    = useState<PreviewLang>(useAdminLang().lang)
   const [theme,   setTheme]   = useState<PreviewTheme>('light')
   const [pick,    setPick]    = useState<Pick>(null)
   const [query,   setQuery]   = useState('')
@@ -128,9 +126,11 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
       setSaved(data)
       setDraft(data)
     } catch {
-      toast.error('Не удалось загрузить карту')
+      toast.error(speak('Could not load the map', 'Не удалось загрузить карту'))
     }
-  }, [])
+    // The language of the panel changes the words, not what is loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
@@ -149,6 +149,9 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [pick])
+
+  /** A country or a city in the language of the panel, or in the one it has. */
+  const named = (v: { nameRu: string; nameEn: string }) => (own === 'ru' ? v.nameRu || v.nameEn : v.nameEn || v.nameRu)
 
   /* ── Edits ────────────────────────────────────────────────────────────── */
 
@@ -169,7 +172,7 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
 
   const addPresetCity = (city: PresetCity) => {
     if (draft.countries.some((c) => c.cities.some((x) => x.id === city.id))) {
-      toast(`${city.nameRu} уже на карте`)
+      toast(say(`${city.nameEn} is on the map already`, `${city.nameRu} уже на карте`))
       return
     }
     const entry: MapCity = { id: city.id, nameEn: city.nameEn, nameRu: city.nameRu, lat: city.lat, lng: city.lng }
@@ -187,8 +190,8 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
   }
 
   const removeCountry = (c: MapCountry) => {
-    const name = c.nameRu || c.nameEn
-    if (c.cities.length > 0 && !confirm(`Убрать «${name}» с карты вместе с городами?`)) return
+    const name = named(c)
+    if (c.cities.length > 0 && !confirm(say(`Take “${name}” off the map together with its cities?`, `Убрать «${name}» с карты вместе с городами?`))) return
     editCountries((list) => list.filter((x) => x.code !== c.code))
     if (pick?.code === c.code) setPick(null)
   }
@@ -273,7 +276,7 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
 
   const save = async () => {
     if (unnamed) {
-      toast.error('У каждой страны и города должно быть название')
+      toast.error(say('Every country and city needs a name', 'У каждой страны и города должно быть название'))
       return
     }
     setSaving(true)
@@ -284,12 +287,12 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
         body:    JSON.stringify(draft),
       })
       const data = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(data?.error || 'Не удалось сохранить')
+      if (!res.ok) throw new Error(data?.error || say('Could not save', 'Не удалось сохранить'))
       setSaved(data as WorldMapData)
       setDraft(data as WorldMapData)
-      toast.success('Сохранено — карта на сайте обновилась')
+      toast.success(say('Saved: the map on the site is updated', 'Сохранено: карта на сайте обновилась'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Не удалось сохранить')
+      toast.error(err instanceof Error ? err.message : say('Could not save', 'Не удалось сохранить'))
     } finally {
       setSaving(false)
     }
@@ -323,17 +326,18 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
   )
 
   const pickCountry = pick ? draft.countries.find((c) => c.code === pick.code) : undefined
+  const pickName = pickCountry ? named(pickCountry) : pick?.code
   const pickHint = !pick ? '' :
-    pick.kind === 'new-city'  ? `Кликните на карте, где находится новый город (${pickCountry?.nameRu ?? pick.code})` :
-    pick.kind === 'move-city' ? 'Кликните на карте, куда переставить город' :
-                                `Кликните, где поставить метку страны (${pickCountry?.nameRu ?? pick.code})`
+    pick.kind === 'new-city'  ? say(`Click where the new city is (${pickName})`, `Нажмите на карте, где находится новый город (${pickName})`) :
+    pick.kind === 'move-city' ? say('Click where to move the city', 'Нажмите на карте, куда переставить город') :
+                                say(`Click where to put the country’s mark (${pickName})`, `Нажмите, где поставить метку страны (${pickName})`)
 
   const hoverCountry = hoverCode ? countryByCode(hoverCode) : undefined
 
   /* ── Render ───────────────────────────────────────────────────────────── */
 
   return (
-    <div className="px-4 sm:px-8 py-8">
+    <div className={PAGE}>
       {/* The admin forces the default cursor everywhere; the map needs its own. */}
       <style>{`
         .map-edit, .map-edit * { cursor: default !important; }
@@ -341,55 +345,31 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
         .map-edit.is-pick, .map-edit.is-pick * { cursor: crosshair !important; }
       `}</style>
 
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">World map</h1>
-          <p className="text-sm text-[#555] mt-1 max-w-lg">
-            Карта «Проекты по всему миру» на главной. Превью ниже — то же, что увидят на сайте; изменения попадут на сайт после «Сохранить».
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
+      <PageTitle
+        title={say('World map', 'Карта мира')}
+        hint={say('“Projects around the world” on the home page. The preview below is what the site shows; changes reach it after “Save”.', 'Карта «Проекты по всему миру» на главной. Ниже то же, что увидят на сайте; изменения попадут туда после «Сохранить».')}
+        action={<>
           <PreviewSwitches lang={lang} onLang={setLang} theme={theme} onTheme={setTheme} />
-          {dirty && (
-            <button
-              type="button"
-              onClick={() => { if (saved) setDraft(saved); setPick(null) }}
-              className="px-4 py-2.5 border border-[#252525] text-[#888] rounded-lg text-sm hover:border-[#333] hover:text-white transition-colors active:scale-[0.97]"
-            >
-              Отменить
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={save}
-            disabled={!dirty || saving}
-            className="px-5 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none"
-          >
-            {saving ? 'Сохраняю…' : dirty ? 'Сохранить' : 'Сохранено'}
-          </button>
-        </div>
-      </div>
+          {dirty && <Button look="pill" onClick={() => { if (saved) setDraft(saved); setPick(null) }}>{say('Undo changes', 'Отменить')}</Button>}
+          <Button onClick={save} disabled={!dirty || saving}>{saving ? say('Saving…', 'Сохраняю…') : dirty ? say('Save', 'Сохранить') : say('Saved', 'Сохранено')}</Button>
+        </>}
+      />
 
       {/* Preview: the homepage section itself */}
-      <div className="rounded-xl border border-[#1E1E1E] overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[#1E1E1E] bg-[#0D0D0D]">
-          <p className={`text-xs ${pick ? 'text-[#C8FF47]' : 'text-[#555]'}`}>
+      <div className="overflow-hidden rounded-adm-lg bg-adm-panel">
+        <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-1.5 sm:px-5">
+          <p className={cx('text-[13px] leading-snug', pick ? 'text-adm-red-ink' : 'text-adm-dim')}>
             {pick
-              ? <>{pickHint} · <span className="text-[#888]">Esc — отмена</span></>
-              : 'Нажмите на страну на карте, чтобы добавить её. Наведите на точку города — появится подпись, как на сайте.'}
+              ? <>{pickHint} · <span className="text-adm-dim">{say('Esc to cancel', 'Esc: отмена')}</span></>
+              : say('Click a country on the map to add it. Point at a city to see its label, as on the site.', 'Нажмите на страну на карте, чтобы добавить её. Наведите на точку города: появится подпись, как на сайте.')}
           </p>
-          {pick && (
-            <button type="button" onClick={() => setPick(null)} className={chipClass}>
-              Отмена
-            </button>
-          )}
+          {pick && <Button look="calm" onClick={() => setPick(null)}>{say('Cancel', 'Отмена')}</Button>}
         </div>
         {/* The line under the section parts it from the next one on the
             site; here the card's own edge does that. */}
         <SitePreview ref={mapRef} theme={theme} className="[&>section]:border-b-0">
           {saved === null ? (
-            <div className="h-[420px] animate-pulse" />
+            <div className="h-[420px] motion-safe:animate-pulse" />
           ) : (
             // The section is the site's, and draws with the site's motion.
             <MotionProvider>
@@ -408,19 +388,19 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
                         <svg viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`} className="absolute inset-0 w-full h-full overflow-visible">
                           <path
                             d={countryDotsPath(hoverCode)}
-                            fill="none" stroke="#C8FF47" strokeOpacity={0.7} strokeWidth={0.5} strokeLinecap="round"
+                            fill="none" stroke={tone('red')} strokeOpacity={0.7} strokeWidth={0.5} strokeLinecap="round"
                           />
                         </svg>
                       )}
                       <div ref={tipRef} className="absolute" style={{ left: '-999%', top: 0 }}>
                         {(pick || hoverCountry) && (
-                          <div className="ml-4 mt-4 whitespace-nowrap rounded-md bg-[#111] border border-[#252525] px-2.5 py-1.5 text-[11px] leading-none text-white shadow-lg">
+                          <div className="ml-4 mt-4 whitespace-nowrap rounded-[10px] bg-adm-pill px-2.5 py-1.5 text-[12px] leading-none text-adm-ink shadow-adm-lg">
                             {pick ? (
                               <span ref={tipTextRef} className="font-mono" />
                             ) : hoverCountry && (
                               <>
-                                {hoverCountry.ru}
-                                <span className="text-[#777]"> · {has(hoverCountry.code) ? 'уже на карте' : 'нажмите, чтобы добавить'}</span>
+                                {hoverCountry[own]}
+                                <span className="text-adm-dim"> · {has(hoverCountry.code) ? say('on the map', 'уже на карте') : say('click to add', 'нажмите, чтобы добавить')}</span>
                               </>
                             )}
                           </div>
@@ -435,109 +415,102 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
         </SitePreview>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 mt-6">
+      <div className="mt-2 grid items-start gap-2 xl:grid-cols-5">
         {/* Add */}
-        <div className="xl:col-span-2">
-          <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5 xl:sticky xl:top-6">
-            <h2 className="text-sm font-semibold text-white mb-1">Добавить</h2>
-            <p className="text-xs text-[#555] mb-4">Страну или город из списка. Город добавляет и свою страну.</p>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Например: Казахстан, Dubai, Сеул"
-              className={inputClass}
-              aria-label="Найти страну или город"
-            />
-            {query.trim() && (
-              <div className="mt-3 space-y-4">
-                {results.countries.length === 0 && results.cities.length === 0 && (
-                  <p className="text-xs text-[#555]">
-                    Ничего не нашлось. Город, которого нет в списке, можно поставить на карте:
-                    кнопка «Точка на карте» в карточке страны.
-                  </p>
-                )}
-                {results.countries.length > 0 && (
-                  <ResultGroup title="Страны">
-                    {results.countries.map((c) => (
-                      <ResultRow
-                        key={c.code}
-                        title={c.ru}
-                        meta={`${c.en} · ${c.code}`}
-                        done={has(c.code)}
-                        onAdd={() => { addCountry(c.code); setQuery('') }}
-                      />
-                    ))}
-                  </ResultGroup>
-                )}
-                {results.cities.length > 0 && (
-                  <ResultGroup title="Города">
-                    {results.cities.map((city) => (
-                      <ResultRow
-                        key={city.id}
-                        title={city.nameRu}
-                        meta={`${city.nameEn} · ${countryByCode(city.country)?.ru ?? city.country}`}
-                        done={cityIds.has(city.id)}
-                        onAdd={() => { addPresetCity(city); setQuery('') }}
-                      />
-                    ))}
-                  </ResultGroup>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+        <Panel className="xl:sticky xl:top-[76px] xl:col-span-2">
+          <PanelHead className="mb-4" title={say('Add', 'Добавить')} hint={say('A country or a city from the list. A city brings its country with it.', 'Страну или город из списка. Город добавляет и свою страну.')} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={say('For example: Kazakhstan, Dubai, Seoul', 'Например: Казахстан, Dubai, Сеул')}
+            className={FIELD}
+            aria-label={say('Find a country or a city', 'Найти страну или город')}
+          />
+          {query.trim() && (
+            <div className="mt-4 space-y-4">
+              {results.countries.length === 0 && results.cities.length === 0 && (
+                <p className="text-[13px] leading-relaxed text-adm-dim">
+                  {say('Nothing found. A city that is not in the list can be put on the map by hand: “Point on the map” in the country’s card.', 'Ничего не нашлось. Город, которого нет в списке, можно поставить на карте: кнопка «Точка на карте» в карточке страны.')}
+                </p>
+              )}
+              {results.countries.length > 0 && (
+                <ResultGroup title={say('Countries', 'Страны')}>
+                  {results.countries.map((c) => (
+                    <ResultRow
+                      key={c.code}
+                      title={c[own]}
+                      meta={`${own === 'ru' ? c.en : c.ru} · ${c.code}`}
+                      done={has(c.code)}
+                      onAdd={() => { addCountry(c.code); setQuery('') }}
+                    />
+                  ))}
+                </ResultGroup>
+              )}
+              {results.cities.length > 0 && (
+                <ResultGroup title={say('Cities', 'Города')}>
+                  {results.cities.map((city) => (
+                    <ResultRow
+                      key={city.id}
+                      title={named(city)}
+                      meta={`${own === 'ru' ? city.nameEn : city.nameRu} · ${countryByCode(city.country)?.[own] ?? city.country}`}
+                      done={cityIds.has(city.id)}
+                      onAdd={() => { addPresetCity(city); setQuery('') }}
+                    />
+                  ))}
+                </ResultGroup>
+              )}
+            </div>
+          )}
+        </Panel>
 
         {/* The list */}
-        <div className="xl:col-span-3">
-          <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E]">
-            <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">На карте</h2>
-              <span className="text-xs text-[#444]">
-                {draft.countries.length} {pluralRu(draft.countries.length, 'страна', 'страны', 'стран')}
-                {' · '}
-                {cityIds.size} {pluralRu(cityIds.size, 'город', 'города', 'городов')}
-              </span>
-            </div>
-            <p className="px-5 py-2 text-[11px] text-[#444] border-b border-[#1E1E1E]">
-              Порядок здесь — порядок в списке под картой. Страна без городов мигает на карте сама.
-            </p>
+        <Panel className="xl:col-span-3">
+          <PanelHead
+            className="mb-4"
+            title={say('On the map', 'На карте')}
+            hint={say('The order here is the order of the list under the map. A country without cities blinks by itself.', 'Порядок здесь такой же, как в списке под картой. Страна без городов мигает на карте сама.')}
+            action={<span className="text-[13px] tabular-nums text-adm-dim">
+              {draft.countries.length} {word(own, draft.countries.length, ['country', 'countries'], ['страна', 'страны', 'стран'])}
+              {' · '}
+              {cityIds.size} {word(own, cityIds.size, ['city', 'cities'], ['город', 'города', 'городов'])}
+            </span>}
+          />
 
-            {saved === null ? (
-              <div className="p-4 space-y-3">
-                {[...Array(3)].map((_, i) => <div key={i} className="h-24 rounded-lg bg-[#111] animate-pulse" />)}
-              </div>
-            ) : draft.countries.length === 0 ? (
-              <div className="py-16 text-center">
-                <p className="text-sm text-[#444]">На карте пока ничего нет.</p>
-                <p className="text-xs text-[#333] mt-1">Нажмите на страну на карте или найдите её слева. Пока список пуст, секции на сайте не видно.</p>
-              </div>
-            ) : (
-              <ul className="p-3 space-y-3">
-                {draft.countries.map((c, i) => (
-                  <CountryCard
-                    key={c.code}
-                    country={c}
-                    index={i}
-                    last={i === draft.countries.length - 1}
-                    selected={selected === c.code}
-                    picking={pick?.code === c.code ? pick : null}
-                    focusCity={focusCity}
-                    takenIds={cityIds}
-                    onSelect={() => setSelected(c.code)}
-                    onMove={(by) => moveCountry(i, by)}
-                    onRemove={() => removeCountry(c)}
-                    onEdit={(patch) => editCountry(c.code, (x) => ({ ...x, ...patch }))}
-                    onEditCity={(id, patch) => editCity(c.code, id, patch)}
-                    onRemoveCity={(id) => removeCity(c.code, id)}
-                    onAddPreset={addPresetCity}
-                    onPick={startPick}
-                    onFocused={() => setFocusCity(null)}
-                  />
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+          {saved === null ? (
+            <div className="space-y-[3px]">{[0, 1, 2].map((i) => <Blank key={i} className="h-28 !bg-adm-card" />)}</div>
+          ) : draft.countries.length === 0 ? (
+            <div className={cx(TILE, 'px-6 py-14 text-center')}>
+              <p className="text-[16px] text-adm-ink">{say('The map is empty', 'На карте пока ничего нет')}</p>
+              <p className="mt-1 text-[13px] text-adm-dim">{say('Click a country on the map or find it in the list. While it is empty, the site does not show the section.', 'Нажмите на страну на карте или найдите её в списке. Пока пусто, секции на сайте не видно.')}</p>
+            </div>
+          ) : (
+            <ul className="space-y-[3px]">
+              {draft.countries.map((c, i) => (
+                <CountryCard
+                  key={c.code}
+                  country={c}
+                  name={named(c)}
+                  index={i}
+                  last={i === draft.countries.length - 1}
+                  selected={selected === c.code}
+                  picking={pick?.code === c.code ? pick : null}
+                  focusCity={focusCity}
+                  takenIds={cityIds}
+                  onSelect={() => setSelected(c.code)}
+                  onMove={(by) => moveCountry(i, by)}
+                  onRemove={() => removeCountry(c)}
+                  onEdit={(patch) => editCountry(c.code, (x) => ({ ...x, ...patch }))}
+                  onEditCity={(id, patch) => editCity(c.code, id, patch)}
+                  onRemoveCity={(id) => removeCity(c.code, id)}
+                  onAddPreset={addPresetCity}
+                  onPick={startPick}
+                  onFocused={() => setFocusCity(null)}
+                />
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
     </div>
   )
@@ -545,42 +518,41 @@ export function WorldMapEditor({ copy }: { copy: Record<PreviewLang, Copy> }) {
 
 /* ── Pieces ──────────────────────────────────────────────────────────────── */
 
-
 function ResultGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#444] mb-1.5">{title}</p>
-      <ul className="rounded-lg border border-[#1E1E1E] divide-y divide-[#1A1A1A] overflow-hidden">{children}</ul>
+      <p className="mb-1.5 text-[12px] text-adm-dim">{title}</p>
+      <ul className="space-y-[3px]">{children}</ul>
     </div>
   )
 }
 
 function ResultRow({ title, meta, done, onAdd }: { title: string; meta: string; done: boolean; onAdd: () => void }) {
+  const say = useSay()
   return (
     <li>
       <button
         type="button"
         onClick={onAdd}
         disabled={done}
-        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[#111] transition-colors disabled:pointer-events-none"
+        className={cx(TILE, 'flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-adm-pill active:scale-[0.99] disabled:pointer-events-none')}
       >
         <span className="min-w-0">
-          <span className="block text-sm text-white truncate">{title}</span>
-          <span className="block text-[11px] text-[#555] truncate">{meta}</span>
+          <span className="block truncate text-[14px] text-adm-ink">{title}</span>
+          <span className="block truncate text-[12px] text-adm-dim">{meta}</span>
         </span>
-        <span className={`shrink-0 text-xs ${done ? 'text-[#444]' : 'text-[#C8FF47]'}`}>
-          {done ? 'уже на карте' : '＋ Добавить'}
-        </span>
+        <span className={cx('shrink-0 text-[13px]', done ? 'text-adm-dim' : 'text-adm-red-ink')}>{done ? say('on the map', 'уже на карте') : say('Add', 'Добавить')}</span>
       </button>
     </li>
   )
 }
 
 function CountryCard({
-  country: c, index, last, selected, picking, focusCity, takenIds,
+  country: c, name, index, last, selected, picking, focusCity, takenIds,
   onSelect, onMove, onRemove, onEdit, onEditCity, onRemoveCity, onAddPreset, onPick, onFocused,
 }: {
   country:      MapCountry
+  name:         string
   index:        number
   last:         boolean
   selected:     boolean
@@ -597,170 +569,107 @@ function CountryCard({
   onPick:       (pick: Pick) => void
   onFocused:    () => void
 }) {
+  const { lang, say } = useAdminLang()
   const presets = PRESET_CITIES.filter((p) => p.country === c.code && !takenIds.has(p.id))
   const noDots  = DOT_COUNT(c.code) === 0
-  const missing = (v: { nameRu: string; nameEn: string }) => !(v.nameRu || v.nameEn)
+  const wrong   = (v: { nameRu: string; nameEn: string }) => cx(FIELD, !(v.nameRu || v.nameEn) && '!border-adm-red')
+  const inRu    = say('Name in Russian', 'Название по-русски')
+  const inEn    = say('Name in English', 'Название по-английски')
 
   return (
     <li
       id={`map-country-${c.code}`}
       onFocusCapture={onSelect}
-      className={`rounded-lg border bg-[#0A0A0A] p-4 transition-colors ${selected ? 'border-[#C8FF47]/50' : 'border-[#1E1E1E]'}`}
+      className={cx(TILE, 'scroll-mt-24 p-4 transition-colors duration-150', selected && 'bg-adm-pill shadow-adm')}
     >
-      <div className="flex items-center gap-3">
-        <span className="text-[11px] font-mono text-[#333] w-5 text-center shrink-0">{String(index + 1).padStart(2, '0')}</span>
-        <p className="flex-1 min-w-0 text-sm font-semibold text-white truncate">
-          {c.nameRu || c.nameEn || '—'} <span className="font-normal text-[#555]">· {c.code}</span>
-        </p>
-        <button type="button" className={iconButton} onClick={() => onMove(-1)} disabled={index === 0} aria-label="Выше" title="Выше">
-          <Chevron up />
-        </button>
-        <button type="button" className={iconButton} onClick={() => onMove(1)} disabled={last} aria-label="Ниже" title="Ниже">
-          <Chevron />
-        </button>
-        <button type="button" className={`${iconButton} hover:!text-red-400`} onClick={onRemove} aria-label="Убрать страну" title="Убрать страну">
-          <Cross />
-        </button>
+      <div className="flex items-center gap-1">
+        <span className="w-7 shrink-0 text-[12px] tabular-nums text-adm-dim">{index + 1}</span>
+        <p className="min-w-0 flex-1 truncate text-[16px] text-adm-ink">{name || '…'} <span className="text-[13px] text-adm-dim">{c.code}</span></p>
+        <IconButton icon="arrow-up" label={say('Earlier', 'Выше')} onClick={() => onMove(-1)} disabled={index === 0} />
+        <IconButton icon="arrow-down" label={say('Later', 'Ниже')} onClick={() => onMove(1)} disabled={last} />
+        <IconButton icon="trash" label={say('Take the country off the map', 'Убрать страну')} onClick={onRemove} />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mt-3">
-        <input
-          value={c.nameRu}
-          onChange={(e) => onEdit({ nameRu: e.target.value })}
-          placeholder="Название по-русски"
-          maxLength={60}
-          aria-label="Название страны по-русски"
-          className={`${inputClass} ${missing(c) ? '!border-red-500/60' : ''}`}
-        />
-        <input
-          value={c.nameEn}
-          onChange={(e) => onEdit({ nameEn: e.target.value })}
-          placeholder="Name in English"
-          maxLength={60}
-          aria-label="Название страны по-английски"
-          className={`${inputClass} ${missing(c) ? '!border-red-500/60' : ''}`}
-        />
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Labelled label={inRu}><input value={c.nameRu} onChange={(e) => onEdit({ nameRu: e.target.value })} maxLength={60} className={wrong(c)} /></Labelled>
+        <Labelled label={inEn}><input value={c.nameEn} onChange={(e) => onEdit({ nameEn: e.target.value })} maxLength={60} className={wrong(c)} /></Labelled>
       </div>
 
       {noDots && (
-        <p className="text-[11px] text-[#666] mt-2">
-          Страна меньше одной точки карты: на карте она видна только меткой.
-        </p>
+        <p className="mt-2 text-[12px] text-adm-dim">{say('The country is smaller than a dot of the map: only its mark is seen.', 'Страна меньше одной точки карты: на карте она видна только меткой.')}</p>
       )}
 
       {c.cities.length > 0 ? (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-4 space-y-2">
           {c.cities.map((city) => {
             const moving = picking?.kind === 'move-city' && picking.id === city.id
             return (
-              <li key={city.id} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+              <li key={city.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                 <input
                   value={city.nameRu}
                   onChange={(e) => onEditCity(city.id, { nameRu: e.target.value })}
-                  placeholder="Город по-русски"
+                  placeholder={say('City in Russian', 'Город по-русски')}
+                  aria-label={say('City in Russian', 'Город по-русски')}
                   maxLength={60}
-                  aria-label="Город по-русски"
                   autoFocus={focusCity === city.id}
                   onFocus={focusCity === city.id ? onFocused : undefined}
-                  className={`${inputClass} ${missing(city) ? '!border-red-500/60' : ''}`}
+                  className={wrong(city)}
                 />
                 <input
                   value={city.nameEn}
                   onChange={(e) => onEditCity(city.id, { nameEn: e.target.value })}
-                  placeholder="City in English"
+                  placeholder={say('City in English', 'Город по-английски')}
+                  aria-label={say('City in English', 'Город по-английски')}
                   maxLength={60}
-                  aria-label="Город по-английски"
-                  className={`${inputClass} ${missing(city) ? '!border-red-500/60' : ''}`}
+                  className={wrong(city)}
                 />
-                <div className="flex items-center gap-0.5">
-                  <span className="hidden sm:block text-[10px] font-mono text-[#444] tabular-nums w-[84px] text-right pr-1">
-                    {fmt(city.lat)}, {fmt(city.lng)}
-                  </span>
-                  <button
-                    type="button"
-                    className={`${iconButton} ${moving ? '!text-[#C8FF47]' : ''}`}
+                <div className="flex items-center">
+                  <span className="hidden w-[92px] pr-1 text-right text-[12px] tabular-nums text-adm-dim sm:block">{fmt(city.lat)}, {fmt(city.lng)}</span>
+                  <IconButton
+                    icon="map-pin"
+                    label={say('Move on the map', 'Переставить на карте')}
+                    aria-pressed={moving}
                     onClick={() => onPick(moving ? null : { kind: 'move-city', code: c.code, id: city.id })}
-                    aria-label="Переставить на карте"
-                    title="Переставить на карте"
-                  >
-                    <Target />
-                  </button>
-                  <button
-                    type="button"
-                    className={`${iconButton} hover:!text-red-400`}
-                    onClick={() => onRemoveCity(city.id)}
-                    aria-label="Убрать город"
-                    title="Убрать город"
-                  >
-                    <Cross />
-                  </button>
+                    className={cx('!w-9', moving && '!text-adm-red-ink')}
+                  />
+                  <IconButton icon="trash" label={say('Remove the city', 'Убрать город')} onClick={() => onRemoveCity(city.id)} className="!w-9" />
                 </div>
               </li>
             )
           })}
         </ul>
       ) : (
-        <p className="text-[11px] text-[#555] mt-3">
-          Городов нет — мигает метка страны ({fmt(c.lat)}, {fmt(c.lng)}).{' '}
+        <p className="mt-3 text-[12px] text-adm-dim">
+          {say('No cities: the country’s mark blinks', 'Городов нет: мигает метка страны')} ({fmt(c.lat)}, {fmt(c.lng)}).{' '}
           <button
             type="button"
             onClick={() => onPick({ kind: 'move-country', code: c.code })}
-            className={`underline underline-offset-2 hover:text-[#C8FF47] transition-colors ${picking?.kind === 'move-country' ? 'text-[#C8FF47]' : ''}`}
+            className={cx('underline underline-offset-2 transition-colors duration-150 hover:text-adm-ink', picking?.kind === 'move-country' && 'text-adm-red-ink')}
           >
-            Переставить метку
+            {say('Move the mark', 'Переставить метку')}
           </button>
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 mt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {presets.length > 0 && (
-          <select
+          <SelectField
             value=""
             onChange={(e) => {
               const city = presets.find((p) => p.id === e.target.value)
               if (city) onAddPreset(city)
             }}
-            className="px-3 py-1.5 text-xs font-medium bg-[#1A1A1A] border border-[#252525] rounded-lg text-[#888] hover:border-[#C8FF47] focus:outline-none focus:border-[#C8FF47] transition-colors"
-            aria-label="Добавить город из списка"
+            className="w-full sm:w-56"
+            aria-label={say('Add a city from the list', 'Добавить город из списка')}
           >
-            <option value="">＋ Город из списка</option>
-            {presets.map((p) => <option key={p.id} value={p.id}>{p.nameRu}</option>)}
-          </select>
+            <option value="">{say('A city from the list', 'Город из списка')}</option>
+            {presets.map((p) => <option key={p.id} value={p.id}>{lang === 'ru' ? p.nameRu : p.nameEn}</option>)}
+          </SelectField>
         )}
-        <button
-          type="button"
-          onClick={() => onPick(picking?.kind === 'new-city' ? null : { kind: 'new-city', code: c.code })}
-          className={`${chipClass} ${picking?.kind === 'new-city' ? '!border-[#C8FF47] !text-[#C8FF47]' : ''}`}
-        >
-          ＋ Точка на карте
-        </button>
+        <Button look="calm" aria-pressed={picking?.kind === 'new-city'} onClick={() => onPick(picking?.kind === 'new-city' ? null : { kind: 'new-city', code: c.code })} className={cx(picking?.kind === 'new-city' && '!text-adm-red-ink')}>
+          {say('Point on the map', 'Точка на карте')}
+        </Button>
       </div>
     </li>
-  )
-}
-
-function Chevron({ up = false }: { up?: boolean }) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style={up ? { transform: 'rotate(180deg)' } : undefined}>
-      <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function Cross() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function Target() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="8" r="5" stroke="currentColor" strokeWidth="1.4" />
-      <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-      <path d="M8 1v2M8 13v2M1 8h2M13 8h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
   )
 }

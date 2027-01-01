@@ -3,17 +3,18 @@ import { getAdminSession } from '@/lib/auth'
 import { put } from '@vercel/blob'
 import path from 'path'
 import fs   from 'fs'
+import { adminText } from '@/lib/admin/lang.server'
 
 export async function POST(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   try {
     const formData = await req.formData()
     const file     = formData.get('file') as File | null
 
     if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 })
+      return NextResponse.json({ error: adminText('No file was sent', 'Файл не пришёл') }, { status: 400 })
     }
 
     // Reject SVG (active content → stored XSS) and anything outside a
@@ -27,16 +28,16 @@ export async function POST(req: NextRequest) {
     const rawExt = path.extname(file.name).toLowerCase().replace(/[^.a-z0-9]/g, '')
 
     if (file.type === 'image/svg+xml' || rawExt === '.svg') {
-      return NextResponse.json({ error: 'SVG uploads are not allowed' }, { status: 400 })
+      return NextResponse.json({ error: adminText('SVG files are not accepted', 'Файлы SVG не принимаются') }, { status: 400 })
     }
     if (!ALLOWED_MIME.has(file.type) && !ALLOWED_EXT.has(rawExt)) {
       return NextResponse.json(
-        { error: 'Only PNG, JPG, WEBP, GIF, AVIF or ICO images are allowed' },
+        { error: adminText('A picture is needed: PNG, JPG, WebP, GIF, AVIF or ICO', 'Нужна картинка: PNG, JPG, WebP, GIF, AVIF или ICO') },
         { status: 400 },
       )
     }
     if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ error: 'File too large (max 10MB)' }, { status: 400 })
+      return NextResponse.json({ error: adminText('The file is too large: 10 MB at most', 'Файл слишком большой: не больше 10 МБ') }, { status: 400 })
     }
 
     const ext      = ALLOWED_EXT.has(rawExt) ? rawExt : '.png'
@@ -63,6 +64,6 @@ export async function POST(req: NextRequest) {
 
   } catch (err) {
     console.error('Upload error:', err)
-    return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not upload the file', 'Не удалось загрузить файл') }, { status: 500 })
   }
 }

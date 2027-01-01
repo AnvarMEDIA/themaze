@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAdminSession } from '@/lib/auth'
 import { rateLimitAsync, clientIp } from '@/lib/rateLimit'
 import Anthropic from '@anthropic-ai/sdk'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,15 +24,15 @@ interface TranslateOutput {
 
 export async function POST(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   // Admin-only, but cap frequency so a runaway client or stolen session
   // can't rack up unbounded LLM spend.
   const rl = await rateLimitAsync(`translate:${clientIp(req)}`, { limit: 20, windowMs: 5 * 60 * 1000 })
-  if (!rl.success) return NextResponse.json({ error: 'Too many requests, slow down.' }, { status: 429 })
+  if (!rl.success) return NextResponse.json({ error: adminText('Too many requests. Wait a couple of minutes.', 'Слишком много запросов. Подождите пару минут.') }, { status: 429 })
 
   const apiKey = process.env.ANTHROPIC_API_KEY
-  if (!apiKey) return NextResponse.json({ error: 'ANTHROPIC_API_KEY is not set' }, { status: 500 })
+  if (!apiKey) return NextResponse.json({ error: adminText('It is not set up: ANTHROPIC_API_KEY is missing.', 'Не настроено: нет ANTHROPIC_API_KEY.') }, { status: 500 })
 
   try {
     const body = await req.json() as TranslateInput

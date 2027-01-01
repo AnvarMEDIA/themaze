@@ -1,16 +1,15 @@
 'use client'
 
+import { useSpeak } from '@/components/admin/lang'
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { CHANNEL_LABELS, conversion, mergeDays, subtractCounts, type Channel, type StatsDay } from '@/lib/stats/model'
-import { COUNTING_SINCE, PRESETS, comparesTotals, periodQuery, rangeLabel, shortDay, type Period } from '@/lib/stats/periods'
+import { LOCALE, word, type Say } from '@/lib/admin/lang'
+import { conversion, mergeDays, subtractCounts, type StatsDay } from '@/lib/stats/model'
+import { COUNTING_SINCE, PRESETS, comparesTotals, periodQuery, type Period } from '@/lib/stats/periods'
 import type { StatsPayload } from '@/lib/stats/store'
 import { DailyChart, HoursChart } from './stats/charts'
-import {
-  DEVICE_LABELS, LEADS, LOCALE_LABELS, PEOPLE, card, countryName, decimal, fmt, leads, people, share, views, weekday,
-} from './stats/format'
+import { LEADS, PEOPLE, share, useWords, type Words } from './stats/format'
 import { Breakdown, OnlineNow, PageName, Skeleton, Stat, countChange, pointsChange } from './stats/parts'
 import { PeriodBar } from './stats/PeriodBar'
-import { pluralRu } from '@/lib/utils'
 
 /**
  * Admin → Статистика: the site's own visitor numbers (lib/stats), read from
@@ -34,21 +33,20 @@ const DEFAULT: Period = { kind: 'preset', preset: '30' }
 const TODAY: Period = { kind: 'preset', preset: 'today' }
 /** localStorage: the preset last picked. Dates are not remembered: they go stale. */
 const STORE_KEY = 'maze-admin-stats-period'
-const SINCE_NOTE = 'Счётчик работает с 12.11.2026: до этого дня считать было нечем, поэтому раньше данных нет.'
 
 class LoadError extends Error {}
 
-async function fetchStats(period: Period): Promise<Payload> {
+async function fetchStats(period: Period, say: Say): Promise<Payload> {
   let res: Response
   try {
     res = await fetch(`/api/analytics/stats?${periodQuery(period)}`, { cache: 'no-store' })
   } catch {
-    throw new LoadError('Нет связи с сайтом. Проверьте интернет и повторите.')
+    throw new LoadError(say('The site did not answer. Check the connection and try again.', 'Нет связи с сайтом. Проверьте интернет и повторите.'))
   }
   const body = await res.json().catch(() => ({})) as Partial<Payload> & { error?: string }
-  if (res.status === 401) throw new LoadError('Сессия админки закончилась — войдите заново.')
+  if (res.status === 401) throw new LoadError(say('You have been signed out. Sign in again.', 'Сессия админки закончилась — войдите заново.'))
   if (!res.ok || !Array.isArray(body.days) || !body.totals) {
-    throw new LoadError(body.error || `Не удалось загрузить статистику (ошибка ${res.status}).`)
+    throw new LoadError(body.error || say(`Could not load the statistics (error ${res.status}).`, `Не удалось загрузить статистику (ошибка ${res.status}).`))
   }
   return body as Payload
 }
@@ -56,14 +54,11 @@ async function fetchStats(period: Period): Promise<Payload> {
 const slim = ({ date, visitors, views: v, leads: l, newVisitors }: StatsDay): Payload['days'][number] =>
   ({ date, visitors, views: v, leads: l, newVisitors })
 
-/** What a period's figures are held against, as it reads after «чем». */
-const BEFORE = 'в предыдущем периоде'
-
-function leadKinds(kinds: Record<string, number>): string {
+function leadKinds({ lang, say, fmt }: Words, kinds: Record<string, number>): string {
   const parts: string[] = []
-  if (kinds.inquiry) parts.push(`${fmt(kinds.inquiry)} ${pluralRu(kinds.inquiry, 'форма', 'формы', 'форм')}`)
-  if (kinds.brief) parts.push(`${fmt(kinds.brief)} ${pluralRu(kinds.brief, 'бриф', 'брифа', 'брифов')}`)
-  return parts.length ? parts.join(' · ') : 'формы и брифы'
+  if (kinds.inquiry) parts.push(`${fmt(kinds.inquiry)} ${word(lang, kinds.inquiry, ['form', 'forms'], ['форма', 'формы', 'форм'])}`)
+  if (kinds.brief) parts.push(`${fmt(kinds.brief)} ${word(lang, kinds.brief, ['brief', 'briefs'], ['бриф', 'брифа', 'брифов'])}`)
+  return parts.length ? parts.join(' · ') : say('forms and briefs', 'формы и брифы')
 }
 
 /**
@@ -112,6 +107,9 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
   /** Names for the pages that have one (a project's, an article's), by path. */
   pageTitles: Record<string, string>
 }) {
+  const words = useWords()
+  const { lang, say, fmt, decimal, people, views, leads, weekday, day, range } = words
+  const speak = useSpeak()
   const [period, setPeriod] = useState<Period>(initialPeriod ?? DEFAULT)
   // Without a period in the address, the one remembered in this browser is
   // looked up first; nothing is read, and no choice is shown as taken, until then.
@@ -119,7 +117,7 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
   const [data, setData] = useState<Payload | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
-  const [updatedAt, setUpdatedAt] = useState('')
+  const [updated, setUpdated] = useState<Date | null>(null)
   // What is on screen, and which full read is the latest: a minute's update
   // must not land on top of a period picked while it was in flight.
   const shown = useRef<Payload | null>(null)
@@ -132,7 +130,7 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
   const show = useCallback((next: Payload) => {
     shown.current = next
     setData(next)
-    setUpdatedAt(new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }))
+    setUpdated(new Date())
   }, [])
 
   const load = useCallback(async (p: Period) => {
@@ -140,17 +138,17 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
     loading.current = true
     setBusy(true)
     try {
-      const next = await fetchStats(p)
+      const next = await fetchStats(p, speak)
       if (id !== seq.current) return
       show(next)
       setError('')
     } catch (err) {
       if (id !== seq.current) return
-      setError(err instanceof Error ? err.message : 'Не удалось загрузить статистику.')
+      setError(err instanceof Error ? err.message : speak('Could not load the statistics.', 'Не удалось загрузить статистику.'))
     } finally {
       if (id === seq.current) { loading.current = false; setBusy(false) }
     }
-  }, [show])
+  }, [show, speak])
 
   useEffect(() => {
     if (ready) return
@@ -173,7 +171,7 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
       if (document.visibilityState !== 'visible' || loading.current || !before) return
       const id = seq.current
       try {
-        const fresh = await fetchStats(TODAY)
+        const fresh = await fetchStats(TODAY, speak)
         if (id !== seq.current || shown.current !== before) return
         // Past midnight "today" is another day, and the period may have moved.
         if (fresh.today !== before.today) { void load(period); return }
@@ -194,7 +192,7 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
     const onShow = () => { if (document.visibilityState === 'visible') void refresh() }
     document.addEventListener('visibilitychange', onShow)
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onShow) }
-  }, [period, load, show])
+  }, [period, load, show, speak])
 
   const pick = (p: Period) => {
     try {
@@ -204,35 +202,43 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
     setPeriod(p)
   }
 
+  const updatedAt = updated?.toLocaleTimeString(LOCALE[lang], { hour: '2-digit', minute: '2-digit', hour12: false })
+  const upd = updatedAt && say(`updated at ${updatedAt}`, `обновлено в ${updatedAt}`)
+  // Always with its year: the note is read for years to come.
+  const since = day(COUNTING_SINCE, '0000')
+  /** What a period's figures are held against, as it reads after "than". */
+  const than = say('in the previous period', 'в предыдущем периоде')
   const t = data?.totals
   const rate = t ? conversion(t.leads, t.visitors) : 0
   const single = !!data && data.from === data.to
   // A period of one day, or one whose only counted day it is, has no days to
   // chart against each other: its hours are shown instead.
   const chartDay = !data ? null : single ? data.from : data.days.length === 1 ? data.days[0].date : null
-  const sinceNote = data && data.from < COUNTING_SINCE ? SINCE_NOTE : undefined
+  const sinceNote = data && data.from < COUNTING_SINCE
+    ? say(`The counter started on ${since}: nothing was counted before that day, so there are no earlier numbers.`, `Счётчик работает с ${since}: до этого дня считать было нечем, поэтому раньше данных нет.`)
+    : undefined
   // The period before, where the totals can fairly be compared with it.
   const before = data?.previous && comparesTotals(data.from, data.to, data.today) ? data.previous : null
 
   const meta: string[] = []
   if (data) {
     meta.push(single
-      ? `${shortDay(data.from, data.today)}, ${weekday(data.from)}${data.from === data.today ? ' · день ещё идёт' : ''}`
-      : rangeLabel(data.from, data.to, data.today))
-    if (sinceNote && data.to >= COUNTING_SINCE) meta.push('счёт идёт с 12.11.2026')
+      ? `${day(data.from, data.today)}, ${weekday(data.from)}${data.from === data.today ? say(' · the day is not over', ' · день ещё идёт') : ''}`
+      : range(data.from, data.to, data.today))
+    if (sinceNote && data.to >= COUNTING_SINCE) meta.push(say(`counted since ${since}`, `счёт идёт с ${since}`))
     if (before) {
-      meta.push(`сравнение с ${rangeLabel(before.from, before.to, data.today)}`)
-      if (data.to === data.today) meta.push('сегодня неполный день')
+      meta.push(say(`compared with ${range(before.from, before.to, data.today)}`, `сравнение с ${range(before.from, before.to, data.today)}`))
+      if (data.to === data.today) meta.push(say('today is not over', 'сегодня неполный день'))
     }
   }
 
   return (
     <div>
       <header className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-white">Статистика</h1>
+        <h1 className="text-[26px] sm:text-[30px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{say('Statistics', 'Статистика')}</h1>
         <div className="mt-1.5"><OnlineNow count={data ? data.online : null} /></div>
-        <p className="col-span-2 text-sm text-[#8A8A8A]">
-          Посетители, откуда они пришли и сколько оставили заявок — по счётчику самого сайта.
+        <p className="col-span-2 text-sm text-adm-dim">
+          {say('Visitors, where they came from and how many requests they left, by the site’s own counter.', 'Посетители, откуда они пришли и сколько оставили заявок — по счётчику самого сайта.')}
         </p>
       </header>
 
@@ -240,8 +246,8 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
       <div ref={sentinel} aria-hidden className="h-px" />
       <div
         ref={bar}
-        className={`z-30 -mx-4 border-b px-4 py-2 sm:sticky sm:top-14 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-8 lg:px-8 ${
-          stuck ? 'border-[#1E1E1E] bg-[#080808]/90 backdrop-blur-md' : 'border-transparent'
+        className={`z-30 -mx-3 px-3 py-2 sm:sticky sm:top-16 sm:-mx-4 sm:px-4 ${
+          stuck ? 'bg-adm-page/90 backdrop-blur-md' : ''
         }`}
       >
         <PeriodBar
@@ -253,19 +259,19 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
       </div>
 
       {/* What can take the focus leaves room above itself, so that the bar never covers it. */}
-      <div className="mt-1 space-y-4 [&_[tabindex]]:scroll-mt-28 [&_a]:scroll-mt-28 [&_button]:scroll-mt-28 [&_summary]:scroll-mt-28">
-        <div className="flex min-h-8 items-center gap-x-3 text-[12px] text-[#8A8A8A]">
+      <div className="mt-1 space-y-2 [&_[tabindex]]:scroll-mt-28 [&_a]:scroll-mt-28 [&_button]:scroll-mt-28 [&_summary]:scroll-mt-28">
+        <div className="flex min-h-8 items-center gap-x-3 text-[12px] text-adm-dim">
           <p className="min-w-0 flex-1">{meta.join(' · ')}</p>
           <p className="flex shrink-0 items-center gap-1 self-start">
             {/* On a phone the line is short of room: the time is in the button's hint there. */}
-            <span role="status" className="hidden sm:inline">{busy && data ? 'обновляем…' : updatedAt ? `обновлено в ${updatedAt}` : ''}</span>
+            <span role="status" className="hidden sm:inline">{busy && data ? say('updating…', 'обновляем…') : upd}</span>
             <button
               type="button"
               onClick={() => load(period)}
               disabled={busy || !ready}
-              aria-label="Обновить"
-              title={updatedAt ? `Обновить · обновлено в ${updatedAt}` : 'Обновить'}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#8A8A8A] outline-none transition-[color,background-color,transform] duration-150 ease-out hover:bg-[#141414] hover:text-white focus-visible:ring-1 focus-visible:ring-[#C8FF47]/60 active:scale-[0.97] disabled:opacity-50"
+              aria-label={say('Refresh', 'Обновить')}
+              title={[say('Refresh', 'Обновить'), upd].filter(Boolean).join(' · ')}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-adm-sm text-adm-dim outline-none transition-[color,background-color,transform] duration-150 ease-out hover:bg-adm-ink/[0.06] hover:text-adm-ink focus-visible:ring-1 focus-visible:ring-adm-ink/40 active:scale-[0.97] disabled:opacity-50"
             >
               <RefreshIcon spinning={busy && !!data} />
             </button>
@@ -273,14 +279,14 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
         </div>
 
         {error && (
-          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E27A5C]/40 bg-[#E27A5C]/10 px-4 py-3 text-[13px] text-[#F2B8A6]">
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-adm-lg bg-adm-card adm-glow-red px-4 py-3 text-[13px] text-adm-red-ink">
             <span className="min-w-[200px] flex-1">{error}</span>
             <button
               type="button"
               onClick={() => load(period)}
-              className="rounded-lg border border-[#E27A5C]/40 px-3 py-1.5 text-[12px] font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#E27A5C]/15 active:scale-[0.97]"
+              className="rounded-adm-sm border border-adm-red/40 px-3 py-1.5 text-[12px] font-medium text-adm-ink transition-[background-color,transform] duration-150 ease-out hover:bg-adm-red/15 active:scale-[0.97]"
             >
-              Повторить
+              {say('Try again', 'Повторить')}
             </button>
           </div>
         )}
@@ -288,50 +294,56 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
         {!data && !error && <Skeleton />}
 
         {data && t && (
-          <div className={`space-y-4 transition-opacity duration-200 ${busy ? 'opacity-60' : ''}`} aria-busy={busy}>
+          <div className={`space-y-2 transition-opacity duration-200 ${busy ? 'opacity-60' : ''}`} aria-busy={busy}>
             {t.views === 0 && (
-              <div className="rounded-xl border border-[#C8FF47]/20 bg-[#C8FF47]/[0.04] p-4">
-                <p className="text-[13px] font-semibold text-white">
-                  {data.to < COUNTING_SINCE ? 'За этот период данных нет' : data.to === data.today ? 'Данных пока нет' : 'За этот период просмотров нет'}
+              <div className="rounded-adm-lg bg-adm-card adm-glow-yellow p-4 sm:p-5">
+                <p className="text-[13px] font-medium text-adm-ink">
+                  {data.to < COUNTING_SINCE ? say('There is nothing for this period', 'За этот период данных нет') : data.to === data.today ? say('No data yet', 'Данных пока нет') : say('No views in this period', 'За этот период просмотров нет')}
                 </p>
-                <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-[#9A9A9A]">
+                <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-adm-soft">
                   {data.to < COUNTING_SINCE
-                    ? 'Счётчик работает с 12.11.2026 — более ранние визиты в него не попали.'
+                    ? say(`The counter started on ${since}; earlier visits are not in it.`, `Счётчик работает с ${since} — более ранние визиты в него не попали.`)
                     : data.to === data.today
-                      ? 'Счётчик собственный и начал считать с момента установки — прошлые визиты в него не попадут. Откройте сайт в другом браузере (где не открыта админка), и первые цифры появятся здесь в течение минуты.'
-                      : 'Счётчик за эти дни ничего не записал.'}
+                      ? say(
+                          'The counter is the site’s own and counts from the day it was set up; earlier visits will not appear. Open the site in another browser, where the panel is not open, and the first numbers will be here within a minute.',
+                          'Счётчик собственный и начал считать с момента установки — прошлые визиты в него не попадут. Откройте сайт в другом браузере (где не открыта админка), и первые цифры появятся здесь в течение минуты.',
+                        )
+                      : say('The counter wrote nothing down on these days.', 'Счётчик за эти дни ничего не записал.')}
                 </p>
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-[3px] rounded-adm-lg bg-adm-panel p-1 lg:grid-cols-4">
               <Stat
-                label="Посетители"
+                label={say('Visitors', 'Посетители')}
                 swatch={PEOPLE.color}
                 value={fmt(t.visitors)}
-                change={before ? countChange(t.visitors, before.visitors, BEFORE, people(before.visitors)) : undefined}
-                hint={t.visitors ? `новых ${share(Math.min(t.newVisitors, t.visitors), t.visitors)}` : undefined}
-                hintTitle={t.visitors ? `Впервые на сайте: ${people(Math.min(t.newVisitors, t.visitors))} из ${fmt(t.visitors)}` : undefined}
+                change={before ? countChange(words, t.visitors, before.visitors, than, people(before.visitors)) : undefined}
+                hint={t.visitors ? `${share(Math.min(t.newVisitors, t.visitors), t.visitors)} ${say('new', 'новых')}` : undefined}
+                hintTitle={t.visitors ? say(
+                  `On the site for the first time: ${people(Math.min(t.newVisitors, t.visitors))} of ${fmt(t.visitors)}`,
+                  `Впервые на сайте: ${people(Math.min(t.newVisitors, t.visitors))} из ${fmt(t.visitors)}`,
+                ) : undefined}
               />
               <Stat
-                label="Просмотры"
+                label={say('Views', 'Просмотры')}
                 value={fmt(t.views)}
-                change={before ? countChange(t.views, before.views, BEFORE, views(before.views)) : undefined}
-                hint={t.visitors ? `${decimal(Number((t.views / t.visitors).toFixed(1)))} на человека` : undefined}
+                change={before ? countChange(words, t.views, before.views, than, views(before.views)) : undefined}
+                hint={t.visitors ? `${decimal(Number((t.views / t.visitors).toFixed(1)))} ${say('per person', 'на человека')}` : undefined}
               />
               <Stat
-                label="Заявки"
+                label={say('Requests', 'Заявки')}
                 swatch={LEADS.color}
                 value={fmt(t.leads)}
-                change={before ? countChange(t.leads, before.leads, BEFORE, leads(before.leads)) : undefined}
-                hint={leadKinds(t.leadKinds)}
+                change={before ? countChange(words, t.leads, before.leads, than, leads(before.leads)) : undefined}
+                hint={leadKinds(words, t.leadKinds)}
               />
               <Stat
-                label="Конверсия"
+                label={say('Conversion', 'Конверсия')}
                 value={`${decimal(rate)}%`}
                 good={rate >= 1}
-                change={before && before.visitors > 0 ? pointsChange(rate, conversion(before.leads, before.visitors), BEFORE) : undefined}
-                hint="заявок на 100 посетителей"
+                change={before && before.visitors > 0 ? pointsChange(words, rate, conversion(before.leads, before.visitors), than) : undefined}
+                hint={say('requests per 100 visitors', 'заявок на 100 посетителей')}
               />
             </div>
 
@@ -352,30 +364,29 @@ export function StatsScreen({ initialPeriod, pageTitles }: {
                   <DailyChart days={data.days} today={data.today} note={sinceNote} />
                 )}
 
-                <div className="grid gap-3 lg:grid-cols-2">
-                  <Breakdown title="Каналы" counts={t.channels} total={t.views} limit={8} label={(k) => CHANNEL_LABELS[k as Channel] ?? k} />
-                  <Breakdown title="Источники" counts={t.sources} total={t.views} limit={8} />
-                  <Breakdown title="Страницы" counts={t.pages} total={t.views} limit={10} label={(k) => <PageName path={k} titles={pageTitles} />} />
-                  <Breakdown title="Кампании" counts={t.campaigns} total={t.views} limit={8} empty="Переходов с utm-метками пока не было" />
+                <div className="grid gap-2 lg:grid-cols-2">
+                  <Breakdown title={say('Channels', 'Каналы')} counts={t.channels} total={t.views} limit={8} label={words.channel} />
+                  <Breakdown title={say('Sources', 'Источники')} counts={t.sources} total={t.views} limit={8} label={words.source} />
+                  <Breakdown title={say('Pages', 'Страницы')} counts={t.pages} total={t.views} limit={10} label={(k) => <PageName path={k} titles={pageTitles} />} />
+                  <Breakdown title={say('Campaigns', 'Кампании')} counts={t.campaigns} total={t.views} limit={8} empty={say('No visits with utm tags yet', 'Переходов с utm-метками пока не было')} />
                 </div>
 
                 {!chartDay && <HoursChart hours={t.hours} />}
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <Breakdown title="Устройства" counts={t.devices} total={t.views} limit={5} label={(k) => DEVICE_LABELS[k] ?? k} />
-                  <Breakdown title="Страны" counts={t.countries} total={t.views} limit={6} label={countryName} />
-                  <Breakdown title="Браузеры" counts={t.browsers} total={t.views} limit={6} />
-                  <Breakdown title="Язык сайта" counts={t.locales} total={t.views} limit={3} label={(k) => LOCALE_LABELS[k] ?? k} />
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <Breakdown title={say('Devices', 'Устройства')} counts={t.devices} total={t.views} limit={5} label={words.device} />
+                  <Breakdown title={say('Countries', 'Страны')} counts={t.countries} total={t.views} limit={6} label={words.country} />
+                  <Breakdown title={say('Browsers', 'Браузеры')} counts={t.browsers} total={t.views} limit={6} />
+                  <Breakdown title={say('Language of the site', 'Язык сайта')} counts={t.locales} total={t.views} limit={3} label={words.siteLang} />
                 </div>
               </>
             )}
 
-            <p className="max-w-3xl text-[11px] leading-relaxed text-[#6B6B6B]">
-              Эти цифры считает сам сайт, без внешних сервисов. Посетители различаются по временному отпечатку,
-              который меняется каждую ночь: ни IP-адрес, ни браузер посетителя нигде не сохраняются, и связать
-              визиты разных дней нельзя. Поэтому «Посетители» за период — сумма по дням: кто заходил в разные дни,
-              учтён в каждом из них. Боты, поисковые роботы и просмотры из браузера, где открыта админка, не считаются.
-              Сутки и часы — по Ташкенту.
+            <p className="max-w-3xl px-1 pt-3 text-[12px] leading-relaxed text-adm-dim">
+              {say(
+                'The site counts these numbers itself, without outside services. Visitors are told apart by a temporary print that changes every night: neither the IP address nor the browser is kept anywhere, and visits of different days cannot be linked. So “Visitors” over a period is the sum of its days: whoever came on several days is counted on each of them. Bots, search robots and views from a browser with the panel open are not counted. Days and hours are Tashkent time.',
+                'Эти цифры считает сам сайт, без внешних сервисов. Посетители различаются по временному отпечатку, который меняется каждую ночь: ни IP-адрес, ни браузер посетителя нигде не сохраняются, и связать визиты разных дней нельзя. Поэтому «Посетители» за период — сумма по дням: кто заходил в разные дни, учтён в каждом из них. Боты, поисковые роботы и просмотры из браузера, где открыта админка, не считаются. Сутки и часы — по Ташкенту.',
+              )}
             </p>
           </div>
         )}

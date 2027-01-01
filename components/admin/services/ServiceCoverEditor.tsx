@@ -1,10 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { ServiceCover } from '@/lib/serviceCovers'
-import { CoverSlot, primaryButton } from './CoverSlot'
+import { useAdminLang } from '@/components/admin/lang'
+import { Button, FIELD, Labelled, PAGE, PageTitle, Panel, PanelHead, button, cx } from '@/components/admin/ui'
+import { CoverSlot } from './CoverSlot'
 import { saveCover, savedAt, type UploadedCover } from './coverClient'
 
 /**
@@ -14,8 +15,6 @@ import { saveCover, savedAt, type UploadedCover } from './coverClient'
  * on the site at once and deletes the files no longer used.
  */
 
-const input = 'mt-1 block w-full rounded-lg border border-[#252525] bg-[#111] px-3 py-2 text-[14px] text-white placeholder:text-[#555] transition-colors duration-150 focus:border-[#C8FF47]/60 focus:outline-none'
-
 export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
   slug: string
   titles: { ru: string; en: string }
@@ -23,6 +22,7 @@ export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
   cover: ServiceCover
 }) {
   const router = useRouter()
+  const { lang, say } = useAdminLang()
   const [saved, setSaved] = useState(cover)
   const [desktop, setDesktop] = useState(cover.coverDesktop)
   const [mobile, setMobile] = useState(cover.coverMobile)
@@ -61,42 +61,38 @@ export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
         coverDesktop: desktop,
         coverMobile: mobile,
         coverAlt: { ru: own(alt.ru, defaultAlt.ru), en: own(alt.en, defaultAlt.en) },
-      })
+      }, say)
       setSaved(next)
       setAlt(altOf(next))
-      setStatus({ ok: true, text: next.coverDesktop ? 'Сохранено. Страница услуги уже показывает новую обложку.' : 'Сохранено. На странице услуги обложки нет.' })
+      setStatus({ ok: true, text: next.coverDesktop
+        ? say('Saved. The page of the service shows the new cover already.', 'Сохранено. Страница услуги уже показывает новую обложку.')
+        : say('Saved. The page of the service has no cover.', 'Сохранено. На странице услуги обложки нет.') })
       router.refresh()
     } catch (err) {
-      setStatus({ ok: false, text: err instanceof Error ? err.message : 'Не удалось сохранить.' })
+      setStatus({ ok: false, text: err instanceof Error ? err.message : say('Could not save.', 'Не удалось сохранить.') })
     } finally {
       setSaving(false)
     }
   }
 
   const unsaved = (now: string | null, before: string | null) =>
-    now === before ? null : now ? 'Новое фото · не сохранено' : 'Удалено · не сохранено'
+    now === before ? null : now ? say('New picture · not saved', 'Новое фото · не сохранено') : say('Removed · not saved', 'Удалено · не сохранено')
 
   return (
-    <div>
-      <Link href="/admin/services" className="text-[13px] text-[#8A8A8A] transition-colors duration-150 hover:text-white">← Услуги</Link>
-      <header className="mt-3 mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">{titles.ru}</h1>
-          <p className="mt-1 text-sm text-[#8A8A8A]">Обложка страницы услуги · {titles.en}</p>
-        </div>
-        <p className="text-[13px] text-[#8A8A8A]">
-          Открыть страницу:{' '}
-          <a href={`/ru/services/${slug}`} target="_blank" rel="noopener noreferrer" className="text-white underline-offset-4 hover:underline">RU</a>
-          {' · '}
-          <a href={`/services/${slug}`} target="_blank" rel="noopener noreferrer" className="text-white underline-offset-4 hover:underline">EN</a>
-        </p>
-      </header>
+    <div className={PAGE}>
+      <PageTitle
+        back={{ href: '/admin/services', name: say('Services', 'Услуги') }}
+        title={titles[lang]}
+        hint={say('The cover of the service’s page', 'Обложка страницы услуги')}
+        action={(['ru', 'en'] as const).map((l) => (
+          <a key={l} href={`${l === 'ru' ? '/ru' : ''}/services/${slug}`} target="_blank" rel="noopener noreferrer" className={button('pill')}>
+            {say(`Open ${l.toUpperCase()}`, `Открыть ${l.toUpperCase()}`)}
+          </a>
+        ))}
+      />
 
-      <section className="rounded-2xl border border-[#1E1E1E] bg-[#0D0D0D] p-5" aria-labelledby="cover-heading">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="cover-heading" className="text-[15px] font-semibold text-white">Обложка</h2>
-          {saved.coverUpdatedAt && <p className="text-[12px] text-[#6B6B6B]">сохранено {savedAt(saved.coverUpdatedAt)}</p>}
-        </div>
+      <Panel>
+        <PanelHead className="mb-5" title={say('Cover', 'Обложка')} hint={saved.coverUpdatedAt ? say(`saved ${savedAt(saved.coverUpdatedAt, lang)}`, `сохранено ${savedAt(saved.coverUpdatedAt, lang)}`) : undefined} />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
           <CoverSlot
@@ -105,8 +101,8 @@ export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
             url={desktop}
             unsaved={unsaved(desktop, saved.coverDesktop)}
             note={desktop
-              ? 'Это фото показывается на компьютере и уходит в превью ссылки на страницу.'
-              : 'Без десктопного фото обложки на странице нет — ни на компьютере, ни на телефоне.'}
+              ? say('Shown on a computer, and as the picture of a shared link.', 'Это фото показывается на компьютере и уходит в превью ссылки на страницу.')
+              : say('Without it the page has no cover at all, on a computer or a phone.', 'Без десктопного фото обложки на странице нет: ни на компьютере, ни на телефоне.')}
             onUploaded={onDesktop}
             onRemove={() => { setDesktop(null); changed() }}
             onBusyChange={desktopBusy}
@@ -117,9 +113,9 @@ export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
             url={mobile}
             unsaved={unsaved(mobile, saved.coverMobile)}
             note={!mobile && desktop
-              ? 'Нет мобильного фото — на телефоне покажется десктопное, обрезанное до 4:3.'
+              ? say('No mobile picture: a phone shows the desktop one, cropped to 4:3.', 'Нет мобильного фото: на телефоне покажется десктопное, обрезанное до 4:3.')
               : mobile && !desktop
-                ? 'Пока нет десктопного фото, мобильное на сайте не показывается.'
+                ? say('The mobile picture is not shown until there is a desktop one.', 'Пока нет десктопного фото, мобильное на сайте не показывается.')
                 : undefined}
             onUploaded={onMobile}
             onRemove={() => { setMobile(null); changed() }}
@@ -128,30 +124,24 @@ export function ServiceCoverEditor({ slug, titles, defaultAlt, cover }: {
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <label className="text-[12px] text-[#8A8A8A]">
-            Alt (RU)
-            <input className={input} value={alt.ru} maxLength={300} placeholder={defaultAlt.ru}
-              onChange={(e) => { setAlt((a) => ({ ...a, ru: e.target.value })); changed() }} />
-          </label>
-          <label className="text-[12px] text-[#8A8A8A]">
-            Alt (EN)
-            <input className={input} value={alt.en} maxLength={300} placeholder={defaultAlt.en}
-              onChange={(e) => { setAlt((a) => ({ ...a, en: e.target.value })); changed() }} />
-          </label>
+          {(['ru', 'en'] as const).map((l) => (
+            <Labelled key={l} label={`Alt (${l.toUpperCase()})`}>
+              <input className={FIELD} value={alt[l]} maxLength={300} placeholder={defaultAlt[l]}
+                onChange={(e) => { setAlt((a) => ({ ...a, [l]: e.target.value })); changed() }} />
+            </Labelled>
+          ))}
         </div>
-        <p className="mt-2 text-[12px] text-[#6B6B6B]">
-          Один текст на обе версии: на странице это одна картинка. Пустое поле — «{defaultAlt.ru}».
+        <p className="mt-2 text-[12px] text-adm-dim">
+          {say(`One text for both pictures: on the page they are one. Empty, it says “${defaultAlt.en}”.`, `Один текст на обе версии: на странице это одна картинка. Пустое поле: «${defaultAlt.ru}».`)}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#161616] pt-5">
-          <button type="button" className={primaryButton} onClick={() => void save()} disabled={!dirty || saving || busy}>
-            {saving ? 'Сохраняем…' : 'Сохранить'}
-          </button>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Button onClick={() => void save()} disabled={!dirty || saving || busy}>{saving ? say('Saving…', 'Сохраняем…') : say('Save', 'Сохранить')}</Button>
           {status
-            ? <p role="status" className={`text-[13px] ${status.ok ? 'text-[#B5E26B]' : 'text-[#F2B8A6]'}`}>{status.text}</p>
-            : dirty && <p className="text-[13px] text-[#8A8A8A]">Есть несохранённые изменения.</p>}
+            ? <p role="status" className={cx('text-[13px]', status.ok ? 'text-adm-green-ink' : 'text-adm-red-ink')}>{status.text}</p>
+            : dirty && <p className="text-[13px] text-adm-dim">{say('There are changes not saved yet.', 'Есть несохранённые изменения.')}</p>}
         </div>
-      </section>
+      </Panel>
     </div>
   )
 }

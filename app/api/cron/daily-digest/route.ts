@@ -6,6 +6,7 @@ import { todayKey, previousDay } from '@/lib/analytics'
 import { buildDigest, collectDigest, digestCounts, listRuns, recordRun, type DigestRun } from '@/lib/digest'
 import { rateLimitAsync } from '@/lib/rateLimit'
 import { claimOnce, releaseOnce } from '@/lib/stats/store'
+import { ADMIN_LANG_COOKIE, SAY, pickLang } from '@/lib/admin/lang'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -95,7 +96,7 @@ export async function GET(req: NextRequest) {
     // and the log this guards is also on the admin's dashboard, which is
     // where someone asking "did the report go out" would naturally look.
     return NextResponse.json({
-      error: 'Unauthorised',
+      error: SAY[pickLang(req.cookies.get(ADMIN_LANG_COOKIE)?.value, req.headers.get('accept-language'))]('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.'),
       hint: 'Sign in to the admin panel in this browser, or open the admin dashboard — the report status and the log of the last runs are shown there.',
     }, { status: 401 })
   }

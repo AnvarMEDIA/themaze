@@ -1,5 +1,8 @@
 'use client'
 
+import { useAdminLang, useSay, useSpeak } from '@/components/admin/lang'
+import { word, type Two } from '@/lib/admin/lang'
+import { Blank, Button, FIELD, Labelled, PAGE, PageTitle, Panel, PanelHead, Switch, TILE, TILES, cx } from '@/components/admin/ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { HeroStats } from '@/components/home/HeroStats'
@@ -19,24 +22,23 @@ import { pluralRu } from '@/lib/utils'
  */
 
 // Each place's name here, and the captions it had first, as placeholders.
-const PLACE: Record<StatId, { title: string; ru: string; en: string }> = {
-  projects:  { title: 'Проекты', ru: 'Завершённых проектов', en: 'Projects completed' },
-  clients:   { title: 'Клиенты', ru: 'Довольных клиентов',   en: 'Happy clients' },
-  years:     { title: 'Опыт',    ru: 'Лет опыта',            en: 'Years of experience' },
-  countries: { title: 'Страны',  ru: 'Стран охвата',         en: 'Countries served' },
-  awards:    { title: 'Награды', ru: 'Наград',               en: 'Awards' },
+const PLACE: Record<StatId, { title: Two; ru: string; en: string }> = {
+  projects:  { title: ['Projects', 'Проекты'], ru: 'Завершённых проектов', en: 'Projects completed' },
+  clients:   { title: ['Clients', 'Клиенты'], ru: 'Довольных клиентов',   en: 'Happy clients' },
+  years:     { title: ['Experience', 'Опыт'],    ru: 'Лет опыта',            en: 'Years of experience' },
+  countries: { title: ['Countries', 'Страны'],  ru: 'Стран охвата',         en: 'Countries served' },
+  awards:    { title: ['Awards', 'Награды'], ru: 'Наград',               en: 'Awards' },
 }
-
-const inputClass =
-  'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 export default function AdminNumbersPage() {
+  const say = useSay()
+  const speak = useSpeak()
   const [saved,  setSaved]  = useState<HomeStats | null>(null)
   const [draft,  setDraft]  = useState<HomeStats>({ stats: [] })
   const [saving, setSaving] = useState(false)
-  const [lang,   setLang]   = useState<PreviewLang>('ru')
+  const [lang,   setLang]   = useState<PreviewLang>(useAdminLang().lang)
   const [theme,  setTheme]  = useState<PreviewTheme>('light')
   const [mapCountries, setMapCountries] = useState<number | null>(null)
 
@@ -50,14 +52,14 @@ export default function AdminNumbersPage() {
       setSaved(data)
       setDraft(data)
     } catch {
-      toast.error('Не удалось загрузить цифры')
+      toast.error(speak('The figures did not load', 'Не удалось загрузить цифры'))
     }
     // Only for the hint by "Countries"; the page works without it.
     fetch('/api/world-map', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((m: { countries?: unknown[] } | null) => { if (Array.isArray(m?.countries)) setMapCountries(m.countries.length) })
       .catch(() => {})
-  }, [])
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
@@ -75,7 +77,7 @@ export default function AdminNumbersPage() {
 
   const save = async () => {
     if (uncaptioned) {
-      toast.error('У каждой цифры должна быть подпись')
+      toast.error(say('Every figure needs a caption', 'У каждой цифры должна быть подпись'))
       return
     }
     setSaving(true)
@@ -86,12 +88,12 @@ export default function AdminNumbersPage() {
         body:    JSON.stringify(draft),
       })
       const data = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(data?.error || 'Не удалось сохранить')
+      if (!res.ok) throw new Error(data?.error || say('Not saved', 'Не удалось сохранить'))
       setSaved(data as HomeStats)
       setDraft(data as HomeStats)
-      toast.success('Сохранено — цифры на сайте обновились')
+      toast.success(say('Saved: the figures on the site are new', 'Сохранено: цифры на сайте обновились'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Не удалось сохранить')
+      toast.error(err instanceof Error ? err.message : say('Not saved', 'Не удалось сохранить'))
     } finally {
       setSaving(false)
     }
@@ -103,236 +105,140 @@ export default function AdminNumbersPage() {
   const loading = saved === null
 
   return (
-    <div className="px-4 sm:px-8 py-8">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Numbers</h1>
-          <p className="text-sm text-[#555] mt-1 max-w-lg">
-            Цифры студии на главной и на странице «О нас»: одна цифра везде одна и та же.
-            На сайт попадут после «Сохранить».
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
+    <div className={PAGE}>
+      <PageTitle
+        title={say('Numbers', 'Цифры')}
+        hint={say(
+          'The studio’s figures on the homepage and on the About page: one figure is the same everywhere. They reach the site after Save.',
+          'Цифры студии на главной и на странице «О нас»: одна цифра везде одна и та же. На сайт попадут после «Сохранить».',
+        )}
+        action={<>
           <PreviewSwitches lang={lang} onLang={setLang} theme={theme} onTheme={setTheme} />
-          {dirty && (
-            <button
-              type="button"
-              onClick={() => { if (saved) setDraft(saved) }}
-              className="px-4 py-2.5 border border-[#252525] text-[#888] rounded-lg text-sm hover:border-[#333] hover:text-white transition-colors active:scale-[0.97]"
-            >
-              Отменить
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={save}
-            disabled={!dirty || saving}
-            className="px-5 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none"
-          >
-            {saving ? 'Сохраняю…' : dirty ? 'Сохранить' : 'Сохранено'}
-          </button>
-        </div>
-      </div>
-
-      {/* ── Homepage ─────────────────────────────────────────────────────── */}
-      <SectionTitle
-        title="Главная"
-        note="Полоса внизу первого экрана. Те же цифры показывает карточка в блоке «О студии»."
+          {dirty && <Button look="pill" onClick={() => { if (saved) setDraft(saved) }}>{say('Undo', 'Отменить')}</Button>}
+          <Button onClick={save} disabled={!dirty || saving}>{saving ? say('Saving…', 'Сохраняю…') : dirty ? say('Save', 'Сохранить') : say('Saved', 'Сохранено')}</Button>
+        </>}
       />
-      <div className="rounded-xl border border-[#1E1E1E] overflow-hidden">
-        {/* The strip's top line parts it from the first screen on the site;
-            here the card's own edge does that. */}
-        <SitePreview theme={theme} className="[&>div]:border-t-0">
-          {loading ? <div className="h-[120px] animate-pulse" /> : <HeroStats stats={homePreview} />}
-        </SitePreview>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
-        {loading
-          ? [...Array(4)].map((_, i) => <div key={i} className="h-72 rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] animate-pulse" />)
-          : HOME_STAT_IDS.map((id, i) => {
-              const s = stat(id)
-              if (!s) return null
-              return (
-                <StatCard key={id} index={i} stat={s} onEdit={(patch) => edit(id, patch)}>
-                  {id === 'countries' && mapCountries !== null && mapCountries > 0 && (
-                    <p className="text-[11px] text-[#555] mt-3 leading-relaxed">
-                      На карте мира сейчас {mapCountries} {pluralRu(mapCountries, 'страна', 'страны', 'стран')}.
-                      {s.value !== mapCountries && (
-                        <>
-                          {' '}
-                          <button
-                            type="button"
-                            onClick={() => edit(id, { value: mapCountries })}
-                            className="underline underline-offset-2 hover:text-[#C8FF47] transition-colors"
-                          >
-                            Подставить {mapCountries}
-                          </button>
-                        </>
-                      )}
-                    </p>
-                  )}
-                </StatCard>
-              )
-            })}
-      </div>
-
-      {/* ── About page ───────────────────────────────────────────────────── */}
-      <div className="mt-12">
+      <Panel flush className="p-1">
         <SectionTitle
-          title="Страница «О нас»"
-          note="Опыт, проекты и клиенты здесь те же, что на главной: правятся выше. Своя у страницы только четвёртая цифра, «Награды»: выключенная, она не показывается, и в ряду остаются три цифры."
+          title={say('Homepage', 'Главная')}
+          note={say('The strip at the foot of the first screen. The card in the About block shows the same figures.', 'Полоса внизу первого экрана. Те же цифры показывает карточка в блоке «О студии».')}
         />
-        <div className="rounded-xl border border-[#1E1E1E] overflow-hidden">
-          {/* The row's bottom line parts it from the next block on the site. */}
-          <SitePreview theme={theme} className="[&>div]:border-b-0">
-            {loading ? <div className="h-[160px] animate-pulse" /> : <AboutStats stats={aboutPreview} />}
+        <div className="overflow-hidden rounded-adm">
+          {/* The strip's top line parts it from the first screen on the site;
+              here the card's own edge does that. */}
+          <SitePreview theme={theme} className="[&>div]:border-t-0">
+            {loading ? <div className="h-[120px] animate-pulse" /> : <HeroStats stats={homePreview} />}
           </SitePreview>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
-          {!loading && stat('awards') && (
-            <StatCard
-              index={HOME_STAT_IDS.length}
-              stat={stat('awards')!}
-              onEdit={(patch) => edit('awards', patch)}
-              toggle
-            />
-          )}
+        <div className={cx(TILES, 'mt-[3px] md:grid-cols-2 xl:grid-cols-4')}>
+          {loading
+            ? [...Array(4)].map((_, i) => <Blank key={i} className="h-72 !rounded-adm !bg-adm-card" />)
+            : HOME_STAT_IDS.map((id) => {
+                const s = stat(id)
+                if (!s) return null
+                return (
+                  <StatCard key={id} stat={s} onEdit={(patch) => edit(id, patch)}>
+                    {id === 'countries' && mapCountries !== null && mapCountries > 0 && s.value !== mapCountries && (
+                      <button type="button" onClick={() => edit(id, { value: mapCountries })} className="mt-3 text-left text-[12px] leading-relaxed text-adm-soft underline underline-offset-4 transition-colors duration-150 hover:text-adm-ink">
+                        {say(
+                          `The world map has ${mapCountries} ${word('en', mapCountries, ['country', 'countries'], ['', '', ''])}: put ${mapCountries}`,
+                          `На карте мира ${mapCountries} ${pluralRu(mapCountries, 'страна', 'страны', 'стран')}: подставить ${mapCountries}`,
+                        )}
+                      </button>
+                    )}
+                  </StatCard>
+                )
+              })}
         </div>
-      </div>
+      </Panel>
+
+      <Panel flush className="mt-2 p-1">
+        <SectionTitle
+          title={say('About page', 'Страница «О нас»')}
+          note={say(
+            'Years, projects and clients are the same as above. Only the fourth figure, Awards, belongs to this page alone: switched off, it leaves three in the row.',
+            'Опыт, проекты и клиенты здесь те же, что на главной: правятся выше. Своя у страницы только четвёртая цифра, «Награды»: выключенная, она не показывается, и в ряду остаются три цифры.',
+          )}
+        />
+        <div className="grid gap-[3px] xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+          <div className="min-w-0 overflow-hidden rounded-adm">
+            {/* The row's bottom line parts it from the next block on the site. */}
+            <SitePreview theme={theme} className="h-full [&>div]:border-b-0">
+              {loading ? <div className="h-[160px] animate-pulse" /> : <AboutStats stats={aboutPreview} />}
+            </SitePreview>
+          </div>
+          {!loading && stat('awards') && <StatCard stat={stat('awards')!} onEdit={(patch) => edit('awards', patch)} toggle />}
+        </div>
+      </Panel>
     </div>
   )
 }
 
 function SectionTitle({ title, note }: { title: string; note: string }) {
-  return (
-    <div className="mb-3">
-      <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">{title}</h2>
-      <p className="text-xs text-[#444] mt-1">{note}</p>
-    </div>
-  )
+  return <PanelHead className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4" title={title} hint={note} />
 }
 
-function StatCard({
-  index, stat: s, onEdit, toggle = false, children,
-}: {
-  index:     number
+function StatCard({ stat: s, onEdit, toggle = false, children }: {
   stat:      HomeStat
   onEdit:    (patch: Partial<HomeStat>) => void
   /** Offer a switch that takes the number off the site. */
   toggle?:   boolean
   children?: React.ReactNode
 }) {
+  const say = useSay()
   const missing = !(s.labelRu.trim() || s.labelEn.trim())
   const on      = isShown(s)
+  const title   = say(...PLACE[s.id].title)
+  const wrong   = missing ? '!border-adm-red' : undefined
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-5">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <p className="text-sm font-semibold text-white">
-          <span className="text-[11px] font-mono text-[#333] mr-2">{String(index + 1).padStart(2, '0')}</span>
-          {PLACE[s.id].title}
-        </p>
-        {toggle ? (
-          <div className="flex items-center gap-2.5">
-            <span className={`text-xs font-medium ${on ? 'text-[#C8FF47]' : 'text-[#555]'}`} aria-hidden="true">
-              {on ? 'Вкл' : 'Выкл'}
-            </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={on}
-              aria-label={`${PLACE[s.id].title}: показывать на сайте`}
-              title={on ? 'Показывается на сайте' : 'Не показывается на сайте'}
-              onClick={() => onEdit({ visible: !on })}
-              className={[
-                'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
-                on ? 'bg-maze-lime' : 'bg-maze-border',
-              ].join(' ')}
-            >
-              <span
-                className={[
-                  'inline-block h-3.5 w-3.5 rounded-full bg-maze-ink transition-transform',
-                  on ? 'translate-x-[18px]' : 'translate-x-[3px]',
-                ].join(' ')}
-              />
-            </button>
-          </div>
-        ) : (
-          <p className="text-lg font-black text-[#C8FF47] tabular-nums">{s.value}{s.suffix}</p>
-        )}
+    <div className={cx(TILE, 'flex flex-col p-4')}>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <p className="text-[15px] text-adm-ink">{title}</p>
+        {toggle
+          ? <Switch on={on} onChange={(v) => onEdit({ visible: v })} label={say(`${title}: show on the site`, `${title}: показывать на сайте`)} />
+          : <p className="text-[30px] font-extralight leading-none tracking-[-0.045em] text-adm-ink">{s.value}{s.suffix}</p>}
       </div>
 
       {toggle && !on && (
-        <p className="text-[11px] text-[#555] -mt-1 mb-4">
-          Не показывается на сайте. Включите, когда будет что показать: число и подписи сохранятся.
+        <p className="-mt-1 mb-4 text-[12px] leading-relaxed text-adm-dim">
+          {say('Not on the site. Switch it on when there is something to show: the number and the captions are kept.', 'Не показывается на сайте. Включите, когда будет что показать: число и подписи сохранятся.')}
         </p>
       )}
 
       {/* Switched off, the fields stay editable, only quieter. */}
-      <div className={`transition-opacity duration-200 ${on ? '' : 'opacity-50'}`}>
-      <div className="grid grid-cols-[1fr_88px] gap-2">
-        <label className="block">
-          <span className="text-xs font-medium text-[#555] block mb-1.5">Число</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={1_000_000}
-            step={1}
-            value={s.value}
-            onChange={(e) => {
-              const n = Math.floor(Number(e.target.value))
-              onEdit({ value: Number.isFinite(n) ? Math.min(1_000_000, Math.max(0, n)) : 0 })
-            }}
-            className={`${inputClass} tabular-nums`}
-          />
-        </label>
-        <label className="block">
-          <span className="text-xs font-medium text-[#555] block mb-1.5">После</span>
-          <input
-            value={s.suffix}
-            onChange={(e) => onEdit({ suffix: e.target.value })}
-            maxLength={4}
-            placeholder="+"
-            className={inputClass}
-          />
-        </label>
-      </div>
-
-      <label className="block mt-3">
-        <span className="text-xs font-medium text-[#555] block mb-1.5">Подпись по-русски</span>
-        <input
-          value={s.labelRu}
-          onChange={(e) => onEdit({ labelRu: e.target.value })}
-          maxLength={40}
-          placeholder={PLACE[s.id].ru}
-          className={`${inputClass} ${missing ? '!border-red-500/60' : ''}`}
-        />
-      </label>
-      <label className="block mt-3">
-        <span className="text-xs font-medium text-[#555] block mb-1.5">Подпись по-английски</span>
-        <input
-          value={s.labelEn}
-          onChange={(e) => onEdit({ labelEn: e.target.value })}
-          maxLength={40}
-          placeholder={PLACE[s.id].en}
-          className={`${inputClass} ${missing ? '!border-red-500/60' : ''}`}
-        />
-      </label>
-      {/* Empty, the site shows the placeholder: the default Uzbek caption,
-          or the Russian one once that was rewritten. */}
-      <label className="block mt-3">
-        <span className="text-xs font-medium text-[#555] block mb-1.5">Подпись по-узбекски</span>
-        <input
-          value={s.labelUz ?? ''}
-          onChange={(e) => onEdit({ labelUz: e.target.value || undefined })}
-          maxLength={40}
-          placeholder={statLabel({ ...s, labelUz: '' }, 'uz')}
-          className={inputClass}
-        />
-      </label>
+      <div className={cx('space-y-3 transition-opacity duration-200', !on && 'opacity-60')}>
+        <div className="grid grid-cols-[1fr_88px] gap-2">
+          <Labelled label={say('Number', 'Число')}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={1_000_000}
+              step={1}
+              value={s.value}
+              onChange={(e) => {
+                const n = Math.floor(Number(e.target.value))
+                onEdit({ value: Number.isFinite(n) ? Math.min(1_000_000, Math.max(0, n)) : 0 })
+              }}
+              className={cx(FIELD, 'tabular-nums')}
+            />
+          </Labelled>
+          <Labelled label={say('After it', 'После')}>
+            <input value={s.suffix} onChange={(e) => onEdit({ suffix: e.target.value })} maxLength={4} placeholder="+" className={FIELD} />
+          </Labelled>
+        </div>
+        <Labelled label={say('Caption in Russian', 'Подпись по-русски')}>
+          <input value={s.labelRu} onChange={(e) => onEdit({ labelRu: e.target.value })} maxLength={40} placeholder={PLACE[s.id].ru} className={cx(FIELD, wrong)} />
+        </Labelled>
+        <Labelled label={say('Caption in English', 'Подпись по-английски')}>
+          <input value={s.labelEn} onChange={(e) => onEdit({ labelEn: e.target.value })} maxLength={40} placeholder={PLACE[s.id].en} className={cx(FIELD, wrong)} />
+        </Labelled>
+        {/* Empty, the site shows the placeholder: the default Uzbek caption,
+            or the Russian one once that was rewritten. */}
+        <Labelled label={say('Caption in Uzbek', 'Подпись по-узбекски')}>
+          <input value={s.labelUz ?? ''} onChange={(e) => onEdit({ labelUz: e.target.value || undefined })} maxLength={40} placeholder={statLabel({ ...s, labelUz: '' }, 'uz')} className={FIELD} />
+        </Labelled>
       </div>
 
       {children}

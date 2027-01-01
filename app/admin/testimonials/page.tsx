@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { AREA, Button, FIELD, Handle, Icon, IconButton, LIFTED, PAGE, PRESS, PageTitle } from '@/components/admin/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import toast from 'react-hot-toast'
@@ -22,6 +24,8 @@ const EMPTY = (): Testimonial => ({
 })
 
 export default function AdminTestimonialsPage() {
+  const say = useSay()
+  const speak = useSpeak()
   const [items, setItems] = useState<Testimonial[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -34,9 +38,9 @@ export default function AdminTestimonialsPage() {
     fetch('/api/testimonials', { cache: 'no-store' })
       .then((r) => r.json())
       .then((data: Testimonial[]) => setItems(data))
-      .catch(() => toast.error('Failed to load testimonials'))
+      .catch(() => toast.error(speak('Could not load the testimonials', 'Не удалось загрузить отзывы')))
       .finally(() => setLoading(false))
-  }, [])
+  }, [speak])
 
   const set = (id: string, key: keyof Testimonial, value: Testimonial[keyof Testimonial]) => {
     setItems((prev) => prev.map((t) => t.id === id ? { ...t, [key]: value } : t))
@@ -63,11 +67,11 @@ export default function AdminTestimonialsPage() {
       })
       if (!res.ok) throw new Error()
     } catch {
-      toast.error('Reorder failed')
+      toast.error(speak('Reorder failed', 'Не удалось изменить порядок'))
     } finally {
       setSavingOrder(false)
     }
-  }, [])
+  }, [speak])
 
   const handleReorder = (next: Testimonial[]) => {
     setItems(next.map((t, i) => ({ ...t, order: i + 1 })))
@@ -87,9 +91,9 @@ export default function AdminTestimonialsPage() {
       if (!res.ok) throw new Error()
       const { url } = await res.json()
       set(id, 'avatar', url)
-      toast.success('Avatar uploaded')
+      toast.success(say('The photo is uploaded', 'Фото загружено'))
     } catch {
-      toast.error('Upload failed')
+      toast.error(say('Upload failed', 'Не удалось загрузить'))
     } finally {
       setUploading(null)
     }
@@ -107,55 +111,38 @@ export default function AdminTestimonialsPage() {
       if (!res.ok) throw new Error()
       setItems(numbered)
       setDirty(false)
-      toast.success('Testimonials saved!')
+      toast.success(say('The testimonials are saved', 'Отзывы сохранены'))
     } catch {
-      toast.error('Save failed')
+      toast.error(say('Save failed', 'Не удалось сохранить'))
     } finally {
       setSaving(false)
     }
   }
 
-  const inputClass = 'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
-  const textareaClass = inputClass + ' resize-none'
-
   return (
-    <div className="px-8 py-8 max-w-5xl">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Testimonials</h1>
-          <p className="text-sm text-[#555] mt-1">
-            Client quotes shown on Home / About. Drag ⋮⋮ to reorder.
-            {savingOrder && <span className="ml-2 text-[#C8FF47]">· saving order…</span>}
-            {dirty && !savingOrder && <span className="ml-2 text-[#C8FF47]">· unsaved changes</span>}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={add}
-            className="px-4 py-2 border border-[#252525] rounded-lg text-sm text-[#999] hover:text-white hover:border-[#444] transition-colors"
-          >
-            + Add testimonial
-          </button>
-          <button
-            onClick={save}
-            disabled={saving || loading}
-            className="px-6 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60"
-          >
-            {saving ? 'Saving…' : 'Save'}
-          </button>
-        </div>
-      </div>
+    <div className={PAGE}>
+      <PageTitle
+        title={say('Testimonials', 'Отзывы')}
+        hint={<>
+          {say('Client quotes shown on Home and About, in this order', 'Слова клиентов на главной и на странице «О нас», в этом же порядке')}
+          {savingOrder ? <span className="text-adm-yellow-ink"> {say('· saving order…', '· сохраняю порядок…')}</span> : dirty && <span className="text-adm-yellow-ink"> {say('· unsaved changes', '· есть несохранённое')}</span>}
+        </>}
+        action={<>
+          <Button look="pill" onClick={add}><Icon name="plus" size={14} />{say('Add testimonial', 'Добавить отзыв')}</Button>
+          <Button onClick={save} disabled={saving || loading}>{saving ? say('Saving…', 'Сохраняю…') : say('Save', 'Сохранить')}</Button>
+        </>}
+      />
 
       {loading ? (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {[...Array(2)].map((_, i) => (
-            <div key={i} className="h-48 rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] animate-pulse" />
+            <div key={i} className="h-48 animate-pulse rounded-adm-lg bg-adm-panel" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="text-center py-20 text-[#444] text-sm">
-          No testimonials yet.{' '}
-          <button onClick={add} className="text-[#C8FF47] hover:underline">Add one</button>
+        <div className="text-center py-20 text-adm-dim text-sm">
+          {say('No testimonials yet.', 'Отзывов пока нет.')}{' '}
+          <button onClick={add} className="text-adm-ink underline underline-offset-4">{say('Add one', 'Добавить')}</button>
         </div>
       ) : (
         <Reorder.Group
@@ -163,7 +150,7 @@ export default function AdminTestimonialsPage() {
           values={items}
           onReorder={handleReorder}
           as="div"
-          className="space-y-4"
+          className="space-y-2"
         >
           {items.map((t, i) => (
             <Card
@@ -171,8 +158,6 @@ export default function AdminTestimonialsPage() {
               item={t}
               index={i}
               uploading={uploading === t.id}
-              inputClass={inputClass}
-              textareaClass={textareaClass}
               onChange={(k, v) => set(t.id, k, v)}
               onAvatarUpload={(f) => uploadAvatar(t.id, f)}
               onRemove={() => remove(t.id)}
@@ -188,14 +173,13 @@ interface CardProps {
   item: Testimonial
   index: number
   uploading: boolean
-  inputClass: string
-  textareaClass: string
   onChange: (key: keyof Testimonial, val: Testimonial[keyof Testimonial]) => void
   onAvatarUpload: (file: File) => void
   onRemove: () => void
 }
 
-function Card({ item, index, uploading, inputClass, textareaClass, onChange, onAvatarUpload, onRemove }: CardProps) {
+function Card({ item, index, uploading, onChange, onAvatarUpload, onRemove }: CardProps) {
+  const say = useSay()
   const fileRef = useRef<HTMLInputElement>(null)
   const controls = useDragControls()
   const initials = item.author
@@ -208,61 +192,38 @@ function Card({ item, index, uploading, inputClass, textareaClass, onChange, onA
       dragListener={false}
       dragControls={controls}
       as="div"
-      whileDrag={{ scale: 1.01, boxShadow: '0 10px 40px rgba(0,0,0,0.5)', zIndex: 10 }}
+      whileDrag={LIFTED}
       transition={{ type: 'spring', stiffness: 500, damping: 40 }}
     >
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[#1E1E1E]">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onPointerDown={(e) => controls.start(e)}
-              className="cursor-grab active:cursor-grabbing touch-none text-[#444] hover:text-[#C8FF47] focus:text-[#C8FF47] focus:outline-none transition-colors select-none text-lg leading-none"
-              aria-label="Drag to reorder"
-              title="Drag to reorder"
-            >
-              ⋮⋮
-            </button>
-            <span className="text-xs font-semibold tracking-[0.1em] uppercase text-[#444]">
-              #{index + 1}
-            </span>
-            <label className="flex items-center gap-2 text-xs text-[#888] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={!!item.featured}
-                onChange={(e) => onChange('featured', e.target.checked)}
-                className="accent-maze-lime"
-              />
-              Featured
-            </label>
-          </div>
-          <button
-            onClick={onRemove}
-            aria-label={`Remove testimonial from ${item.author}`}
-            className="p-1.5 rounded text-[#444] hover:text-red-400 focus:outline-none transition-colors"
-          >
-            ×
-          </button>
+      <div className="overflow-hidden rounded-adm-lg bg-adm-panel">
+        <div className="flex items-center gap-1 px-3 pt-3">
+          <Handle onPointerDown={(e) => controls.start(e)} aria-label={say('Drag to reorder', 'Перетащите, чтобы изменить порядок')} />
+          <h2 className="min-w-0 flex-1 truncate pl-1 text-[18px] font-light text-adm-ink">{item.author || say(`Testimonial ${index + 1}`, `Отзыв ${index + 1}`)}</h2>
+          <label className="flex min-h-[40px] cursor-pointer select-none items-center gap-2 px-2 text-[13px] text-adm-soft">
+            <input type="checkbox" checked={!!item.featured} onChange={(e) => onChange('featured', e.target.checked)} className="h-4 w-4 accent-adm-ink" />
+            {say('Featured', 'Выделить')}
+          </label>
+          <IconButton icon="trash" label={say(`Remove testimonial from ${item.author}`, `Убрать отзыв: ${item.author}`)} hint={say('Remove', 'Убрать')} onClick={onRemove} />
         </div>
 
-        <div className="p-5 flex gap-5">
+        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:p-5">
           {/* Avatar */}
           <div className="flex flex-col items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              aria-label="Change avatar"
-              className="w-20 h-20 rounded-full border border-[#252525] overflow-hidden bg-[#1A1A1A] flex items-center justify-center cursor-pointer relative focus:outline-none focus:border-[#C8FF47]"
+              aria-label={say('Change the photo', 'Заменить фото')}
+              className="w-20 h-20 rounded-full overflow-hidden bg-adm-card flex items-center justify-center cursor-pointer relative"
             >
               {item.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={item.avatar} alt={item.author} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-xl font-black text-[#333]" aria-hidden="true">{initials}</span>
+                <span className="text-xl font-light text-adm-dim" aria-hidden="true">{initials}</span>
               )}
               {uploading && (
-                <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                  <span className="text-xs text-[#C8FF47]">...</span>
+                <div className="absolute inset-0 bg-adm-shade/70 flex items-center justify-center">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-adm-pill border-t-transparent" />
                 </div>
               )}
             </button>
@@ -283,89 +244,89 @@ function Card({ item, index, uploading, inputClass, textareaClass, onChange, onA
                   key={n}
                   type="button"
                   onClick={() => onChange('rating', n)}
-                  aria-label={`Rate ${n} star${n > 1 ? 's' : ''}`}
-                  className={`text-sm ${n <= (item.rating ?? 5) ? 'text-[#C8FF47]' : 'text-[#333]'} hover:scale-110 transition-transform`}
+                  aria-label={say(`Rating: ${n}`, `Оценка: ${n}`)}
+                  className={`p-1 ${PRESS} ${n <= (item.rating ?? 5) ? 'text-adm-ink' : 'text-adm-step2'}`}
                 >
-                  ★
+                  <Icon name="star" size={15} />
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex-1 grid grid-cols-1 gap-3">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 flex-1 grid grid-cols-1 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Author</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Author', 'Автор')}</label>
                 <input
                   type="text"
                   placeholder="Farrukh Karimov"
                   value={item.author}
                   onChange={(e) => onChange('author', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Role (EN)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Role (EN)', 'Должность (EN)')}</label>
                 <input
                   type="text"
                   placeholder="CEO, Uzum Market"
                   value={item.role}
                   onChange={(e) => onChange('role', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Role (RU)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Role (RU)', 'Должность (RU)')}</label>
                 <input
                   type="text"
                   placeholder="CEO, Uzum Market"
                   value={item.roleRu}
                   onChange={(e) => onChange('roleRu', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Role (UZ)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Role (UZ)', 'Должность (UZ)')}</label>
                 <input
                   type="text"
                   placeholder="CEO, Uzum Market"
                   value={item.roleUz ?? ''}
                   onChange={(e) => onChange('roleUz', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Quote (EN)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Quote (EN)', 'Отзыв (EN)')}</label>
                 <textarea
                   rows={3}
                   placeholder="They nailed the brand on the first round…"
                   value={item.quote}
                   onChange={(e) => onChange('quote', e.target.value)}
-                  className={textareaClass}
+                  className={AREA}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Quote (RU)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Quote (RU)', 'Отзыв (RU)')}</label>
                 <textarea
                   rows={3}
                   placeholder="С первого подхода попали в бренд…"
                   value={item.quoteRu}
                   onChange={(e) => onChange('quoteRu', e.target.value)}
-                  className={textareaClass}
+                  className={AREA}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Quote (UZ)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Quote (UZ)', 'Отзыв (UZ)')}</label>
                 <textarea
                   rows={3}
                   placeholder="Brendni birinchi urinishdayoq topishdi…"
                   value={item.quoteUz ?? ''}
                   onChange={(e) => onChange('quoteUz', e.target.value)}
-                  className={textareaClass}
+                  className={AREA}
                 />
               </div>
             </div>

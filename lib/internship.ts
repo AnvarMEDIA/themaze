@@ -5,17 +5,20 @@
  * pulling the database driver into the browser.
  */
 
+import type { Two } from './admin/lang'
+
 /** Where a candidate stands, in the order the studio moves them along. */
 export const INTERN_STATUSES = ['new', 'test', 'interview', 'intern', 'hired', 'rejected'] as const
 export type InternStatus = (typeof INTERN_STATUSES)[number]
 
-export const INTERN_STATUS_LABELS: Record<InternStatus, string> = {
-  new:       'Новая',
-  test:      'Тестовое',
-  interview: 'Собеседование',
-  intern:    'Стажёр',
-  hired:     'В штате',
-  rejected:  'Отказ',
+/** As the panel names them, in English and Russian. */
+export const INTERN_STATUS_LABELS: Record<InternStatus, Two> = {
+  new:       ['New', 'Новая'],
+  test:      ['Test task', 'Тестовое'],
+  interview: ['Interview', 'Собеседование'],
+  intern:    ['Intern', 'Стажёр'],
+  hired:     ['Hired', 'В штате'],
+  rejected:  ['Declined', 'Отказ'],
 }
 
 export interface InternApplication {

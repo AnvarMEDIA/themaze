@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { DropZone, Icon } from '@/components/admin/ui'
 import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
@@ -17,6 +19,8 @@ interface Props {
  * caller can splice a `![](url)` tag into the article at the cursor.
  */
 export function ImageInsertButton({ onInsert }: Props) {
+  const say = useSay()
+  const speak = useSpeak()
   const [uploading, setUploading] = useState(false)
 
   const onDrop = useCallback(
@@ -36,18 +40,17 @@ export function ImageInsertButton({ onInsert }: Props) {
         if (res.ok && data.url) {
           onInsert(data.url)
           const savedKb = Math.max(0, Math.round((original.size - file.size) / 1024))
-          toast.success(savedKb > 50 ? `Image inserted — saved ${savedKb} KB` : 'Image inserted!')
+          toast.success(savedKb > 50 ? speak(`The picture is inserted, ${savedKb} KB lighter`, `Картинка вставлена, стала легче на ${savedKb} КБ`) : speak('The picture is inserted', 'Картинка вставлена'))
         } else {
-          toast.error(data.error ?? 'Upload failed')
+          toast.error(data.error ?? speak('Upload failed', 'Не удалось загрузить'))
         }
       } catch {
-        toast.error('Upload failed')
+        toast.error(speak('Upload failed', 'Не удалось загрузить'))
       } finally {
         setUploading(false)
       }
     },
-    [onInsert],
-  )
+    [onInsert, speak])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -57,20 +60,10 @@ export function ImageInsertButton({ onInsert }: Props) {
   })
 
   return (
-    <div
-      {...getRootProps()}
-      className={`flex items-center justify-center gap-2 border border-dashed rounded-lg px-3 py-2 mb-2 text-center cursor-pointer transition-colors duration-200 ${
-        isDragActive ? 'border-maze-lime bg-maze-lime/5' : 'border-maze-border hover:border-maze-muted'
-      }`}
-    >
-      <input {...getInputProps()} />
-      <span className="label-sm text-maze-muted">
-        {uploading
-          ? 'Uploading…'
-          : isDragActive
-            ? 'Drop to insert'
-            : '＋ Upload & insert image'}
-      </span>
-    </div>
+    <DropZone {...getRootProps()} active={isDragActive} className="mb-2 flex !min-h-[44px] items-center justify-center gap-2 !p-2">
+      <input {...getInputProps()} aria-label={say('A picture for the text', 'Картинка в текст')} />
+      <Icon name="image" size={15} />
+      {uploading ? say('Uploading…', 'Загружаю…') : isDragActive ? say('Let go to insert', 'Отпустите, чтобы вставить') : say('Insert a picture at the cursor', 'Вставить картинку в место курсора')}
+    </DropZone>
   )
 }

@@ -6,12 +6,13 @@ import { BriefSchema } from '@/lib/validation'
 import { rateLimitAsync, clientIp } from '@/lib/rateLimit'
 import { notifyNewBrief } from '@/lib/notify'
 import { SITE_URL } from '@/lib/seo'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   if (!(await getAdminSession())) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
   return NextResponse.json(await getBriefs())
 }
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   if (!(await getAdminSession())) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
   const { id } = await req.json() as { id: string }
   await markBriefRead(id)
@@ -79,11 +80,11 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   if (!(await getAdminSession())) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
   const { searchParams } = new URL(req.url)
   const id = searchParams.get('id')
-  if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
+  if (!id) return NextResponse.json({ error: adminText('Nothing is chosen', 'Ничего не выбрано') }, { status: 400 })
   await deleteBrief(id)
   return NextResponse.json({ ok: true })
 }

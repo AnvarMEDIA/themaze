@@ -1,5 +1,10 @@
 'use client'
 
+import { useAdminLang, useSpeak } from '@/components/admin/lang'
+import type { AdminLang } from '@/lib/admin/lang'
+import { tone } from '@/lib/admin/theme'
+import { InboxSearch } from '@/components/admin/inbox'
+import { Icon, IconButton, PAGE, PageTitle, TILE, button, segment } from '@/components/admin/ui'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
@@ -10,11 +15,13 @@ import { showUndoToast } from '@/components/admin/UndoToast'
 import { formatSiteTime } from '@/lib/siteTime'
 
 // The publication date on the studio's clock (lib/siteTime).
-function fmt(iso: string) {
-  return formatSiteTime(iso, 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+function fmt(iso: string, lang: AdminLang) {
+  return formatSiteTime(iso, lang === 'ru' ? 'ru-RU' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 export default function AdminInsightsPage() {
+  const { lang, say } = useAdminLang()
+  const speak = useSpeak()
   const [posts, setPosts]     = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery]     = useState('')
@@ -25,11 +32,11 @@ export default function AdminInsightsPage() {
       const res = await fetch('/api/insights', { cache: 'no-store' })
       setPosts(await res.json())
     } catch {
-      toast.error('Failed to load posts')
+      toast.error(speak('Could not load the posts', 'Не удалось загрузить статьи'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
@@ -40,7 +47,10 @@ export default function AdminInsightsPage() {
       const res = await fetch(`/api/insights/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
       showUndoToast({
-        message: `"${title}" deleted`,
+        message: say(`“${title}” is deleted`, `«${title}» удалено`),
+        undoLabel: say('Undo', 'Вернуть'),
+        doneLabel: say('It is back', 'Возвращено'),
+        failLabel: say('Could not undo', 'Не удалось вернуть'),
         onUndo: async () => {
           const r = await fetch(`/api/insights/${id}?action=restore`, { method: 'POST' })
           if (!r.ok) throw new Error()
@@ -49,7 +59,7 @@ export default function AdminInsightsPage() {
       })
     } catch {
       setPosts(prev)
-      toast.error('Delete failed')
+      toast.error(say('Delete failed', 'Не удалось удалить'))
     }
   }
 
@@ -73,141 +83,88 @@ export default function AdminInsightsPage() {
   }
 
   return (
-    <div className="px-8 py-8">
-      <div className="flex items-start justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Insights</h1>
-          {!loading && (
-            <p className="text-sm text-[#555] mt-1">
-              {counts.all} total · {counts.published} published · {counts.draft} draft
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
+    <div className={PAGE}>
+      <PageTitle
+        title={say('Insights', 'Статьи')}
+        hint={loading ? undefined : say(`${counts.all} in all · ${counts.published} published · ${counts.draft} drafts`, `Всего ${counts.all} · опубликовано ${counts.published} · черновиков ${counts.draft}`)}
+        action={<>
           <ImportPosts onDone={load} />
-          <Link
-            href="/admin/insights/new"
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
-          >
-            <span className="text-base leading-none">+</span> New post
-          </Link>
-        </div>
-      </div>
+          <Link href="/admin/insights/new" className={button('main')}><Icon name="plus" size={14} />{say('New post', 'Новая статья')}</Link>
+        </>}
+      />
 
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
-        <div className="relative lg:w-80">
-          <input
-            type="search"
-            placeholder="Search title, slug, tags…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47]"
-            aria-label="Search insights"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          {(['all', 'published', 'draft'] as const).map((f) => {
-            const active = filter === f
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFilter(f)}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  active
-                    ? 'border-[#C8FF47] text-[#C8FF47] bg-[#C8FF47]/10'
-                    : 'border-[#252525] text-[#555] hover:border-[#333] hover:text-[#888]'
-                }`}
-              >
-                {f === 'all' ? `All (${counts.all})` : f === 'published' ? `Published (${counts.published})` : `Draft (${counts.draft})`}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-[#1E1E1E] overflow-hidden">
-        <div className="hidden md:grid grid-cols-[1fr_120px_90px_140px_120px] gap-4 px-5 py-3 bg-[#0D0D0D] border-b border-[#1E1E1E]">
-          {['Title', 'Status', 'Read time', 'Published', 'Actions'].map((h) => (
-            <span key={h} className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#444]">{h}</span>
+      <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex w-fit gap-1 rounded-adm bg-adm-panel/70 p-[3px]">
+          {(['all', 'published', 'draft'] as const).map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={segment(filter === f, '!px-3.5')}>
+              {f === 'all' ? say('All', 'Все') : f === 'published' ? say('Published', 'Опубликованные') : say('Drafts', 'Черновики')} <span className="tabular-nums text-adm-dim">{counts[f]}</span>
+            </button>
           ))}
         </div>
+        <div className="sm:ml-auto sm:w-80"><InboxSearch value={query} onChange={setQuery} label={say('Search insights', 'Поиск по статьям')} placeholder={say('Title, slug, tags', 'Название, адрес, теги')} /></div>
+      </div>
 
+      <div className="rounded-adm-lg bg-adm-panel p-1">
         {loading ? (
-          <div className="p-4 space-y-3">
+          <div className="space-y-[3px]">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-14 rounded-lg bg-[#0D0D0D] animate-pulse" />
+              <div key={i} className="h-[68px] animate-pulse rounded-adm bg-adm-card" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-sm text-[#444] mb-3">
-              {posts.length === 0 ? 'No posts yet.' : 'No posts match your filters.'}
+            <p className="text-sm text-adm-dim mb-3">
+              {posts.length === 0 ? say('No posts yet.', 'Статей пока нет.') : say('No posts match your filters.', 'Под фильтры ничего не подходит.')}
             </p>
             {posts.length === 0 && (
-              <Link href="/admin/insights/new" className="text-sm text-[#C8FF47] hover:underline">
-                Write your first post →
+              <Link href="/admin/insights/new" className="text-[14px] text-adm-ink underline underline-offset-4">
+                {say('Write your first post', 'Написать первую')}
               </Link>
             )}
           </div>
         ) : (
-          filtered.map((p) => {
+          <div className="space-y-[3px]">{filtered.map((p) => {
             const languages = postLocales(p)
             const words = postText(p, languages[0]).body.split(/\s+/).length
             const mins  = Math.max(1, Math.round(words / 200))
+            const state = (
+              <span className="flex items-center gap-2 text-adm-soft">
+                <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: tone(p.status === 'published' ? 'green' : 'yellow') }} />
+                {p.status === 'published' ? say('Published', 'На сайте') : say('Draft', 'Черновик')}
+              </span>
+            )
             return (
-              <div
-                key={p.id}
-                className="flex md:grid md:grid-cols-[1fr_120px_90px_140px_120px] gap-4 items-center px-5 py-4 border-b border-[#1A1A1A] last:border-b-0 bg-[#080808] hover:bg-[#0D0D0D] transition-colors"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white truncate">{postName(p)}</p>
-                  <p className="text-xs text-[#444] mt-0.5 truncate">
-                    <span className={`md:hidden ${p.status === 'published' ? 'text-[#C8FF47]' : 'text-yellow-300'}`}>
-                      {p.status === 'published' ? 'Published' : 'Draft'} ·{' '}
-                    </span>
-                    /{p.slug} · {languages.length ? languages.join(', ').toUpperCase() : 'no text yet'}
+              <div key={p.id} className={`${TILE} flex min-h-[68px] items-center gap-4 py-2.5 pl-4 pr-2`}>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/admin/insights/${p.id}`} className="text-[14px] leading-snug text-adm-ink underline-offset-4 hover:underline max-sm:line-clamp-2 sm:block sm:truncate">{postName(p)}</Link>
+                  <p className="mt-0.5 truncate text-[12px] text-adm-dim">
+                    /{p.slug} · {languages.length ? languages.join(', ').toUpperCase() : say('no text yet', 'текста пока нет')}
                   </p>
+                  <span className="mt-1 block text-[12px] sm:hidden">{state}</span>
                 </div>
-                <div className="hidden md:flex">
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide ${
-                    p.status === 'published'
-                      ? 'text-[#C8FF47] bg-[#C8FF47]/10'
-                      : 'text-yellow-300 bg-yellow-400/15'
-                  }`}>
-                    {p.status}
-                  </span>
-                </div>
-                <span className="hidden md:block text-xs text-[#555]">{mins} min</span>
-                <span className="hidden md:block text-xs text-[#555]">{fmt(p.publishedAt)}</span>
-                <div className="flex gap-3 ml-auto md:ml-0">
+                <span className="w-[92px] shrink-0 text-[13px] max-sm:hidden">{state}</span>
+                <span className="hidden w-16 text-[13px] text-adm-dim md:block">{mins} {say('min', 'мин')}</span>
+                <span className="hidden w-28 text-[13px] text-adm-dim md:block">{fmt(p.publishedAt, lang)}</span>
+                <span className="flex shrink-0">
                   {/* In the first language it has: there is no page in the others. */}
                   {languages.length > 0 && (
                     <a
                       href={`${languages[0] === 'en' ? '' : `/${languages[0]}`}/insights/${p.slug}${p.status === 'published' ? '' : '/preview'}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-[#555] hover:text-[#47C8FF] transition-colors"
+                      aria-label={say(`${p.status === 'published' ? 'View' : 'Preview'}: ${postName(p)}`, `${p.status === 'published' ? 'Открыть' : 'Предпросмотр'}: ${postName(p)}`)}
+                      title={p.status === 'published' ? say('View', 'Открыть') : say('Preview', 'Предпросмотр')}
+                      className={button('quiet', '!w-11 !px-0 max-sm:hidden sm:!w-10')}
                     >
-                      {p.status === 'published' ? 'View' : 'Preview'}
+                      <Icon name="eye" size={17} />
                     </a>
                   )}
-                  <Link
-                    href={`/admin/insights/${p.id}`}
-                    className="text-xs text-[#555] hover:text-[#C8FF47] transition-colors"
-                  >
-                    Edit
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(p.id, postName(p))}
-                    className="text-xs text-[#555] hover:text-red-400 transition-colors"
-                  >
-                    Delete
-                  </button>
-                </div>
+                  <Link href={`/admin/insights/${p.id}`} aria-label={say(`Edit: ${postName(p)}`, `Изменить: ${postName(p)}`)} title={say('Edit', 'Изменить')} className={button('quiet', '!w-11 !px-0 sm:!w-10')}><Icon name="note-pencil" size={17} /></Link>
+                  <IconButton icon="trash" label={say(`Delete: ${postName(p)}`, `Удалить: ${postName(p)}`)} hint={say('Delete', 'Удалить')} onClick={() => handleDelete(p.id, postName(p))} />
+                </span>
               </div>
             )
-          })
+          })}</div>
         )}
       </div>
     </div>

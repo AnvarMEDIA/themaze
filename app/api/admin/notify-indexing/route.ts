@@ -8,6 +8,7 @@ import { VALID_CATEGORIES } from '@/lib/utils'
 import { SERVICE_SLUGS } from '@/lib/services'
 import { SITE_LOCALES } from '@/lib/locale'
 import { postLocales, sectionLocales } from '@/lib/postText'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function POST(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   let custom: string[] | undefined
   try {

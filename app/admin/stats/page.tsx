@@ -1,5 +1,6 @@
 import { StatsScreen } from '@/components/admin/StatsScreen'
 import { NotifyIndexingButton } from '@/components/admin/NotifyIndexingButton'
+import { adminSay } from '@/lib/admin/lang.server'
 import { getAllProjects } from '@/lib/portfolio'
 import { getPublishedPosts } from '@/lib/posts'
 import { postName } from '@/lib/postText'
@@ -36,14 +37,17 @@ export default async function StatsPage({ searchParams }: {
   searchParams: Record<string, string | string[] | undefined>
 }) {
   const initialPeriod = parsePeriod({ period: one(searchParams.period), from: one(searchParams.from), to: one(searchParams.to) })
+  const say = adminSay()
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-6xl">
+    <div className="mx-auto max-w-[1400px] px-3 sm:px-4 py-4 sm:py-5">
       <StatsScreen initialPeriod={initialPeriod} pageTitles={await pageTitles()} />
 
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[#161616] pt-5">
-        <p className="max-w-xl text-[12px] leading-relaxed text-[#6B6B6B]">
-          Поисковикам (Bing, Яндекс и другим участникам IndexNow) сайт сообщает о новых страницах сам, при публикации.
-          Кнопка отправляет им все страницы разом — после большого обновления сайта.
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-adm-lg bg-adm-panel p-4 sm:p-5">
+        <p className="max-w-xl text-[12px] leading-relaxed text-adm-dim">
+          {say(
+            'The site tells search engines (Bing, Yandex and the others in IndexNow) about new pages by itself, when they are published. The button sends them every page at once: after a big update of the site.',
+            'Поисковикам (Bing, Яндекс и другим участникам IndexNow) сайт сообщает о новых страницах сам, при публикации. Кнопка отправляет им все страницы разом — после большого обновления сайта.',
+          )}
         </p>
         <NotifyIndexingButton />
       </footer>

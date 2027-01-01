@@ -1,3 +1,4 @@
+import type { AdminLang, Two } from '../admin/lang'
 import { shiftDay } from './time'
 
 /**
@@ -15,13 +16,13 @@ export type Period =
   | { kind: 'preset'; preset: Preset }
   | { kind: 'custom'; from: string; to: string }
 
-export const PRESETS: ReadonlyArray<{ id: Preset; label: string }> = [
-  { id: 'today', label: 'Сегодня' },
-  { id: 'yesterday', label: 'Вчера' },
-  { id: '7', label: '7 дней' },
-  { id: '30', label: '30 дней' },
-  { id: '90', label: '90 дней' },
-  { id: 'year', label: 'Год' },
+export const PRESETS: ReadonlyArray<{ id: Preset; label: Two }> = [
+  { id: 'today', label: ['Today', 'Сегодня'] },
+  { id: 'yesterday', label: ['Yesterday', 'Вчера'] },
+  { id: '7', label: ['7 days', '7 дней'] },
+  { id: '30', label: ['30 days', '30 дней'] },
+  { id: '90', label: ['90 days', '90 дней'] },
+  { id: 'year', label: ['Year', 'Год'] },
 ]
 
 /** How far back a period can reach: a day's counters are kept for 400 days. */
@@ -128,28 +129,34 @@ export function changePercent(now: number, before: number): number | null {
  * The calendar spans people ask for by name, as dates: this week and the
  * last one (Monday first), this month and the last one.
  */
-export function calendarRanges(today: string): Array<{ id: string; label: string; from: string; to: string }> {
+export function calendarRanges(today: string): Array<{ id: string; label: Two; from: string; to: string }> {
   const weekday = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7   // Monday 0 … Sunday 6
   const monday = shiftDay(today, -weekday)
   const monthStart = `${today.slice(0, 8)}01`
   const lastMonthEnd = shiftDay(monthStart, -1)
   return [
-    { id: 'week', label: 'Эта неделя', from: monday, to: today },
-    { id: 'last-week', label: 'Прошлая неделя', from: shiftDay(monday, -7), to: shiftDay(monday, -1) },
-    { id: 'month', label: 'Этот месяц', from: monthStart, to: today },
-    { id: 'last-month', label: 'Прошлый месяц', from: `${lastMonthEnd.slice(0, 8)}01`, to: lastMonthEnd },
+    { id: 'week', label: ['This week', 'Эта неделя'], from: monday, to: today },
+    { id: 'last-week', label: ['Last week', 'Прошлая неделя'], from: shiftDay(monday, -7), to: shiftDay(monday, -1) },
+    { id: 'month', label: ['This month', 'Этот месяц'], from: monthStart, to: today },
+    { id: 'last-month', label: ['Last month', 'Прошлый месяц'], from: `${lastMonthEnd.slice(0, 8)}01`, to: lastMonthEnd },
   ]
 }
 
-/** 12.11, or 12.11.2026 when the year is not the current one. */
-export function shortDay(iso: string, today: string): string {
-  const dm = `${iso.slice(8, 10)}.${iso.slice(5, 7)}`
-  return iso.slice(0, 4) === today.slice(0, 4) ? dm : `${dm}.${iso.slice(0, 4)}`
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** 12.11 in Russian, 12 Nov in English; with the year when it is not the current one. */
+export function shortDay(iso: string, today: string, lang: AdminLang = 'ru'): string {
+  const [y, m, d] = iso.split('-')
+  const other = y !== today.slice(0, 4)
+  return lang === 'en'
+    ? `${Number(d)} ${MONTHS[Number(m) - 1]}${other ? ` ${y}` : ''}`
+    : `${d}.${m}${other ? `.${y}` : ''}`
 }
 
-/** A span of days as people write it: "12.11" or "12.11–20.11". */
-export function rangeLabel(from: string, to: string, today: string): string {
-  return from === to ? shortDay(from, today) : `${shortDay(from, today)}–${shortDay(to, today)}`
+/** A span of days as people write it: "12.11" or "12.11–20.11", "12 Nov – 20 Nov". */
+export function rangeLabel(from: string, to: string, today: string, lang: AdminLang = 'ru'): string {
+  if (from === to) return shortDay(from, today, lang)
+  return [shortDay(from, today, lang), shortDay(to, today, lang)].join(lang === 'en' ? ' – ' : '–')
 }
 
 /** One day as the chart needs it. */

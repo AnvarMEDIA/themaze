@@ -6,12 +6,13 @@ import { InquirySchema } from '@/lib/validation'
 import { rateLimitAsync, clientIp } from '@/lib/rateLimit'
 import { notifyNewInquiry } from '@/lib/notify'
 import { SITE_URL } from '@/lib/seo'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   const inquiries = await getInquiries()
   return NextResponse.json(inquiries)
 }
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   const { id } = await req.json() as { id: string }
   await markInquiryRead(id)
   return NextResponse.json({ ok: true })
@@ -82,7 +83,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   const { searchParams } = new URL(req.url)
   const id = searchParams.get('id')
@@ -95,12 +96,12 @@ export async function DELETE(req: NextRequest) {
   try {
     const body = await req.json() as { ids?: unknown }
     if (!Array.isArray(body.ids) || body.ids.length === 0) {
-      return NextResponse.json({ error: 'Missing ids' }, { status: 400 })
+      return NextResponse.json({ error: adminText('Nothing is chosen', 'Ничего не выбрано') }, { status: 400 })
     }
     const ids = body.ids.filter((x): x is string => typeof x === 'string').slice(0, 500)
     const deleted = await deleteInquiries(ids)
     return NextResponse.json({ ok: true, deleted })
   } catch {
-    return NextResponse.json({ error: 'Missing id' }, { status: 400 })
+    return NextResponse.json({ error: adminText('Nothing is chosen', 'Ничего не выбрано') }, { status: 400 })
   }
 }

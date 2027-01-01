@@ -6,6 +6,7 @@ import { getAdminSession } from '@/lib/auth'
 import { rateLimitAsync, clientIp } from '@/lib/rateLimit'
 import { clampDescription } from '@/lib/seo'
 import { categoryLabel } from '@/lib/utils'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -71,18 +72,18 @@ function fitTitle(title: string): string {
 
 export async function POST(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   // Admin-only, but capped like the translate route so a runaway client or a
   // stolen session can't run up the bill.
   const rl = await rateLimitAsync(`seo-generate:${clientIp(req)}`, { limit: 20, windowMs: 5 * 60 * 1000 })
-  if (!rl.success) return NextResponse.json({ error: 'Слишком много запросов, подождите пару минут.' }, { status: 429 })
+  if (!rl.success) return NextResponse.json({ error: adminText('Too many requests. Wait a couple of minutes.', 'Слишком много запросов, подождите пару минут.') }, { status: 429 })
 
   const apiKey = process.env.ANTHROPIC_API_KEY
-  if (!apiKey) return NextResponse.json({ error: 'ANTHROPIC_API_KEY is not set' }, { status: 500 })
+  if (!apiKey) return NextResponse.json({ error: adminText('It is not set up: ANTHROPIC_API_KEY is missing.', 'Не настроено: нет ANTHROPIC_API_KEY.') }, { status: 500 })
 
   const body = await req.json().catch(() => null) as Record<string, unknown> | null
-  if (!body) return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  if (!body) return NextResponse.json({ error: adminText('The request is wrong', 'Неверный запрос') }, { status: 400 })
 
   const project = {
     title:              cap(body.title, 200),
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
     descriptionRu:      cap(body.descriptionRu, 4000),
   }
   if (!project.title && !project.titleRu) {
-    return NextResponse.json({ error: 'Сначала заполните название проекта' }, { status: 400 })
+    return NextResponse.json({ error: adminText('Fill in the title of the project first', 'Сначала заполните название проекта') }, { status: 400 })
   }
 
   const client = new Anthropic({ apiKey })
@@ -115,7 +116,7 @@ export async function POST(req: NextRequest) {
 
     if (response.stop_reason === 'refusal' || !response.parsed_output) {
       console.error('[seo-generate] no usable output, stop_reason:', response.stop_reason)
-      return NextResponse.json({ error: 'Не удалось сгенерировать тексты, попробуйте ещё раз' }, { status: 502 })
+      return NextResponse.json({ error: adminText('Could not write the texts. Try again.', 'Не удалось сгенерировать тексты, попробуйте ещё раз') }, { status: 502 })
     }
 
     const out = response.parsed_output
@@ -127,13 +128,13 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) {
-      return NextResponse.json({ error: 'Сервис генерации перегружен, попробуйте через минуту' }, { status: 429 })
+      return NextResponse.json({ error: adminText('The service is busy. Try again in a minute.', 'Сервис генерации перегружен, попробуйте через минуту') }, { status: 429 })
     }
     if (err instanceof Anthropic.APIError) {
       console.error('[seo-generate]', err.status, err.message)
-      return NextResponse.json({ error: `Ошибка сервиса генерации (${err.status ?? 'нет ответа'})` }, { status: 502 })
+      return NextResponse.json({ error: adminText(`The service answered with an error (${err.status ?? 'no answer'})`, `Ошибка сервиса генерации (${err.status ?? 'нет ответа'})`) }, { status: 502 })
     }
     console.error('[seo-generate]', err)
-    return NextResponse.json({ error: 'Не удалось сгенерировать тексты' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not write the texts', 'Не удалось сгенерировать тексты') }, { status: 500 })
   }
 }

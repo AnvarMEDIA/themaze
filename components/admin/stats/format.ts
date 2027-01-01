@@ -1,43 +1,29 @@
-import { pluralRu } from '@/lib/utils'
+import { LOCALE, SAY, word, type AdminLang, type Two } from '@/lib/admin/lang'
+import { tone, type AdminColor } from '@/lib/admin/theme'
+import { DIRECT_SOURCE, type Channel } from '@/lib/stats/model'
+import { rangeLabel, shortDay } from '@/lib/stats/periods'
+import { useAdminLang } from '../lang'
 
 /**
  * How the statistics screen writes numbers, dates and names, and the
  * colours its charts are drawn in.
  */
 
-// Series colours, checked as a pair on the card surface (#0D0D0D) for
-// colour-blind separation, lightness and contrast: blue for people and
-// views, a darker step of the admin's lime for requests. "Lift" is the
-// hovered or focused column.
-export const PEOPLE = { color: '#3987E5', lift: '#5598E7' }
-export const LEADS = { color: '#74A11F', lift: '#8DBF2C' }
-/** A change for the better, and for the worse: always with an arrow and a number, never colour alone. */
-export const GOOD = '#8FC748'
-export const BAD = '#E27A5C'
+const lifted = (of: AdminColor) => `color-mix(in srgb, ${tone(of)} 78%, ${tone('ink')})`
+
+// Blue for people and views, green for requests. "Lift" is the hovered or
+// focused column. Both have their name in the legend and in the readout.
+export const PEOPLE = { color: tone('blue'), lift: lifted('blue') }
+export const LEADS = { color: tone('green'), lift: lifted('green') }
+/** A change for the better: always with an arrow and a number, never colour alone. */
+export const GOOD = tone('green')
 /** The mark of an earlier day's value on a chart: neutral, a note on the chart rather than a series of its own. */
-export const REFERENCE = '#C9C7BE'
+export const REFERENCE = tone('ink')
 
-export const card = 'rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-4 sm:p-5'
-export const cardTitle = 'text-[13px] font-semibold text-white'
-
-const nf = new Intl.NumberFormat('ru-RU')
-export const fmt = (n: number) => nf.format(n)
-/** A fraction as Russian writes it: 1,7. */
-export const decimal = (n: number) => String(n).replace('.', ',')
-
-const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота']
-const WEEKDAYS_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб']
-const dayIndex = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay()
-export const weekday = (iso: string) => WEEKDAYS[dayIndex(iso)]
-export const weekdayShort = (iso: string) => WEEKDAYS_SHORT[dayIndex(iso)]
+export const card = 'rounded-adm-lg bg-adm-panel p-4 sm:p-5'
+export const cardTitle = 'text-[20px] font-light leading-tight tracking-[-0.01em] text-adm-ink'
 
 export const hh = (h: number) => `${String(h).padStart(2, '0')}:00`
-
-export const people = (n: number) => `${fmt(n)} чел.`
-export const viewsWord = (n: number) => pluralRu(n, 'просмотр', 'просмотра', 'просмотров')
-export const leadsWord = (n: number) => pluralRu(n, 'заявка', 'заявки', 'заявок')
-export const views = (n: number) => `${fmt(n)} ${viewsWord(n)}`
-export const leads = (n: number) => `${fmt(n)} ${leadsWord(n)}`
 
 /** A share of a total; "<1%" rather than a zero that is not one. */
 export function share(count: number, total: number): string {
@@ -57,22 +43,67 @@ export function niceScale(max: number, count = 3): { top: number; ticks: number[
   for (let v = 0; v <= top + step / 2; v += step) ticks.push(Math.round(v))
   return { top, ticks }
 }
-export const axisTick = (v: number) => (v >= 10_000 ? `${fmt(Math.round(v / 1000))} тыс.` : fmt(v))
 
-export const DEVICE_LABELS: Record<string, string> = { mobile: 'Телефон', desktop: 'Компьютер', tablet: 'Планшет' }
-export const LOCALE_LABELS: Record<string, string> = { ru: 'Русский', en: 'English', uz: 'O‘zbekcha' }
+const WEEKDAYS: readonly Two[] = [
+  ['Sunday', 'воскресенье'], ['Monday', 'понедельник'], ['Tuesday', 'вторник'], ['Wednesday', 'среда'],
+  ['Thursday', 'четверг'], ['Friday', 'пятница'], ['Saturday', 'суббота'],
+]
+const WEEKDAYS_SHORT: readonly Two[] = [['Sun', 'вс'], ['Mon', 'пн'], ['Tue', 'вт'], ['Wed', 'ср'], ['Thu', 'чт'], ['Fri', 'пт'], ['Sat', 'сб']]
+const DEVICES: Record<string, Two> = { mobile: ['Phone', 'Телефон'], desktop: ['Computer', 'Компьютер'], tablet: ['Tablet', 'Планшет'] }
+const SITE_LANGS: Record<string, string> = { ru: 'Русский', en: 'English', uz: 'O‘zbekcha' }
 /** The site's own sections; a project or an article is named by the page (its title). */
-export const PAGE_LABELS: Record<string, string> = {
-  '/': 'Главная', '/portfolio': 'Портфолио', '/services': 'Услуги', '/about': 'О студии',
-  '/contact': 'Контакты', '/brief': 'Бриф', '/insights': 'Статьи', '/internship': 'Стажировка',
+const PAGES: Record<string, Two> = {
+  '/': ['Home', 'Главная'], '/portfolio': ['Portfolio', 'Портфолио'], '/services': ['Services', 'Услуги'], '/about': ['About', 'О студии'],
+  '/contact': ['Contact', 'Контакты'], '/brief': ['Brief', 'Бриф'], '/insights': ['Insights', 'Статьи'], '/internship': ['Internship', 'Стажировка'],
+}
+const CHANNELS: Record<Channel, Two> = {
+  ads: ['Ads', 'Реклама'], campaign: ['Campaigns', 'Кампании'], ai: ['AI assistants', 'ИИ-ассистенты'], search: ['Search', 'Поиск'],
+  social: ['Social networks', 'Соцсети'], referral: ['Links from sites', 'Ссылки с сайтов'], direct: ['Direct visits', 'Прямые заходы'],
 }
 
-let regionNames: Intl.DisplayNames | null | undefined
-/** A country by its ISO code, in Russian; XX is a visit whose country the host could not tell. */
-export function countryName(code: string): string {
-  if (code === 'XX') return 'Не определена'
-  if (regionNames === undefined) {
-    try { regionNames = new Intl.DisplayNames(['ru'], { type: 'region' }) } catch { regionNames = null }
+const dayIndex = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay()
+
+/** Everything that is written differently in Russian and in English: numbers, dates, words after a number, names. */
+function wordsIn(lang: AdminLang) {
+  const say = SAY[lang]
+  const nf = new Intl.NumberFormat(LOCALE[lang])
+  let regions: Intl.DisplayNames | null = null
+  try { regions = new Intl.DisplayNames([lang], { type: 'region' }) } catch { /* the codes, then */ }
+
+  const fmt = (n: number) => nf.format(n)
+  const viewsWord = (n: number) => word(lang, n, ['view', 'views'], ['просмотр', 'просмотра', 'просмотров'])
+  const leadsWord = (n: number) => word(lang, n, ['request', 'requests'], ['заявка', 'заявки', 'заявок'])
+  const named = (table: Record<string, Two>, key: string) => (table[key] ? say(...table[key]) : undefined)
+  return {
+    lang, say, fmt, viewsWord, leadsWord,
+    /** A fraction as the language writes it: 1,7 and 1.7. */
+    decimal: (n: number) => (lang === 'ru' ? String(n).replace('.', ',') : String(n)),
+    people: (n: number) => (lang === 'ru' ? `${fmt(n)} чел.` : `${fmt(n)} ${n === 1 ? 'person' : 'people'}`),
+    views: (n: number) => `${fmt(n)} ${viewsWord(n)}`,
+    leads: (n: number) => `${fmt(n)} ${leadsWord(n)}`,
+    axisTick: (v: number) => (v >= 10_000 ? `${fmt(Math.round(v / 1000))}${say('k', ' тыс.')}` : fmt(v)),
+    weekday: (iso: string) => say(...WEEKDAYS[dayIndex(iso)]),
+    weekdayShort: (iso: string) => say(...WEEKDAYS_SHORT[dayIndex(iso)]),
+    day: (iso: string, today: string) => shortDay(iso, today, lang),
+    range: (from: string, to: string, today: string) => rangeLabel(from, to, today, lang),
+    device: (key: string) => named(DEVICES, key) ?? key,
+    siteLang: (key: string) => SITE_LANGS[key] ?? key,
+    page: (path: string) => named(PAGES, path),
+    channel: (key: string) => named(CHANNELS, key) ?? key,
+    /** Where a visit came from: a site's name as it is, or the words for a visit from nowhere. */
+    source: (key: string) => (key === DIRECT_SOURCE ? say(...CHANNELS.direct) : key),
+    /** A country by its ISO code; XX is a visit whose country the host could not tell. */
+    country: (code: string) => {
+      if (code === 'XX') return say('Not known', 'Не определена')
+      try { return regions?.of(code) ?? code } catch { return code }
+    },
   }
-  try { return regionNames?.of(code) ?? code } catch { return code }
+}
+export type Words = ReturnType<typeof wordsIn>
+
+const WORDS: Partial<Record<AdminLang, Words>> = {}
+/** The same words for as long as the language stays. */
+export function useWords(): Words {
+  const { lang } = useAdminLang()
+  return (WORDS[lang] ??= wordsIn(lang))
 }

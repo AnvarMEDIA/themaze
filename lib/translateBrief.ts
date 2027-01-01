@@ -1,5 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema'
+import type { Two } from './admin/lang'
 import type { BriefLang } from './briefTexts'
 
 /**
@@ -51,7 +52,9 @@ const OUTPUT = jsonSchemaOutputFormat({
   additionalProperties: false,
 } as const)
 
-export class TranslateError extends Error {}
+export class TranslateError extends Error {
+  constructor(readonly two: Two) { super(two[0]) }
+}
 
 /** Braces would be read as message syntax by next-intl; nothing else is touched. */
 const clean = (s: string) => s.replace(/[{}]/g, '').trim()
@@ -76,16 +79,16 @@ export async function translateBriefTexts(
     }],
   })
 
-  if (message.stop_reason === 'refusal') throw new TranslateError('The model declined to translate these texts.')
-  if (message.stop_reason === 'max_tokens') throw new TranslateError('The translation was cut short. Try fewer texts at once.')
+  if (message.stop_reason === 'refusal') throw new TranslateError(['The model declined to translate these texts.', 'Модель отказалась переводить эти тексты.'])
+  if (message.stop_reason === 'max_tokens') throw new TranslateError(['The translation was cut short. Try fewer texts at once.', 'Перевод оборвался. Попробуйте меньше текстов за раз.'])
 
   const answer = message.parsed_output?.items
-  if (!answer) throw new TranslateError('The translation came back in an unexpected form.')
+  if (!answer) throw new TranslateError(['The translation came back in an unexpected form.', 'Перевод пришёл в неожиданном виде.'])
 
   // Only the ids that were asked for, in the order they were asked; one
   // that did not come back is reported rather than silently left out.
   const byId = new Map(answer.map((i) => [i.id, clean(i.text)]))
   const missing = items.filter((i) => !byId.get(i.id))
-  if (missing.length) throw new TranslateError(`${missing.length} of ${items.length} texts came back untranslated.`)
+  if (missing.length) throw new TranslateError([`${missing.length} of ${items.length} texts came back untranslated.`, `Без перевода вернулись тексты: ${missing.length} из ${items.length}.`])
   return items.map((i) => ({ id: i.id, text: byId.get(i.id)! }))
 }

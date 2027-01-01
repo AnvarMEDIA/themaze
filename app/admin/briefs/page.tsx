@@ -1,10 +1,14 @@
 'use client'
 
+import { useAdminLang, useSay, useSpeak } from '@/components/admin/lang'
+import { word, type AdminLang } from '@/lib/admin/lang'
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { Brief } from '@/lib/briefs'
 import { formatSiteTime } from '@/lib/siteTime'
+import { Inbox, InboxFilter, InboxNone, InboxRow, InboxSearch, InboxWait, Said } from '@/components/admin/inbox'
+import { Button, Icon, TILES, button, segment } from '@/components/admin/ui'
 
 type FilterKey = 'all' | 'unread' | 'read'
 type PdfLang = 'ru' | 'en'
@@ -22,26 +26,28 @@ interface OptionLabels {
 const NO_LABELS: OptionLabels = { services: {}, styles: {}, palettes: {} }
 
 // On the studio's clock, wherever the admin is opened (lib/siteTime).
-function fmt(iso: string) {
-  return formatSiteTime(iso, 'en-GB', {
+function fmt(iso: string, lang: AdminLang) {
+  return formatSiteTime(iso, lang === 'ru' ? 'ru-RU' : 'en-GB', {
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
 }
 
 export default function BriefsPage() {
+  const { lang, say } = useAdminLang()
+  const speak = useSpeak()
   const [items,    setItems]    = useState<Brief[]>([])
   const [loading,  setLoading]  = useState(true)
   const [selected, setSelected] = useState<Brief | null>(null)
   const [filter,   setFilter]   = useState<FilterKey>('all')
   const [query,    setQuery]    = useState('')
-  const [labels,   setLabels]   = useState<OptionLabels>(NO_LABELS)
+  const [allLabels, setLabels]  = useState<Partial<Record<AdminLang, OptionLabels>>>({})
 
   const load = useCallback(async () => {
     // The labels come with the list, so the list never shows bare ids first.
     const labelsReq = fetch('/api/brief-content', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { labels?: { en?: OptionLabels } } | null) => { if (data?.labels?.en) setLabels(data.labels.en) })
+      .then((data: { labels?: Partial<Record<AdminLang, OptionLabels>> } | null) => { if (data?.labels) setLabels(data.labels) })
       .catch(() => {})
     try {
       const res = await fetch('/api/brief', { cache: 'no-store' })
@@ -50,12 +56,13 @@ export default function BriefsPage() {
       await labelsReq
       setItems(list)
     } catch {
-      toast.error('Failed to load briefs')
+      toast.error(speak('Could not load the briefs', 'Не удалось загрузить брифы'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [speak])
 
+  const labels = allLabels[lang] ?? NO_LABELS
   const service = (id: string) => labels.services[id] ?? id
 
   useEffect(() => { load() }, [load])
@@ -73,11 +80,11 @@ export default function BriefsPage() {
   }
 
   const remove = async (id: string) => {
-    if (!confirm('Delete this brief?')) return
+    if (!confirm(say('Delete this brief?', 'Удалить этот бриф?'))) return
     await fetch(`/api/brief?id=${id}`, { method: 'DELETE' })
     setItems((prev) => prev.filter((i) => i.id !== id))
     if (selected?.id === id) setSelected(null)
-    toast.success('Deleted')
+    toast.success(say('Deleted', 'Удалено'))
   }
 
   const q = query.trim().toLowerCase()
@@ -97,304 +104,145 @@ export default function BriefsPage() {
   const unread = items.filter((i) => !i.read).length
 
   return (
-    <div className="flex h-screen">
-      {/* List */}
-      <div className="w-[380px] flex-shrink-0 border-r border-[#1E1E1E] flex flex-col overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#1E1E1E] flex-shrink-0 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-semibold text-white">Briefs</h1>
-              {unread > 0 && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C8FF47]/15 text-[#C8FF47]">
-                  {unread} new
-                </span>
-              )}
+    <Inbox
+      reading={Boolean(selected)}
+      onBack={() => setSelected(null)}
+      back={say('All briefs', 'Все брифы')}
+      list={
+        <>
+          <div className="shrink-0 space-y-2 p-3 sm:p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="flex items-baseline gap-2.5 text-[26px] font-light leading-tight tracking-[-0.02em] text-adm-ink">
+                {say('Briefs', 'Брифы')}{unread > 0 && <span className="text-[13px] tracking-normal text-adm-red-ink">{unread} {word(lang, unread, ['new', 'new'], ['новый', 'новых', 'новых'])}</span>}
+              </h1>
+              <Link href="/admin/briefs/form" className={button('pill', 'text-[13px]')} title={say('The questions and answers of the brief on the site', 'Вопросы и варианты ответов в брифе на сайте')}>
+                <Icon name="note-pencil" size={15} />{say('Edit form', 'Форма брифа')}
+              </Link>
             </div>
-            <Link
-              href="/admin/briefs/form"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#252525] text-[11px] font-medium text-[#888] hover:border-[#333] hover:text-white transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97]"
-              title="Edit the brief form's questions and options, in Russian and English"
-            >
-              <IconEdit />
-              Edit form
-            </Link>
-          </div>
-
-          <div className="relative">
-            <input
-              type="search"
-              placeholder="Search name, email, project…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 pr-7 text-xs text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors"
+            <InboxSearch value={query} onChange={setQuery} label={say('Search briefs', 'Поиск по брифам')} placeholder={say('Name, email, project', 'Имя, email, проект')} />
+            <InboxFilter
+              value={filter}
+              onChange={setFilter}
+              options={[{ id: 'all', name: say('All', 'Все'), count: items.length }, { id: 'unread', name: say('Unread', 'Новые'), count: unread }, { id: 'read', name: say('Read', 'Прочитанные'), count: items.length - unread }]}
             />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#555] hover:text-white text-xs"
-              >
-                ×
-              </button>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-1 pt-0">
+            {loading ? <InboxWait /> : filtered.length === 0 ? (
+              items.length === 0
+                ? <InboxNone icon="clipboard-text" title={say('No briefs yet', 'Брифов пока нет')} hint={say('Client briefs will appear here.', 'Здесь появятся брифы клиентов.')} />
+                : <InboxNone icon="magnifying-glass" title={say('Nothing matches your filters', 'Под фильтры ничего не подходит')} />
+            ) : (
+              <ul className="space-y-[3px]">
+                {filtered.map((item) => (
+                  <li key={item.id}>
+                    <InboxRow
+                      name={item.name}
+                      text={`${item.company ? `${item.company} — ` : ''}${item.services[0] ? service(item.services[0]) : item.description.slice(0, 60)}`}
+                      when={fmt(item.createdAt, lang)}
+                      unread={!item.read}
+                      on={selected?.id === item.id}
+                      onOpen={() => open(item)}
+                    />
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-
-          <div className="flex items-center gap-1">
-            {(['all', 'unread', 'read'] as const).map((f) => {
-              const active = filter === f
-              const count = f === 'all' ? items.length : f === 'unread' ? unread : items.length - unread
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className={`flex-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'bg-[#C8FF47]/10 text-[#C8FF47]'
-                      : 'text-[#555] hover:text-white'
-                  }`}
-                >
-                  {f === 'all' ? 'All' : f === 'unread' ? 'Unread' : 'Read'} ({count})
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto">
-          {loading ? (
-            <div className="p-4 space-y-3">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 rounded-lg bg-[#141414] animate-pulse" />
-              ))}
+        </>
+      }
+    >
+      {!selected ? <InboxNone icon="clipboard-text" title={say('Select a brief to read', 'Выберите бриф')} /> : (
+        <article className="max-w-3xl">
+          <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="break-words text-[28px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{selected.name}</h2>
+              <p className="mt-1 text-[13px] text-adm-dim">{selected.company ? `${selected.company} · ` : ''}{fmt(selected.createdAt, lang)}</p>
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="py-16 text-center px-6">
-              <p className="text-2xl mb-3">{items.length === 0 ? '📋' : '🔍'}</p>
-              <p className="text-sm text-[#555]">
-                {items.length === 0 ? 'No briefs yet.' : 'Nothing matches your filters.'}
-              </p>
-              {items.length === 0 && (
-                <p className="text-xs text-[#333] mt-1">Client briefs will appear here.</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <PdfDownload id={selected.id} />
+              <Button look="calm" onClick={() => remove(selected.id)}><Icon name="trash" size={15} />{say('Delete', 'Удалить')}</Button>
+            </div>
+          </header>
+
+          <Part title={say('Contact', 'Контакты')}>
+            <Said label={say('Phone', 'Телефон')} href={`tel:${selected.phone}`}>{selected.phone}</Said>
+            <Said label="Email" href={`mailto:${selected.email}`}>{selected.email}</Said>
+            {selected.website && (
+              <Said label={say('Website', 'Сайт')} href={/^https?:\/\//.test(selected.website) ? selected.website : `https://${selected.website}`}>{selected.website}</Said>
+            )}
+          </Part>
+
+          <Part title={say('Project', 'Проект')}>
+            {selected.services.length > 0 && <Said label={say('Services', 'Услуги')} wide><Tags of={selected.services.map(service)} /></Said>}
+            <Said label={say('Description', 'Описание')} wide>{selected.description}</Said>
+            <Said label={say('Goals', 'Цели')} wide>{selected.goals}</Said>
+            <Said label={say('Target audience', 'Аудитория')} wide>{selected.audience}</Said>
+            <Said label={say('Competitors and references', 'Конкуренты и референсы')} wide>{selected.competitors}</Said>
+          </Part>
+
+          {(selected.styles.length > 0 || selected.colors.length > 0 || selected.refLinks) && (
+            <Part title={say('Visual direction', 'Стиль')}>
+              {selected.styles.length > 0 && <Said label={say('Aesthetic', 'Стилистика')} wide><Tags of={selected.styles.map((v) => labels.styles[v] ?? v)} /></Said>}
+              {selected.colors.length > 0 && (
+                <Said label={say('Colour mood', 'Цвета')} wide>
+                  <ul className="space-y-2 pt-1">
+                    {selected.colors.map((c) => {
+                      const palette = labels.palettes[c]
+                      return (
+                        <li key={c} className="flex items-center gap-3 text-[14px]">
+                          <span className="flex gap-1">
+                            {(palette?.swatches ?? []).map((hex, i) => <span key={i} className="h-6 w-6 rounded-[8px] ring-1 ring-adm-ink/10" style={{ backgroundColor: hex }} />)}
+                          </span>
+                          {palette?.label ?? c}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </Said>
               )}
-            </div>
-          ) : (
-            filtered.map((item) => {
-              const primary = item.services[0] ? service(item.services[0]) : item.description.slice(0, 60)
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => open(item)}
-                  className={`w-full text-left px-4 py-4 border-b border-[#1A1A1A] transition-colors hover:bg-[#111] ${
-                    selected?.id === item.id ? 'bg-[#111] border-l-2 border-l-[#C8FF47]' : ''
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-medium text-white truncate flex-1 mr-2">{item.name}</span>
-                    {!item.read && (
-                      <span className="w-2 h-2 rounded-full bg-[#C8FF47] flex-shrink-0" />
-                    )}
-                  </div>
-                  <p className="text-xs text-[#555] truncate">
-                    {item.company ? `${item.company} — ` : ''}{primary}
-                  </p>
-                  <p className="text-[10px] text-[#333] mt-1">{fmt(item.createdAt)}</p>
-                </button>
-              )
-            })
+              <Said label={say('Reference links', 'Ссылки-референсы')} wide mono>{selected.refLinks}</Said>
+            </Part>
           )}
-        </div>
-      </div>
 
-      {/* Detail */}
-      <div className="flex-1 overflow-y-auto">
-        {!selected ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <p className="text-4xl mb-4">📋</p>
-              <p className="text-sm text-[#444]">Select a brief to read</p>
-            </div>
-          </div>
-        ) : (
-          <div className="max-w-3xl px-8 py-8">
-            {/* Header */}
-            <div className="flex items-start justify-between mb-8">
-              <div>
-                <h2 className="text-xl font-bold text-white">{selected.name}</h2>
-                {selected.company && (
-                  <p className="text-sm text-[#aaa] mt-0.5">{selected.company}</p>
-                )}
-                <p className="text-xs text-[#555] mt-1">{fmt(selected.createdAt)}</p>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <PdfDownload id={selected.id} />
-                <button
-                  onClick={() => remove(selected.id)}
-                  className="px-3 py-1.5 rounded-lg border border-[#2A2A2A] text-xs text-[#555] hover:border-red-500/50 hover:text-red-400 transition-colors"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
+          {(selected.timeline || selected.budget || selected.source || selected.notes) && (
+            <Part title={say('Timeline and budget', 'Сроки и бюджет')}>
+              <Said label={say('Timeline', 'Сроки')}>{selected.timeline}</Said>
+              <Said label={say('Budget', 'Бюджет')}>{selected.budget}</Said>
+              <Said label={say('How they found us', 'Откуда узнали')} wide>{selected.source}</Said>
+              <Said label={say('Additional notes', 'Дополнительно')} wide>{selected.notes}</Said>
+            </Part>
+          )}
 
-            {/* Contact */}
-            <Section title="Contact">
-              {selected.phone && (
-                <Field label="Phone" href={`tel:${selected.phone}`} value={selected.phone} />
-              )}
+          {(selected.email || selected.phone) && (
+            <div className="flex flex-wrap gap-2 pt-1">
               {selected.email && (
-                <Field label="Email" href={`mailto:${selected.email}`} value={selected.email} />
+                <a href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.services[0] ? service(selected.services[0]) : 'Your brief'}`)}`} className={button('main')}>
+                  {say('Reply by email', 'Ответить письмом')}<Icon name="arrow-up-right" size={14} />
+                </a>
               )}
-              {selected.website && (
-                <Field
-                  label="Website"
-                  href={/^https?:\/\//.test(selected.website) ? selected.website : `https://${selected.website}`}
-                  value={selected.website}
-                />
-              )}
-            </Section>
-
-            {/* Project */}
-            <Section title="Project">
-              {selected.services.length > 0 && (
-                <div>
-                  <Label>Services</Label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selected.services.map((s) => (
-                      <span key={s} className="text-[11px] px-2.5 py-1 rounded-full bg-[#1A1A1A] border border-[#252525] text-[#ccc]">
-                        {service(s)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <LongField label="Description" value={selected.description} />
-              <LongField label="Goals" value={selected.goals} />
-              <LongField label="Target audience" value={selected.audience} />
-              <LongField label="Competitors / references" value={selected.competitors} />
-            </Section>
-
-            {/* Style */}
-            {(selected.styles.length > 0 || selected.colors.length > 0 || selected.refLinks) && (
-              <Section title="Visual direction">
-                {selected.styles.length > 0 && (
-                  <div>
-                    <Label>Aesthetic</Label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selected.styles.map((s) => (
-                        <span key={s} className="text-[11px] px-2.5 py-1 rounded-full bg-[#C8FF47]/10 border border-[#C8FF47]/30 text-[#C8FF47]">
-                          {labels.styles[s] ?? s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {selected.colors.length > 0 && (
-                  <div>
-                    <Label>Colour mood</Label>
-                    <div className="space-y-2">
-                      {selected.colors.map((c) => {
-                        const palette = labels.palettes[c]
-                        return (
-                          <div key={c} className="flex items-center gap-3">
-                            <div className="flex gap-1">
-                              {(palette?.swatches ?? []).map((hex, i) => (
-                                <div
-                                  key={i}
-                                  className="w-5 h-5 rounded border border-white/10"
-                                  style={{ backgroundColor: hex }}
-                                />
-                              ))}
-                            </div>
-                            <span className="text-xs text-[#ccc]">{palette?.label ?? c}</span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-                <LongField label="Reference links" value={selected.refLinks} mono />
-              </Section>
-            )}
-
-            {/* Timeline & budget */}
-            {(selected.timeline || selected.budget || selected.source || selected.notes) && (
-              <Section title="Timeline & budget">
-                <div className="grid grid-cols-2 gap-4">
-                  {selected.timeline && <Field label="Timeline" value={selected.timeline} />}
-                  {selected.budget   && <Field label="Budget"   value={selected.budget} />}
-                </div>
-                {selected.source && <Field label="How they found us" value={selected.source} />}
-                <LongField label="Additional notes" value={selected.notes} />
-              </Section>
-            )}
-
-            {/* Reply button */}
-            {(selected.email || selected.phone) && (
-              <div className="pt-6 flex gap-2">
-                {selected.email && (
-                  <a
-                    href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.services[0] ? service(selected.services[0]) : 'Your brief'}`)}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold text-sm rounded-lg hover:bg-[#d4ff5c] transition-colors"
-                  >
-                    Reply by email ↗
-                  </a>
-                )}
-                {selected.phone && (
-                  <a
-                    href={`tel:${selected.phone}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#2A2A2A] text-sm rounded-lg hover:border-[#C8FF47] hover:text-[#C8FF47] transition-colors"
-                  >
-                    Call ↗
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+              {selected.phone && <a href={`tel:${selected.phone}`} className={button('calm')}><Icon name="phone" size={15} />{say('Call', 'Позвонить')}</a>}
+            </div>
+          )}
+        </article>
+      )}
+    </Inbox>
   )
 }
 
 /* ── Helpers ───────────────────────────────────────────────────────────── */
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-8 pb-6 border-b border-[#1A1A1A] space-y-4 last:border-0">
-      <h3 className="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#666]">{title}</h3>
-      {children}
+    <section className="mb-7">
+      <h3 className="mb-3 text-[20px] font-light leading-tight tracking-[-0.01em] text-adm-ink">{title}</h3>
+      <div className={`${TILES} sm:grid-cols-2`}>{children}</div>
     </section>
   )
 }
 
-function Label({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-2">{children}</p>
-}
-
-function Field({ label, value, href }: { label: string; value: string; href?: string }) {
-  return (
-    <div>
-      <Label>{label}</Label>
-      {href ? (
-        <a href={href} className="text-sm text-[#C8FF47] hover:underline break-all">{value}</a>
-      ) : (
-        <p className="text-sm text-[#ccc]">{value}</p>
-      )}
-    </div>
-  )
-}
-
-function LongField({ label, value, mono = false }: { label: string; value?: string; mono?: boolean }) {
-  if (!value) return null
-  return (
-    <div>
-      <Label>{label}</Label>
-      <p className={`text-sm text-[#ccc] leading-relaxed whitespace-pre-wrap bg-[#0D0D0D] border border-[#1E1E1E] rounded-xl p-4 ${mono ? 'font-mono text-xs' : ''}`}>
-        {value}
-      </p>
-    </div>
-  )
+function Tags({ of }: { of: string[] }) {
+  return <span className="flex flex-wrap gap-1 pt-1">{of.map((v) => <span key={v} className="rounded-[10px] bg-adm-ink/[0.07] px-2.5 py-1 text-[13px] leading-snug">{v}</span>)}</span>
 }
 
 /* ── PDF ───────────────────────────────────────────────────────────────── */
@@ -419,6 +267,7 @@ function fileNameFrom(disposition: string | null): string | null {
  * after a quiet spell takes a second or two.
  */
 function PdfDownload({ id }: { id: string }) {
+  const say = useSay()
   // Read on the first render: this shows only once a brief is picked, never
   // in the server's HTML, so there is nothing for it to disagree with.
   const [lang, setLang] = useState<PdfLang>(() => {
@@ -438,7 +287,7 @@ function PdfDownload({ id }: { id: string }) {
       const res = await fetch(`/api/brief/${encodeURIComponent(id)}/pdf?lang=${lang}`, { cache: 'no-store' })
       if (!res.ok) {
         const data = await res.json().catch(() => null) as { error?: string } | null
-        throw new Error(data?.error || 'Could not make the PDF')
+        throw new Error(data?.error || say('Could not make the PDF', 'Не удалось сделать PDF'))
       }
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
@@ -451,7 +300,7 @@ function PdfDownload({ id }: { id: string }) {
       // Long enough for the browser to start saving it.
       setTimeout(() => URL.revokeObjectURL(url), 30_000)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not make the PDF')
+      toast.error(err instanceof Error ? err.message : say('Could not make the PDF', 'Не удалось сделать PDF'))
     } finally {
       setBusy(false)
     }
@@ -459,32 +308,22 @@ function PdfDownload({ id }: { id: string }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <div role="group" aria-label="PDF language" className="inline-flex p-0.5 rounded-lg border border-[#252525] bg-[#0D0D0D]">
+      <div role="group" aria-label={say('PDF language', 'Язык PDF')} className="inline-flex gap-0.5">
         {(['ru', 'en'] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => pick(l)}
-            aria-pressed={lang === l}
-            className={`px-2 py-1 rounded-md text-[10px] font-bold tracking-[0.08em] transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
-              lang === l ? 'bg-[#1E1E1E] text-white' : 'text-[#555] hover:text-white'
-            }`}
-          >
+          <button key={l} type="button" onClick={() => pick(l)} aria-pressed={lang === l} className={segment(lang === l, '!px-3')}>
             {l.toUpperCase()}
           </button>
         ))}
       </div>
-      <button
-        type="button"
+      <Button
         onClick={download}
         disabled={busy}
         aria-busy={busy}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-xs font-bold hover:bg-[#F0EEE6] transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-70 disabled:cursor-wait"
-        title={lang === 'ru' ? 'Download the brief as a PDF, in Russian' : 'Download the brief as a PDF, in English'}
+        title={lang === 'ru' ? say('Download the brief as a PDF, in Russian', 'Скачать бриф в PDF на русском') : say('Download the brief as a PDF, in English', 'Скачать бриф в PDF на английском')}
       >
-        {busy ? <IconSpinner /> : <IconPdf />}
+        {busy ? <IconSpinner /> : <Icon name="download-simple" size={15} />}
         PDF
-      </button>
+      </Button>
     </div>
   )
 }
@@ -494,23 +333,6 @@ function IconSpinner() {
     <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="animate-spin motion-reduce:animate-none">
       <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.8" />
       <path d="M14 8a6 6 0 00-6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function IconEdit() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function IconPdf() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 1.5v7m0 0L5.2 5.7M8 8.5l2.8-2.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M2.5 11v1.5A1.5 1.5 0 004 14h8a1.5 1.5 0 001.5-1.5V11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }

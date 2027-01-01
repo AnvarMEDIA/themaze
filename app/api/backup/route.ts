@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { getAdminSession } from '@/lib/auth'
 import { readStoreStrict } from '@/lib/store'
 import { saveFinanceCopy } from '@/lib/finance/backup'
+import { adminText } from '@/lib/admin/lang.server'
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a)
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
   const fromCron   = !!cronSecret && presented.length > 0 && safeEqual(presented, cronSecret)
   const session    = await getAdminSession().catch(() => false)
   if (!fromCron && !session) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
@@ -106,6 +107,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, url: blob.url, date: today, unread, finance: await finance })
   } catch (err) {
     console.error('[backup] put failed', err)
-    return NextResponse.json({ ok: false, error: 'Backup upload failed', finance: await finance }, { status: 500 })
+    return NextResponse.json({ ok: false, error: adminText('The copy could not be saved', 'Не удалось сохранить копию'), finance: await finance }, { status: 500 })
   }
 }

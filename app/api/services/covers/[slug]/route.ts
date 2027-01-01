@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing'
 import { isServiceSlug } from '@/lib/services'
 import { saveServiceCover } from '@/lib/serviceCovers'
 import { coverFileExists, coverFileOf, ogFileFor, removeCoverFilesExcept } from '@/lib/serviceCoverFiles'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -28,18 +29,21 @@ const Body = z.object({
  * are rebuilt on their next request: no deploy.
  */
 export async function PUT(req: NextRequest, { params }: { params: { slug: string } }) {
-  if (!await getAdminSession()) return NextResponse.json({ error: 'Нужно войти в админку.' }, { status: 401 })
+  if (!await getAdminSession()) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Нужно войти в админку.') }, { status: 401 })
   const { slug } = params
-  if (!isServiceSlug(slug)) return NextResponse.json({ error: 'Нет такой услуги.' }, { status: 404 })
+  if (!isServiceSlug(slug)) return NextResponse.json({ error: adminText('There is no such service.', 'Нет такой услуги.') }, { status: 404 })
 
   const parsed = Body.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: 'Неверные данные.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: adminText('Some fields are filled in wrong.', 'Неверные данные.') }, { status: 400 })
   const { coverDesktop, coverMobile, coverAlt } = parsed.data
 
   for (const [url, kind] of [[coverDesktop, 'desktop'], [coverMobile, 'mobile']] as const) {
     if (!url) continue
     if (!coverFileOf(slug, url, kind) || !await coverFileExists(slug, url)) {
-      return NextResponse.json({ error: `Файл обложки (${kind === 'desktop' ? 'десктоп' : 'мобайл'}) не найден — загрузите его заново.` }, { status: 400 })
+      return NextResponse.json({ error: adminText(
+        `The file of the ${kind} cover is not there: upload it again.`,
+        `Файл обложки (${kind === 'desktop' ? 'десктоп' : 'мобайл'}) не найден — загрузите его заново.`,
+      ) }, { status: 400 })
     }
   }
   const og = coverDesktop ? ogFileFor(coverDesktop) : null
@@ -60,6 +64,6 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
     return NextResponse.json({ cover: saved, removed })
   } catch (err) {
     console.error('[covers] save failed:', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: 'Не удалось сохранить. Попробуйте ещё раз.' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not save. Try again.', 'Не удалось сохранить. Попробуйте ещё раз.') }, { status: 500 })
   }
 }

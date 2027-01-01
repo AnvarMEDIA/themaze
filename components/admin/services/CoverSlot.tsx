@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from 'react'
 import { useDropzone, type FileRejection } from 'react-dropzone'
+import { useAdminLang, useSpeak } from '@/components/admin/lang'
+import { Button, Notice, cx } from '@/components/admin/ui'
 import { COVER_SPECS, type CoverSlot as Slot } from '@/lib/serviceCoverSpec'
 import { checkCoverFile, fitForSending, uploadCover, type CoverCheck, type UploadedCover } from './coverClient'
 
@@ -12,12 +14,6 @@ import { checkCoverFile, fitForSending, uploadCover, type CoverCheck, type Uploa
  * its own numbers and goes on only when the admin says so. What is uploaded
  * here waits for «Сохранить».
  */
-
-const button = 'inline-flex h-9 items-center justify-center rounded-lg px-3.5 text-[13px] font-semibold outline-none transition-[background-color,border-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#C8FF47]/60 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50'
-export const primaryButton = `${button} bg-[#C8FF47] text-[#0A0A0A] hover:bg-[#F0EEE6]`
-export const quietButton = `${button} border border-[#2A2A2A] text-[#ccc] hover:border-[#444] hover:text-white`
-
-const ru = (n: number) => n.toLocaleString('ru-RU')
 
 export function CoverSlot({ slug, slot, url, unsaved, note, onUploaded, onRemove, onBusyChange }: {
   slug: string
@@ -33,7 +29,11 @@ export function CoverSlot({ slug, slot, url, unsaved, note, onUploaded, onRemove
   /** While a picture is being checked or sent, the cover is not to be saved. */
   onBusyChange?: (busy: boolean) => void
 }) {
+  const { say, locale } = useAdminLang()
+  const speak = useSpeak()
   const spec = COVER_SPECS[slot]
+  const name = say(...spec.label)
+  const num = (n: number) => n.toLocaleString(locale)
   const [busy, setBusyState] = useState<'checking' | 'uploading' | null>(null)
   const setBusy = useCallback((next: 'checking' | 'uploading' | null) => {
     setBusyState(next)
@@ -47,14 +47,14 @@ export function CoverSlot({ slug, slot, url, unsaved, note, onUploaded, onRemove
     setPending(null)
     setBusy('uploading')
     try {
-      const ready = await fitForSending(file, slot, check)
-      onUploaded(await uploadCover(slug, slot, ready))
+      const ready = await fitForSending(file, slot, check, speak)
+      onUploaded(await uploadCover(slug, slot, ready, speak))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось загрузить.')
+      setError(err instanceof Error ? err.message : speak('Could not upload.', 'Не удалось загрузить.'))
     } finally {
       setBusy(null)
     }
-  }, [slug, slot, onUploaded, setBusy])
+  }, [slug, slot, onUploaded, setBusy, speak])
 
   const take = useCallback(async (file: File) => {
     setError('')
@@ -62,21 +62,21 @@ export function CoverSlot({ slug, slot, url, unsaved, note, onUploaded, onRemove
     setBusy('checking')
     let check: CoverCheck
     try {
-      check = await checkCoverFile(file, slot)
+      check = await checkCoverFile(file, slot, speak)
     } catch (err) {
       setBusy(null)
-      setError(err instanceof Error ? err.message : 'Файл не подходит.')
+      setError(err instanceof Error ? err.message : speak('The file does not fit.', 'Файл не подходит.'))
       return
     }
     setBusy(null)
     if (check.issues.length) setPending({ file, check })
     else void send(file, check)
-  }, [slot, send, setBusy])
+  }, [slot, send, setBusy, speak])
 
   const onDrop = useCallback((accepted: File[], rejected: FileRejection[]) => {
     if (accepted[0]) void take(accepted[0])
-    else if (rejected[0]) setError('Нужен JPG, PNG или WebP, один файл.')
-  }, [take])
+    else if (rejected[0]) setError(speak('One JPG, PNG or WebP file is needed.', 'Нужен JPG, PNG или WebP, один файл.'))
+  }, [take, speak])
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
@@ -88,7 +88,7 @@ export function CoverSlot({ slug, slot, url, unsaved, note, onUploaded, onRemove
   })
 
   const remove = () => {
-    if (window.confirm(`Удалить фото «${spec.label}»? С сайта оно уйдёт после «Сохранить».`)) {
+    if (window.confirm(say(`Remove the “${name}” picture? It leaves the site after “Save”.`, `Удалить фото «${name}»? С сайта оно уйдёт после «Сохранить».`))) {
       setError('')
       setPending(null)
       onRemove()
@@ -96,70 +96,65 @@ export function CoverSlot({ slug, slot, url, unsaved, note, onUploaded, onRemove
   }
 
   return (
-    <section aria-label={spec.label} className="flex min-w-0 flex-col gap-3">
+    <section aria-label={name} className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-[15px] font-semibold text-white">{spec.label}</h3>
-        <p className="text-[12px] text-[#8A8A8A]">
-          рекомендуется {spec.width}×{spec.height} px · {spec.ratioLabel}
-        </p>
+        <h3 className="text-[15px] text-adm-ink">{name}</h3>
+        <p className="text-[12px] tabular-nums text-adm-dim">{spec.width}×{spec.height} px · {say(...spec.ratioLabel)}</p>
       </div>
 
       {/* The frame is the drop target, filled or not. */}
       <div
         {...getRootProps()}
-        className={`relative overflow-hidden rounded-xl border bg-[#111] transition-colors duration-150 ${
-          isDragActive ? 'border-[#C8FF47]' : url ? 'border-[#1E1E1E]' : 'border-dashed border-[#2A2A2A]'
-        }`}
+        className={cx('relative overflow-hidden rounded-adm transition-colors duration-150', isDragActive ? 'bg-adm-pill' : 'bg-adm-ink/[0.06]')}
         style={{ aspectRatio: spec.aspect }}
       >
-        <input {...getInputProps()} aria-label={`Файл: ${spec.label}`} />
+        <input {...getInputProps()} aria-label={say(`File: ${name}`, `Файл: ${name}`)} />
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt="" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-1 px-4 text-center">
-            <p className="text-[13px] text-[#bbb]">Перетащите фото сюда</p>
-            <p className="text-[11px] text-[#6B6B6B]">JPG, PNG или WebP, до 8 МБ</p>
+            <p className="text-[13px] text-adm-soft">{say('Drop a picture here', 'Перетащите фото сюда')}</p>
+            <p className="text-[12px] text-adm-dim">{say('JPG, PNG or WebP up to 8 MB', 'JPG, PNG или WebP, до 8 МБ')}</p>
           </div>
         )}
         {(isDragActive || busy) && (
-          <div className="absolute inset-0 grid place-items-center bg-[#080808]/75 text-[13px] font-semibold text-white">
-            {busy === 'uploading' ? 'Загружаем и обрабатываем…' : busy === 'checking' ? 'Проверяем…' : 'Отпустите, чтобы загрузить'}
+          <div className="absolute inset-0 grid place-items-center bg-adm-page/75 text-[13px] font-medium text-adm-ink">
+            {busy === 'uploading' ? say('Uploading…', 'Загружаем и обрабатываем…') : busy === 'checking' ? say('Checking…', 'Проверяем…') : say('Let go to upload', 'Отпустите, чтобы загрузить')}
           </div>
         )}
       </div>
 
       {pending && (
-        <div role="alert" className="rounded-xl border border-[#E2B04A]/40 bg-[#E2B04A]/10 p-3 text-[13px] text-[#F3D79A]">
-          <p className="font-semibold text-white">
-            Фото {ru(pending.check.width)}×{ru(pending.check.height)} px не по размеру
-          </p>
-          <ul className="mt-1 list-disc pl-5 text-[12px] leading-relaxed">
-            {pending.check.issues.map((issue) => <li key={issue}>{issue}</li>)}
-          </ul>
-          <p className="mt-1 text-[12px]">На сайте оно всё равно заполнит рамку, обрезанное по центру.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className={primaryButton} onClick={() => void send(pending.file, pending.check)}>Загрузить всё равно</button>
-            <button type="button" className={quietButton} onClick={() => setPending(null)}>Отмена</button>
-          </div>
+        <div role="alert">
+          <Notice className="!mb-0" action={<span className="flex flex-wrap gap-2">
+            <Button onClick={() => void send(pending.file, pending.check)}>{say('Upload anyway', 'Загрузить всё равно')}</Button>
+            <Button look="quiet" onClick={() => setPending(null)}>{say('Cancel', 'Отмена')}</Button>
+          </span>}>
+            {say(`The picture is ${num(pending.check.width)}×${num(pending.check.height)} px, off the size`, `Фото ${num(pending.check.width)}×${num(pending.check.height)} px не по размеру`)}
+            <span className="mt-1 block text-[12px] text-adm-soft">
+              {pending.check.issues.map((issue) => <span key={issue} className="block">{issue}</span>)}
+              {say('It fills the frame on the site all the same, cropped from the centre.', 'На сайте оно всё равно заполнит рамку, обрезанное по центру.')}
+            </span>
+          </Notice>
         </div>
       )}
 
-      {error && <p role="alert" className="text-[13px] text-[#F2B8A6]">{error}</p>}
+      {error && <p role="alert" className="text-[13px] text-adm-red-ink">{error}</p>}
 
       {/* While a picture off its size waits for a decision, only its own two buttons are offered. */}
-      <div className={`flex flex-wrap items-center gap-2 ${pending ? 'hidden' : ''}`}>
+      <div className={cx('flex flex-wrap items-center gap-2', pending && 'hidden')}>
         {url ? (
           <>
-            <button type="button" className={quietButton} onClick={open} disabled={!!busy}>Заменить</button>
-            <button type="button" className={`${quietButton} hover:!border-[#E27A5C]/60 hover:!text-[#F2B8A6]`} onClick={remove} disabled={!!busy}>Удалить</button>
+            <Button look="calm" onClick={open} disabled={!!busy}>{say('Replace', 'Заменить')}</Button>
+            <Button look="danger" onClick={remove} disabled={!!busy}>{say('Remove', 'Удалить')}</Button>
           </>
         ) : (
-          <button type="button" className={primaryButton} onClick={open} disabled={!!busy}>Загрузить</button>
+          <Button look="calm" onClick={open} disabled={!!busy}>{say('Upload', 'Загрузить')}</Button>
         )}
-        {unsaved && <span className="text-[12px] text-[#C8FF47]">{unsaved}</span>}
+        {unsaved && <span className="text-[12px] text-adm-red-ink">{unsaved}</span>}
       </div>
-      {note && <p className="text-[12px] leading-relaxed text-[#8A8A8A]">{note}</p>}
+      {note && <p className="text-[12px] leading-relaxed text-adm-dim">{note}</p>}
     </section>
   )
 }

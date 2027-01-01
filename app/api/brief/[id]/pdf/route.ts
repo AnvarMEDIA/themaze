@@ -4,6 +4,7 @@ import { getBriefs } from '@/lib/briefs'
 import { getSettings } from '@/lib/settings'
 import { briefLabels, getBriefContent } from '@/lib/briefContent'
 import { briefPdfFilename, renderBriefPdf } from '@/lib/pdf/briefPdf'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -14,14 +15,14 @@ export const runtime = 'nodejs'
  * a client's name, phone and plans.
  */
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!(await getAdminSession())) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!(await getAdminSession())) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   const lang = req.nextUrl.searchParams.get('lang') === 'en' ? 'en' : 'ru'
 
   try {
     const [briefs, settings, content] = await Promise.all([getBriefs(), getSettings(), getBriefContent()])
     const brief = briefs.find((b) => b.id === params.id)
-    if (!brief) return NextResponse.json({ error: 'Brief not found' }, { status: 404 })
+    if (!brief) return NextResponse.json({ error: adminText('This brief is not there any more', 'Бриф не найден') }, { status: 404 })
 
     const pdf = await renderBriefPdf({
       brief,
@@ -41,6 +42,6 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     })
   } catch (err) {
     console.error('[brief pdf]', err)
-    return NextResponse.json({ error: 'Could not make the PDF' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not make the PDF', 'Не удалось сделать PDF') }, { status: 500 })
   }
 }

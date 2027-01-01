@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { Blank, Button, FIELD, Icon, Labelled, PAGE, PageTitle, Panel, PanelHead } from '@/components/admin/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { SiteSettings } from '@/lib/settings'
 import toast from 'react-hot-toast'
@@ -14,6 +16,8 @@ const DEFAULT: SiteSettings = {
 }
 
 export default function AdminSettingsPage() {
+  const say = useSay()
+  const speak = useSpeak()
   const [form,    setForm]    = useState<SiteSettings>(DEFAULT)
   const [loading, setLoading] = useState(true)
   const [saving,  setSaving]  = useState(false)
@@ -27,17 +31,17 @@ export default function AdminSettingsPage() {
         ok?: boolean; url?: string; error?: string; reason?: string; unread?: string[]; finance?: 'saved' | 'failed'
       }
       if (!res.ok || data.ok === false) {
-        toast.error(data.error ?? data.reason ?? 'Backup failed')
+        toast.error(data.error ?? data.reason ?? say('Could not make the copy', 'Не удалось сделать копию'))
         return
       }
       const missing = [...(data.unread ?? []), ...(data.finance === 'failed' ? ['finance'] : [])]
       if (missing.length > 0) {
-        toast.error(`Backup saved without: ${missing.join(', ')}. Try again.`)
+        toast.error(say(`The copy is saved without: ${missing.join(', ')}. Try again.`, `Копия сохранена без: ${missing.join(', ')}. Повторите.`))
         return
       }
-      toast.success(data.url ? 'Backup saved' : 'Backup complete')
+      toast.success(data.url ? say('The copy is saved', 'Копия сохранена') : say('The copy is ready', 'Копия готова'))
     } catch {
-      toast.error('Backup failed')
+      toast.error(say('Could not make the copy', 'Не удалось сделать копию'))
     } finally {
       setBacking(false)
     }
@@ -49,11 +53,11 @@ export default function AdminSettingsPage() {
       .then((data: Partial<SiteSettings>) =>
         setForm((prev) => ({ ...prev, ...data })),
       )
-      .catch(() => toast.error('Failed to load settings'))
+      .catch(() => toast.error(speak('Could not load the settings', 'Не удалось загрузить настройки')))
       .finally(() => setLoading(false))
-  }, [])
+  }, [speak])
 
-  const saveForm = async (next: SiteSettings, successMsg = 'Settings saved!') => {
+  const saveForm = async (next: SiteSettings, successMsg = say('The settings are saved', 'Настройки сохранены')) => {
     const res = await fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -61,7 +65,7 @@ export default function AdminSettingsPage() {
     })
     if (!res.ok) {
       const data = await res.json().catch(() => ({})) as { error?: string; details?: unknown }
-      throw new Error(data.error ?? 'Save failed')
+      throw new Error(data.error ?? say('Save failed', 'Не удалось сохранить'))
     }
     toast.success(successMsg)
   }
@@ -72,7 +76,7 @@ export default function AdminSettingsPage() {
     try {
       await saveForm(form)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Save failed')
+      toast.error(err instanceof Error ? err.message : say('Save failed', 'Не удалось сохранить'))
     } finally {
       setSaving(false)
     }
@@ -90,11 +94,11 @@ export default function AdminSettingsPage() {
       file.type === 'image/x-icon' ||
       file.type === 'image/vnd.microsoft.icon'
     if (!file.type.startsWith('image/') && !isIco) {
-      toast.error('Only image files (ICO, PNG, SVG) are allowed')
+      toast.error(say('A picture is needed: ICO, PNG or SVG', 'Нужна картинка: ICO, PNG или SVG'))
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Favicon must be under 2MB')
+      toast.error(say('The icon must be under 2 MB', 'Иконка должна быть меньше 2 МБ'))
       return
     }
 
@@ -106,14 +110,14 @@ export default function AdminSettingsPage() {
       const res = await fetch('/api/upload', { method: 'POST', body: fd })
       const data = await res.json() as { url?: string; error?: string }
       if (!res.ok || !data.url) {
-        toast.error(data.error ?? 'Upload failed')
+        toast.error(data.error ?? say('Upload failed', 'Не удалось загрузить'))
         return
       }
       const next = { ...form, favicon: data.url }
       setForm(next)
-      await saveForm(next, 'Favicon saved!')
+      await saveForm(next, say('The icon is saved', 'Иконка сохранена'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Upload failed')
+      toast.error(err instanceof Error ? err.message : say('Upload failed', 'Не удалось загрузить'))
     } finally {
       setUploadingFavicon(false)
     }
@@ -123,121 +127,87 @@ export default function AdminSettingsPage() {
     const next = { ...form, favicon: '' }
     setForm(next)
     try {
-      await saveForm(next, 'Favicon removed')
+      await saveForm(next, say('The icon is removed', 'Иконка убрана'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Remove failed')
+      toast.error(err instanceof Error ? err.message : say('Could not remove', 'Не удалось убрать'))
     }
   }
 
-  const inputClass =
-    'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
-
   const groups: { title: string; note?: string; fields: { key: keyof SiteSettings; label: string; placeholder: string; type?: string }[] }[] = [
     {
-      title: 'Contact Information',
+      title: say('Contacts', 'Контакты'),
       fields: [
         { key: 'email',    label: 'Email',    placeholder: 'go@themaze.uz', type: 'email' },
-        { key: 'phone',    label: 'Phone',    placeholder: '+998 71 123 45 67' },
+        { key: 'phone',    label: say('Phone', 'Телефон'), placeholder: '+998 71 123 45 67' },
         { key: 'telegram', label: 'Telegram', placeholder: '@mazestudio' },
         // Empty: no WhatsApp on the site. A number becomes a wa.me link.
         { key: 'whatsapp', label: 'WhatsApp', placeholder: '+998 99 722 70 70' },
       ],
     },
     {
-      title: 'Location',
-      // The site takes the office from lib/company.ts, where the street, the
-      // hours and the map pin are confirmed and changed together.
-      note: 'Эти два поля на сайт сейчас не выводятся: везде показан только город. Улица, часы работы и карта появятся, когда владелец подтвердит адрес офиса (файл lib/company.ts).',
+      title: say('Social media', 'Соцсети'),
       fields: [
-        { key: 'address',       label: 'City / Country', placeholder: 'Tashkent, Uzbekistan' },
-        { key: 'addressDetail', label: 'Address detail',  placeholder: 'Mirzo Ulugbek district' },
+        { key: 'instagram', label: 'Instagram',   placeholder: 'https://instagram.com/mazestudio' },
+        { key: 'behance',   label: 'Behance',     placeholder: 'https://behance.net/mazestudio' },
+        { key: 'linkedin',  label: 'LinkedIn',    placeholder: 'https://linkedin.com/company/mazestudio' },
+        { key: 'twitter',   label: 'X (Twitter)', placeholder: 'https://x.com/mazestudio' },
       ],
     },
     {
-      title: 'Social Media',
+      title: say('Office', 'Офис'),
+      // The site takes the office from lib/company.ts, where the street, the
+      // hours and the map pin are confirmed and changed together.
+      note: say(
+        'The site does not show these two yet: only the city is named. The street, the hours and the map appear once the owner confirms the address of the office (lib/company.ts).',
+        'Эти два поля на сайт сейчас не выводятся: везде показан только город. Улица, часы работы и карта появятся, когда владелец подтвердит адрес офиса (файл lib/company.ts).',
+      ),
       fields: [
-        { key: 'instagram', label: 'Instagram URL',  placeholder: 'https://instagram.com/mazestudio' },
-        { key: 'behance',   label: 'Behance URL',    placeholder: 'https://behance.net/mazestudio' },
-        { key: 'linkedin',  label: 'LinkedIn URL',   placeholder: 'https://linkedin.com/company/mazestudio' },
-        { key: 'telegram',  label: 'Telegram',       placeholder: '@mazestudio or https://t.me/mazestudio' },
-        { key: 'twitter',   label: 'Twitter / X URL', placeholder: 'https://x.com/mazestudio' },
+        { key: 'address',       label: say('City and country', 'Город и страна'), placeholder: say('Tashkent, Uzbekistan', 'Ташкент, Узбекистан') },
+        { key: 'addressDetail', label: say('Address', 'Адрес'),                   placeholder: say('Mirzo Ulugbek district', 'Мирзо-Улугбекский район') },
       ],
     },
   ]
 
   return (
-    <div className="px-8 py-8 max-w-2xl">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white tracking-tight">Site Settings</h1>
-        <p className="text-sm text-[#555] mt-1">Manage contact info, location and social links.</p>
-      </div>
+    <div className={PAGE}>
+      <PageTitle
+        title={say('Site settings', 'Настройки сайта')}
+        hint={say('Contacts, links, alerts and the safety of the panel', 'Контакты, ссылки, уведомления и безопасность админки')}
+        action={<Button type="submit" form="site-settings" disabled={saving || loading}>{saving ? say('Saving…', 'Сохраняю…') : say('Save', 'Сохранить')}</Button>}
+      />
 
-      {loading ? (
-        <div className="space-y-4">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-12 rounded-lg bg-[#0D0D0D] border border-[#1E1E1E] animate-pulse" />
-          ))}
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {groups.map((group) => (
-            <div key={group.title} className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-[#1E1E1E]">
-                <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">{group.title}</h2>
-              </div>
-              <div className="p-5 space-y-4">
-                {group.note && <p className="text-xs leading-relaxed text-[#888]">{group.note}</p>}
-                {group.fields.map(({ key, label, placeholder, type }) => (
-                  <div key={key}>
-                    <label className="text-xs font-medium text-[#555] block mb-1.5">{label}</label>
-                    <input
-                      type={type ?? 'text'}
-                      placeholder={placeholder}
-                      value={form[key]}
-                      onChange={(e) => set(key, e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
+      <form id="site-settings" onSubmit={handleSubmit} className="grid items-start gap-2 lg:grid-cols-2">
+        {loading ? [...Array(4)].map((_, i) => <Blank key={i} className="h-80" />) : (
+          <>
+            {groups.map((group) => (
+              <Panel key={group.title}>
+                <PanelHead className="mb-5" title={group.title} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {group.fields.map(({ key, label, placeholder, type }) => (
+                    <Labelled key={key} label={label}>
+                      <input type={type ?? 'text'} placeholder={placeholder} value={form[key]} onChange={(e) => set(key, e.target.value)} className={FIELD} />
+                    </Labelled>
+                  ))}
+                </div>
+                {group.note && <p className="mt-4 text-[12px] leading-relaxed text-adm-dim">{group.note}</p>}
+              </Panel>
+            ))}
 
-          {/* Favicon */}
-          <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#1E1E1E]">
-              <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">Favicon</h2>
-            </div>
-            <div className="p-5 space-y-4">
+            <Panel>
+              <PanelHead className="mb-5" title={say('Site icon', 'Иконка сайта')} />
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-lg bg-[#111] border border-[#252525] flex items-center justify-center overflow-hidden shrink-0">
+                <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-adm bg-adm-card p-3 text-adm-dim">
                   {form.favicon ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={form.favicon} alt="Favicon preview" className="max-w-full max-h-full object-contain" />
-                  ) : (
-                    <span className="text-[10px] text-[#444]">No icon</span>
-                  )}
+                    <img src={form.favicon} alt={say('The site’s icon', 'Иконка сайта')} className="max-h-full max-w-full object-contain" />
+                  ) : <Icon name="image" size={22} />}
                 </div>
-                <div className="flex-1 space-y-2">
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => faviconInputRef.current?.click()}
-                      disabled={uploadingFavicon}
-                      className="px-4 py-2 bg-[#111] border border-[#252525] rounded-lg text-xs text-white hover:border-[#C8FF47] transition-colors disabled:opacity-60"
-                    >
-                      {uploadingFavicon ? 'Uploading…' : form.favicon ? 'Replace' : 'Upload'}
-                    </button>
-                    {form.favicon && (
-                      <button
-                        type="button"
-                        onClick={removeFavicon}
-                        className="px-4 py-2 bg-[#111] border border-[#252525] rounded-lg text-xs text-white hover:border-red-500 hover:text-red-400 transition-colors"
-                      >
-                        Remove
-                      </button>
-                    )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-2">
+                    <Button look="calm" onClick={() => faviconInputRef.current?.click()} disabled={uploadingFavicon}>
+                      {uploadingFavicon ? say('Uploading…', 'Загружаю…') : form.favicon ? say('Replace', 'Заменить') : say('Upload', 'Загрузить')}
+                    </Button>
+                    {form.favicon && <Button look="quiet" onClick={removeFavicon}>{say('Remove', 'Удалить')}</Button>}
                   </div>
                   <input
                     ref={faviconInputRef}
@@ -249,65 +219,31 @@ export default function AdminSettingsPage() {
                       e.target.value = ''
                     }}
                   />
-                  <p className="text-[11px] text-[#444]">ICO, PNG or SVG, up to 2MB. 32×32 or 64×64 recommended.</p>
+                  <p className="mt-2 text-[12px] text-adm-dim">{say('ICO, PNG or SVG up to 2 MB, 32×32 or 64×64', 'ICO, PNG или SVG до 2 МБ, 32×32 или 64×64')}</p>
                 </div>
               </div>
-              <div>
-                <label className="text-xs font-medium text-[#555] block mb-1.5">Favicon URL</label>
-                <input
-                  type="text"
-                  placeholder="https://… or /favicon/uploads/…"
-                  value={form.favicon}
-                  onChange={(e) => set('favicon', e.target.value)}
-                  className={inputClass}
-                />
+              <div className="mt-4">
+                <Labelled label={say('Link to the icon', 'Ссылка на иконку')}>
+                  <input type="text" placeholder="https://…" value={form.favicon} onChange={(e) => set('favicon', e.target.value)} className={FIELD} />
+                </Labelled>
               </div>
-            </div>
-          </div>
+            </Panel>
+          </>
+        )}
+      </form>
 
-          <div className="flex items-center gap-4 pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60"
-            >
-              {saving ? 'Saving…' : 'Save settings'}
-            </button>
-            <p className="text-xs text-[#444]">Changes apply immediately on the site.</p>
-          </div>
-
-          {/* Inquiry alerts */}
-          <NotificationsSection />
-
-          {/* MFA */}
-          <MfaSection />
-
-          {/* Backups */}
-          <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#1E1E1E]">
-              <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">Backups</h2>
-            </div>
-            <div className="p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-              <div>
-                <p className="text-sm text-white">Manual snapshot</p>
-                <p className="text-xs text-[#555] mt-1">
-                  Runs daily at 03:17 UTC automatically. You can also trigger one now —
-                  stored as <code className="font-mono text-[#C8FF47]">maze-backups/YYYY-MM-DD.json</code>.
-                  Finance and MFC go into a separate copy: see Finance → Settings.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={runBackup}
-                disabled={backing}
-                className="shrink-0 px-4 py-2 border border-[#252525] rounded-lg text-sm text-[#999] hover:text-white hover:border-[#444] transition-colors disabled:opacity-60"
-              >
-                {backing ? 'Backing up…' : 'Backup now'}
-              </button>
-            </div>
-          </div>
-        </form>
-      )}
+      <div className="mt-2 grid items-start gap-2 lg:grid-cols-2">
+        <NotificationsSection />
+        <MfaSection />
+        <Panel>
+          <PanelHead title={say('Backups', 'Резервные копии')} action={<Button look="calm" onClick={runBackup} disabled={backing}>{backing ? say('Copying…', 'Копирую…') : say('Copy now', 'Сделать копию')}</Button>} />
+          <p className="mt-3 text-[13px] leading-relaxed text-adm-dim">
+            {say('A copy is made every night at 08:17 Tashkent time and kept in', 'Копия делается каждую ночь в 08:17 по Ташкенту и лежит в')}{' '}
+            <code className="font-mono text-[12px] text-adm-ink">maze-backups/</code>.{' '}
+            {say('Finance and MFC have a copy of their own, in Finance → Settings.', 'У Финансов и MFC своя копия: Финансы → Настройки.')}
+          </p>
+        </Panel>
+      </div>
     </div>
   )
 }

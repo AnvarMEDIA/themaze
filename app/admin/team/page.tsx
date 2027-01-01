@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { AREA, Button, FIELD, Handle, Icon, IconButton, LIFTED, PAGE, PageTitle } from '@/components/admin/ui'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import toast from 'react-hot-toast'
@@ -20,6 +22,8 @@ const EMPTY_MEMBER = (): TeamMember => ({
 })
 
 export default function AdminTeamPage() {
+  const say = useSay()
+  const speak = useSpeak()
   const [members,  setMembers]  = useState<TeamMember[]>([])
   const [loading,  setLoading]  = useState(true)
   const [saving,   setSaving]   = useState(false)
@@ -32,9 +36,9 @@ export default function AdminTeamPage() {
     fetch('/api/team', { cache: 'no-store' })
       .then((r) => r.json())
       .then((data: TeamMember[]) => setMembers(data))
-      .catch(() => toast.error('Failed to load team'))
+      .catch(() => toast.error(speak('Could not load the team', 'Не удалось загрузить команду')))
       .finally(() => setLoading(false))
-  }, [])
+  }, [speak])
 
   const set = (id: string, key: keyof TeamMember, value: string) => {
     setMembers((prev) => prev.map((m) => m.id === id ? { ...m, [key]: value } : m))
@@ -61,11 +65,11 @@ export default function AdminTeamPage() {
       })
       if (!res.ok) throw new Error()
     } catch {
-      toast.error('Reorder failed')
+      toast.error(speak('Reorder failed', 'Не удалось изменить порядок'))
     } finally {
       setSavingOrder(false)
     }
-  }, [])
+  }, [speak])
 
   const handleReorder = (next: TeamMember[]) => {
     setMembers(next.map((m, i) => ({ ...m, order: i + 1 })))
@@ -87,9 +91,9 @@ export default function AdminTeamPage() {
       if (!res.ok) throw new Error()
       const { url } = await res.json()
       set(id, 'photo', url)
-      toast.success('Photo uploaded')
+      toast.success(say('Photo uploaded', 'Фото загружено'))
     } catch {
-      toast.error('Upload failed')
+      toast.error(say('Upload failed', 'Не удалось загрузить'))
     } finally {
       setUploading(null)
     }
@@ -107,50 +111,32 @@ export default function AdminTeamPage() {
       if (!res.ok) throw new Error()
       setMembers(numbered)
       setDirty(false)
-      toast.success('Team saved!')
+      toast.success(say('The team is saved', 'Команда сохранена'))
     } catch {
-      toast.error('Save failed')
+      toast.error(say('Save failed', 'Не удалось сохранить'))
     } finally {
       setSaving(false)
     }
   }
 
-  const inputClass = 'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
-  const textareaClass = inputClass + ' resize-none'
-
   return (
-    <div className="px-8 py-8 max-w-5xl">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Team</h1>
-          <p className="text-sm text-[#555] mt-1">
-            Edit team members and drag ⋮⋮ to reorder.
-            {savingOrder && <span className="ml-2 text-[#C8FF47]">· saving order…</span>}
-            {dirty && !savingOrder && <span className="ml-2 text-[#C8FF47]">· unsaved changes</span>}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={addMember}
-            className="px-4 py-2 border border-[#252525] rounded-lg text-sm text-[#999] hover:text-white hover:border-[#444] transition-colors"
-          >
-            + Add member
-          </button>
-          <button
-            onClick={save}
-            disabled={saving || loading}
-            className="px-6 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60"
-          >
-            {saving ? 'Saving…' : 'Save team'}
-          </button>
-        </div>
-      </div>
+    <div className={PAGE}>
+      <PageTitle
+        title={say('Team', 'Команда')}
+        hint={<>
+          {say('People on the site, in this order', 'Люди на сайте, в этом же порядке')}
+          {savingOrder ? <span className="text-adm-yellow-ink"> {say('· saving order…', '· сохраняю порядок…')}</span> : dirty && <span className="text-adm-yellow-ink"> {say('· unsaved changes', '· есть несохранённое')}</span>}
+        </>}
+        action={<>
+          <Button look="pill" onClick={addMember}><Icon name="plus" size={14} />{say('Add a person', 'Добавить человека')}</Button>
+          <Button onClick={save} disabled={saving || loading}>{saving ? say('Saving…', 'Сохраняю…') : say('Save', 'Сохранить')}</Button>
+        </>}
+      />
 
       {loading ? (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-40 rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] animate-pulse" />
+            <div key={i} className="h-40 animate-pulse rounded-adm-lg bg-adm-panel" />
           ))}
         </div>
       ) : (
@@ -159,7 +145,7 @@ export default function AdminTeamPage() {
           values={members}
           onReorder={handleReorder}
           as="div"
-          className="space-y-4"
+          className="space-y-2"
         >
           {members.map((member, i) => (
             <MemberCard
@@ -167,8 +153,6 @@ export default function AdminTeamPage() {
               member={member}
               index={i}
               uploading={uploading === member.id}
-              inputClass={inputClass}
-              textareaClass={textareaClass}
               onChange={(key, val) => set(member.id, key, val)}
               onPhotoUpload={(file) => uploadPhoto(member.id, file)}
               onRemove={() => removeMember(member.id)}
@@ -176,9 +160,9 @@ export default function AdminTeamPage() {
           ))}
 
           {members.length === 0 && (
-            <div className="text-center py-16 text-[#444] text-sm">
-              No team members yet.{' '}
-              <button onClick={addMember} className="text-[#C8FF47] hover:underline">Add one</button>
+            <div className="text-center py-16 text-adm-dim text-sm">
+              {say('Nobody here yet.', 'Пока никого нет.')}{' '}
+              <button onClick={addMember} className="text-adm-ink underline underline-offset-4">{say('Add one', 'Добавить')}</button>
             </div>
           )}
         </Reorder.Group>
@@ -193,8 +177,6 @@ interface CardProps {
   member:       TeamMember
   index:        number
   uploading:    boolean
-  inputClass:   string
-  textareaClass:string
   onChange:     (key: keyof TeamMember, val: string) => void
   onPhotoUpload:(file: File) => void
   onRemove:     () => void
@@ -202,9 +184,9 @@ interface CardProps {
 
 function MemberCard({
   member, index, uploading,
-  inputClass, textareaClass,
   onChange, onPhotoUpload, onRemove,
 }: CardProps) {
+  const say = useSay()
   const fileRef  = useRef<HTMLInputElement>(null)
   const controls = useDragControls()
 
@@ -218,48 +200,25 @@ function MemberCard({
       dragListener={false}
       dragControls={controls}
       as="div"
-      whileDrag={{
-        scale: 1.01,
-        boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
-        zIndex: 10,
-      }}
+      whileDrag={LIFTED}
       transition={{ type: 'spring', stiffness: 500, damping: 40 }}
     >
-      <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
+      <div className="overflow-hidden rounded-adm-lg bg-adm-panel">
         {/* Card header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[#1E1E1E]">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onPointerDown={(e) => controls.start(e)}
-              className="cursor-grab active:cursor-grabbing touch-none text-[#444] hover:text-[#C8FF47] focus:text-[#C8FF47] focus:outline-none transition-colors select-none text-lg leading-none"
-              aria-label={`Drag ${member.name || 'member'} to reorder`}
-              title="Drag to reorder"
-            >
-              ⋮⋮
-            </button>
-            <span className="text-xs font-semibold tracking-[0.1em] uppercase text-[#444]">
-              Member {index + 1}
-            </span>
-          </div>
-          <button
-            onClick={onRemove}
-            title="Remove member"
-            aria-label={`Remove ${member.name || 'member'}`}
-            className="p-1.5 rounded text-[#444] hover:text-red-400 focus:text-red-400 focus:outline-none transition-colors"
-          >
-            ×
-          </button>
+        <div className="flex items-center gap-1 px-3 pt-3">
+          <Handle onPointerDown={(e) => controls.start(e)} aria-label={say(`Drag ${member.name || 'no name'} to reorder`, `Перетащить: ${member.name || 'без имени'}`)} />
+          <h2 className="min-w-0 flex-1 truncate pl-1 text-[18px] font-light text-adm-ink">{member.name || say(`Person ${index + 1}`, `Человек ${index + 1}`)}</h2>
+          <IconButton icon="trash" label={say(`Remove ${member.name || 'no name'}`, `Убрать: ${member.name || 'без имени'}`)} hint={say('Remove member', 'Убрать')} onClick={onRemove} />
         </div>
 
-        <div className="p-5 flex gap-6">
+        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:p-5">
           {/* Photo */}
           <div className="flex flex-col items-center gap-2 shrink-0">
             <button
               type="button"
-              className="w-24 h-24 rounded-xl border border-[#252525] overflow-hidden bg-[#1A1A1A] flex items-center justify-center cursor-pointer group relative focus:outline-none focus:border-[#C8FF47]"
+              className="w-28 h-28 rounded-adm overflow-hidden bg-adm-card flex items-center justify-center cursor-pointer group relative"
               onClick={() => fileRef.current?.click()}
-              aria-label="Change photo"
+              aria-label={say('Change photo', 'Заменить фото')}
             >
               {member.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -269,23 +228,23 @@ function MemberCard({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-2xl font-black text-[#333]" aria-hidden="true">{initials}</span>
+                <span className="text-2xl font-light text-adm-dim" aria-hidden="true">{initials}</span>
               )}
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <span className="text-xs text-white font-medium">Change</span>
+              <div className="absolute inset-0 bg-adm-shade/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="text-[12px] text-adm-page">{say('Change', 'Заменить')}</span>
               </div>
               {uploading && (
-                <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                  <span className="text-xs text-[#C8FF47]">...</span>
+                <div className="absolute inset-0 bg-adm-shade/70 flex items-center justify-center">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-adm-pill border-t-transparent" />
                 </div>
               )}
             </button>
             <button
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="text-xs text-[#555] hover:text-[#C8FF47] transition-colors disabled:opacity-50"
+              className="text-xs text-adm-dim hover:text-adm-ink transition-colors disabled:opacity-50"
             >
-              {uploading ? 'Uploading…' : 'Upload photo'}
+              {uploading ? say('Uploading…', 'Загружаю…') : say('Upload photo', 'Загрузить фото')}
             </button>
             <input
               ref={fileRef}
@@ -301,83 +260,83 @@ function MemberCard({
           </div>
 
           {/* Fields */}
-          <div className="flex-1 grid grid-cols-1 gap-4">
+          <div className="min-w-0 flex-1 grid grid-cols-1 gap-4">
             {/* Name (shared) */}
             <div>
-              <label className="text-xs font-medium text-[#555] block mb-1">Name</label>
+              <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Name', 'Имя')}</label>
               <input
                 type="text"
-                placeholder="Full name"
+                placeholder={say('Full name', 'Имя и фамилия')}
                 value={member.name}
                 onChange={(e) => onChange('name', e.target.value)}
-                className={inputClass}
+                className={FIELD}
               />
             </div>
 
             {/* Role EN / RU / UZ */}
-            <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Role (EN)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Role (EN)', 'Должность (EN)')}</label>
                 <input
                   type="text"
                   placeholder="Creative Director"
                   value={member.role}
                   onChange={(e) => onChange('role', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Role (RU)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Role (RU)', 'Должность (RU)')}</label>
                 <input
                   type="text"
                   placeholder="Арт-директор"
                   value={member.roleRu}
                   onChange={(e) => onChange('roleRu', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Role (UZ)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Role (UZ)', 'Должность (UZ)')}</label>
                 <input
                   type="text"
                   placeholder="Kreativ direktor"
                   value={member.roleUz ?? ''}
                   onChange={(e) => onChange('roleUz', e.target.value)}
-                  className={inputClass}
+                  className={FIELD}
                 />
               </div>
             </div>
 
             {/* Bio EN / RU / UZ */}
-            <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Bio (EN)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Bio (EN)', 'О человеке (EN)')}</label>
                 <textarea
                   rows={3}
                   placeholder="Short bio in English…"
                   value={member.bio}
                   onChange={(e) => onChange('bio', e.target.value)}
-                  className={textareaClass}
+                  className={AREA}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Bio (RU)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Bio (RU)', 'О человеке (RU)')}</label>
                 <textarea
                   rows={3}
                   placeholder="Краткое описание на русском…"
                   value={member.bioRu}
                   onChange={(e) => onChange('bioRu', e.target.value)}
-                  className={textareaClass}
+                  className={AREA}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#555] block mb-1">Bio (UZ)</label>
+                <label className="text-[13px] font-medium text-adm-soft block mb-1.5">{say('Bio (UZ)', 'О человеке (UZ)')}</label>
                 <textarea
                   rows={3}
                   placeholder="Oʻzbek tilida qisqacha tavsif…"
                   value={member.bioUz ?? ''}
                   onChange={(e) => onChange('bioUz', e.target.value)}
-                  className={textareaClass}
+                  className={AREA}
                 />
               </div>
             </div>

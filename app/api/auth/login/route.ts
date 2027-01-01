@@ -3,6 +3,7 @@ import { signToken, checkPassword, COOKIE_NAME, COOKIE_MAX_AGE } from '@/lib/aut
 import { rateLimitAsync, clientIp } from '@/lib/rateLimit'
 import { LoginSchema } from '@/lib/validation'
 import { getAuthConfig, verifyTotp } from '@/lib/mfa'
+import { adminText } from '@/lib/admin/lang.server'
 
 export async function POST(req: NextRequest) {
   // Rate limit: 5 attempts per 15 minutes per IP
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
     const retryAfterSec = Math.ceil((rl.resetAt - Date.now()) / 1000)
     console.warn(`[auth] Rate limit hit for IP ${ip}`)
     return NextResponse.json(
-      { error: 'Too many login attempts. Try again later.' },
+      { error: adminText('Too many attempts. Try again later.', 'Слишком много попыток. Попробуйте позже.') },
       {
         status: 429,
         headers: {
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
   try {
     const parsed = LoginSchema.safeParse(await req.json())
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+      return NextResponse.json({ error: adminText('The request is wrong', 'Неверный запрос') }, { status: 400 })
     }
 
     const { password, totp } = parsed.data
@@ -70,6 +71,6 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     // Log the real error server-side; never leak it to the client.
     console.error('[auth] Login error:', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+    return NextResponse.json({ error: adminText('The site could not do it. Try again.', 'На сайте произошла ошибка. Повторите.') }, { status: 500 })
   }
 }

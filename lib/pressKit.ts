@@ -1,3 +1,4 @@
+import type { Say } from './admin/lang'
 import type { Project } from './types'
 import { CATEGORY_LABELS } from './utils'
 
@@ -38,7 +39,8 @@ function buildHashtags(project: Project): string[] {
   return Array.from(out).slice(0, 8).map((t) => `#${t}`)
 }
 
-export function buildPressKit(project: Project): PressKitData {
+/** The captions are in the language they are posted in; `say` names them in the panel's. */
+export function buildPressKit(project: Project, say: Say): PressKitData {
   const url = `${SITE_URL}/portfolio/${project.slug}`
   const catText = categoriesLabel(project.categories)
   const hashtags = buildHashtags(project)
@@ -148,51 +150,51 @@ export function buildPressKit(project: Project): PressKitData {
     publicUrl: url,
     hashtags,
     snippets: [
-      { label: 'Behance — description (EN)',     text: behanceEn,   hint: 'Paste into the project description field' },
-      { label: 'Behance — описание (RU)',         text: behanceRu },
-      { label: 'LinkedIn post (EN)',              text: linkedIn },
-      { label: 'LinkedIn post (RU)',              text: linkedInRu },
-      { label: 'X / Twitter (EN)',                text: twitter },
-      { label: 'Instagram caption (EN)',          text: instagram },
-      { label: 'Instagram описание (RU)',         text: instagramRu },
-      { label: 'Telegram (RU, HTML)',             text: telegram,    hint: 'Telegram clients render <b> tags' },
-      { label: 'Email to the client',             text: emailClient },
+      { label: say('Behance: description (EN)', 'Behance: описание (EN)'), text: behanceEn, hint: say('Paste into the description of the project', 'Вставьте в описание проекта') },
+      { label: say('Behance: description (RU)', 'Behance: описание (RU)'), text: behanceRu },
+      { label: say('LinkedIn: post (EN)', 'LinkedIn: пост (EN)'), text: linkedIn },
+      { label: say('LinkedIn: post (RU)', 'LinkedIn: пост (RU)'), text: linkedInRu },
+      { label: 'X / Twitter (EN)', text: twitter },
+      { label: say('Instagram: caption (EN)', 'Instagram: подпись (EN)'), text: instagram },
+      { label: say('Instagram: caption (RU)', 'Instagram: подпись (RU)'), text: instagramRu },
+      { label: 'Telegram (RU, HTML)', text: telegram, hint: say('Telegram shows <b> as bold', 'Telegram показывает <b> жирным') },
+      { label: say('Letter to the client', 'Письмо клиенту'), text: emailClient },
     ],
     shareLinks: [
       {
-        label: 'Share on X',
+        label: 'X',
         href:  `https://twitter.com/intent/tweet?text=${encodeURIComponent(project.title + ' — case study')}&url=${encodeURIComponent(url)}`,
       },
       {
-        label: 'Share on LinkedIn',
+        label: 'LinkedIn',
         href:  `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
       },
       {
-        label: 'Share on Facebook',
+        label: 'Facebook',
         href:  `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       },
       {
-        label: 'Share on Telegram',
+        label: 'Telegram',
         href:  `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(project.title)}`,
       },
       {
-        label: 'Share on WhatsApp',
+        label: 'WhatsApp',
         href:  `https://api.whatsapp.com/send?text=${encodeURIComponent(project.title + ' — ' + url)}`,
       },
       {
-        label: 'Share on VK',
+        label: 'VK',
         href:  `https://vk.com/share.php?url=${encodeURIComponent(url)}`,
       },
     ],
     submitLinks: [
-      { label: 'Behance — new project',  href: 'https://www.behance.net/portfolio/editor/new',                                                                  note: 'Login then create a new project and paste the Behance snippet.' },
-      { label: 'Awwwards — submit',       href: 'https://www.awwwards.com/submit/',                                                                              note: 'Free to submit; SOTD review is paid.' },
-      { label: 'Site Inspire',            href: 'https://www.siteinspire.com/submit',                                                                            note: 'Curated gallery; very high editorial bar.' },
-      { label: 'Land-book',               href: 'https://land-book.com/submit',                                                                                  note: 'Excellent for landing-page work.' },
-      { label: 'CSS Design Awards',       href: 'https://www.cssdesignawards.com/submissions',                                                                  note: 'Submit your website / project.' },
-      { label: 'Dribbble — new shot',     href: 'https://dribbble.com/uploads/new',                                                                              note: 'Crops well for hero asset shots.' },
-      { label: 'Google Search Console — request indexing', href: 'https://search.google.com/search-console/inspect',                                            note: 'Paste the case study URL, click "Request indexing".' },
-      { label: 'Yandex.Webmaster — переобход страницы',     href: 'https://webmaster.yandex.ru/site/indexing/reindex/',                                          note: 'Вставьте URL кейса в форму «Переобход страниц».' },
+      { label: say('Behance: new project', 'Behance: новый проект'), href: 'https://www.behance.net/portfolio/editor/new', note: say('Sign in, make a new project and paste the Behance text.', 'Войдите, создайте проект и вставьте текст для Behance.') },
+      { label: say('Awwwards: submit', 'Awwwards: отправить'), href: 'https://www.awwwards.com/submit/', note: say('Free to submit; a review for the award is paid.', 'Отправить можно бесплатно, рассмотрение на награду платное.') },
+      { label: 'Site Inspire', href: 'https://www.siteinspire.com/submit', note: say('A gallery with a very strict selection.', 'Галерея с очень строгим отбором.') },
+      { label: 'Land-book', href: 'https://land-book.com/submit', note: say('Good for landing pages.', 'Хорошо подходит для лендингов.') },
+      { label: 'CSS Design Awards', href: 'https://www.cssdesignawards.com/submissions', note: say('Send the site or the project.', 'Отправьте сайт или проект.') },
+      { label: say('Dribbble: new shot', 'Dribbble: новый шот'), href: 'https://dribbble.com/uploads/new', note: say('Best for the main picture of the case.', 'Лучше всего для главной картинки кейса.') },
+      { label: say('Google Search Console: request indexing', 'Google Search Console: запросить индексирование'), href: 'https://search.google.com/search-console/inspect', note: say('Paste the address of the case and press “Request indexing”.', 'Вставьте адрес кейса и нажмите «Запросить индексирование».') },
+      { label: say('Yandex Webmaster: recrawl a page', 'Яндекс.Вебмастер: переобход страницы'), href: 'https://webmaster.yandex.ru/site/indexing/reindex/', note: say('Paste the address of the case into the form.', 'Вставьте адрес кейса в форму «Переобход страниц».') },
     ],
   }
 }

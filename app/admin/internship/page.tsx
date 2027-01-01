@@ -1,5 +1,7 @@
 'use client'
 
+import { useAdminLang, useSay, useSpeak } from '@/components/admin/lang'
+import { word, type AdminLang, type Two } from '@/lib/admin/lang'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -7,7 +9,9 @@ import {
   type InternApplication, type InternshipSettings, type InternStatus,
 } from '@/lib/internship'
 import { formatPhoneNumberIntl } from 'react-phone-number-input'
-import { pluralRu } from '@/lib/utils'
+import { ScrollStrip } from '@/components/admin/ScrollStrip'
+import { InboxNone, InboxRow, InboxSearch, InboxWait, Said } from '@/components/admin/inbox'
+import { Button, FIELD, Icon, Labelled, PRESS, TILES, button, cx, segment } from '@/components/admin/ui'
 
 /**
  * The internship: the intake switch and the candidates.
@@ -21,47 +25,49 @@ type Filter = 'all' | InternStatus
 
 // One colour per status, so a long list can be read at a glance.
 const STATUS_TONE: Record<InternStatus, string> = {
-  new:       'bg-[#C8FF47]/15 text-[#C8FF47]',
-  test:      'bg-[#E0A03A]/15 text-[#E0A03A]',
-  interview: 'bg-[#5AB0FF]/15 text-[#5AB0FF]',
-  intern:    'bg-[#B48CFF]/15 text-[#B48CFF]',
-  hired:     'bg-[#3DDC97]/15 text-[#3DDC97]',
-  rejected:  'bg-[#2A2A2A] text-[#777]',
+  new:       'bg-adm-red/15 text-adm-red-ink',
+  test:      'bg-adm-yellow/15 text-adm-yellow-ink',
+  interview: 'bg-adm-blue/15 text-adm-blue-ink',
+  intern:    'bg-adm-ink/15 text-adm-ink',
+  hired:     'bg-adm-green/15 text-adm-green-ink',
+  rejected:  'bg-adm-ink/[0.06] text-adm-dim',
 }
 
-const FILTER_LABELS: Record<Filter, string> = {
-  all:       'Все',
-  new:       'Новые',
-  test:      'Тестовое',
-  interview: 'Собеседование',
-  intern:    'Стажёры',
-  hired:     'В штате',
-  rejected:  'Отказ',
+const FILTER_LABELS: Record<Filter, Two> = {
+  all:       ['All', 'Все'],
+  new:       ['New', 'Новые'],
+  test:      ['Test task', 'Тестовое'],
+  interview: ['Interview', 'Собеседование'],
+  intern:    ['Interns', 'Стажёры'],
+  hired:     ['Hired', 'В штате'],
+  rejected:  ['Declined', 'Отказ'],
 }
 
-function fmtDate(iso: string, withTime = true) {
-  return new Intl.DateTimeFormat('ru-RU', {
+function fmtDate(iso: string, lang: AdminLang, withTime = true) {
+  return new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
     ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
     timeZone: 'Asia/Tashkent',
   }).format(new Date(iso))
 }
 
-function fmtDay(key: string) {
+function fmtDay(key: string, lang: AdminLang) {
   const [y, m, d] = key.split('-').map(Number)
-  return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(Date.UTC(y, m - 1, d)))
 }
 
 function StatusBadge({ status }: { status: InternStatus }) {
   return (
-    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${STATUS_TONE[status]}`}>
-      {INTERN_STATUS_LABELS[status]}
+    <span className={`text-[12px] leading-snug px-2 py-0.5 rounded-[8px] whitespace-nowrap ${STATUS_TONE[status]}`}>
+      {useSay()(...INTERN_STATUS_LABELS[status])}
     </span>
   )
 }
 
 export default function AdminInternshipPage() {
+  const { lang, say } = useAdminLang()
+  const speak = useSpeak()
   const [settings, setSettings] = useState<InternshipSettings | null>(null)
   const [items,    setItems]    = useState<InternApplication[]>([])
   const [loading,  setLoading]  = useState(true)
@@ -78,18 +84,18 @@ export default function AdminInternshipPage() {
       setSettings(data.settings)
       setItems(data.applications)
     } catch {
-      toast.error('Не удалось загрузить заявки')
+      toast.error(speak('Could not load the applications', 'Не удалось загрузить заявки'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
   const toggleOpen = async () => {
     if (!settings || toggling) return
     const next = !settings.open
-    if (!next && !confirm('Закрыть набор? Ссылка исчезнет из меню, форма перестанет принимать заявки, страница скроется из поиска.')) return
+    if (!next && !confirm(say('Close the intake? The link leaves the menu, the form stops taking applications and the page is hidden from search.', 'Закрыть набор? Ссылка исчезнет из меню, форма перестанет принимать заявки, страница скроется из поиска.'))) return
     setToggling(true)
     try {
       const res = await fetch('/api/internship', {
@@ -99,9 +105,9 @@ export default function AdminInternshipPage() {
       })
       if (!res.ok) throw new Error()
       setSettings(await res.json())
-      toast.success(next ? 'Набор открыт' : 'Набор закрыт')
+      toast.success(next ? say('The intake is open', 'Набор открыт') : say('The intake is closed', 'Набор закрыт'))
     } catch {
-      toast.error('Не удалось сохранить')
+      toast.error(say('Could not save', 'Не удалось сохранить'))
     } finally {
       setToggling(false)
     }
@@ -123,21 +129,21 @@ export default function AdminInternshipPage() {
       return true
     } catch {
       setItems(before)
-      toast.error('Не удалось сохранить')
+      toast.error(say('Could not save', 'Не удалось сохранить'))
       return false
     }
   }
 
   const remove = async (a: InternApplication) => {
-    if (!confirm(`Удалить заявку «${a.name}»? Это нельзя отменить.`)) return
+    if (!confirm(say(`Delete the application from “${a.name}”? This cannot be undone.`, `Удалить заявку «${a.name}»? Это нельзя отменить.`))) return
     try {
       const res = await fetch(`/api/internship/${encodeURIComponent(a.id)}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
       setItems((prev) => prev.filter((x) => x.id !== a.id))
       setSelectedId(null)
-      toast.success('Заявка удалена')
+      toast.success(say('The application is deleted', 'Заявка удалена'))
     } catch {
-      toast.error('Не удалось удалить')
+      toast.error(say('Could not delete', 'Не удалось удалить'))
     }
   }
 
@@ -158,134 +164,85 @@ export default function AdminInternshipPage() {
   const selected = items.find((a) => a.id === selectedId) ?? null
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1400px]">
-      {/* ── Header ───────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+    <div className="mx-auto max-w-[1400px] px-3 py-4 sm:px-4 sm:py-5">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white">Стажировка</h1>
-          <p className="text-sm text-[#666] mt-1">Заявки кандидатов и набор на сайте.</p>
+          <h1 className="text-[26px] sm:text-[30px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{say('Internship', 'Стажировка')}</h1>
+          <p className="mt-1 text-[13px] text-adm-dim">{say('Applications and the intake on the site', 'Заявки кандидатов и набор на сайте')}</p>
         </div>
-        <a
-          href="/ru/internship"
-          target="_blank"
-          rel="noreferrer"
-          className="px-3 py-2 rounded-lg border border-[#2A2A2A] text-xs text-[#aaa] hover:text-white hover:border-[#444] transition-colors"
-        >
-          Открыть страницу ↗
+        <a href="/ru/internship" target="_blank" rel="noreferrer" className={button('pill')}>
+          {say('Open the page', 'Открыть страницу')}<Icon name="arrow-up-right" size={14} />
         </a>
       </div>
 
       {/* ── Intake switch ────────────────────────────────────────────────── */}
-      <div className="mb-8 rounded-xl border border-[#1E1E1E] bg-[#0D0D0D] p-4 sm:p-5 flex items-start justify-between gap-4">
+      <div className={cx('mb-2 flex items-center justify-between gap-4 rounded-adm-lg bg-adm-card p-4 sm:p-5', settings?.open && 'adm-glow-green')}>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${settings?.open ? 'bg-[#C8FF47]' : 'bg-[#444]'}`} />
-            {settings ? (settings.open ? 'Набор открыт' : 'Набор закрыт') : '…'}
+          <p className="text-[20px] font-light leading-tight text-adm-ink">
+            {settings ? (settings.open ? say('The intake is open', 'Набор открыт') : say('The intake is closed', 'Набор закрыт')) : '…'}
           </p>
-          <p className="text-xs text-[#666] mt-1.5 leading-relaxed max-w-xl">
+          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-adm-dim">
             {settings?.open
-              ? `Ссылка «Стажировка» в меню и подвале, форма принимает заявки, вакансия видна в поиске Google. Открыт с ${fmtDay(settings.openedAt)}`
-              : 'Ссылки в меню нет, форма не принимает заявки, страница скрыта от поиска. Открытие начнёт новый набор с сегодняшней датой.'}
+              ? say(`“Internship” is in the menu and the footer, the form takes applications, and Google shows the vacancy. Open since ${fmtDay(settings.openedAt, lang)}`, `Ссылка «Стажировка» в меню и подвале, форма принимает заявки, вакансия видна в поиске Google. Открыт с ${fmtDay(settings.openedAt, lang)}`)
+              : say('There is no link in the menu, the form takes nothing and the page is hidden from search. Opening starts a new intake dated today.', 'Ссылки в меню нет, форма не принимает заявки, страница скрыта от поиска. Открытие начнёт новый набор с сегодняшней датой.')}
           </p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={!!settings?.open}
-          aria-label="Набор на стажировку открыт"
+          aria-label={say('The internship intake is open', 'Набор на стажировку открыт')}
           disabled={!settings || toggling}
           onClick={toggleOpen}
-          className={`relative shrink-0 inline-flex h-6 w-11 items-center rounded-full transition-colors duration-150 disabled:opacity-50 ${
-            settings?.open ? 'bg-[#C8FF47]' : 'bg-[#2A2A2A]'
-          }`}
+          className={cx('relative inline-flex h-8 w-14 shrink-0 items-center rounded-full', PRESS, settings?.open ? 'bg-adm-green' : 'bg-adm-ink/20')}
         >
-          <span
-            className={`inline-block h-4 w-4 rounded-full bg-[#0A0A0A] transition-transform duration-150 ease-out ${
-              settings?.open ? 'translate-x-[24px]' : 'translate-x-[4px]'
-            }`}
-          />
+          <span className={cx('inline-block h-6 w-6 rounded-full bg-adm-pill shadow-adm transition-transform duration-150 ease-out', settings?.open ? 'translate-x-[28px]' : 'translate-x-1')} />
         </button>
       </div>
 
       {/* ── Filters ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
-        <div className="flex gap-1 overflow-x-auto scrollbar-none -mx-4 px-4 lg:mx-0 lg:px-0">
-          {(['all', ...INTERN_STATUSES] as Filter[]).map((f) => {
-            const active = filter === f
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFilter(f)}
-                className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  active ? 'bg-[#C8FF47]/10 text-[#C8FF47]' : 'text-[#666] hover:text-white'
-                }`}
-              >
-                {FILTER_LABELS[f]} <span className="tabular-nums opacity-70">{counts[f]}</span>
-              </button>
-            )
-          })}
-        </div>
-        <input
-          type="search"
-          placeholder="Поиск: имя, телефон, город, текст…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Поиск по заявкам"
-          className="lg:ml-auto w-full lg:w-72 bg-[#111] border border-[#252525] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors"
-        />
+      <div className="mb-2 flex flex-col gap-2 lg:flex-row lg:items-center">
+        <ScrollStrip current={filter} className="-mx-3 gap-1 px-3 sm:mx-0 sm:w-fit sm:max-w-full sm:rounded-adm sm:bg-adm-panel/70 sm:p-[3px]">
+          {(['all', ...INTERN_STATUSES] as Filter[]).map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={segment(filter === f, '!px-3.5')}>
+              {say(...FILTER_LABELS[f])} <span className="tabular-nums text-adm-dim">{counts[f]}</span>
+            </button>
+          ))}
+        </ScrollStrip>
+        <div className="lg:ml-auto lg:w-80"><InboxSearch value={query} onChange={setQuery} label={say('Search applications', 'Поиск по заявкам')} placeholder={say('Name, phone, city, text', 'Имя, телефон, город, текст')} /></div>
       </div>
 
       {/* ── List + detail ────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 items-start">
-        <div className={`rounded-xl border border-[#1E1E1E] overflow-hidden ${selected ? 'hidden lg:block' : ''}`}>
-          {loading ? (
-            <div className="p-4 space-y-3">
-              {[...Array(4)].map((_, i) => <div key={i} className="h-16 rounded-lg bg-[#141414] animate-pulse" />)}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="py-16 px-6 text-center">
-              <p className="text-sm text-[#666]">
-                {items.length === 0 ? 'Заявок пока нет.' : 'Ничего не найдено.'}
-              </p>
-              {items.length === 0 && (
-                <p className="text-xs text-[#444] mt-1">Заявки с сайта появятся здесь и придут в Telegram.</p>
-              )}
-            </div>
+      <div className="grid grid-cols-1 items-start gap-2 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div className={cx('rounded-adm-lg bg-adm-panel p-1', selected && 'hidden lg:block')}>
+          {loading ? <InboxWait /> : filtered.length === 0 ? (
+            items.length === 0
+              ? <InboxNone icon="student" title={say('No applications yet', 'Заявок пока нет')} hint={say('Applications from the site will appear here and in Telegram.', 'Заявки с сайта появятся здесь и придут в Telegram.')} />
+              : <InboxNone icon="magnifying-glass" title={say('Nothing found', 'Ничего не найдено')} />
           ) : (
-            <ul className="divide-y divide-[#1A1A1A] max-h-[70vh] overflow-y-auto">
+            <ul className="max-h-[70vh] space-y-[3px] overflow-y-auto rounded-adm">
               {filtered.map((a) => (
                 <li key={a.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(a.id)}
-                    className={`w-full text-left px-4 py-3.5 transition-colors hover:bg-[#111] ${
-                      selectedId === a.id ? 'bg-[#111] shadow-[inset_2px_0_0_#C8FF47]' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-1">
-                      <span className="text-sm font-medium text-white truncate">{a.name}</span>
-                      <StatusBadge status={a.status} />
-                    </div>
-                    <p className="text-xs text-[#666] truncate">
-                      {[a.city, displayUrl(a.portfolio)].filter(Boolean).join(' · ')}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <p className="text-[10px] text-[#444]">{fmtDate(a.createdAt)}</p>
-                      {a.notifyError && (
-                        <span className="text-[10px] text-[#E0A03A]" title={`Telegram: ${a.notifyError}`}>
-                          ⚠ не пришло в Telegram
-                        </span>
-                      )}
-                    </div>
-                  </button>
+                  <InboxRow
+                    name={a.name}
+                    text={[a.city, displayUrl(a.portfolio)].filter(Boolean).join(' · ')}
+                    when={fmtDate(a.createdAt, lang)}
+                    on={selectedId === a.id}
+                    onOpen={() => setSelectedId(a.id)}
+                    mark={
+                      <>
+                        {a.notifyError && <span title={`Telegram: ${a.notifyError}`} className="inline-flex items-center gap-1 text-adm-yellow-ink"><Icon name="warning" size={12} />{say('not sent to Telegram', 'не пришло в Telegram')}</span>}
+                        <span className="ml-auto"><StatusBadge status={a.status} /></span>
+                      </>
+                    }
+                  />
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className={selected ? '' : 'hidden lg:block'}>
+        <div className={selected ? 'min-w-0' : 'hidden lg:block'}>
           {selected ? (
             <Detail
               key={selected.id}
@@ -296,12 +253,13 @@ export default function AdminInternshipPage() {
               onDelete={() => remove(selected)}
             />
           ) : (
-            <div className="rounded-xl border border-dashed border-[#1E1E1E] py-24 text-center">
-              <p className="text-sm text-[#444]">
-                {items.length > 0
-                  ? `${items.length} ${pluralRu(items.length, 'заявка', 'заявки', 'заявок')} · выберите кандидата`
-                  : 'Здесь будет карточка кандидата'}
-              </p>
+            <div className="rounded-adm-lg bg-adm-panel">
+              <InboxNone
+                icon="user"
+                title={items.length > 0
+                  ? say(`${items.length} ${word(lang, items.length, ['application', 'applications'], ['заявка', 'заявки', 'заявок'])} · choose one to read`, `${items.length} ${word(lang, items.length, ['application', 'applications'], ['заявка', 'заявки', 'заявок'])} · выберите кандидата`)
+                  : say('The candidate will be shown here', 'Здесь будет карточка кандидата')}
+              />
             </div>
           )}
         </div>
@@ -321,6 +279,7 @@ function Detail({
   onNote: (note: string) => Promise<boolean>
   onDelete: () => void
 }) {
+  const { lang, say } = useAdminLang()
   const [note, setNote] = useState(app.note ?? '')
   const [savingNote, setSavingNote] = useState(false)
   // Clicking "Save" blurs the textarea first, so both handlers fire in one
@@ -337,144 +296,82 @@ function Detail({
     setSavingNote(true)
     if (await onNote(next)) {
       savedNote.current = next
-      toast.success('Заметка сохранена')
+      toast.success(say('The note is saved', 'Заметка сохранена'))
     }
     inFlight.current = false
     setSavingNote(false)
   }
 
   const contacts: Array<{ label: string; value: string; href?: string }> = [
-    { label: 'Телефон', value: formatPhoneNumberIntl(app.phone) || app.phone, href: `tel:${app.phone}` },
+    { label: say('Phone', 'Телефон'), value: formatPhoneNumberIntl(app.phone) || app.phone, href: `tel:${app.phone}` },
     ...(app.telegram
       ? [{ label: 'Telegram', value: tg ? `@${tg}` : app.telegram, href: tg ? `https://t.me/${tg}` : undefined }]
       : []),
     ...(app.email ? [{ label: 'Email', value: app.email, href: `mailto:${app.email}` }] : []),
-    ...(app.city ? [{ label: 'Город', value: app.city }] : []),
+    ...(app.city ? [{ label: say('City', 'Город'), value: app.city }] : []),
   ]
 
   return (
-    <div className="rounded-xl border border-[#1E1E1E] bg-[#0B0B0B] p-5 sm:p-7">
-      <button
-        type="button"
-        onClick={onBack}
-        className="lg:hidden mb-5 text-xs text-[#888] hover:text-white transition-colors"
-      >
-        ← Все заявки
-      </button>
+    <article className="rounded-adm-lg bg-adm-panel p-4 sm:p-5">
+      <Button look="calm" onClick={onBack} className="mb-5 lg:hidden"><Icon name="caret-left" size={14} />{say('All applications', 'Все заявки')}</Button>
 
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold text-white break-words">{app.name}</h2>
-          <p className="text-xs text-[#555] mt-1">
-            {fmtDate(app.createdAt)}
-            {app.locale === 'en' ? ' · с английской версии сайта' : ''}
+          <h2 className="break-words text-[28px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{app.name}</h2>
+          <p className="mt-1 text-[13px] text-adm-dim">
+            {fmtDate(app.createdAt, lang)}
+            {app.locale === 'en' ? say(' · from the English site', ' · с английской версии сайта') : ''}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onDelete}
-          className="px-3 py-1.5 rounded-lg border border-[#2A2A2A] text-xs text-[#666] hover:border-red-500/50 hover:text-red-400 transition-colors"
-        >
-          Удалить
-        </button>
-      </div>
+        <Button look="calm" onClick={onDelete}><Icon name="trash" size={15} />{say('Delete', 'Удалить')}</Button>
+      </header>
 
-      {/* Status */}
-      <div className="mb-7">
-        <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-2">Статус</p>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Статус кандидата">
-          {INTERN_STATUSES.map((s) => {
-            const active = app.status === s
-            return (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => { if (!active) void onStatus(s) }}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] ${
-                  active
-                    ? `${STATUS_TONE[s]} border-transparent`
-                    : 'border-[#252525] text-[#777] hover:text-white hover:border-[#444]'
-                }`}
-              >
-                {INTERN_STATUS_LABELS[s]}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Portfolio */}
-      <div className="mb-7">
-        <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-2">Портфолио</p>
-        <a
-          href={app.portfolio}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="inline-flex max-w-full items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-sm font-bold hover:bg-[#d4ff5c] transition-colors"
-        >
-          <span className="truncate">{displayUrl(app.portfolio)}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-
-      {/* Contacts */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
-        {contacts.map((c) => (
-          <div key={c.label} className="min-w-0">
-            <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-1">{c.label}</p>
-            {c.href ? (
-              <a
-                href={c.href}
-                {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="text-sm text-[#C8FF47] hover:underline break-all"
-              >
-                {c.value}
-              </a>
-            ) : (
-              <p className="text-sm text-[#aaa] break-words">{c.value}</p>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* About */}
-      <div className="mb-7">
-        <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-2">О себе</p>
-        <p className="text-sm text-[#ccc] leading-relaxed whitespace-pre-wrap break-words bg-[#0D0D0D] border border-[#1E1E1E] rounded-xl p-4 sm:p-5">
-          {app.about}
-        </p>
-      </div>
-
-      {/* Note */}
-      <div>
-        <label htmlFor="intern-note" className="block text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-2">
-          Заметка студии
-        </label>
-        <textarea
-          id="intern-note"
-          rows={3}
-          maxLength={2000}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          onBlur={saveNote}
-          placeholder="Впечатление, дата собеседования, тестовое… Видно только в админке."
-          className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors resize-y"
-        />
-        <div className="flex items-center justify-end gap-3 mt-2 min-h-[28px]">
-          {noteDirty && (
+      <p className="mb-2 text-[13px] font-medium text-adm-soft">{say('Status', 'Статус')}</p>
+      <div className="mb-6 flex flex-wrap gap-1" role="radiogroup" aria-label={say('Status of the candidate', 'Статус кандидата')}>
+        {INTERN_STATUSES.map((s) => {
+          const active = app.status === s
+          return (
             <button
+              key={s}
               type="button"
-              onClick={saveNote}
-              disabled={savingNote}
-              className="px-3 py-1.5 rounded-lg bg-[#C8FF47] text-[#0A0A0A] text-xs font-bold hover:bg-[#d4ff5c] transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-60"
+              role="radio"
+              aria-checked={active}
+              onClick={() => { if (!active) void onStatus(s) }}
+              className={cx('inline-flex h-11 items-center rounded-adm-sm px-4 text-[13px] font-medium sm:h-10', PRESS, active ? STATUS_TONE[s] : 'bg-adm-card text-adm-soft hover:bg-adm-pill hover:text-adm-ink')}
             >
-              {savingNote ? 'Сохраняем…' : 'Сохранить заметку'}
+              {say(...INTERN_STATUS_LABELS[s])}
             </button>
-          )}
-        </div>
+          )
+        })}
       </div>
-    </div>
+
+      <div className={`${TILES} sm:grid-cols-2`}>
+        {contacts.map((c) => <Said key={c.label} label={c.label} href={c.href}>{c.value}</Said>)}
+        <Said label={say('About', 'О себе')} wide>{app.about}</Said>
+      </div>
+
+      <a href={app.portfolio} target="_blank" rel="noopener noreferrer nofollow" aria-label={say(`Portfolio: ${displayUrl(app.portfolio)}`, `Портфолио: ${displayUrl(app.portfolio)}`)} className={button('main', 'mt-3 max-w-full')}>
+        <span className="truncate">{displayUrl(app.portfolio)}</span><Icon name="arrow-up-right" size={14} />
+      </a>
+
+      <div className="mt-6">
+        <Labelled label={say('Note of the studio', 'Заметка студии')}>
+          <textarea
+            rows={3}
+            maxLength={2000}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={saveNote}
+            placeholder={say('Impression, date of the interview, test task… Seen only here.', 'Впечатление, дата собеседования, тестовое… Видно только в админке.')}
+            className={cx(FIELD, '!h-auto resize-y !bg-adm-card py-3')}
+          />
+        </Labelled>
+        {noteDirty && (
+          <div className="mt-2 flex justify-end">
+            <Button onClick={saveNote} disabled={savingNote}>{savingNote ? say('Saving…', 'Сохраняем…') : say('Save the note', 'Сохранить заметку')}</Button>
+          </div>
+        )}
+      </div>
+    </article>
   )
 }

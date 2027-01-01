@@ -1,10 +1,15 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { InboxSearch } from '@/components/admin/inbox'
+import { ScrollStrip } from '@/components/admin/ScrollStrip'
+import { useAdminLang } from '@/components/admin/lang'
+import { Button, Handle, Icon, IconButton, Insight, LIFTED, PAGE, PRESS, PageTitle, TILES, Triangle, button, cx, segment } from '@/components/admin/ui'
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { Reorder, useDragControls, useReducedMotion } from 'framer-motion'
 import type { Project, ProjectCategory } from '@/lib/types'
-import { CATEGORY_LABELS } from '@/lib/utils'
+import { CATEGORY_LABELS, CATEGORY_LABELS_RU } from '@/lib/utils'
 import toast from 'react-hot-toast'
 import { showUndoToast } from '@/components/admin/UndoToast'
 
@@ -12,6 +17,9 @@ type Views = { total: number; week: number }
 type MoveDir = 'earlier' | 'later'
 
 export default function AdminProjectsPage() {
+  const say = useSay()
+  const speak = useSpeak()
+  const { locale } = useAdminLang()
   const [projects, setProjects] = useState<Project[]>([])
   const [views,    setViews]    = useState<Record<string, Views>>({})
   // Whether the counts came in: until they do, or if they cannot, a card says "—", not 0.
@@ -29,11 +37,11 @@ export default function AdminProjectsPage() {
       const data = await res.json() as Project[]
       setProjects(data)
     } catch {
-      toast.error('Failed to load projects')
+      toast.error(speak('Could not load the projects', 'Не удалось загрузить проекты'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
@@ -71,7 +79,10 @@ export default function AdminProjectsPage() {
       const res = await fetch(`/api/portfolio/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
       showUndoToast({
-        message: `"${title}" deleted`,
+        message: say(`“${title}” is deleted`, `«${title}» удалено`),
+        undoLabel: say('Undo', 'Вернуть'),
+        doneLabel: say('It is back', 'Возвращено'),
+        failLabel: say('Could not undo', 'Не удалось вернуть'),
         onUndo: async () => {
           const r = await fetch(`/api/portfolio/${id}?action=restore`, { method: 'POST' })
           if (!r.ok) throw new Error()
@@ -80,7 +91,7 @@ export default function AdminProjectsPage() {
       })
     } catch {
       setProjects(prev)
-      toast.error('Delete failed')
+      toast.error(say('Delete failed', 'Не удалось удалить'))
     }
   }
 
@@ -94,12 +105,12 @@ export default function AdminProjectsPage() {
       })
       if (!res.ok) throw new Error()
     } catch {
-      toast.error('Reorder failed — reloading')
+      toast.error(speak('Could not change the order: loading the list again', 'Не удалось изменить порядок: загружаю список заново'))
       load()
     } finally {
       setSavingOrder(false)
     }
-  }, [load])
+  }, [load, speak])
 
   const handleReorder = (next: Project[]) => {
     setProjects(next)
@@ -155,108 +166,60 @@ export default function AdminProjectsPage() {
   const weekViewsTotal = Object.values(views).reduce((s, v) => s + v.week, 0)
 
   return (
-    <div className="px-8 py-8">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Projects</h1>
-          <p className="text-sm text-[#777] mt-1">
-            Manage your portfolio. Drag to reorder, edit to update content, promote to share.
-            {savingOrder && <span className="ml-2 text-[#C8FF47]">· saving order…</span>}
-          </p>
-        </div>
-        <Link
-          href="/admin/projects/new"
-          className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors"
-        >
-          <span className="text-base leading-none">+</span> New project
-        </Link>
+    <div className={PAGE}>
+      <PageTitle
+        title={say('Projects', 'Проекты')}
+        hint={<>{say('The portfolio, in the order of the site', 'Портфолио в том же порядке, что на сайте')}{savingOrder && <span className="text-adm-yellow-ink"> {say('· saving order…', '· сохраняю порядок…')}</span>}</>}
+        action={<Link href="/admin/projects/new" className={button('main')}><Icon name="plus" size={14} />{say('New project', 'Новый проект')}</Link>}
+      />
+
+      <div className={cx(TILES, 'mb-2 grid-cols-2 lg:grid-cols-4')}>
+        <Insight title={say('Total', 'Всего')} loading={loading} value={projects.length.toLocaleString(locale)} />
+        <Insight title={say('Drafts', 'Черновики')} loading={loading} value={drafts.toLocaleString(locale)} glow={drafts > 0 ? 'yellow' : undefined} />
+        <Insight title={say('Featured', 'На главной')} loading={loading} value={featured.toLocaleString(locale)} />
+        <Insight title={say('Views this week', 'Просмотры за неделю')} loading={loading} value={weekViewsTotal.toLocaleString(locale)} />
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <KpiCard label="Total"      value={projects.length} loading={loading} />
-        <KpiCard label="Drafts"     value={drafts}          loading={loading} accent={drafts   > 0 ? 'yellow' : undefined} />
-        <KpiCard label="Featured"   value={featured}        loading={loading} accent={featured > 0 ? 'lime'   : undefined} />
-        <KpiCard label="Week views" value={weekViewsTotal}  loading={loading} />
-      </div>
-
-      {/* Search + category filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-3">
-        <div className="relative lg:w-80">
-          <input
-            type="search"
-            placeholder="Search by title, client, slug…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-[#111] border border-[#252525] rounded-lg pl-9 pr-8 py-2 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors"
-            aria-label="Search projects"
-          />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#555] text-sm" aria-hidden="true">⌕</span>
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#555] hover:text-white text-lg leading-none"
-            >
-              ×
-            </button>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <div className="mb-2 flex flex-col gap-2 lg:flex-row lg:items-center">
+        <ScrollStrip current={filter} className="min-w-0 gap-1 rounded-adm bg-adm-panel/70 p-[3px]">
           {['all', ...categories].map((cat) => {
             const active = filter === cat
             const count  = cat === 'all'
               ? projects.length
               : projects.filter((p) => p.categories.includes(cat as ProjectCategory)).length
             return (
-              <button
-                key={cat}
-                onClick={() => setFilter(cat)}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                  active
-                    ? 'border-[#C8FF47] text-[#C8FF47] bg-[#C8FF47]/10'
-                    : 'border-[#252525] text-[#555] hover:border-[#333] hover:text-[#888]'
-                }`}
-              >
-                {cat === 'all' ? 'All' : CATEGORY_LABELS[cat as keyof typeof CATEGORY_LABELS]}
-                <span className={`ml-1.5 tabular-nums ${active ? 'text-[#C8FF47]/70' : 'text-[#444]'}`}>
-                  {count}
-                </span>
+              <button key={cat} type="button" aria-pressed={active} aria-current={active || undefined} onClick={() => setFilter(cat)} className={segment(active, 'shrink-0 !px-3.5')}>
+                {cat === 'all' ? say('All', 'Все') : say(CATEGORY_LABELS[cat] ?? cat, CATEGORY_LABELS_RU[cat] ?? cat)}
+                <span className="tabular-nums text-adm-dim">{count}</span>
               </button>
             )
           })}
-        </div>
+        </ScrollStrip>
+        <div className="shrink-0 lg:ml-auto lg:w-72"><InboxSearch value={query} onChange={setQuery} label={say('Search projects', 'Поиск по проектам')} placeholder={say('Title, client, slug', 'Название, клиент, адрес')} /></div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-        <p className="text-[11px] text-[#666]">
+      <div className="mb-2 flex items-center justify-between gap-3 px-1">
+        <p className="text-[12px] leading-relaxed text-adm-dim">
           {dragEnabled
-            ? 'Reorder: drag ⋮⋮ or use the arrows · new projects go first · ★ featured · views: all time, +N wk: the last 7 days · admin self-views excluded.'
-            : 'Clear search and switch to "All" to reorder.'}
+            ? say('Drag a card by its dots or use the arrows to change the order.', 'Перетащите карточку за точки или меняйте порядок стрелками.')
+            : say('To change the order, clear the search and choose All.', 'Чтобы менять порядок, очистите поиск и выберите «Все».')}
         </p>
         <p className="sr-only" aria-live="polite">{moveNote}</p>
-        <button
-          type="button"
-          onClick={refreshViews}
-          disabled={refreshingViews}
-          aria-label="Refresh view counts"
-          className="self-start sm:self-auto text-[11px] px-2.5 py-1 rounded-full border border-[#252525] text-[#888] hover:text-white hover:border-[#444] transition-colors disabled:opacity-50"
-        >
-          {refreshingViews ? '↻ Refreshing…' : '↻ Refresh views'}
-        </button>
+        <Button look="quiet" onClick={refreshViews} disabled={refreshingViews} aria-label={say('Refresh view counts', 'Обновить просмотры')} className="shrink-0 !px-3 text-[13px]">
+          <Icon name="arrow-clockwise" size={15} className={refreshingViews ? 'motion-safe:animate-spin' : ''} />
+          <span className="max-sm:hidden">{refreshingViews ? say('Refreshing…', 'Обновляю…') : say('Refresh views', 'Обновить просмотры')}</span>
+        </Button>
       </div>
 
       {/* Loading skeletons */}
       {loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="rounded-2xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-              <div className="aspect-[16/9] bg-[#111] animate-pulse" />
-              <div className="p-5 space-y-3">
-                <div className="h-5 w-3/4 rounded bg-[#1A1A1A] animate-pulse" />
-                <div className="h-4 w-1/2 rounded bg-[#141414] animate-pulse" />
+            <div key={i} className="overflow-hidden rounded-adm-lg bg-adm-card">
+              <div className="aspect-[16/9] bg-adm-ink/[0.06] animate-pulse" />
+              <div className="space-y-3 p-4">
+                <div className="h-5 w-3/4 rounded bg-adm-ink/[0.06] animate-pulse" />
+                <div className="h-4 w-1/2 rounded bg-adm-ink/[0.06] animate-pulse" />
               </div>
             </div>
           ))}
@@ -265,32 +228,18 @@ export default function AdminProjectsPage() {
 
       {/* Empty — no projects at all */}
       {!loading && projects.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[#252525] py-24 text-center">
-          <p className="text-4xl mb-4" aria-hidden="true">✦</p>
-          <p className="text-lg text-white font-semibold mb-2">No projects yet</p>
-          <p className="text-sm text-[#666] mb-6 max-w-sm mx-auto">
-            Create your first case study to populate the portfolio. You can come back any time to add more.
-          </p>
-          <Link
-            href="/admin/projects/new"
-            className="inline-flex items-center gap-2 px-5 py-3 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors"
-          >
-            + New project
-          </Link>
+        <div className="adm-glow rounded-adm-lg bg-adm-panel px-5 py-20 text-center">
+          <p className="text-[22px] font-light text-adm-ink">{say('No projects yet', 'Проектов пока нет')}</p>
+          <p className="mx-auto mb-6 mt-2 max-w-sm text-[14px] leading-relaxed text-adm-dim">{say('Create the first case and it will appear in the portfolio.', 'Создайте первый кейс, и он появится в портфолио.')}</p>
+          <Link href="/admin/projects/new" className={button('main')}><Icon name="plus" size={14} />{say('New project', 'Новый проект')}</Link>
         </div>
       )}
 
       {/* Empty — filtered to nothing */}
       {!loading && projects.length > 0 && filtered.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[#252525] py-20 text-center">
-          <p className="text-sm text-white mb-1">No projects match your filters.</p>
-          <button
-            type="button"
-            onClick={() => { setQuery(''); setFilter('all') }}
-            className="text-xs text-[#C8FF47] hover:underline mt-2"
-          >
-            Clear filters
-          </button>
+        <div className="rounded-adm-lg bg-adm-panel px-5 py-16 text-center">
+          <p className="text-[15px] text-adm-ink">{say('No projects match your filters', 'Под фильтры ничего не подходит')}</p>
+          <Button look="calm" onClick={() => { setQuery(''); setFilter('all') }} className="mt-4">{say('Clear filters', 'Сбросить фильтры')}</Button>
         </div>
       )}
 
@@ -301,7 +250,7 @@ export default function AdminProjectsPage() {
           values={projects}
           onReorder={handleReorder}
           as="div"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           {projects.map((project, i) => (
             <ProjectCard
@@ -318,7 +267,7 @@ export default function AdminProjectsPage() {
 
       {/* Filtered grid — no drag */}
       {!loading && filtered.length > 0 && !dragEnabled && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((project) => (
             <ProjectCard
               key={project.id}
@@ -329,37 +278,6 @@ export default function AdminProjectsPage() {
             />
           ))}
         </div>
-      )}
-    </div>
-  )
-}
-
-/* ── KPI Card ────────────────────────────────────────────────────────── */
-
-function KpiCard({
-  label, value, accent, loading,
-}: {
-  label:   string
-  value:   number
-  accent?: 'lime' | 'yellow'
-  loading?: boolean
-}) {
-  const valueColor =
-    accent === 'lime'   ? 'text-[#C8FF47]' :
-    accent === 'yellow' ? 'text-yellow-300' :
-                          'text-white'
-
-  return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] px-4 py-3">
-      <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#555] mb-1.5">
-        {label}
-      </p>
-      {loading ? (
-        <div className="h-7 w-12 rounded bg-[#1A1A1A] animate-pulse" />
-      ) : (
-        <p className={`text-2xl font-bold tabular-nums ${valueColor}`}>
-          {value.toLocaleString('en-US')}
-        </p>
       )}
     </div>
   )
@@ -378,25 +296,18 @@ function MoveButton({ id, dir, title, disabled, onClick }: {
   disabled: boolean
   onClick: () => void
 }) {
+  const say = useSay()
   return (
     <button
       id={id}
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`Move ${title} ${dir}`}
-      title={dir === 'earlier' ? 'Move earlier' : 'Move later'}
-      className="grid h-8 w-8 place-items-center rounded-lg border border-[#252525] text-[#888] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#444] hover:text-white active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF47]/60 disabled:pointer-events-none disabled:opacity-30"
+      aria-label={dir === 'earlier' ? say(`Move ${title} earlier`, `Раньше: ${title}`) : say(`Move ${title} later`, `Позже: ${title}`)}
+      title={dir === 'earlier' ? say('Move earlier', 'Раньше') : say('Move later', 'Позже')}
+      className={cx('grid h-9 w-9 place-items-center rounded-[10px] text-adm-soft hover:bg-adm-ink/[0.06] hover:text-adm-ink disabled:pointer-events-none disabled:opacity-30', PRESS)}
     >
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="rotate-90 sm:rotate-0">
-        <path
-          d={dir === 'earlier' ? 'M7.5 2.5 4 6l3.5 3.5' : 'M4.5 2.5 8 6 4.5 9.5'}
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Icon name={dir === 'earlier' ? 'caret-left' : 'caret-right'} size={14} className="rotate-90 sm:rotate-0" />
     </button>
   )
 }
@@ -415,6 +326,8 @@ function ProjectCard({
   views?: Views
   onDelete: (id: string, title: string) => void
 }) {
+  const say = useSay()
+  const { locale } = useAdminLang()
   const controls = useDragControls()
   const reduceMotion = useReducedMotion()
   // views is undefined until the counts come in, or when they could not.
@@ -424,20 +337,17 @@ function ProjectCard({
   const isDraft  = project.status === 'draft'
 
   const categoryLabels = project.categories.map(
-    (c) => CATEGORY_LABELS[c as keyof typeof CATEGORY_LABELS] ?? c,
+    (c) => say(CATEGORY_LABELS[c] ?? c, CATEGORY_LABELS_RU[c] ?? c),
   )
   const firstCategory = categoryLabels[0] ?? '—'
   const moreCategories = categoryLabels.slice(1)
 
   const Card = (
-    <article
-      className="group relative flex flex-col rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#1E1E1E] hover:border-[#333] transition-all duration-200 hover:shadow-2xl hover:-translate-y-0.5"
-    >
-      {/* Cover */}
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-adm-lg bg-adm-card p-1 transition-shadow duration-200 ease-out fine-hover:shadow-adm">
       <Link
         href={`/admin/edit/${project.id}`}
-        aria-label={`Edit ${project.title}`}
-        className="relative aspect-[16/9] block bg-[#1A1A1A] overflow-hidden"
+        aria-label={say(`Edit ${project.title}`, `Изменить: ${project.title}`)}
+        className="relative block aspect-[16/9] overflow-hidden rounded-[18px] bg-adm-ink/[0.06]"
         style={{ backgroundColor: `${accent}1A` }}
       >
         {project.coverImage ? (
@@ -446,144 +356,85 @@ function ProjectCard({
             src={project.coverImage}
             alt=""
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover"
             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
           />
         ) : (
-          <span
-            className="absolute inset-0 flex items-center justify-center text-5xl font-black tracking-wide opacity-60"
-            style={{ color: accent }}
-            aria-hidden="true"
-          >
+          <span className="absolute inset-0 flex items-center justify-center text-[44px] font-extralight text-adm-dim" aria-hidden="true">
             {project.title.slice(0, 2).toUpperCase()}
           </span>
         )}
 
-        {/* Top-left: drag handle */}
-        {draggable && (
-          <button
-            type="button"
-            onPointerDown={(e) => { e.preventDefault(); controls.start(e) }}
-            onClick={(e) => e.preventDefault()}
-            className="absolute top-3 left-3 w-8 h-8 flex items-center justify-center rounded-lg bg-black/60 backdrop-blur-sm text-[#C8FF47] cursor-grab active:cursor-grabbing touch-none opacity-0 group-hover:opacity-100 transition-opacity focus:outline-none focus:opacity-100"
-            aria-label={`Drag ${project.title} to reorder`}
-            title="Drag to reorder"
-          >
-            ⋮⋮
-          </button>
-        )}
-
-        {/* Top-right: status badges */}
-        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+        <span className="absolute right-2 top-2 flex items-center gap-1">
+          {isDraft && <span className="rounded-[10px] bg-adm-pill px-2.5 py-1 text-[12px] text-adm-yellow-ink">{say('Draft', 'Черновик')}</span>}
           {project.featured && (
-            <span
-              aria-label="Featured on homepage"
-              title="Featured on homepage"
-              className="w-7 h-7 flex items-center justify-center rounded-md bg-[#C8FF47] text-[#0A0A0A] text-xs font-bold"
-            >
-              ★
+            <span role="img" aria-label={say('Shown on the home page', 'Показан на главной')} title={say('Shown on the home page', 'Показан на главной')} className="flex h-7 w-7 items-center justify-center rounded-[10px] bg-adm-pill text-adm-ink">
+              <Icon name="star" size={14} />
             </span>
           )}
-          {isDraft && (
-            <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-yellow-400/90 text-[#0A0A0A] tracking-wider uppercase">
-              Draft
-            </span>
-          )}
-        </div>
+        </span>
 
-        {/* Bottom-left: views chip — visible always for at-a-glance scanning */}
-        <div
-          className="absolute bottom-3 left-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-sm text-xs text-white tabular-nums"
+        <span
+          className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-[10px] bg-adm-pill px-2.5 py-1 text-[12px] tabular-nums text-adm-ink"
           title={views
-            ? `All-time views: ${total.toLocaleString('en-US')} · last 7 days: +${week.toLocaleString('en-US')}`
-            : 'View counts not loaded'}
+            ? say(`All-time views: ${total.toLocaleString(locale)} · last 7 days: +${week.toLocaleString(locale)}`, `Просмотров всего: ${total.toLocaleString(locale)} · за 7 дней: +${week.toLocaleString(locale)}`)
+            : say('View counts not loaded', 'Просмотры не загрузились')}
         >
-          <span className="font-semibold">{views ? total.toLocaleString('en-US') : '—'}</span>
-          <span className="text-[#888]">{views && total === 1 ? 'view' : 'views'}</span>
-          {week > 0 && (
-            <>
-              <span className="text-[#444]" aria-hidden="true">·</span>
-              <span className="text-[#C8FF47]">+{week} wk</span>
-            </>
-          )}
-        </div>
+          <Icon name="eye" size={13} />
+          {views ? total.toLocaleString(locale) : '—'}
+          {week > 0 && <span className="flex items-center gap-1 text-adm-green-ink"><Triangle up />{week}</span>}
+        </span>
       </Link>
 
-      {/* Body */}
-      <div className="p-5 flex flex-col gap-3 flex-1">
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-white truncate">{project.title}</h3>
-          <p className="text-sm text-[#999] truncate mt-0.5">{project.client}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs mt-auto">
-          <span
-            className="px-2.5 py-1 border border-[#252525] rounded-full text-[#aaa]"
-            title={categoryLabels.join(', ')}
-          >
-            {firstCategory}
-            {moreCategories.length > 0 && (
-              <span className="text-[#666] ml-1">+{moreCategories.length}</span>
-            )}
-          </span>
-          <span className="text-[#444]" aria-hidden="true">·</span>
-          <span className="text-[#888] tabular-nums">{project.year}</span>
-          {place && (
-            <div role="group" aria-label={`Place of ${project.title}`} className="ml-auto flex items-center gap-1.5">
-              <MoveButton
-                id={`move-earlier-${project.id}`}
-                dir="earlier"
-                title={project.title}
-                disabled={place.position === 1}
-                onClick={() => place.onMove('earlier')}
-              />
-              <span className="min-w-[2ch] text-center text-[#888] tabular-nums" title={`Place ${place.position} of ${place.count}`}>
-                {place.position}
-              </span>
-              <MoveButton
-                id={`move-later-${project.id}`}
-                dir="later"
-                title={project.title}
-                disabled={place.position === place.count}
-                onClick={() => place.onMove('later')}
-              />
-            </div>
-          )}
-        </div>
+      <div className="flex flex-1 flex-col px-3 pb-1 pt-3">
+        <h3 className="truncate text-[17px] font-light text-adm-ink">{project.title}</h3>
+        <p className="mt-0.5 truncate text-[13px] text-adm-dim" title={categoryLabels.join(', ')}>
+          {[project.client, firstCategory + (moreCategories.length ? ` +${moreCategories.length}` : ''), project.year].filter(Boolean).join(' · ')}
+        </p>
       </div>
 
-      {/* Action footer — 4 big tap targets */}
-      <div className="grid grid-cols-4 border-t border-[#1E1E1E] divide-x divide-[#1E1E1E]">
-        <a
-          href={`/portfolio/${project.slug}${project.status === 'draft' ? '/preview' : ''}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="py-3 text-[11px] font-semibold tracking-wide uppercase text-[#888] hover:text-[#47C8FF] hover:bg-[#111] transition-colors text-center"
-          title={project.status === 'draft' ? 'Open the draft in a new tab: only you can see it' : 'Open public page in new tab'}
-        >
-          Preview
-        </a>
-        <Link
-          href={`/admin/projects/${project.id}/press-kit`}
-          className="py-3 text-[11px] font-semibold tracking-wide uppercase text-[#888] hover:text-[#C8FF47] hover:bg-[#111] transition-colors text-center"
-          title="Captions, share links, submit URLs"
-        >
-          Promote
-        </Link>
-        <Link
-          href={`/admin/edit/${project.id}`}
-          className="py-3 text-[11px] font-semibold tracking-wide uppercase text-[#C8FF47] hover:bg-[#C8FF47]/10 transition-colors text-center"
-          title="Edit project"
-        >
-          Edit
-        </Link>
-        <button
-          type="button"
-          onClick={() => onDelete(project.id, project.title)}
-          className="py-3 text-[11px] font-semibold tracking-wide uppercase text-[#888] hover:text-red-400 hover:bg-red-500/5 transition-colors"
-          title="Delete project"
-        >
-          Delete
-        </button>
+      <div className="flex items-center px-1 pb-1">
+        {draggable && <Handle onPointerDown={(e) => { e.preventDefault(); controls.start(e) }} aria-label={say(`Drag ${project.title} to reorder`, `Перетащить: ${project.title}`)} className="!h-9 !w-7" />}
+        {place && (
+          <div role="group" aria-label={say(`Place of ${project.title}`, `Место: ${project.title}`)} className="flex items-center">
+            <MoveButton
+              id={`move-earlier-${project.id}`}
+              dir="earlier"
+              title={project.title}
+              disabled={place.position === 1}
+              onClick={() => place.onMove('earlier')}
+            />
+            <span className="min-w-[2ch] text-center text-[12px] tabular-nums text-adm-dim" title={say(`Place ${place.position} of ${place.count}`, `Место ${place.position} из ${place.count}`)}>
+              {place.position}
+            </span>
+            <MoveButton
+              id={`move-later-${project.id}`}
+              dir="later"
+              title={project.title}
+              disabled={place.position === place.count}
+              onClick={() => place.onMove('later')}
+            />
+          </div>
+        )}
+        <span className="ml-auto flex">
+          <a
+            href={`/portfolio/${project.slug}${isDraft ? '/preview' : ''}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={button('quiet', '!h-9 !w-9 !px-0')}
+            aria-label={say(`Preview ${project.title}`, `Открыть: ${project.title}`)}
+            title={isDraft ? say('Open the draft in a new tab: only you can see it', 'Открыть черновик в новой вкладке: видите его только вы') : say('Open on the site in a new tab', 'Открыть на сайте в новой вкладке')}
+          >
+            <Icon name="eye" size={16} />
+          </a>
+          <Link href={`/admin/projects/${project.id}/press-kit`} className={button('quiet', '!h-9 !w-9 !px-0')} aria-label={say(`Promote ${project.title}`, `Продвижение: ${project.title}`)} title={say('Captions and links to share', 'Подписи и ссылки, чтобы поделиться')}>
+            <Icon name="megaphone" size={16} />
+          </Link>
+          <Link href={`/admin/edit/${project.id}`} className={button('quiet', '!h-9 !w-9 !px-0')} aria-label={say(`Edit project ${project.title}`, `Изменить проект: ${project.title}`)} title={say('Edit project', 'Изменить проект')}>
+            <Icon name="note-pencil" size={16} />
+          </Link>
+          <IconButton icon="trash" label={say(`Delete ${project.title}`, `Удалить: ${project.title}`)} hint={say('Delete project', 'Удалить проект')} onClick={() => onDelete(project.id, project.title)} className="!h-9 !w-9" />
+        </span>
       </div>
     </article>
   )
@@ -596,11 +447,7 @@ function ProjectCard({
       dragListener={false}
       dragControls={controls}
       as="div"
-      whileDrag={{
-        scale: 1.02,
-        boxShadow: '0 20px 60px rgba(0,0,0,0.7)',
-        zIndex: 10,
-      }}
+      whileDrag={LIFTED}
       // A card moved by its arrows slides to its new place; with reduced motion it is simply there.
       transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
     >

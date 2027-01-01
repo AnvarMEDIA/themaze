@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { Blank, Button, FIELD, Labelled, Panel, PanelHead } from '@/components/admin/ui'
+import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
 interface SetupPayload {
@@ -10,23 +12,25 @@ interface SetupPayload {
 }
 
 export function MfaSection() {
+  const say = useSay()
+  const speak = useSpeak()
   const [enabled, setEnabled] = useState<boolean | null>(null)
   const [setup,   setSetup]   = useState<SetupPayload | null>(null)
   const [code,    setCode]    = useState('')
   const [busy,    setBusy]    = useState(false)
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/mfa', { cache: 'no-store' })
       if (!res.ok) throw new Error()
       const data = await res.json() as { enabled: boolean }
       setEnabled(data.enabled)
     } catch {
-      toast.error('Failed to load MFA status')
+      toast.error(speak('Could not check whether the code is on', 'Не удалось узнать, включён ли код'))
     }
-  }
+  }, [speak])
 
-  useEffect(() => { refresh() }, [])
+  useEffect(() => { refresh() }, [refresh])
 
   const beginSetup = async () => {
     setBusy(true)
@@ -36,7 +40,7 @@ export function MfaSection() {
       setSetup(await res.json())
       setCode('')
     } catch {
-      toast.error('Could not start MFA setup')
+      toast.error(say('Could not start the setup', 'Не удалось начать настройку'))
     } finally {
       setBusy(false)
     }
@@ -53,11 +57,11 @@ export function MfaSection() {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({})) as { error?: string }
-        toast.error(data.error === 'Invalid code' ? 'Wrong code, try again' : 'Verification failed')
+        toast.error(data.error === 'Invalid code' ? say('Wrong code, try again', 'Код не подошёл, попробуйте ещё раз') : say('Could not check the code', 'Не удалось проверить код'))
         setCode('')
         return
       }
-      toast.success('Two-factor authentication enabled')
+      toast.success(say('Two-factor sign-in is on', 'Вход с кодом включён'))
       setSetup(null)
       setCode('')
       refresh()
@@ -67,119 +71,60 @@ export function MfaSection() {
   }
 
   const disable = async () => {
-    if (!confirm('Disable two-factor authentication? Your account will be protected only by the password.')) return
+    if (!confirm(say('Turn two-factor sign-in off? Only the password will protect the panel.', 'Выключить вход с кодом? Админку будет защищать только пароль.'))) return
     setBusy(true)
     try {
       const res = await fetch('/api/auth/mfa', { method: 'DELETE' })
       if (!res.ok) throw new Error()
-      toast.success('MFA disabled')
+      toast.success(say('Two-factor sign-in is off', 'Вход с кодом выключен'))
       refresh()
     } catch {
-      toast.error('Failed to disable MFA')
+      toast.error(say('Could not turn it off', 'Не удалось выключить'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-[#1E1E1E] flex items-center justify-between">
-        <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">Two-factor authentication</h2>
-        {enabled !== null && (
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${
-            enabled ? 'bg-[#C8FF47]/15 text-[#C8FF47]' : 'bg-[#1A1A1A] text-[#555]'
-          }`}>
-            {enabled ? 'On' : 'Off'}
-          </span>
-        )}
-      </div>
-      <div className="p-5">
-        {enabled === null && (
-          <div className="h-12 rounded-lg bg-[#0D0D0D] animate-pulse" />
-        )}
+    <Panel>
+      <PanelHead
+        title={say('Sign-in code', 'Код при входе')}
+        hint={enabled === null ? undefined : enabled
+          ? say('On: every sign-in asks for a code from the app', 'Включён: при каждом входе нужен код из приложения')
+          : say('Off: a 6-digit code from Google Authenticator, 1Password or Authy, asked for besides the password', 'Выключен: кроме пароля можно спрашивать код из Google Authenticator, 1Password или Authy')}
+        action={enabled === null ? <Blank className="h-10 w-24 !rounded-adm-sm !bg-adm-ink/[0.06]" />
+          : enabled ? <Button look="calm" onClick={disable} disabled={busy}>{busy ? say('Turning off…', 'Отключаю…') : say('Turn off', 'Отключить')}</Button>
+          : !setup && <Button look="calm" onClick={beginSetup} disabled={busy}>{busy ? say('Loading…', 'Загрузка…') : say('Turn on', 'Включить')}</Button>}
+      />
 
-        {enabled === false && !setup && (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-            <p className="text-sm text-[#aaa]">
-              Add a second factor — a 6-digit code from Google Authenticator, 1Password, Authy etc.
-            </p>
-            <button
-              type="button"
-              onClick={beginSetup}
-              disabled={busy}
-              className="shrink-0 px-4 py-2 border border-[#252525] rounded-lg text-sm text-[#999] hover:text-white hover:border-[#444] transition-colors disabled:opacity-60"
-            >
-              {busy ? 'Loading…' : 'Enable 2FA'}
-            </button>
-          </div>
-        )}
-
-        {enabled === false && setup && (
-          <div className="space-y-4">
-            <p className="text-sm text-[#aaa]">
-              1. Scan the QR code with your authenticator app, or enter the secret manually.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-5 items-start">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={setup.qr} alt="MFA QR code" className="w-40 h-40 rounded-lg bg-white p-2 shrink-0" />
-              <div className="flex-1 min-w-0 space-y-3">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-1">Secret</p>
-                  <code className="block w-full text-xs font-mono text-[#C8FF47] bg-[#111] border border-[#252525] rounded-lg p-2.5 break-all">
-                    {setup.secret}
-                  </code>
-                </div>
-                <p className="text-sm text-[#aaa]">2. Enter the 6-digit code your app displays:</p>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2.5 text-center tracking-[0.4em] font-mono text-lg text-white focus:outline-none focus:border-[#C8FF47] transition-colors"
-                />
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={verifyAndSave}
-                    disabled={busy || code.length !== 6}
-                    className="px-5 py-2 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60"
-                  >
-                    {busy ? 'Verifying…' : 'Verify & enable'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setSetup(null); setCode('') }}
-                    disabled={busy}
-                    className="px-5 py-2 border border-[#252525] text-[#666] rounded-lg text-sm hover:border-[#333] hover:text-white transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
+      {enabled === false && setup && (
+        <div className="mt-5 flex flex-col items-start gap-5 sm:flex-row">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={setup.qr} alt={say('QR code for the authenticator app', 'QR-код для приложения')} className="h-40 w-40 shrink-0 rounded-adm bg-white p-2" />
+          <div className="min-w-0 flex-1 space-y-4">
+            <Labelled label={say('1. Scan the code in the app, or type this key', '1. Отсканируйте код в приложении или введите этот ключ')} group>
+              <code className="block break-all rounded-adm-sm bg-adm-card p-3 font-mono text-[12px] text-adm-ink">{setup.secret}</code>
+            </Labelled>
+            <Labelled label={say('2. The 6 digits the app shows', '2. Шесть цифр из приложения')}>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className={`${FIELD} text-center font-mono tracking-[0.3em]`}
+              />
+            </Labelled>
+            <div className="flex gap-2">
+              <Button onClick={verifyAndSave} disabled={busy || code.length !== 6}>{busy ? say('Checking…', 'Проверяю…') : say('Turn on', 'Включить')}</Button>
+              <Button look="quiet" onClick={() => { setSetup(null); setCode('') }} disabled={busy}>{say('Cancel', 'Отмена')}</Button>
             </div>
           </div>
-        )}
-
-        {enabled === true && (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-            <p className="text-sm text-[#aaa]">
-              Two-factor authentication is active. You will be asked for a code on every sign-in.
-            </p>
-            <button
-              type="button"
-              onClick={disable}
-              disabled={busy}
-              className="shrink-0 px-4 py-2 border border-[#252525] rounded-lg text-sm text-[#999] hover:text-red-400 hover:border-red-500/40 transition-colors disabled:opacity-60"
-            >
-              {busy ? 'Disabling…' : 'Disable 2FA'}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </Panel>
   )
 }

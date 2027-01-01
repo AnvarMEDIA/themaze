@@ -9,13 +9,14 @@ import { SITE_URL } from '@/lib/seo'
 import {
   addApplication, getApplications, getInternshipSettings, setApplicationNotified, setInternshipOpen,
 } from '@/lib/internshipStore'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
 /** The switch and every application. Admin only: applications are personal data. */
 export async function GET() {
   if (!(await getAdminSession())) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
   const [settings, applications] = await Promise.all([getInternshipSettings(), getApplications()])
   return NextResponse.json({ settings, applications })
@@ -81,11 +82,11 @@ export async function POST(req: NextRequest) {
 /** Open or close the intake. */
 export async function PUT(req: NextRequest) {
   if (!(await getAdminSession())) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   }
   const parsed = InternshipSettingsSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Invalid data' }, { status: 400 })
+    return NextResponse.json({ error: adminText('Some fields are filled in wrong', 'Некоторые поля заполнены неверно') }, { status: 400 })
   }
 
   try {
@@ -99,6 +100,6 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json(settings)
   } catch (err) {
     console.error('[internship PUT]', err)
-    return NextResponse.json({ error: 'Failed to save' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not save', 'Не удалось сохранить') }, { status: 500 })
   }
 }

@@ -3,6 +3,7 @@ import { importDrafts } from '@/lib/posts'
 import { postLocales, postName } from '@/lib/postText'
 import { getAdminSession } from '@/lib/auth'
 import { PostImportSchema } from '@/lib/validation'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,11 +16,11 @@ export const dynamic = 'force-dynamic'
  * be deleted from the list, with an undo.
  */
 export async function POST(req: NextRequest) {
-  if (!(await getAdminSession())) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!(await getAdminSession())) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   const parsed = PostImportSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: 'This file is not a list of posts', details: parsed.error.flatten() }, { status: 400 })
+    return NextResponse.json({ error: adminText('This file is not a list of posts', 'В этом файле нет списка статей'), details: parsed.error.flatten() }, { status: 400 })
   }
   try {
     const dry    = req.nextUrl.searchParams.get('dry') === '1'
@@ -32,6 +33,6 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     console.error('[insights import]', err)
-    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+    return NextResponse.json({ error: adminText('The site could not do it. Try again.', 'На сайте произошла ошибка. Повторите.') }, { status: 500 })
   }
 }

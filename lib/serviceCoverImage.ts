@@ -1,8 +1,11 @@
 import sharp from 'sharp'
+import type { Two } from './admin/lang'
 import { COVER_OG, COVER_SPECS, type CoverSlot } from './serviceCoverSpec'
 
-/** A picture that cannot be used as a cover; the message is for the admin. */
-export class CoverImageError extends Error {}
+/** A picture that cannot be used as a cover; `two` says why to the admin, in both languages. */
+export class CoverImageError extends Error {
+  constructor(readonly two: Two) { super(two[1]) }
+}
 
 export interface ProcessedCover {
   /** The picture as the page shows it: WebP, quality 80, no wider than the slot's maximum. */
@@ -28,10 +31,10 @@ export async function processCover(input: Buffer, slot: CoverSlot): Promise<Proc
   try {
     meta = await sharp(input).metadata()
   } catch {
-    throw new CoverImageError('Не удалось прочитать изображение: файл повреждён или это не картинка.')
+    throw new CoverImageError(['Could not read the picture: the file is damaged or is not a picture.', 'Не удалось прочитать изображение: файл повреждён или это не картинка.'])
   }
   if (!meta.format || !FORMATS.has(meta.format) || !meta.width || !meta.height) {
-    throw new CoverImageError('Нужен JPG, PNG или WebP.')
+    throw new CoverImageError(['A JPG, PNG or WebP is needed.', 'Нужен JPG, PNG или WebP.'])
   }
   // EXIF orientations 5–8 are a quarter turn: the sides swap once upright.
   const turned = (meta.orientation ?? 1) >= 5

@@ -1,14 +1,18 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import type { Partner } from '@/lib/partners'
 import toast from 'react-hot-toast'
 import { compressImage } from '@/lib/compressImage'
+import { Button, FIELD, Handle, Icon, IconButton, LIFTED, Labelled, PAGE, PRESS, PageTitle, Panel, PanelHead, TILE, cx } from '@/components/admin/ui'
 
 const EMPTY: Omit<Partner, 'id' | 'order'> = { name: '', logo: '', url: '' }
 
 export default function AdminPartnersPage() {
+  const say = useSay()
+  const speak = useSpeak()
   const [partners, setPartners] = useState<Partner[]>([])
   const [loading,  setLoading]  = useState(true)
   const [form,     setForm]     = useState(EMPTY)
@@ -26,11 +30,11 @@ export default function AdminPartnersPage() {
       const data = await res.json() as Partner[]
       setPartners(data)
     } catch {
-      toast.error('Failed to load partners')
+      toast.error(speak('Could not load the partners', 'Не удалось загрузить партнёров'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
@@ -44,12 +48,12 @@ export default function AdminPartnersPage() {
       })
       if (!res.ok) throw new Error()
     } catch {
-      toast.error('Reorder failed — reloading')
+      toast.error(speak('Could not change the order: loading the list again', 'Не удалось изменить порядок: загружаю список заново'))
       load()
     } finally {
       setSavingOrder(false)
     }
-  }, [load])
+  }, [load, speak])
 
   const handleReorder = (next: Partner[]) => {
     setPartners(next)
@@ -65,12 +69,12 @@ export default function AdminPartnersPage() {
       fd.append('file', file)
       fd.append('folder', 'partners')
       const res = await fetch('/api/upload', { method: 'POST', body: fd })
-      if (!res.ok) throw new Error('Upload failed')
+      if (!res.ok) throw new Error(say('Upload failed', 'Не удалось загрузить'))
       const { url } = await res.json() as { url: string }
       setForm((p) => ({ ...p, logo: url }))
-      toast.success('Лого загружено')
+      toast.success(say('The logo is uploaded', 'Лого загружено'))
     } catch {
-      toast.error('Ошибка загрузки')
+      toast.error(say('Could not upload', 'Не удалось загрузить'))
     } finally {
       setUploading(false)
     }
@@ -93,7 +97,7 @@ export default function AdminPartnersPage() {
           body: JSON.stringify(payload),
         })
         if (!res.ok) throw new Error()
-        toast.success('Partner updated')
+        toast.success(say('Partner updated', 'Партнёр изменён'))
       } else {
         const res = await fetch('/api/partners', {
           method: 'POST',
@@ -101,13 +105,13 @@ export default function AdminPartnersPage() {
           body: JSON.stringify(payload),
         })
         if (!res.ok) throw new Error()
-        toast.success('Partner added')
+        toast.success(say('Partner added', 'Партнёр добавлен'))
       }
       setForm(EMPTY)
       setEditing(null)
       await load()
     } catch {
-      toast.error('Save failed')
+      toast.error(say('Save failed', 'Не удалось сохранить'))
     } finally {
       setSaving(false)
     }
@@ -120,7 +124,7 @@ export default function AdminPartnersPage() {
   }
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Remove "${name}" from partners?`)) return
+    if (!confirm(say(`Remove “${name}” from the partners?`, `Убрать «${name}» из партнёров?`))) return
     // Cancel any queued reorder so it can't re-apply a stale list.
     if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null }
     const prev = partners
@@ -128,180 +132,98 @@ export default function AdminPartnersPage() {
     try {
       const res = await fetch(`/api/partners/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
-      toast.success('Partner removed')
+      toast.success(say('Partner removed', 'Партнёр убран'))
     } catch {
       setPartners(prev)
-      toast.error('Delete failed')
+      toast.error(say('Delete failed', 'Не удалось удалить'))
     }
   }
 
-  const inputClass = 'w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors'
-
   return (
-    <div className="px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white tracking-tight">Partners & Clients</h1>
-        <p className="text-sm text-[#555] mt-1">
-          Manage logos shown on the homepage.
-          {savingOrder && <span className="ml-2 text-[#C8FF47]">· saving order…</span>}
-        </p>
-      </div>
+    <div className={PAGE}>
+      <PageTitle title={say('Partners and clients', 'Партнёры и клиенты')} hint={<>{say('Logos shown on the homepage', 'Логотипы на главной странице')}{savingOrder && <span className="text-adm-yellow-ink"> {say('· saving order…', '· сохраняю порядок…')}</span>}</>} />
 
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-8">
-
-        {/* Form */}
-        <div className="xl:col-span-2">
-          <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] p-6">
-            <h2 className="text-sm font-semibold text-white mb-5">
-              {editing ? 'Edit partner' : 'Add partner'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-
-              {/* Logo upload */}
-              <div>
-                <label className="text-xs font-medium text-[#555] block mb-2">Logo</label>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) uploadLogo(file)
-                    e.target.value = ''
-                  }}
-                />
-
-                <div className="flex items-center gap-3">
-                  {/* Preview */}
-                  <button
-                    type="button"
-                    className="w-20 h-14 rounded-lg border border-[#252525] bg-[#111] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:border-[#C8FF47] focus:outline-none focus:border-[#C8FF47] transition-colors"
-                    onClick={() => fileRef.current?.click()}
-                    aria-label="Upload logo"
-                    title="Click to upload logo"
-                  >
-                    {uploading ? (
-                      <span className="w-4 h-4 border border-[#C8FF47] border-t-transparent rounded-full animate-spin" />
-                    ) : form.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={form.logo} alt="logo" className="max-h-10 max-w-[70px] object-contain" />
-                    ) : (
-                      <span className="text-[#444] text-xs text-center leading-tight px-1">Click<br/>to upload</span>
-                    )}
-                  </button>
-
-                  <div className="flex-1 space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => fileRef.current?.click()}
-                      disabled={uploading}
-                      className="w-full py-2 text-xs font-medium bg-[#1A1A1A] border border-[#252525] rounded-lg text-[#888] hover:border-[#C8FF47] hover:text-[#C8FF47] transition-colors disabled:opacity-50"
-                    >
-                      {uploading ? 'Загрузка…' : 'Загрузить лого'}
-                    </button>
-                    {form.logo && (
-                      <button
-                        type="button"
-                        onClick={() => setForm((p) => ({ ...p, logo: '' }))}
-                        className="w-full py-1.5 text-xs text-[#555] hover:text-red-400 transition-colors"
-                      >
-                        Удалить лого
-                      </button>
-                    )}
-                  </div>
+      <div className="grid grid-cols-1 items-start gap-2 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <Panel>
+          <PanelHead className="mb-5" title={editing ? say('Edit partner', 'Изменить партнёра') : say('Add partner', 'Добавить партнёра')} />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Labelled label={say('Logo', 'Логотип')} group>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) uploadLogo(file)
+                  e.target.value = ''
+                }}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  aria-label={say('Upload logo', 'Загрузить логотип')}
+                  title={say('Click to upload logo', 'Нажмите, чтобы загрузить логотип')}
+                  className={`flex h-[72px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-adm-sm bg-adm-card text-adm-dim hover:bg-adm-pill ${PRESS}`}
+                >
+                  {uploading ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border border-adm-ink/30 border-t-transparent" />
+                  ) : form.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={form.logo} alt={say('logo', 'логотип')} className="max-h-12 max-w-[86px] object-contain" />
+                  ) : <Icon name="image" size={22} />}
+                </button>
+                <div className="flex min-w-0 flex-1 flex-col items-stretch gap-1">
+                  <Button look="calm" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? say('Uploading…', 'Загрузка…') : say('Upload the logo', 'Загрузить лого')}</Button>
+                  {form.logo && <Button look="quiet" onClick={() => setForm((p) => ({ ...p, logo: '' }))} className="text-[13px]">{say('Remove the logo', 'Удалить лого')}</Button>}
                 </div>
               </div>
+            </Labelled>
 
-              <div>
-                <label className="text-xs font-medium text-[#555] block mb-1.5">Company name *</label>
-                <input
-                  required
-                  placeholder="e.g. Uzum Market"
-                  value={form.name}
-                  onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                  className={inputClass}
-                />
-              </div>
+            <Labelled label={say('Company name *', 'Название компании *')}>
+              <input required placeholder={say('e.g. Uzum Market', 'Например, Uzum Market')} value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} className={FIELD} />
+            </Labelled>
+            <Labelled label={say('Website URL', 'Сайт')}>
+              <input type="url" placeholder="https://company.uz" value={form.url} onChange={(e) => setForm((p) => ({ ...p, url: e.target.value }))} className={FIELD} />
+            </Labelled>
 
-              <div>
-                <label className="text-xs font-medium text-[#555] block mb-1.5">Website URL</label>
-                <input
-                  type="url"
-                  placeholder="https://company.uz"
-                  value={form.url}
-                  onChange={(e) => setForm((p) => ({ ...p, url: e.target.value }))}
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex-1 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold rounded-lg text-sm hover:bg-[#F0EEE6] transition-colors disabled:opacity-60"
-                >
-                  {saving ? 'Saving…' : editing ? 'Update' : 'Add partner'}
-                </button>
-                {editing && (
-                  <button
-                    type="button"
-                    onClick={() => { setEditing(null); setForm(EMPTY) }}
-                    className="px-4 py-2.5 border border-[#252525] text-[#666] rounded-lg text-sm hover:border-[#333] hover:text-white transition-colors"
-                  >
-                    Cancel
-                  </button>
-                )}
-              </div>
-            </form>
-          </div>
-        </div>
-
-        {/* Partners list */}
-        <div className="xl:col-span-3">
-          <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E]">
-            <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">All partners</h2>
-              <span className="text-xs text-[#444]">{partners.length} total</span>
+            <div className="flex gap-2 pt-1">
+              <Button type="submit" disabled={saving} className="flex-1">{saving ? say('Saving…', 'Сохраняю…') : editing ? say('Save', 'Сохранить') : say('Add partner', 'Добавить партнёра')}</Button>
+              {editing && <Button look="calm" onClick={() => { setEditing(null); setForm(EMPTY) }}>{say('Cancel', 'Отмена')}</Button>}
             </div>
+          </form>
+        </Panel>
 
-            <p className="px-5 py-2 text-[11px] text-[#444] border-b border-[#1E1E1E]">
-              Drag the ⋮⋮ handle to reorder. Order is applied on the homepage.
-            </p>
-
-            {loading ? (
-              <div className="p-4 space-y-3">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-14 rounded-lg bg-[#111] animate-pulse" />
-                ))}
-              </div>
-            ) : partners.length === 0 ? (
-              <div className="py-16 text-center">
-                <p className="text-sm text-[#444]">No partners yet.</p>
-                <p className="text-xs text-[#333] mt-1">Add your first client or partner using the form.</p>
-              </div>
-            ) : (
-              <Reorder.Group
-                axis="y"
-                values={partners}
-                onReorder={handleReorder}
-                as="div"
-              >
-                {partners.map((partner, i) => (
-                  <PartnerRow
-                    key={partner.id}
-                    partner={partner}
-                    index={i}
-                    editing={editing === partner.id}
-                    onEdit={() => handleEdit(partner)}
-                    onDelete={() => handleDelete(partner.id, partner.name)}
-                  />
-                ))}
-              </Reorder.Group>
-            )}
-          </div>
-        </div>
-
+        <Panel flush className="p-1">
+          <PanelHead
+            className="px-3 pb-4 pt-3 sm:px-4 sm:pt-4"
+            title={say('All partners', 'Все партнёры')}
+            hint={say('Drag a row by its dots. The homepage keeps the same order.', 'Перетащите строку за точки. На главной будет тот же порядок.')}
+            action={<span className="text-[13px] tabular-nums text-adm-dim">{partners.length} {say('total', 'всего')}</span>}
+          />
+          {loading ? (
+            <div className="space-y-[3px]">{[...Array(4)].map((_, i) => <div key={i} className="h-[64px] animate-pulse rounded-adm bg-adm-card" />)}</div>
+          ) : partners.length === 0 ? (
+            <div className="py-14 text-center">
+              <p className="text-[14px] text-adm-ink">{say('No partners yet', 'Партнёров пока нет')}</p>
+              <p className="mt-1 text-[13px] text-adm-dim">{say('Add your first client or partner using the form.', 'Добавьте первого клиента или партнёра через форму.')}</p>
+            </div>
+          ) : (
+            <Reorder.Group axis="y" values={partners} onReorder={handleReorder} as="div" className="space-y-[3px]">
+              {partners.map((partner, i) => (
+                <PartnerRow
+                  key={partner.id}
+                  partner={partner}
+                  index={i}
+                  editing={editing === partner.id}
+                  onEdit={() => handleEdit(partner)}
+                  onDelete={() => handleDelete(partner.id, partner.name)}
+                />
+              ))}
+            </Reorder.Group>
+          )}
+        </Panel>
       </div>
     </div>
   )
@@ -316,6 +238,7 @@ function PartnerRow({
   onEdit:   () => void
   onDelete: () => void
 }) {
+  const say = useSay()
   const controls = useDragControls()
 
   return (
@@ -324,72 +247,27 @@ function PartnerRow({
       dragListener={false}
       dragControls={controls}
       as="div"
-      whileDrag={{
-        scale: 1.01,
-        boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
-        zIndex: 10,
-      }}
+      whileDrag={{ ...LIFTED, borderRadius: 16 }}
       transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+      className="rounded-adm"
     >
-      <div
-        className={`flex items-center gap-4 px-5 py-4 border-b border-[#1A1A1A] last:border-b-0 hover:bg-[#111] transition-colors ${
-          editing ? 'bg-[#111] border-l-2 border-l-[#C8FF47]' : ''
-        }`}
-      >
-        <button
-          type="button"
-          onPointerDown={(e) => controls.start(e)}
-          className="cursor-grab active:cursor-grabbing touch-none text-[#444] hover:text-[#C8FF47] focus:text-[#C8FF47] focus:outline-none transition-colors select-none text-lg leading-none"
-          aria-label={`Drag ${partner.name} to reorder`}
-          title="Drag to reorder"
-        >
-          ⋮⋮
-        </button>
-
-        <span className="text-[11px] font-mono text-[#333] w-5 text-center flex-shrink-0">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-
-        {/* Logo preview */}
-        <div className="w-12 h-9 rounded-lg bg-[#1A1A1A] border border-[#252525] flex items-center justify-center flex-shrink-0 overflow-hidden">
+      <div className={cx(TILE, 'flex min-h-[64px] items-center gap-3 py-2 pl-2 pr-2 sm:pr-3', editing && '!bg-adm-pill shadow-adm')}>
+        <Handle onPointerDown={(e) => controls.start(e)} aria-label={say(`Drag ${partner.name} to reorder`, `Перетащить: ${partner.name}`)} />
+        <span className="w-5 shrink-0 text-center text-[12px] tabular-nums text-adm-dim max-sm:hidden">{index + 1}</span>
+        <span className="flex h-11 w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-adm-sm bg-adm-ink/[0.06]">
           {partner.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={partner.logo} alt={partner.name} className="max-h-7 max-w-[44px] object-contain" />
-          ) : (
-            <span className="text-[#47C8FF] text-sm font-bold" aria-hidden="true">
-              {partner.name.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-white">{partner.name}</p>
-          {partner.url && (
-            <a
-              href={partner.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-[#444] hover:text-[#47C8FF] transition-colors truncate block"
-            >
-              {partner.url}
-            </a>
-          )}
-        </div>
-
-        <div className="flex gap-3">
-          <button
-            onClick={onEdit}
-            className="text-xs text-[#555] hover:text-[#C8FF47] transition-colors"
-          >
-            Edit
-          </button>
-          <button
-            onClick={onDelete}
-            className="text-xs text-[#555] hover:text-red-400 transition-colors"
-          >
-            Remove
-          </button>
-        </div>
+            <img src={partner.logo} alt={partner.name} className="max-h-8 max-w-[56px] object-contain" />
+          ) : <span className="text-[16px] text-adm-soft" aria-hidden="true">{partner.name.charAt(0).toUpperCase()}</span>}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] text-adm-ink">{partner.name}</span>
+          {partner.url && <a href={partner.url} target="_blank" rel="noopener noreferrer" className="block truncate text-[12px] text-adm-dim transition-colors duration-150 hover:text-adm-ink">{partner.url}</a>}
+        </span>
+        <span className="flex">
+          <IconButton icon="note-pencil" label={say(`Edit ${partner.name}`, `Изменить: ${partner.name}`)} hint={say('Edit', 'Изменить')} onClick={onEdit} />
+          <IconButton icon="trash" label={say(`Remove ${partner.name}`, `Убрать: ${partner.name}`)} hint={say('Remove', 'Убрать')} onClick={onDelete} />
+        </span>
       </div>
     </Reorder.Item>
   )

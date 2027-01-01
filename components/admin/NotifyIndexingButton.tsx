@@ -1,5 +1,7 @@
 'use client'
 
+import { useAdminLang } from '@/components/admin/lang'
+import { Button, Icon } from '@/components/admin/ui'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { indexNowMessage, type IndexNowReply } from '@/lib/indexNowStatus'
@@ -14,6 +16,7 @@ import { indexNowMessage, type IndexNowReply } from '@/lib/indexNowStatus'
  * "kick the tyres" button after a redesign or migration.
  */
 export function NotifyIndexingButton() {
+  const { lang, say } = useAdminLang()
   const [busy, setBusy] = useState(false)
 
   const click = async () => {
@@ -21,25 +24,26 @@ export function NotifyIndexingButton() {
     try {
       const res = await fetch('/api/admin/notify-indexing', { method: 'POST' })
       const reply = await res.json().catch(() => ({})) as IndexNowReply
-      const { ok, text } = indexNowMessage(res.status, reply)
+      const { ok, text } = indexNowMessage(res.status, reply, lang)
       if (ok) toast.success(text)
       else toast.error(text, { duration: 6000 })
     } catch {
-      toast.error('Нет связи с сайтом — проверьте интернет')
+      toast.error(say('The site did not answer: check the connection', 'Нет связи с сайтом: проверьте интернет'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <button
-      type="button"
+    <Button
+      look="calm"
       onClick={click}
       disabled={busy}
-      title="Push every public URL to Bing / Yandex / Seznam / Naver via IndexNow"
-      className="shrink-0 px-4 py-2.5 border border-[#252525] rounded-lg text-sm text-[#999] hover:text-white hover:border-[#444] transition-[color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-60"
+      title={say('Sends every public page to Bing, Yandex, Seznam and Naver through IndexNow', 'Отправляет адреса всех страниц в Bing, Яндекс, Seznam и Naver через IndexNow')}
+      className="shrink-0"
     >
-      {busy ? '↻ Pinging…' : '↻ Ping search engines'}
-    </button>
+      <Icon name="arrow-clockwise" size={15} className={busy ? 'motion-safe:animate-spin' : ''} />
+      {busy ? say('Sending…', 'Отправляю…') : say('Notify search engines', 'Сообщить поисковикам')}
+    </Button>
   )
 }

@@ -1,4 +1,5 @@
 import { createHash, createHmac } from 'crypto'
+import type { Two } from '../admin/lang'
 import { SEED_READY, statsBackend } from './backend'
 import { type Marketing } from './marketing'
 import {
@@ -150,12 +151,18 @@ export async function recordLead(kind: LeadKind, now: Date = new Date()): Promis
   }
 }
 
-export class StatsUnavailable extends Error {}
+export class StatsUnavailable extends Error {
+  constructor(readonly two: Two) { super(two[1]) }
+}
+const noStore = () => new StatsUnavailable([
+  'The statistics are not connected: Vercel has no Redis (KV_REST_API_URL).',
+  'Статистика не подключена: в Vercel нет Redis (KV_REST_API_URL).',
+])
 
 /** The given days' counters, in the order asked. Throws StatsUnavailable without a backend. */
 export async function readDays(dates: string[]): Promise<StatsDay[]> {
   const backend = statsBackend()
-  if (!backend) throw new StatsUnavailable('Статистика не подключена: в Vercel нет Redis (KV_REST_API_URL).')
+  if (!backend) throw noStore()
   const hashes = await backend.readDays(dates.map(dayKey))
   return dates.map((date, i) => ({ date, ...explodeDay(hashes[i]) }))
 }
@@ -294,7 +301,7 @@ export async function readPageViews(
   now: Date = new Date(),
 ): Promise<Record<string, PageViews>> {
   const backend = statsBackend()
-  if (!backend) throw new StatsUnavailable('Статистика не подключена: в Vercel нет Redis (KV_REST_API_URL).')
+  if (!backend) throw noStore()
   const today = siteDay(now)
   const counted = today >= COUNTING_SINCE ? daysBetween(COUNTING_SINCE, today) : []
   const week = counted.slice(-7)
@@ -338,7 +345,7 @@ export async function readPageViews(
 /** Take a one-time flag (a report already sent, say); false when it was taken before. */
 export async function claimOnce(key: string, ttlSeconds: number): Promise<boolean> {
   const backend = statsBackend()
-  if (!backend) throw new StatsUnavailable('Статистика не подключена')
+  if (!backend) throw noStore()
   return backend.claim(`stats:once:${key}`, ttlSeconds)
 }
 

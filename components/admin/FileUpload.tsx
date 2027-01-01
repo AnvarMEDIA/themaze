@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { DropZone, FIELD, IconButton, Labelled, cx } from '@/components/admin/ui'
 import { useCallback, useState } from 'react'
 import { useDropzone }           from 'react-dropzone'
 import Image                     from 'next/image'
@@ -13,6 +15,8 @@ interface Props {
 }
 
 export function FileUpload({ label, value, onChange }: Props) {
+  const say = useSay()
+  const speak = useSpeak()
   const [uploading, setUploading] = useState(false)
 
   const onDrop = useCallback(
@@ -32,17 +36,16 @@ export function FileUpload({ label, value, onChange }: Props) {
         if (res.ok && data.url) {
           onChange(data.url)
           const savedKb = Math.max(0, Math.round((original.size - file.size) / 1024))
-          toast.success(savedKb > 50 ? `Image uploaded — saved ${savedKb} KB` : 'Image uploaded!')
+          toast.success(savedKb > 50 ? speak(`The picture is uploaded, ${savedKb} KB lighter`, `Картинка загружена, стала легче на ${savedKb} КБ`) : speak('The picture is uploaded', 'Картинка загружена'))
         } else {
-          toast.error(data.error ?? 'Upload failed')
+          toast.error(data.error ?? speak('Upload failed', 'Не удалось загрузить'))
         }
       } catch {
-        toast.error('Upload failed')
+        toast.error(speak('Upload failed', 'Не удалось загрузить'))
       }
       setUploading(false)
     },
-    [onChange]
-  )
+    [onChange, speak])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -52,57 +55,25 @@ export function FileUpload({ label, value, onChange }: Props) {
   })
 
   return (
-    <div className="space-y-2">
-      <label className="label-sm text-maze-muted block">{label}</label>
-
-      {/* Preview */}
-      {value && (
-        <div className="relative aspect-video rounded-lg overflow-hidden bg-maze-gray border border-maze-border mb-3">
-          <Image src={value} alt="Preview" fill className="object-cover" />
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            aria-label="Remove image"
-            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-        </div>
-      )}
-
-      <div
-        {...getRootProps()}
-        className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors duration-200 ${
-          isDragActive
-            ? 'border-maze-lime bg-maze-lime/5'
-            : 'border-maze-border hover:border-maze-muted'
-        }`}
-      >
-        <input {...getInputProps()} />
-        {uploading ? (
-          <p className="body-lg text-maze-muted animate-pulse">Uploading…</p>
-        ) : isDragActive ? (
-          <p className="body-lg text-maze-lime">Drop it here!</p>
-        ) : (
-          <div>
-            <p className="body-lg text-maze-muted">
-              {value ? 'Replace image' : 'Drag & drop or click to upload'}
-            </p>
-            <p className="label-sm text-maze-muted mt-1">JPG, PNG, WEBP up to 10MB</p>
+    <Labelled label={label} group>
+      <div className="space-y-[3px]">
+        {value && (
+          <div className="relative aspect-video overflow-hidden rounded-adm bg-adm-card">
+            <Image src={value} alt="" fill className="object-cover" />
+            <IconButton icon="trash" label={say('Remove the picture', 'Удалить картинку')} onClick={() => onChange('')} className="absolute right-2 top-2 !bg-adm-pill !text-adm-ink" />
           </div>
         )}
+        <DropZone {...getRootProps()} active={isDragActive}>
+          <input {...getInputProps()} aria-label={label} />
+          {uploading
+            ? say('Uploading…', 'Загружаю…')
+            : isDragActive
+              ? say('Let go to upload', 'Отпустите, чтобы загрузить')
+              : value ? say('Replace the picture', 'Заменить картинку') : say('Drop a picture here or press to choose', 'Перетащите картинку или нажмите, чтобы выбрать')}
+          <span className="mt-1 block text-[12px] text-adm-dim">{say('JPG, PNG, WEBP or AVIF up to 10 MB', 'JPG, PNG, WEBP или AVIF до 10 МБ')}</span>
+        </DropZone>
+        <input type="text" aria-label={say('Link to the picture', 'Ссылка на картинку')} placeholder={say('Or paste a link to a picture', 'Или вставьте ссылку на картинку')} value={value} onChange={(e) => onChange(e.target.value)} className={cx(FIELD, 'mt-2')} />
       </div>
-
-      {/* Manual URL input */}
-      <div className="mt-2">
-        <input
-          type="text"
-          placeholder="Or paste image URL"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-transparent border border-maze-border rounded-lg px-3 py-2 text-sm text-maze-cream placeholder:text-maze-muted focus:outline-none focus:border-maze-lime transition-colors"
-        />
-      </div>
-    </div>
+    </Labelled>
   )
 }

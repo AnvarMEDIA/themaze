@@ -3,6 +3,7 @@ import { getAdminSession } from '@/lib/auth'
 import { readPeriod, StatsUnavailable } from '@/lib/stats/store'
 import { resolvePeriod } from '@/lib/stats/periods'
 import { siteDay } from '@/lib/stats/time'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -25,7 +26,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' }
  */
 export async function GET(req: NextRequest) {
   if (!(await getAdminSession().catch(() => false))) {
-    return NextResponse.json({ error: 'Unauthorised' }, { status: 401, headers: NO_STORE })
+    return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401, headers: NO_STORE })
   }
 
   const q = new URL(req.url).searchParams
@@ -38,8 +39,8 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error('[stats] the admin could not read the statistics:', err)
     const message = err instanceof StatsUnavailable
-      ? err.message
-      : `Не удалось прочитать статистику: ${err instanceof Error ? err.message : String(err)}`
+      ? adminText(...err.two)
+      : adminText('Could not read the statistics: ', 'Не удалось прочитать статистику: ') + (err instanceof Error ? err.message : String(err))
     return NextResponse.json({ error: message }, { status: 503, headers: NO_STORE })
   }
 }

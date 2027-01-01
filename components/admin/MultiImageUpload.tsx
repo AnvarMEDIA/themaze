@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay, useSpeak } from '@/components/admin/lang'
+import { DropZone, FIELD, IconButton, Labelled, cx } from '@/components/admin/ui'
 import { useCallback, useState } from 'react'
 import { useDropzone }           from 'react-dropzone'
 import Image                     from 'next/image'
@@ -13,6 +15,8 @@ interface Props {
 }
 
 export function MultiImageUpload({ label, values, onChange }: Props) {
+  const say = useSay()
+  const speak = useSpeak()
   const [uploading, setUploading] = useState(false)
 
   const onDrop = useCallback(
@@ -26,25 +30,24 @@ export function MultiImageUpload({ label, values, onChange }: Props) {
           formData.append('file', file)
           const res  = await fetch('/api/upload', { method: 'POST', body: formData })
           const data = await res.json() as { url?: string; error?: string }
-          if (!res.ok || !data.url) throw new Error(data.error ?? `Failed: ${original.name}`)
+          if (!res.ok || !data.url) throw new Error(data.error ?? speak(`Not uploaded: ${original.name}`, `Не загрузилось: ${original.name}`))
           return data.url
         })
       )
 
       const uploaded = results.flatMap((r) => {
         if (r.status === 'fulfilled') return [r.value]
-        toast.error(r.reason instanceof Error ? r.reason.message : 'Upload failed')
+        toast.error(r.reason instanceof Error ? r.reason.message : speak('Upload failed', 'Не удалось загрузить'))
         return []
       })
 
       if (uploaded.length) {
         onChange([...values, ...uploaded])
-        toast.success(`${uploaded.length} image${uploaded.length > 1 ? 's' : ''} uploaded!`)
+        toast.success(speak(`Pictures uploaded: ${uploaded.length}`, `Загружено картинок: ${uploaded.length}`))
       }
       setUploading(false)
     },
-    [values, onChange]
-  )
+    [values, onChange, speak])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -58,67 +61,40 @@ export function MultiImageUpload({ label, values, onChange }: Props) {
   }
 
   return (
-    <div className="space-y-2">
-      <label className="label-sm text-maze-muted block">{label}</label>
-
-      {/* Thumbnails grid */}
+    <Labelled label={label} group>
       {values.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+        <div className="mb-[3px] grid grid-cols-2 gap-[3px] sm:grid-cols-3 lg:grid-cols-4">
           {values.map((url, i) => (
-            <div key={i} className="relative aspect-[4/3] rounded-lg overflow-hidden bg-maze-gray border border-maze-border">
-              <Image src={url} alt={`Gallery ${i + 1}`} fill className="object-cover" />
-              <button
-                type="button"
-                onClick={() => remove(i)}
-                className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center text-xs hover:bg-red-600 font-bold leading-none"
-              >
-                ×
-              </button>
+            <div key={i} className="relative aspect-[4/3] overflow-hidden rounded-adm bg-adm-card">
+              <Image src={url} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+              <span className="absolute left-2 top-2 rounded-[8px] bg-adm-pill px-2 py-0.5 text-[12px] tabular-nums text-adm-ink">{i + 1}</span>
+              <IconButton icon="trash" label={say(`Remove picture ${i + 1}`, `Удалить картинку ${i + 1}`)} onClick={() => remove(i)} className="absolute right-2 top-2 !h-9 !w-9 !bg-adm-pill !text-adm-ink" />
             </div>
           ))}
         </div>
       )}
-
-      {/* Drop zone */}
-      <div
-        {...getRootProps()}
-        className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors duration-200 cursor-pointer ${
-          isDragActive
-            ? 'border-maze-lime bg-maze-lime/5'
-            : 'border-maze-border hover:border-maze-muted'
-        }`}
-      >
-        <input {...getInputProps()} />
-        {uploading ? (
-          <p className="body-lg text-maze-muted animate-pulse">Uploading…</p>
-        ) : isDragActive ? (
-          <p className="body-lg text-maze-lime">Drop images here!</p>
-        ) : (
-          <div>
-            <p className="body-lg text-maze-muted">Drag & drop multiple images or click to select</p>
-            <p className="label-sm text-maze-muted mt-1">JPG, PNG, WEBP up to 10MB each</p>
-          </div>
-        )}
-      </div>
-
-      {/* Manual URL input */}
-      <div className="mt-2">
-        <input
-          type="text"
-          placeholder="Or paste image URL and press Enter"
-          className="w-full bg-transparent border border-maze-border rounded-lg px-3 py-2 text-sm text-maze-cream placeholder:text-maze-muted focus:outline-none focus:border-maze-lime transition-colors"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              const val = (e.target as HTMLInputElement).value.trim()
-              if (val) {
-                onChange([...values, val]);
-                (e.target as HTMLInputElement).value = ''
-              }
-            }
-          }}
-        />
-      </div>
-    </div>
+      <DropZone {...getRootProps()} active={isDragActive}>
+        <input {...getInputProps()} aria-label={label} />
+        {uploading
+          ? say('Uploading…', 'Загружаю…')
+          : isDragActive
+            ? say('Let go to upload', 'Отпустите, чтобы загрузить')
+            : say('Drop pictures here or press to choose several', 'Перетащите картинки или нажмите, чтобы выбрать несколько')}
+        <span className="mt-1 block text-[12px] text-adm-dim">{say('JPG, PNG, WEBP or AVIF up to 10 MB each', 'JPG, PNG, WEBP или AVIF до 10 МБ каждая')}</span>
+      </DropZone>
+      <input
+        type="text"
+        aria-label={say('Link to a picture', 'Ссылка на картинку')}
+        placeholder={say('Or paste a link to a picture and press Enter', 'Или вставьте ссылку на картинку и нажмите Enter')}
+        className={cx(FIELD, 'mt-2')}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return
+          e.preventDefault()
+          const field = e.currentTarget
+          const url = field.value.trim()
+          if (url) { onChange([...values, url]); field.value = '' }
+        }}
+      />
+    </Labelled>
   )
 }

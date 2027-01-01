@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache'
 import { getAdminSession } from '@/lib/auth'
 import { HomeStatsSchema } from '@/lib/validation'
 import { getHomeStats, saveHomeStats } from '@/lib/homeStatsStore'
+import { adminSay, adminText } from '@/lib/admin/lang.server'
+import { problemText } from '@/lib/admin/problems'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,13 +20,13 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   const authed = await getAdminSession()
-  if (!authed) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!authed) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
 
   const parsed = HomeStatsSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     const first = parsed.error.issues[0]
     return NextResponse.json(
-      { error: first?.message ?? 'Invalid data', path: first?.path.join('.') ?? '' },
+      { error: problemText(first?.message, adminSay()), path: first?.path.join('.') ?? '' },
       { status: 400 },
     )
   }
@@ -35,6 +37,6 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json(saved)
   } catch (err) {
     console.error('[home-stats PUT]', err)
-    return NextResponse.json({ error: 'Failed to save the numbers' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not save the numbers', 'Не удалось сохранить цифры') }, { status: 500 })
   }
 }

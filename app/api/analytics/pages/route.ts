@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminSession } from '@/lib/auth'
 import { viewsBeforeRedis } from '@/lib/stats/history'
 import { StatsUnavailable, readPageViews } from '@/lib/stats/store'
+import { adminText } from '@/lib/admin/lang.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,13 +12,13 @@ export const dynamic = 'force-dynamic'
  * cards. Admin only.
  */
 export async function GET() {
-  if (!await getAdminSession()) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!await getAdminSession()) return NextResponse.json({ error: adminText('You have been signed out. Sign in again.', 'Сессия закончилась. Войдите заново.') }, { status: 401 })
   try {
     const pages = await readPageViews(viewsBeforeRedis)
     return NextResponse.json({ pages }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (err) {
-    if (err instanceof StatsUnavailable) return NextResponse.json({ error: err.message }, { status: 503 })
+    if (err instanceof StatsUnavailable) return NextResponse.json({ error: adminText(...err.two) }, { status: 503 })
     console.error('[stats] page views:', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: 'Не удалось прочитать просмотры.' }, { status: 500 })
+    return NextResponse.json({ error: adminText('Could not read the views.', 'Не удалось прочитать просмотры.') }, { status: 500 })
   }
 }

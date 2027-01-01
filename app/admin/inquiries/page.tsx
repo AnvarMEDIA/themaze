@@ -1,21 +1,27 @@
 'use client'
 
+import { useAdminLang, useSpeak } from '@/components/admin/lang'
+import { word, type AdminLang } from '@/lib/admin/lang'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { Inquiry } from '@/lib/inquiries'
 import { formatSiteTime } from '@/lib/siteTime'
+import { Inbox, InboxFilter, InboxNone, InboxRow, InboxSearch, InboxWait, Said } from '@/components/admin/inbox'
+import { Button, Icon, TILES, button } from '@/components/admin/ui'
 
 type FilterKey = 'all' | 'unread' | 'read'
 
 // On the studio's clock, wherever the admin is opened (lib/siteTime).
-function fmt(iso: string) {
-  return formatSiteTime(iso, 'en-GB', {
+function fmt(iso: string, lang: AdminLang) {
+  return formatSiteTime(iso, lang === 'ru' ? 'ru-RU' : 'en-GB', {
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
 }
 
 export default function InquiriesPage() {
+  const { lang, say } = useAdminLang()
+  const speak = useSpeak()
   const [items,    setItems]    = useState<Inquiry[]>([])
   const [loading,  setLoading]  = useState(true)
   const [selected, setSelected] = useState<Inquiry | null>(null)
@@ -29,11 +35,11 @@ export default function InquiriesPage() {
       if (!res.ok) throw new Error()
       setItems(await res.json())
     } catch {
-      toast.error('Failed to load inquiries')
+      toast.error(speak('Could not load the inquiries', 'Не удалось загрузить заявки'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [speak])
 
   useEffect(() => { load() }, [load])
 
@@ -50,7 +56,7 @@ export default function InquiriesPage() {
   }
 
   const remove = async (id: string) => {
-    if (!confirm('Delete this inquiry?')) return
+    if (!confirm(say('Delete this inquiry?', 'Удалить эту заявку?'))) return
     await fetch(`/api/inquiries?id=${id}`, { method: 'DELETE' })
     setItems((prev) => prev.filter((i) => i.id !== id))
     setPicked((prev) => {
@@ -59,12 +65,12 @@ export default function InquiriesPage() {
       return next
     })
     if (selected?.id === id) setSelected(null)
-    toast.success('Deleted')
+    toast.success(say('Deleted', 'Удалено'))
   }
 
   const bulkDelete = async () => {
     if (picked.size === 0) return
-    if (!confirm(`Delete ${picked.size} inquiries? This cannot be undone.`)) return
+    if (!confirm(say(`Delete the chosen inquiries (${picked.size})? This cannot be undone.`, `Удалить заявки (${picked.size})? Это нельзя отменить.`))) return
     const ids = Array.from(picked)
     try {
       const res = await fetch('/api/inquiries', {
@@ -76,9 +82,9 @@ export default function InquiriesPage() {
       setItems((prev) => prev.filter((i) => !picked.has(i.id)))
       if (selected && picked.has(selected.id)) setSelected(null)
       setPicked(new Set())
-      toast.success(`Deleted ${ids.length} inquiries`)
+      toast.success(say(`Inquiries deleted: ${ids.length}`, `Удалено заявок: ${ids.length}`))
     } catch {
-      toast.error('Bulk delete failed')
+      toast.error(say('Could not delete the inquiries', 'Не удалось удалить заявки'))
     }
   }
 
@@ -115,226 +121,101 @@ export default function InquiriesPage() {
     })
 
   return (
-    <div className="flex h-full">
-      {/* List */}
-      <div className="w-[380px] flex-shrink-0 border-r border-[#1E1E1E] flex flex-col h-[calc(100vh-0px)] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#1E1E1E] flex-shrink-0 space-y-3">
-          <div className="flex items-center justify-between">
-            <h1 className="text-sm font-semibold text-white">Inquiries</h1>
-            {unread > 0 && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C8FF47]/15 text-[#C8FF47]">
-                {unread} new
-              </span>
-            )}
-          </div>
-
-          <div className="relative">
-            <input
-              type="search"
-              placeholder="Search name, email, message…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-[#111] border border-[#252525] rounded-lg px-3 py-2 pr-7 text-xs text-white placeholder:text-[#444] focus:outline-none focus:border-[#C8FF47] transition-colors"
-              aria-label="Search inquiries"
+    <Inbox
+      reading={Boolean(selected)}
+      onBack={() => setSelected(null)}
+      back={say('All inquiries', 'Все заявки')}
+      list={
+        <>
+          <div className="shrink-0 space-y-2 p-3 sm:p-4">
+            <div className="flex min-h-[32px] items-center justify-between gap-3">
+              <h1 className="text-[26px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{say('Inquiries', 'Заявки')}</h1>
+              {unread > 0 && <span className="text-[13px] text-adm-red-ink">{unread} {word(lang, unread, ['new', 'new'], ['новая', 'новых', 'новых'])}</span>}
+            </div>
+            <InboxSearch value={query} onChange={setQuery} label={say('Search inquiries', 'Поиск по заявкам')} placeholder={say('Name, email, message', 'Имя, email, сообщение')} />
+            <InboxFilter
+              value={filter}
+              onChange={setFilter}
+              options={[{ id: 'all', name: say('All', 'Все'), count: items.length }, { id: 'unread', name: say('Unread', 'Новые'), count: unread }, { id: 'read', name: say('Read', 'Прочитанные'), count: items.length - unread }]}
             />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#555] hover:text-white text-xs"
-              >
-                ×
-              </button>
+            {filtered.length > 0 && (
+              <div className="flex min-h-[40px] items-center justify-between gap-3 pl-4">
+                <label className="flex cursor-pointer select-none items-center gap-3 text-[13px] text-adm-soft">
+                  <input type="checkbox" checked={allSelectedHere} onChange={toggleSelectAllVisible} className="h-4 w-4 accent-adm-ink" />
+                  {picked.size > 0 ? say(`${picked.size} selected`, `Выбрано: ${picked.size}`) : say('Select visible', 'Выбрать все')}
+                </label>
+                {picked.size > 0 && (
+                  <span className="flex">
+                    <Button look="quiet" onClick={() => setPicked(new Set())} className="!px-3 text-[13px]">{say('Clear', 'Снять выбор')}</Button>
+                    <Button look="danger" onClick={bulkDelete} className="!px-3 text-[13px]">{say('Delete', 'Удалить')} {picked.size}</Button>
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1">
-            {(['all', 'unread', 'read'] as const).map((f) => {
-              const active = filter === f
-              const count = f === 'all' ? items.length : f === 'unread' ? unread : items.length - unread
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className={`flex-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'bg-[#C8FF47]/10 text-[#C8FF47]'
-                      : 'text-[#555] hover:text-white'
-                  }`}
-                >
-                  {f === 'all' ? 'All' : f === 'unread' ? 'Unread' : 'Read'} ({count})
-                </button>
-              )
-            })}
-          </div>
-
-          {picked.size > 0 && (
-            <div className="flex items-center justify-between px-2 py-2 bg-[#141414] border border-[#1E1E1E] rounded-lg">
-              <span className="text-xs text-[#aaa]">{picked.size} selected</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPicked(new Set())}
-                  className="text-[11px] text-[#555] hover:text-white"
-                >
-                  Clear
-                </button>
-                <button
-                  type="button"
-                  onClick={bulkDelete}
-                  className="text-[11px] font-semibold text-red-400 hover:text-red-300"
-                >
-                  Delete {picked.size}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {filtered.length > 0 && (
-            <label className="flex items-center gap-2 text-[11px] text-[#555] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelectedHere}
-                onChange={toggleSelectAllVisible}
-                className="accent-maze-lime"
-              />
-              Select visible
-            </label>
-          )}
-        </div>
-
-        <div className="flex-1 overflow-y-auto">
-          {loading ? (
-            <div className="p-4 space-y-3">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 rounded-lg bg-[#141414] animate-pulse" />
-              ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="py-16 text-center px-6">
-              <p className="text-2xl mb-3">{items.length === 0 ? '✉️' : '🔍'}</p>
-              <p className="text-sm text-[#555]">
-                {items.length === 0 ? 'No inquiries yet.' : 'Nothing matches your filters.'}
-              </p>
-              {items.length === 0 && (
-                <p className="text-xs text-[#333] mt-1">Form submissions will appear here.</p>
-              )}
-            </div>
-          ) : (
-            filtered.map((item) => {
-              const isPicked = picked.has(item.id)
-              return (
-                <div
-                  key={item.id}
-                  className={`flex items-start gap-2 px-3 py-4 border-b border-[#1A1A1A] transition-colors hover:bg-[#111] ${
-                    selected?.id === item.id ? 'bg-[#111] border-l-2 border-l-[#C8FF47]' : ''
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={isPicked}
-                    onChange={() => toggleSelect(item.id)}
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`Select inquiry from ${item.name}`}
-                    className="mt-1 accent-maze-lime"
-                  />
-                  <button
-                    onClick={() => open(item)}
-                    className="flex-1 text-left min-w-0"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-white truncate flex-1 mr-2">{item.name}</span>
-                      {!item.read && (
-                        <span className="w-2 h-2 rounded-full bg-[#C8FF47] flex-shrink-0" />
-                      )}
-                    </div>
-                    <p className="text-xs text-[#555] truncate">{item.service || item.message}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <p className="text-[10px] text-[#333]">{fmt(item.createdAt)}</p>
-                      {/* Make a failed alert visible — this inquiry reached us
-                          but nobody was told about it. */}
-                      {item.notifyError && (
-                        <span
-                          className="text-[10px] text-[#E0A03A] flex-shrink-0"
-                          title={`Telegram alert failed: ${item.notifyError}`}
-                        >
-                          ⚠ not notified
+          <div className="min-h-0 flex-1 overflow-y-auto p-1 pt-0">
+            {loading ? <InboxWait /> : filtered.length === 0 ? (
+              items.length === 0
+                ? <InboxNone icon="envelope-simple" title={say('No inquiries yet', 'Заявок пока нет')} hint={say('Messages from the form on the site will appear here.', 'Здесь появятся сообщения из формы на сайте.')} />
+                : <InboxNone icon="magnifying-glass" title={say('Nothing matches your filters', 'Под фильтры ничего не подходит')} />
+            ) : (
+              <ul className="space-y-[3px]">
+                {filtered.map((item) => (
+                  <li key={item.id} className="relative flex items-stretch [&>button]:pl-12">
+                    <input
+                      type="checkbox"
+                      checked={picked.has(item.id)}
+                      onChange={() => toggleSelect(item.id)}
+                      aria-label={say(`Select inquiry from ${item.name}`, `Выбрать заявку: ${item.name}`)}
+                      className="absolute left-4 top-[17px] z-10 h-4 w-4 accent-adm-ink"
+                    />
+                    <InboxRow
+                      name={item.name}
+                      text={item.service || item.message}
+                      when={fmt(item.createdAt, lang)}
+                      unread={!item.read}
+                      on={selected?.id === item.id}
+                      onOpen={() => open(item)}
+                      // A failed alert is shown: this one reached us, but nobody was told.
+                      mark={item.notifyError && (
+                        <span className="inline-flex items-center gap-1 text-adm-yellow-ink" title={say(`Telegram alert failed: ${item.notifyError}`, `Не пришло в Telegram: ${item.notifyError}`)}>
+                          <Icon name="warning" size={12} />{say('not sent to Telegram', 'не пришло в Telegram')}
                         </span>
                       )}
-                    </div>
-                  </button>
-                </div>
-              )
-            })
-          )}
-        </div>
-      </div>
-
-      {/* Detail */}
-      <div className="flex-1 overflow-y-auto">
-        {!selected ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <p className="text-4xl mb-4">📬</p>
-              <p className="text-sm text-[#444]">Select an inquiry to read</p>
-            </div>
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        ) : (
-          <div className="max-w-2xl px-8 py-8">
-            {/* Header */}
-            <div className="flex items-start justify-between mb-8">
-              <div>
-                <h2 className="text-xl font-bold text-white">{selected.name}</h2>
-                <p className="text-sm text-[#555] mt-1">{fmt(selected.createdAt)}</p>
-              </div>
-              <button
-                onClick={() => remove(selected.id)}
-                className="px-3 py-1.5 rounded-lg border border-[#2A2A2A] text-xs text-[#555] hover:border-red-500/50 hover:text-red-400 transition-colors"
-              >
-                Delete
-              </button>
+        </>
+      }
+    >
+      {!selected ? <InboxNone icon="envelope-simple" title={say('Select an inquiry to read', 'Выберите заявку')} /> : (
+        <article className="max-w-3xl">
+          <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="break-words text-[28px] font-light leading-tight tracking-[-0.02em] text-adm-ink">{selected.name}</h2>
+              <p className="mt-1 text-[13px] text-adm-dim">{fmt(selected.createdAt, lang)}</p>
             </div>
+            <Button look="calm" onClick={() => remove(selected.id)}><Icon name="trash" size={15} />{say('Delete', 'Удалить')}</Button>
+          </header>
 
-            {/* Fields */}
-            <div className="space-y-5">
-              {[
-                { label: 'Email',   value: selected.email,   href: `mailto:${selected.email}` },
-                { label: 'Phone',   value: selected.phone,   href: selected.phone ? `tel:${selected.phone}` : undefined },
-                { label: 'Company', value: selected.company  },
-                { label: 'Service', value: selected.service  },
-                { label: 'Budget',  value: selected.budget   },
-              ].filter((f) => f.value).map((f) => (
-                <div key={f.label}>
-                  <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-1">{f.label}</p>
-                  {f.href ? (
-                    <a href={f.href} className="text-sm text-[#C8FF47] hover:underline">{f.value}</a>
-                  ) : (
-                    <p className="text-sm text-[#aaa]">{f.value}</p>
-                  )}
-                </div>
-              ))}
-
-              <div>
-                <p className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#444] mb-2">Message</p>
-                <p className="text-sm text-[#ccc] leading-relaxed whitespace-pre-wrap bg-[#0D0D0D] border border-[#1E1E1E] rounded-xl p-5">
-                  {selected.message}
-                </p>
-              </div>
-
-              <div className="pt-4">
-                <a
-                  href={`mailto:${selected.email}?subject=Re: ${selected.service || 'Your inquiry'}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C8FF47] text-[#0A0A0A] font-bold text-sm rounded-lg hover:bg-[#d4ff5c] transition-colors"
-                >
-                  Reply by email ↗
-                </a>
-              </div>
-            </div>
+          <div className={`${TILES} sm:grid-cols-2`}>
+            <Said label="Email" href={`mailto:${selected.email}`}>{selected.email}</Said>
+            <Said label={say('Phone', 'Телефон')} href={selected.phone ? `tel:${selected.phone}` : undefined}>{selected.phone}</Said>
+            <Said label={say('Company', 'Компания')}>{selected.company}</Said>
+            <Said label={say('Service', 'Услуга')}>{selected.service}</Said>
+            <Said label={say('Budget', 'Бюджет')}>{selected.budget}</Said>
+            <Said label={say('Message', 'Сообщение')} wide>{selected.message}</Said>
           </div>
-        )}
-      </div>
-    </div>
+
+          <a href={`mailto:${selected.email}?subject=Re: ${selected.service || 'Your inquiry'}`} className={button('main', 'mt-5')}>
+            {say('Reply by email', 'Ответить письмом')}<Icon name="arrow-up-right" size={14} />
+          </a>
+        </article>
+      )}
+    </Inbox>
   )
 }

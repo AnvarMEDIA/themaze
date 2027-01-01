@@ -1,5 +1,7 @@
 'use client'
 
+import { useSay } from '@/components/admin/lang'
+import { Button, Panel, PanelHead, dot } from '@/components/admin/ui'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -9,6 +11,7 @@ import toast from 'react-hot-toast'
  * no notification: the integration must be verifiable, not assumed.
  */
 export function NotificationsSection() {
+  const say = useSay()
   const [configured, setConfigured] = useState<boolean | null>(null)
   const [sending, setSending] = useState(false)
 
@@ -24,55 +27,33 @@ export function NotificationsSection() {
     try {
       const res = await fetch('/api/notify/test', { method: 'POST' })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
-      if (res.ok && data.ok) toast.success('Test message sent — check Telegram')
-      else if (data.error === 'not_configured') toast.error('Telegram is not configured yet')
-      else toast.error(`Could not send: ${data.error ?? 'unknown error'}`)
+      if (res.ok && data.ok) toast.success(say('Test message sent: look in Telegram', 'Проверочное сообщение отправлено: посмотрите в Telegram'))
+      else if (data.error === 'not_configured') toast.error(say('Telegram is not connected yet', 'Telegram ещё не подключён'))
+      else toast.error(say(`Could not send: ${data.error ?? 'unknown error'}`, `Не удалось отправить: ${data.error ?? 'неизвестная ошибка'}`))
     } catch {
-      toast.error('Could not send the test message')
+      toast.error(say('Could not send the test message', 'Не удалось отправить проверочное сообщение'))
     } finally {
       setSending(false)
     }
   }
 
   return (
-    <div className="rounded-xl bg-[#0D0D0D] border border-[#1E1E1E] overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-[#1E1E1E]">
-        <h2 className="text-xs font-semibold tracking-[0.1em] uppercase text-[#555]">
-          Inquiry alerts
-        </h2>
-      </div>
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="min-w-0">
-            <p className="text-sm text-[#ddd] flex items-center gap-2">
-              <span
-                className="w-2 h-2 rounded-full flex-shrink-0"
-                style={{
-                  background:
-                    configured === null ? '#555' : configured ? '#6FA02E' : '#D9563A',
-                }}
-              />
-              {configured === null
-                ? 'Checking…'
-                : configured
-                  ? 'Telegram alerts are active'
-                  : 'Telegram alerts are NOT set up'}
-            </p>
-            <p className="text-xs text-[#666] mt-1.5 leading-relaxed">
-              {configured
-                ? 'Every new contact-form inquiry is posted to your Telegram chat.'
-                : 'Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in the Vercel project settings, then redeploy. Inquiries are always saved here regardless.'}
-            </p>
-          </div>
-          <button
-            onClick={sendTest}
-            disabled={sending || configured !== true}
-            className="px-4 py-2.5 rounded-lg bg-[#161616] border border-[#2A2A2A] text-sm font-semibold text-white hover:border-[#333] transition-colors active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-          >
-            {sending ? 'Sending…' : 'Send test message'}
-          </button>
-        </div>
-      </div>
-    </div>
+    <Panel>
+      <PanelHead
+        title={say('Alerts about inquiries', 'Уведомления о заявках')}
+        action={<Button look="calm" onClick={sendTest} disabled={sending || configured !== true}>{sending ? say('Sending…', 'Отправляю…') : say('Send a test', 'Отправить проверку')}</Button>}
+      />
+      <p className="mt-4 flex items-center gap-2.5 text-[14px] text-adm-ink">
+        <span className="h-2 w-2 shrink-0 rounded-full" style={dot(configured === null ? 'step3' : configured ? 'green' : 'red')} />
+        {configured === null
+          ? say('Checking…', 'Проверяю…')
+          : configured ? say('Telegram is connected', 'Telegram подключён') : say('Telegram is not connected', 'Telegram не подключён')}
+      </p>
+      <p className="mt-1.5 text-[12px] leading-relaxed text-adm-dim">
+        {configured
+          ? say('Every new inquiry from the site is sent to your Telegram chat.', 'Каждая новая заявка с сайта приходит в ваш чат Telegram.')
+          : say('Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in the project on Vercel, then deploy again. Inquiries are kept here either way.', 'Задайте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в проекте на Vercel и выложите сайт снова. Заявки сохраняются здесь в любом случае.')}
+      </p>
+    </Panel>
   )
 }
