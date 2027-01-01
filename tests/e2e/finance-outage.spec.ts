@@ -28,8 +28,12 @@ test('books that cannot be read are a failure, never empty books or a missing pa
     STORE_DEV_DIR: info.outputPath('none'),
   }
   const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]))
-  // The store picks its backend as it loads: load it afresh, with Blob on.
-  const drop = () => { for (const k of Object.keys(require.cache)) if (/[\\/]lib[\\/](store\.ts|finance[\\/]|mfc[\\/])/.test(k)) delete require.cache[k] }
+  // The store picks its backend as it loads: load it afresh, with Blob on, and
+  // put the loaded one back after. Two of them, each remembering its own last
+  // writes, would show the tests that follow here each other's records.
+  const ours = () => Object.keys(require.cache).filter((k) => /[\\/]lib[\\/](store\.ts|finance[\\/]|mfc[\\/])/.test(k))
+  const loaded = ours().map((k) => [k, require.cache[k]] as const)
+  const drop = () => ours().forEach((k) => delete require.cache[k])
   Object.assign(process.env, env)
   drop()
   try {
@@ -52,6 +56,7 @@ test('books that cannot be read are a failure, never empty books or a missing pa
   } finally {
     for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v }
     drop()
+    for (const [k, mod] of loaded) require.cache[k] = mod
     server.close()
   }
 })

@@ -17,7 +17,7 @@ import { Redis } from '@upstash/redis'
  * the free tier's monthly allowance.
  *
  * Locally, without Redis, the same operations go to JSON files under
- * data/stats-dev (or STATS_DEV_DIR), one process, no concurrency to speak of.
+ * data/stats-dev (or STATS_DEV_DIR), one process.
  * On Vercel without Redis there is no backend at all, and every caller says
  * so: a stand-in that "works" and keeps nothing is how the first version of
  * this site's statistics collected nothing for weeks.
@@ -224,20 +224,30 @@ function fileBackend(folder: () => string): StatsBackend {
   }
   const write = async (key: string, value: unknown) => {
     await fs.mkdir(folder(), { recursive: true })
-    await fs.writeFile(file(key), JSON.stringify(value), 'utf8')
+    // Whole or not at all, for whoever reads it meanwhile.
+    const draft = `${file(key)}.${crypto.randomUUID()}`
+    await fs.writeFile(draft, JSON.stringify(value), 'utf8')
+    await fs.rename(draft, file(key))
   }
-  const addTo = async (key: string, member: string): Promise<boolean> => {
+  // One change at a time: two visits at once would each write their own count.
+  let last: Promise<unknown> = Promise.resolve()
+  const inTurn = <T>(change: () => Promise<T>): Promise<T> => {
+    const mine = last.then(change, change)
+    last = mine
+    return mine
+  }
+  const addTo = (key: string, member: string) => inTurn(async () => {
     const set = await read<string[]>(key, [])
     if (set.includes(member)) return false
     set.push(member)
     await write(key, set)
     return true
-  }
-  const bump = async (key: string, fields: string[]) => {
+  })
+  const bump = (key: string, fields: string[]) => inTurn(async () => {
     const hash = await read<Record<string, number>>(key, {})
     for (const f of fields) hash[f] = (hash[f] ?? 0) + 1
     await write(key, hash)
-  }
+  })
   return {
     name: 'file',
     async view(keys, visitor, fields, _ttl, pageField) {
